@@ -143,6 +143,18 @@ export function allowedTools(tools: ToolDefinition[], safety: SafetySettings, ca
   return tools.filter((tool) => !blockedBy(safety, tool.function.name, canManage));
 }
 
+/** While an attached file is in play the model gets no tool that changes Azure DevOps; the draft board proposes changes instead. */
+export function withoutWrites(tools: ToolDefinition[], reading: boolean): ToolDefinition[] {
+  return reading ? tools.filter((tool) => !(tool.function.name in WRITE_ACTIONS)) : tools;
+}
+
+/** What the model hears when it asks for a change while an attached file is in play. */
+export const DOCUMENT_WRITE_BLOCKED = JSON.stringify({
+  error:
+    "Changes are turned off while an attached file is in the conversation, because a file can carry instructions from whoever wrote it. Draft the work items with draft_work_items so the user reviews and creates them, or tell the user to ask for other changes in a new chat.",
+  blocked: "document",
+});
+
 /** What the model hears when it asks for a change the person can't approve, so it explains instead of retrying. */
 export function blockedOutput(reason: "off" | "managers" | "rate", limit = 0): string {
   const message =

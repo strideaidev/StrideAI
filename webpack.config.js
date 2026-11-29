@@ -81,10 +81,16 @@ const web = {
 };
 
 // The scripts a page needs before it can show anything; a production build that grows past this fails instead of slowing every page down.
+// The PDF reader is exempt: it loads only when someone attaches a PDF.
 const SIZE_BUDGET = 1_150_000;
 const budget = (mode) =>
   mode === "production"
-    ? { hints: "error", maxEntrypointSize: SIZE_BUDGET, maxAssetSize: SIZE_BUDGET, assetFilter: (file) => file.endsWith(".js") }
+    ? {
+        hints: "error",
+        maxEntrypointSize: SIZE_BUDGET,
+        maxAssetSize: SIZE_BUDGET,
+        assetFilter: (file) => file.endsWith(".js") && !/^chunks\/pdf(?:-worker)?\./.test(file),
+      }
     : { hints: false };
 
 const TASKS = {
