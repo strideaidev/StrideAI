@@ -1,0 +1,285 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "2ca96dc7-7467-4a70-a0a1-49a4eacd891b",
+  "name": "StrideAIChecks",
+  "friendlyName": "StrideAI security and backlog checks",
+  "description": "A scheduled check of open security alerts (GitHub Advanced Security or SARIF files) and of backlog items that aren't ready or are stuck, as a report on the run, in the wiki, and as a pass or fail.",
+  "helpMarkDown": "Run it on a schedule. To read Advanced Security alerts, give the build service **View alerts** in the repository's Advanced Security permissions. The alerts are published as the StrideAISecurity artifact for StrideAI's security radar.",
+  "category": "Utility",
+  "author": "StrideAI",
+  "version": {
+    "Major": 0,
+    "Minor": 52,
+    "Patch": 0
+  },
+  "minimumAgentVersion": "2.206.1",
+  "instanceNameFormat": "StrideAI security and backlog checks",
+  "groups": [
+    {
+      "name": "security",
+      "displayName": "Security",
+      "isExpanded": true
+    },
+    {
+      "name": "backlog",
+      "displayName": "Backlog",
+      "isExpanded": true
+    },
+    {
+      "name": "report",
+      "displayName": "Report",
+      "isExpanded": true
+    },
+    {
+      "name": "model",
+      "displayName": "Model for a summary (optional)",
+      "isExpanded": false
+    }
+  ],
+  "inputs": [
+    {
+      "name": "securityCheck",
+      "type": "boolean",
+      "label": "Check security alerts",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "security"
+    },
+    {
+      "name": "advancedSecurity",
+      "type": "boolean",
+      "label": "Read GitHub Advanced Security alerts",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "helpMarkDown": "Azure DevOps Services only."
+    },
+    {
+      "name": "repositories",
+      "type": "string",
+      "label": "Repositories",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "helpMarkDown": "Names separated by commas, or * for every repository. Defaults to this pipeline's repository."
+    },
+    {
+      "name": "sarifFolder",
+      "type": "string",
+      "label": "SARIF folder (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "helpMarkDown": "Where earlier steps wrote SARIF files, for example $(Build.ArtifactStagingDirectory)."
+    },
+    {
+      "name": "builtInScan",
+      "type": "pickList",
+      "label": "Built-in scan (no licence needed)",
+      "defaultValue": "auto",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "options": {
+        "auto": "When no other source gives results",
+        "always": "Always",
+        "false": "Never"
+      },
+      "helpMarkDown": "Reads each repository's default branch with the pipeline's identity: dependencies are checked against the open OSV database (only package names and versions are sent to api.osv.dev), and source files are scanned for exposed secrets and risky patterns with the same rules as the pull request review."
+    },
+    {
+      "name": "dependencyCheck",
+      "type": "boolean",
+      "label": "Check dependencies against OSV",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true"
+    },
+    {
+      "name": "secretScan",
+      "type": "boolean",
+      "label": "Scan files for secrets and risky patterns",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true"
+    },
+    {
+      "name": "minSeverity",
+      "type": "pickList",
+      "label": "Lowest severity to report",
+      "defaultValue": "low",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "options": {
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
+    },
+    {
+      "name": "failOn",
+      "type": "pickList",
+      "label": "Fail the run on",
+      "defaultValue": "critical",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "options": {
+        "none": "Never",
+        "critical": "Open critical alerts",
+        "high": "Open critical or high alerts, or exposed secrets"
+      }
+    },
+    {
+      "name": "publishAlerts",
+      "type": "boolean",
+      "label": "Publish the alerts for the StrideAI security radar",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "security",
+      "visibleRule": "securityCheck = true",
+      "helpMarkDown": "Saves the alerts as the StrideAISecurity artifact of the run, so StrideAI's security radar in the chat shows them, including GitHub Advanced Security alerts."
+    },
+    {
+      "name": "backlogCheck",
+      "type": "boolean",
+      "label": "Check the backlog",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "backlog"
+    },
+    {
+      "name": "team",
+      "type": "string",
+      "label": "Team (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "backlog",
+      "visibleRule": "backlogCheck = true",
+      "helpMarkDown": "Check the team's current sprint. Without a team, items changed in the last 90 days are checked."
+    },
+    {
+      "name": "areaPath",
+      "type": "string",
+      "label": "Area path (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "backlog",
+      "visibleRule": "backlogCheck = true"
+    },
+    {
+      "name": "staleDays",
+      "type": "string",
+      "label": "Stuck after days without a change",
+      "defaultValue": "14",
+      "required": false,
+      "groupName": "backlog",
+      "visibleRule": "backlogCheck = true"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "label": "Report title",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "report"
+    },
+    {
+      "name": "outputFile",
+      "type": "string",
+      "label": "Markdown file",
+      "defaultValue": "$(Build.ArtifactStagingDirectory)/strideai-checks.md",
+      "required": false,
+      "groupName": "report"
+    },
+    {
+      "name": "wikiPath",
+      "type": "string",
+      "label": "Wiki page (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "report",
+      "helpMarkDown": "For example StrideAI/Checks/Latest. The page is created or replaced in the project wiki."
+    },
+    {
+      "name": "provider",
+      "type": "pickList",
+      "label": "Provider",
+      "defaultValue": "azure",
+      "required": false,
+      "groupName": "model",
+      "options": {
+        "azure": "Azure OpenAI or Microsoft Foundry",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic Claude",
+        "compatible": "OpenAI-compatible API"
+      }
+    },
+    {
+      "name": "endpoint",
+      "type": "string",
+      "label": "Endpoint",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Must use HTTPS."
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "label": "Model or deployment",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model"
+    },
+    {
+      "name": "apiKey",
+      "type": "string",
+      "label": "API key",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Use a secret pipeline variable, for example $(StrideAIKey)."
+    },
+    {
+      "name": "apiVersion",
+      "type": "string",
+      "label": "API version (Azure, optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model"
+    }
+  ],
+  "outputVariables": [
+    {
+      "name": "SecurityVerdict",
+      "description": "clear, attention, or critical."
+    },
+    {
+      "name": "BacklogIssues",
+      "description": "How many backlog items need attention."
+    },
+    {
+      "name": "ReportPath",
+      "description": "The Markdown file with the report."
+    }
+  ],
+  "execution": {
+    "Node24": {
+      "target": "index.js"
+    },
+    "Node20_1": {
+      "target": "index.js"
+    },
+    "Node16": {
+      "target": "index.js"
+    }
+  }
+}

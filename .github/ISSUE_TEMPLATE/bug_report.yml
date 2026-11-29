@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in StrideAI doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Remove names, organization URLs, keys, and tokens from everything you paste or attach.
+        For a security problem, don't open an issue: use **Security > Report a vulnerability** instead.
+  - type: input
+    id: version
+    attributes:
+      label: StrideAI version
+      description: Shown in Project settings > StrideAI.
+      placeholder: "0.80.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Azure DevOps
+      options:
+        - Azure DevOps Services
+        - Azure DevOps Server 2022 or later
+        - Azure DevOps Server 2020
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Model provider
+      options:
+        - Azure OpenAI or Microsoft Foundry
+        - OpenAI
+        - Anthropic
+        - OpenAI-compatible or local model
+        - Not related to the model
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open StrideAI > Chat\n2. Ask ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Error messages, screenshots, and the browser you use.
+    validations:
+      required: true

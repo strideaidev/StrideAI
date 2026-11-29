@@ -1,0 +1,422 @@
+import * as React from "react";
+import { parseToolArgs, toolLabel } from "../assistant/agent";
+import { PINNABLE_TOOLS } from "../features/boards/boards";
+import { CardActionsContext } from "./cards";
+import { CARD_TOOLS } from "./cardTools";
+import { ResultCard } from "./lazyCard";
+import { PinTargetContext } from "./pinContext";
+import { AnswerMeta, ApiMessage, ChatImage, ChatDocument } from "../assistant/chatClient";
+import { splitChoices } from "../assistant/choices";
+import { copyText } from "../lib/clipboard";
+import { Conversation } from "../assistant/conversations";
+import { followUps } from "../assistant/explore";
+import { IconCheck, IconClose, IconCopy, IconExternal, IconImage, IconInfo, IconRetry, IconSpark } from "./icons";
+import { Markdown } from "./markdown";
+import { MessageKey, t } from "../i18n";
+import { safeHref } from "../lib/safeUrl";
+
+const AUTO_REASONS: Record<NonNullable<AnswerMeta["auto"]>, MessageKey> = {
+  simple: "autoSimple",
+  complex: "autoComplex",
+  followUp: "autoFollowUp",
+};
+
+export type ToolMessage = Extract<ApiMessage, { role: "tool" }>;
+type AssistantMessage = Extract<ApiMessage, { role: "assistant" }>;
+type Turn =
+  | { kind: "user"; key: string; text: string; images?: ChatImage[]; documents?: ChatDocument[]; author?: { id: string; name: string } }
+  | { kind: "assistant"; key: string; messages: ApiMessage[] };
+
+/** Screenshots of the latest user message that are still in memory. */
+export function latestImages(conversation?: Conversation): ChatImage[] {
+  const messages = conversation?.messages || [];
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    if (message.role === "user") return (message.images || []).filter((image) => image.data);
+  }
+  return [];
+}
+
+/** The documents attached to a message, as chips. */
+export function DocumentStrip({ documents }: { documents: ChatDocument[] }): React.JSX.Element {
+  return (
+    <div className="user-documents">
+      {documents.map((document, index) => (
+        <span className="user-document" key={index} title={t("documentChars", { count: document.chars.toLocaleString() })}>
+          {document.name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function ImageStrip({ images }: { images: ChatImage[] }): React.JSX.Element {
+  return (
+    <div className="user-images">
+      {images.map((image, index) =>
+        image.data ? (
+          <img key={index} src={`data:${image.mime};base64,${image.data}`} alt={image.name} />
+        ) : (
+          <span key={index} className="user-image-name">
+            <IconImage size={12} /> {image.name}
+          </span>
+        ),
+      )}
+    </div>
+  );
+}
+
+export function toTurns(messages: ApiMessage[]): Turn[] {
+  const turns: Turn[] = [];
+  messages.forEach((message, index) => {
+    if (message.role === "user") {
+      turns.push({
+        kind: "user",
+        key: `u${index}`,
+        text: message.content,
+        images: message.images,
+        documents: message.documents,
+        author: message.author,
+      });
+      return;
+    }
+    if (message.role === "system") return;
+    const last = turns[turns.length - 1];
+    if (last && last.kind === "assistant") last.messages.push(message);
+    else turns.push({ kind: "assistant", key: `a${index}`, messages: [message] });
+  });
+  return turns;
+}
+
+export function parseResult(content: string): { error?: string; declined?: boolean; url?: string } {
+  try {
+    const parsed = JSON.parse(content) as { error?: unknown; declined?: unknown; url?: unknown };
+    return {
+      error: typeof parsed.error === "string" ? parsed.error : undefined,
+      declined: parsed.declined === true,
+      url: typeof parsed.url === "string" ? parsed.url : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+function CopyButton({ text }: { text: string }): React.JSX.Element {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <button
+      type="button"
+      className="icon-button small"
+      title={copied ? t("copied") : t("copy")}
+      aria-label={t("copyResponse")}
+      onClick={() =>
+        void copyText(text).then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        })
+      }
+    >
+      {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
+    </button>
+  );
+}
+
+/** Undo for approved changes, by tool call; provided by the chat page. */
+export interface UndoActions {
+  state(toolCallId: string): "ready" | "busy" | "undone" | undefined;
+  /** What the undo did, shown on the step once it's done. */
+  summary(toolCallId: string): string | undefined;
+  undo(toolCallId: string): void;
+}
+export const UndoContext = React.createContext<UndoActions | undefined>(undefined);
+
+interface ToolStepsProps {
+  message: AssistantMessage;
+  results: Map<string, string>;
+  pendingIds: Set<string>;
+  activeToolId?: string;
+  live: boolean;
+}
+
+function ToolSteps({ message, results, pendingIds, activeToolId, live }: ToolStepsProps): React.JSX.Element {
+  const undo = React.useContext(UndoContext);
+  return (
+    <div className="tool-steps">
+      {(message.tool_calls || []).map((call) => {
+        const label = toolLabel(call.function.name, parseToolArgs(call.function.arguments));
+        const result = results.get(call.id);
+        const parsed = result ? parseResult(result) : {};
+        let state: "done" | "error" | "declined" | "pending" | "running" | "skipped" = "skipped";
+        if (result) state = parsed.error ? "error" : parsed.declined ? "declined" : "done";
+        else if (pendingIds.has(call.id)) state = "pending";
+        else if (activeToolId === call.id || live) state = "running";
+        return (
+          <div className={`tool-step ${state}`} key={call.id} title={parsed.error || undefined}>
+            {state === "running" ? (
+              <span className="spinner" />
+            ) : state === "done" ? (
+              <IconCheck size={14} />
+            ) : state === "error" || state === "declined" ? (
+              <IconClose size={14} />
+            ) : (
+              <span className="dot" />
+            )}
+            <span className="label">{label}</span>
+            {state === "pending" && <span className="tag">{t("waitingForApproval")}</span>}
+            {state === "declined" && <span className="tag">{t("declined")}</span>}
+            {state === "skipped" && <span className="tag">{t("notRun")}</span>}
+            {state === "done" && undo?.state(call.id) === "undone" && (
+              <span className="tag undone" title={undo.summary(call.id)}>
+                {t("undoneLabel")}
+              </span>
+            )}
+            {state === "done" && (undo?.state(call.id) === "ready" || undo?.state(call.id) === "busy") && (
+              <button
+                type="button"
+                className="link-button undo-button"
+                title={t("undoHint")}
+                disabled={undo.state(call.id) === "busy" || live}
+                onClick={() => undo.undo(call.id)}
+              >
+                {t("undoAction")}
+              </button>
+            )}
+            {safeHref(parsed.url) && state === "done" && (
+              <a href={safeHref(parsed.url)} target="_blank" rel="noopener noreferrer" aria-label={t("openInAzureDevOps")}>
+                <IconExternal size={13} />
+              </a>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+interface AssistantTurnProps {
+  messages: ApiMessage[];
+  results: Map<string, string>;
+  pendingIds: Set<string>;
+  activeToolId?: string;
+  live: boolean;
+  streaming: string;
+  /** The latest answer, which offers next steps and can be regenerated. */
+  last: boolean;
+  /** False while another chat is answering, the usage limit is reached, or a shared chat has ended. */
+  canAsk: boolean;
+  onRegenerate?: () => void;
+}
+
+/** Where the answer came from: model, destination, skills, steps, sources, and cost. Nothing here leaves the browser. */
+export function WhyPanel({
+  meta,
+  messages,
+  onClose,
+}: {
+  meta: AnswerMeta;
+  messages: AssistantMessage[];
+  onClose: () => void;
+}): React.JSX.Element {
+  const trace = meta.trace;
+  const steps = messages.flatMap((message) =>
+    (message.tool_calls || []).map((call) => toolLabel(call.function.name, parseToolArgs(call.function.arguments))),
+  );
+  const model = [
+    meta.model,
+    meta.served && meta.served !== meta.model ? `(${t("servedBy", { model: meta.served })})` : "",
+    meta.auto ? `· ${t(AUTO_REASONS[meta.auto])}` : "",
+    meta.fallbackFrom ? `· ${t("fallbackNote", { model: meta.fallbackFrom })}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <div className="why-panel" role="region" aria-label={t("whyButton")}>
+      <div className="why-head">
+        <strong>{t("whyButton")}</strong>
+        <span className="spacer" />
+        <button type="button" className="icon-button small" aria-label={t("close")} title={t("close")} onClick={onClose}>
+          <IconClose size={14} />
+        </button>
+      </div>
+      <dl className="why-rows">
+        <dt>{t("whyModel")}</dt>
+        <dd>{model}</dd>
+        {meta.teammate && (
+          <>
+            <dt>{t("whyTeammate")}</dt>
+            <dd>{meta.teammate}</dd>
+          </>
+        )}
+        {trace && (
+          <>
+            <dt>{t("whySentTo")}</dt>
+            <dd>{trace.host === "local" ? t("whyLocal") : trace.host || "—"}</dd>
+            <dt>{t("whySkills")}</dt>
+            <dd>{trace.skills.length ? trace.skills.join(", ") : "—"}</dd>
+          </>
+        )}
+        <dt>{t("whySteps")}</dt>
+        <dd>
+          {steps.length ? (
+            <ol>
+              {steps.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            t("whyNoSteps")
+          )}
+        </dd>
+      </dl>
+      {trace ? (
+        <ul className="why-notes">
+          {trace.sources ? <li>{t("whySources", { count: trace.sources })}</li> : null}
+          {trace.knowledge && <li>{t("whyKnowledge")}</li>}
+          {trace.attachments ? <li>{t("whyAttachments", { count: trace.attachments })}</li> : null}
+          {trace.effort === "low" && <li>{t("whyEffortLow")}</li>}
+          <li>
+            {trace.tokens
+              ? t("whyCost", {
+                  rounds: trace.rounds,
+                  input: trace.tokens.input,
+                  output: trace.tokens.output,
+                  seconds: (trace.ms / 1000).toFixed(1),
+                })
+              : t("whyCostNoTokens", { rounds: trace.rounds, seconds: (trace.ms / 1000).toFixed(1) })}
+          </li>
+          <li>{t("whyData")}</li>
+        </ul>
+      ) : (
+        <p className="hint">{t("whyNoTrace")}</p>
+      )}
+    </div>
+  );
+}
+
+export function AssistantTurn({
+  messages,
+  results,
+  pendingIds,
+  activeToolId,
+  live,
+  streaming,
+  last,
+  canAsk,
+  onRegenerate,
+}: AssistantTurnProps): React.JSX.Element {
+  const actions = React.useContext(CardActionsContext);
+  const [why, setWhy] = React.useState(false);
+  const assistantMessages = messages.filter((message): message is AssistantMessage => message.role === "assistant");
+  const parts = assistantMessages.map((message) => splitChoices(message.content || ""));
+  const fullText = parts
+    .map((part) => part.text)
+    .filter(Boolean)
+    .join("\n\n");
+  const meta = [...assistantMessages].reverse().find((message) => message.meta)?.meta;
+  const showTyping = live && !streaming && !activeToolId;
+  // The answer's own options come first; otherwise the latest card suggests what people usually ask next.
+  const choices = [...parts].reverse().find((part) => part.text || part.choices.length)?.choices || [];
+  const cardTools = assistantMessages.flatMap((message) =>
+    (message.tool_calls || [])
+      .filter((call) => CARD_TOOLS.has(call.function.name) && results.has(call.id) && !parseResult(results.get(call.id) || "").error)
+      .map((call) => call.function.name),
+  );
+  const followTool = [...cardTools].reverse().find((name) => followUps(name).length);
+  const next = choices.length ? choices : followTool ? followUps(followTool) : [];
+  const waiting = assistantMessages.some((message) => (message.tool_calls || []).some((call) => pendingIds.has(call.id)));
+  let cardCount = 0;
+  return (
+    <div className="turn turn-assistant">
+      <div className="avatar" aria-hidden="true">
+        <IconSpark size={15} />
+      </div>
+      <div className="assistant-body">
+        {assistantMessages.map((message, index) => (
+          <React.Fragment key={index}>
+            {parts[index].text && <Markdown text={parts[index].text} />}
+            {message.tool_calls?.length ? (
+              <ToolSteps message={message} results={results} pendingIds={pendingIds} activeToolId={activeToolId} live={live} />
+            ) : null}
+            {message.tool_calls?.map((call) => {
+              const content = results.get(call.id);
+              if (!content || !CARD_TOOLS.has(call.function.name)) return null;
+              // Later cards in a long turn start collapsed so the answer stays easy to scan.
+              const card = <ResultCard key={call.id} name={call.function.name} content={content} collapsed={cardCount++ >= 2} />;
+              // Charts can be pinned to a board, which runs the same read-only call again.
+              return PINNABLE_TOOLS.includes(call.function.name) ? (
+                <PinTargetContext.Provider key={call.id} value={{ tool: call.function.name, args: call.function.arguments }}>
+                  {card}
+                </PinTargetContext.Provider>
+              ) : (
+                card
+              );
+            })}
+          </React.Fragment>
+        ))}
+        {live && streaming && <Markdown text={splitChoices(streaming, true).text} />}
+        {showTyping && (
+          <div className="typing" aria-label={t("thinking")}>
+            <span />
+            <span />
+            <span />
+          </div>
+        )}
+        {last && !live && !waiting && actions && next.length > 0 && (
+          <div className="next-steps" role="group" aria-label={t("nextStepsLabel")}>
+            {next.map((option) => (
+              <button type="button" key={option} className="next-step" disabled={!canAsk} onClick={() => actions.ask(option)}>
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
+        {!live && fullText && (
+          <div className="message-actions">
+            <CopyButton text={fullText} />
+            {last && onRegenerate && (
+              <button
+                type="button"
+                className="icon-button small"
+                title={t("regenerate")}
+                aria-label={t("regenerate")}
+                onClick={onRegenerate}
+              >
+                <IconRetry size={15} />
+              </button>
+            )}
+            {meta && (
+              <button
+                type="button"
+                className={`icon-button small ${why ? "active" : ""}`}
+                title={t("whyButton")}
+                aria-label={t("whyButton")}
+                aria-expanded={why}
+                onClick={() => setWhy(!why)}
+              >
+                <IconInfo size={15} />
+              </button>
+            )}
+            {meta && (
+              <span
+                className="model-used"
+                title={[
+                  t(meta.auto ? AUTO_REASONS[meta.auto] : "chosenModel"),
+                  meta.fallbackFrom ? t("fallbackNote", { model: meta.fallbackFrom }) : "",
+                  meta.served ? t("servedBy", { model: meta.served }) : "",
+                ]
+                  .filter(Boolean)
+                  .join(". ")}
+              >
+                {meta.teammate ? `${meta.teammate} · ` : ""}
+                {meta.model}
+                {meta.auto ? ` · ${t("modelAuto")}` : ""}
+                {meta.fallbackFrom ? " ↻" : ""}
+              </span>
+            )}
+          </div>
+        )}
+        {why && meta && !live && <WhyPanel meta={meta} messages={assistantMessages} onClose={() => setWhy(false)} />}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "2d05ab1e-46aa-4a8f-b2fe-1edcb4012001",
+  "name": "StrideAIReleaseNotes",
+  "friendlyName": "StrideAI release notes",
+  "description": "Writes release notes from the work items, pull requests, and commits since the last successful run, with optional highlights from your own model, and saves them as a file, on the run's summary, and in the wiki.",
+  "helpMarkDown": "Lists the work items linked to the commits and pull requests between two runs of this pipeline. Give the build service **Contribute** on the wiki to save a page there.",
+  "category": "Utility",
+  "author": "StrideAI",
+  "version": {
+    "Major": 0,
+    "Minor": 52,
+    "Patch": 0
+  },
+  "minimumAgentVersion": "2.206.1",
+  "instanceNameFormat": "StrideAI release notes",
+  "groups": [
+    {
+      "name": "notes",
+      "displayName": "Release notes",
+      "isExpanded": true
+    },
+    {
+      "name": "model",
+      "displayName": "Model for highlights (optional)",
+      "isExpanded": false
+    }
+  ],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string",
+      "label": "Title",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "notes",
+      "helpMarkDown": "Defaults to Release notes and the run number."
+    },
+    {
+      "name": "fromBuild",
+      "type": "string",
+      "label": "Since run ID",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "notes",
+      "helpMarkDown": "Defaults to the last successful run of this pipeline on the same branch."
+    },
+    {
+      "name": "toBuild",
+      "type": "string",
+      "label": "Up to run ID",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "notes",
+      "helpMarkDown": "Defaults to this run."
+    },
+    {
+      "name": "outputFile",
+      "type": "string",
+      "label": "Markdown file",
+      "defaultValue": "$(Build.ArtifactStagingDirectory)/release-notes.md",
+      "required": false,
+      "groupName": "notes"
+    },
+    {
+      "name": "wikiPath",
+      "type": "string",
+      "label": "Wiki page (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "notes",
+      "helpMarkDown": "For example Release notes/$(Build.BuildNumber). The page is created or replaced in the project wiki."
+    },
+    {
+      "name": "provider",
+      "type": "pickList",
+      "label": "Provider",
+      "defaultValue": "azure",
+      "required": false,
+      "groupName": "model",
+      "options": {
+        "azure": "Azure OpenAI or Microsoft Foundry",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic Claude",
+        "compatible": "OpenAI-compatible API"
+      }
+    },
+    {
+      "name": "endpoint",
+      "type": "string",
+      "label": "Endpoint",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Must use HTTPS."
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "label": "Model or deployment",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model"
+    },
+    {
+      "name": "apiKey",
+      "type": "string",
+      "label": "API key",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Use a secret pipeline variable, for example $(StrideAIKey)."
+    },
+    {
+      "name": "apiVersion",
+      "type": "string",
+      "label": "API version (Azure, optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model"
+    }
+  ],
+  "outputVariables": [
+    {
+      "name": "ReleaseNotesPath",
+      "description": "The Markdown file with the release notes."
+    }
+  ],
+  "execution": {
+    "Node24": {
+      "target": "index.js"
+    },
+    "Node20_1": {
+      "target": "index.js"
+    },
+    "Node16": {
+      "target": "index.js"
+    }
+  }
+}

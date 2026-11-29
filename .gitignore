@@ -1,0 +1,12 @@
+node_modules
+dist/
+taskdist/
+test/.build/
+test/screens/.build/
+.DS_Store
+token.txt
+.env
+.env.*
+# Extension packages (.vsix) are built by `npm run package`, never committed
+out/
+*.vsix

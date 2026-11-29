@@ -1,0 +1,54 @@
+<br />
+<p align="center">
+  <img src="../../images/strideai-icon.png" alt="StrideAI" width="96" />
+</p>
+
+<h3 align="center">StrideAI - asistente de IA de código abierto para Azure DevOps</h3>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=strideai.strideai"><img src="https://img.shields.io/visual-studio-marketplace/v/strideai.strideai?label=version" alt="Version" /></a>
+  <a href="https://github.com/strideaidev/StrideAI/actions/workflows/ci.yml"><img src="https://github.com/strideaidev/StrideAI/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/strideaidev/StrideAI/commits/main"><img src="https://img.shields.io/github/commit-activity/m/strideaidev/StrideAI" alt="Commit activity" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT" /></a>
+</p>
+
+<p align="center">
+  <a href="https://aistride.dev/es/"><b>Sitio web</b></a> ·
+  <a href="https://marketplace.visualstudio.com/items?itemName=strideai.strideai"><b>Instalar</b></a> ·
+  <a href="https://aistride.dev/docs/"><b>Documentación</b></a>
+</p>
+
+<p align="center">
+  <a href="../../README.md">English</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.fr.md">Français</a> |
+  <b>Español</b> |
+  <a href="README.tr.md">Türkçe</a>
+</p>
+
+StrideAI es un compañero de equipo con IA dentro de Azure DevOps. Pregunta en lenguaje natural: lee tus elementos de trabajo, sprints, código, pull requests, pipelines, planes de prueba y wiki, responde con tablas y gráficos y hace el trabajo por ti. Nada cambia hasta que lo apruebas en una tarjeta.
+
+Funciona por completo en tu navegador con **tus propios modelos**: Azure OpenAI, Microsoft Foundry, OpenAI, Anthropic Claude, cualquier API compatible con OpenAI o un modelo en tu propio equipo. **Sin servidores de StrideAI**, sin cuenta y sin telemetría.
+
+![StrideAI](../../images/overview/banner.png)
+
+## Qué hace
+
+- **Stand-ups y salud del sprint en segundos**: qué terminó cada persona, qué está en curso, qué está bloqueado y quién está sobrecargado.
+- **Mejores elementos de trabajo escribiendo menos**: divide historias en tareas estimadas, escribe criterios de aceptación y casos de prueba, reescribe con las diferencias marcadas.
+- **Revisiones de pull requests**: hallazgos por gravedad con archivo y línea, comprobados contra el elemento de trabajo vinculado.
+- **Pipelines y seguridad**: descubre por qué falló una ejecución, ve vulnerabilidades y secretos expuestos, y ejecuta revisión, notas de versión y comprobaciones de seguridad en tus pipelines con tu propio modelo.
+- **Gráficos, cronogramas y documentos**: burnup, flujo acumulado, previsiones, hojas de ruta, diagramas y wireframes.
+- **Azure DevOps Services y Azure DevOps Server 2020 y posteriores**, en inglés, alemán, francés, español y turco.
+
+## Empezar
+
+1. Instala StrideAI desde el [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=strideai.strideai) en tu organización, o sube el `.vsix` a Azure DevOps Server. Para compilar y publicar tu propia copia privada con tu propio publicador, sigue [Publish StrideAI privately](../self-publishing.md) (en inglés).
+2. Un administrador del proyecto abre **Configuración del proyecto > StrideAI**, añade una conexión de modelo, selecciona **Test models** y luego **Save**.
+3. Abre **StrideAI > Chat** en el menú del proyecto y pregunta: _«Prepara el stand-up de hoy»_.
+
+La documentación para desarrolladores está en inglés: [README](../../README.md), [arquitectura](../architecture.md), [CONTRIBUTING](../../CONTRIBUTING.md).
+
+## Licencia
+
+StrideAI es gratuito y de código abierto bajo la [licencia MIT](../../LICENSE).

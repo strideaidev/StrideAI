@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "e09fd29d-159b-441e-9788-d91820e50533",
+  "name": "StrideAIReview",
+  "friendlyName": "StrideAI pull request review",
+  "description": "Checks the lines a pull request adds for exposed secrets, risky code, and floating package versions, adds an AI review with your own model, and comments on the pull request.",
+  "helpMarkDown": "Add to the pipeline your branch policy runs for pull requests. Give the build service **Contribute to pull requests** on the repository. The AI review is optional and uses your own model; secrets are masked before anything is sent.",
+  "category": "Utility",
+  "author": "StrideAI",
+  "version": { "Major": 0, "Minor": 27, "Patch": 0 },
+  "minimumAgentVersion": "2.206.1",
+  "instanceNameFormat": "StrideAI pull request review",
+  "groups": [
+    { "name": "review", "displayName": "Review", "isExpanded": true },
+    { "name": "model", "displayName": "Model for the AI review (optional)", "isExpanded": true }
+  ],
+  "inputs": [
+    { "name": "aiReview", "type": "boolean", "label": "AI review", "defaultValue": "true", "required": false, "groupName": "review", "helpMarkDown": "Also review the change with the model below. Without a model, only the fixed rules run." },
+    { "name": "instructions", "type": "multiLine", "label": "Review instructions", "defaultValue": "", "required": false, "groupName": "review", "helpMarkDown": "What your team cares about, for example your coding standards. Sent to the model with the change." },
+    { "name": "postComments", "type": "boolean", "label": "Comment on the pull request", "defaultValue": "true", "required": false, "groupName": "review", "helpMarkDown": "Post a summary and one comment per finding. Each finding is commented once, however often the pipeline runs." },
+    { "name": "commentSeverity", "type": "pickList", "label": "Comment on findings from", "defaultValue": "medium", "required": false, "groupName": "review", "options": { "critical": "Critical", "high": "High", "medium": "Medium", "low": "Low" }, "helpMarkDown": "The lowest severity that gets its own comment. Possible secrets are always commented." },
+    { "name": "maxComments", "type": "string", "label": "Most comments per run", "defaultValue": "10", "required": false, "groupName": "review" },
+    { "name": "failOn", "type": "pickList", "label": "Fail the check on", "defaultValue": "secrets", "required": false, "groupName": "review", "options": { "none": "Never", "secrets": "Possible secrets", "critical": "Secrets or critical findings", "high": "Secrets, critical, or high findings" } },
+    { "name": "provider", "type": "pickList", "label": "Provider", "defaultValue": "azure", "required": false, "groupName": "model", "options": { "azure": "Azure OpenAI or Microsoft Foundry", "openai": "OpenAI", "anthropic": "Anthropic Claude", "compatible": "OpenAI-compatible API" } },
+    { "name": "endpoint", "type": "string", "label": "Endpoint", "defaultValue": "", "required": false, "groupName": "model", "helpMarkDown": "For example https://contoso.openai.azure.com. Optional for OpenAI and Anthropic. Must use HTTPS." },
+    { "name": "model", "type": "string", "label": "Model or deployment", "defaultValue": "", "required": false, "groupName": "model" },
+    { "name": "apiKey", "type": "string", "label": "API key", "defaultValue": "", "required": false, "groupName": "model", "helpMarkDown": "Use a secret pipeline variable, for example $(StrideAIKey). Never type the key here." },
+    { "name": "apiVersion", "type": "string", "label": "API version (Azure, optional)", "defaultValue": "", "required": false, "groupName": "model", "helpMarkDown": "Leave empty for the Azure OpenAI v1 API." }
+  ],
+  "execution": {
+    "Node24": { "target": "index.js" },
+    "Node20_1": { "target": "index.js" },
+    "Node16": { "target": "index.js" }
+  }
+}

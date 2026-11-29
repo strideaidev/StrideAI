@@ -1,0 +1,48 @@
+# Checks every pull request and every push to main: dependency audit, typecheck, lint, formatting, unit tests, build,
+# and the content check of the package. Nothing is published here; publish.yml does that by hand.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit shipped dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Typecheck, lint, format
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run format:check
+
+      - name: Test
+        run: npm test
+
+      - name: Build and check the package content
+        run: |
+          npm run build
+          npm run check:content

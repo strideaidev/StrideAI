@@ -1,0 +1,73 @@
+# Builds StrideAI and publishes it to the Visual Studio Marketplace. The listing is public because vss-extension.json
+# has "public": true; MARKETPLACE_SHARE_WITH only matters for a private copy.
+# Started by hand: Actions > Publish to Marketplace > Run workflow. The version is the one in vss-extension.json.
+# Signs in with Marketplace Trusted Publishing: a policy on the strideai publisher's Trusted Publishing page names this
+# repository and publish.yml (no environment). The MARKETPLACE_TOKEN secret is only a fallback.
+# MARKETPLACE_SHARE_WITH (repository variable): comma-separated Azure DevOps organization names.
+# After the upload it creates the GitHub Release v<version> with the very same .vsix and its SHA-256 checksum, so the
+# file on the Releases page is byte for byte the one on the Marketplace. Untick "Publish to the Marketplace" to make
+# only the GitHub Release (for example when the Marketplace already has this version).
+name: Publish to Marketplace
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketplace:
+        description: Publish to the Marketplace
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: marketplace-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Check
+        run: |
+          npm audit --omit=dev --audit-level=high
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Build and package
+        run: |
+          npm run build
+          node --test build/check-extension-content.test.cjs
+          node build/check-extension-content.cjs
+          npx tfx extension create --manifest-globs vss-extension.json --output-path out
+          cd out && sha256sum *.vsix > "$(ls *.vsix).sha256" && cat *.sha256
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vsix
+          path: out/*
+
+      - name: Publish
+        if: inputs.marketplace
+        env:
+          MARKETPLACE_TOKEN: ${{ secrets.MARKETPLACE_TOKEN }}
+          MARKETPLACE_SHARE_WITH: ${{ vars.MARKETPLACE_SHARE_WITH }}
+        run: node build/publish-extension.cjs
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node build/github-release.cjs

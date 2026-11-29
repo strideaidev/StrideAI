@@ -1,0 +1,98 @@
+import * as React from "react";
+import { IconChevron } from "../../chat/icons";
+import { LANGUAGES, t } from "../../i18n";
+import type { Lens } from "../health/lenses";
+import { FeatureSettings, featureOn } from "../switchboard/features";
+import { CONVERT_FORMATS, DIAGRAM_OPTIONS, STUDIO_ACTIONS, StudioAction, StudioOption, studioPrompt } from "./actions";
+
+/** Tiles above the message box of a work item: one click runs an action on the item and opens its result. */
+export function StudioPanel({
+  workItemId,
+  lenses,
+  disabled,
+  onRun,
+  features,
+}: {
+  workItemId: number;
+  lenses: Lens[];
+  disabled: boolean;
+  onRun: (prompt: string, title: string, actionId: string) => void;
+  features?: FeatureSettings;
+}): React.JSX.Element {
+  const [open, setOpen] = React.useState(() => {
+    try {
+      return localStorage.getItem("strideai:studio:open") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const [choices, setChoices] = React.useState<Record<string, string>>({});
+  const toggle = () => {
+    setOpen(!open);
+    try {
+      localStorage.setItem("strideai:studio:open", open ? "0" : "1");
+    } catch {
+      // Storage may be blocked; the panel still toggles for this page.
+    }
+  };
+  const optionsFor = (action: StudioAction): StudioOption[] => {
+    switch (action.options) {
+      case "lens":
+        return lenses.map((lens) => ({ value: lens.id, label: lens.name }));
+      case "format":
+        return CONVERT_FORMATS;
+      case "diagram":
+        return DIAGRAM_OPTIONS;
+      case "language":
+        return LANGUAGES.map((language) => ({ value: language.englishName, label: language.name }));
+      default:
+        return [];
+    }
+  };
+  const run = (action: StudioAction) => {
+    const options = optionsFor(action);
+    const chosen = options.find((option) => option.value === choices[action.id]) || options[0];
+    const title = `${t(action.label)}${chosen ? ` · ${chosen.label}` : ""} · #${workItemId}`;
+    onRun(studioPrompt(t(action.prompt), workItemId, chosen?.value), title, action.id);
+  };
+  return (
+    <section className={`studio ${open ? "open" : ""}`} aria-label={t("studioTitle")}>
+      <button type="button" className="studio-head" aria-expanded={open} onClick={toggle}>
+        <strong>{t("studioTitle")}</strong>
+        <span className="hint">{t("studioHint")}</span>
+        <span className="spacer" />
+        <IconChevron size={14} />
+      </button>
+      {open && (
+        <div className="studio-grid">
+          {STUDIO_ACTIONS.filter((action) => featureOn(features, action.skill)).map((action) => {
+            const options = optionsFor(action);
+            return (
+              <div className="studio-tile" key={action.id}>
+                <button type="button" className="studio-run" disabled={disabled} onClick={() => run(action)}>
+                  <strong>{t(action.label)}</strong>
+                  <small>{t(action.description)}</small>
+                </button>
+                {options.length > 0 && (
+                  <select
+                    className="studio-option"
+                    aria-label={`${t(action.label)}: ${t("studioOption")}`}
+                    value={choices[action.id] || options[0].value}
+                    disabled={disabled}
+                    onChange={(event) => setChoices({ ...choices, [action.id]: event.target.value })}
+                  >
+                    {options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

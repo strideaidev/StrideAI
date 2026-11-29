@@ -1,0 +1,64 @@
+// Deep links into the StrideAI hub, used by the context menus on backlogs, boards, and queries:
+//   ?ids=4312,4313&action=health      run a Workbench action on these items
+//   ?ids=4312,4313                    open the Workbench with these items picked
+//   ?query=<saved query id>           open the Workbench on a saved query
+import * as SDK from "azure-devops-extension-sdk";
+import { CommonServiceIds } from "azure-devops-extension-api";
+
+export interface DeepLink {
+  ids?: number[];
+  query?: string;
+  action?: string;
+}
+
+interface NavigationService {
+  getQueryParams(): Promise<Record<string, string>>;
+  setQueryParams(params: Record<string, string>): void;
+  navigate(url: string): void;
+}
+
+export const WORKBENCH_ACTION_IDS = ["health", "improve", "criteria", "translate", "digest", "duplicates"] as const;
+
+/** The parameters, cleaned: at most 60 positive IDs, a GUID for the query, a known action. */
+export function parseDeepLink(params: Record<string, string | undefined>): DeepLink | undefined {
+  const ids = [...new Set(String(params.ids || "").match(/\d+/g) || [])]
+    .map(Number)
+    .filter((id) => id > 0 && Number.isSafeInteger(id))
+    .slice(0, 60);
+  const query = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(params.query || ""))
+    ? String(params.query)
+    : undefined;
+  const action = (WORKBENCH_ACTION_IDS as readonly string[]).includes(String(params.action || "")) ? String(params.action) : undefined;
+  if (!ids.length && !query) return undefined;
+  return { ...(ids.length ? { ids } : {}), ...(query ? { query } : {}), ...(action ? { action } : {}) };
+}
+
+/** Reads and clears the hub's deep link, so a reload doesn't run the action twice. */
+export async function takeDeepLink(): Promise<DeepLink | undefined> {
+  try {
+    const navigation = await SDK.getService<NavigationService>(CommonServiceIds.HostNavigationService);
+    const params = await navigation.getQueryParams();
+    const link = parseDeepLink(params || {});
+    if (link) {
+      const rest = { ...params };
+      delete rest.ids;
+      delete rest.query;
+      delete rest.action;
+      navigation.setQueryParams(rest);
+    }
+    return link;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The hub's address with a deep link; contribution IDs start with the extension ID (strideai or strideai-free-dev). */
+export function hubUrl(collectionUri: string, projectName: string, link: DeepLink): string {
+  const context = SDK.getExtensionContext() as { id: string; extensionId?: string };
+  const extension = context.extensionId || context.id.split(".").pop() || "strideai";
+  const params = new URLSearchParams();
+  if (link.ids?.length) params.set("ids", link.ids.join(","));
+  if (link.query) params.set("query", link.query);
+  if (link.action) params.set("action", link.action);
+  return `${collectionUri.replace(/\/?$/, "/")}${encodeURIComponent(projectName)}/_apps/hub/${context.id}.${extension}-work-item-hub?${params}`;
+}

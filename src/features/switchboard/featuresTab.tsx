@@ -1,0 +1,98 @@
+import * as React from "react";
+import { BuiltInSkillId, SKILL_IDS, skillSummary } from "../../assistant/skills";
+import { MessageKey, t } from "../../i18n";
+import { FeatureSettings } from "./features";
+
+const SKILL_LABEL: Record<BuiltInSkillId, MessageKey> = {
+  sprints: "featSprints",
+  estimation: "featEstimation",
+  safe: "featSafe",
+  backlog: "featBacklog",
+  charts: "featCharts",
+  documents: "featDocuments",
+  queries: "featQueries",
+  tests: "featTests",
+  pullrequests: "featPullRequests",
+  code: "featCode",
+  pipelines: "featPipelines",
+  wiki: "featWiki",
+  security: "featSecurity",
+  screenshots: "featScreenshots",
+  intake: "featIntake",
+  visualize: "featVisualize",
+  bulk: "featBulk",
+  discovery: "featDiscovery",
+  "qa-quality": "rolesQuality",
+  "qa-insights": "rolesQualityInsights",
+  "product-owner": "rolesPo",
+  "scrum-master": "rolesSm",
+  manager: "rolesManager",
+  rte: "rolesRte",
+  "pipeline-quality": "rolesPipeline",
+};
+
+/** Settings → Features: one switch per area, plus the two panels outside the chat. */
+export function FeaturesTab({
+  features,
+  onChange,
+}: {
+  features: FeatureSettings;
+  onChange: (features: FeatureSettings) => void;
+}): React.JSX.Element {
+  const off = new Set<string>(features.off);
+  const toggle = (id: BuiltInSkillId, on: boolean) =>
+    onChange({ ...features, off: on ? features.off.filter((item) => item !== id) : [...features.off, id] });
+  return (
+    <>
+      <section className="card">
+        <h2>{t("featuresTitle")}</h2>
+        <p className="hint">{t("featuresHint")}</p>
+        <ul className="lens-list">
+          {SKILL_IDS.map((id) => (
+            <li key={id} className="lens-row">
+              <label className="check">
+                <input type="checkbox" checked={!off.has(id)} onChange={(event) => toggle(id, event.target.checked)} />
+                <span>
+                  <strong>
+                    {t(SKILL_LABEL[id])} <code>{id}</code>
+                  </strong>
+                  <small>{skillSummary(id)}</small>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        {features.off.length > 0 && <p className="hint">{t("featuresOffCount", { count: features.off.length })}</p>}
+      </section>
+      <section className="card">
+        <h2>{t("featuresPanelsTitle")}</h2>
+        <p className="hint">{t("featuresPanelsHint")}</p>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.workbench}
+            onChange={(event) => onChange({ ...features, workbench: event.target.checked })}
+          />
+          <span>
+            <strong>{t("workbenchTitle")}</strong>
+            <small>{t("workbenchHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={features.studio} onChange={(event) => onChange({ ...features, studio: event.target.checked })} />
+          <span>
+            <strong>{t("studioTitle")}</strong>
+            <small>{t("studioHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={features.desk} onChange={(event) => onChange({ ...features, desk: event.target.checked })} />
+          <span>
+            <strong>{t("deskTitle")}</strong>
+            <small>{t("deskHint")}</small>
+          </span>
+        </label>
+      </section>
+    </>
+  );
+}

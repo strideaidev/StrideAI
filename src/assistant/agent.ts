@@ -1,0 +1,129 @@
+import { ToolDefinition } from "./chatClient";
+import { ALL_TOOLS, toolModule, WRITE_ACTIONS } from "./toolRegistry";
+import { AgentContext, ToolArgs } from "./toolkit";
+import { t } from "../i18n";
+import { ActionKind } from "../settings/settingsStore";
+import { LOAD_SKILLS, loadSkills } from "./skills";
+import { ROLE_TOOL_FEATURES } from "../features/rolePacks/tools";
+import { roleFeature } from "../features/rolePacks/catalog";
+import { featureOn } from "../features/switchboard/features";
+import { isRoleReport } from "../features/rolePacks/report";
+
+/** Tools that change Azure DevOps; they run only after the user approves them on a card. */
+export const WRITE_TOOLS: ReadonlySet<string> = new Set(Object.keys(WRITE_ACTIONS));
+
+/** What an approved tool call changed in Azure DevOps, for Insights; undefined when nothing changed. */
+export function approvedAction(name: string, output: string): { kind: ActionKind; count: number } | undefined {
+  const kind = WRITE_ACTIONS[name];
+  if (!kind) return undefined;
+  let result: { error?: unknown; created?: unknown[]; updatedCount?: number };
+  try {
+    result = JSON.parse(output) as typeof result;
+  } catch {
+    return undefined;
+  }
+  if (name === "create_work_items" || name === "create_security_bugs")
+    return Array.isArray(result.created) && result.created.length ? { kind, count: result.created.length } : undefined;
+  if (name === "update_work_items" || name === "reschedule_work_items")
+    return result.updatedCount ? { kind, count: result.updatedCount } : undefined;
+  return result.error ? undefined : { kind, count: 1 };
+}
+
+const MAX_TOOL_OUTPUT = 24000;
+
+export const TOOLS: ToolDefinition[] = [...ALL_TOOLS];
+
+export function parseToolArgs(raw: string): ToolArgs {
+  try {
+    const parsed = JSON.parse(raw || "{}") as unknown;
+    return parsed && typeof parsed === "object" ? (parsed as ToolArgs) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function toolLabel(name: string, args: ToolArgs): string {
+  switch (name) {
+    case LOAD_SKILLS:
+      return t("toolLoadSkills");
+    default:
+      return toolModule(name)?.label(name, args) ?? name;
+  }
+}
+
+export async function executeTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<string> {
+  try {
+    const feature = ROLE_TOOL_FEATURES[name];
+    if (feature) {
+      if (!featureOn(ctx.features, feature) || !featureOn(ctx.features, roleFeature(feature)?.skill))
+        throw new Error(`Role feature '${feature}' is disabled in this project.`);
+      if (WRITE_TOOLS.has(name)) await ctx.roleAuthorize?.(feature);
+    }
+    return fitOutput(await runTool(ctx, name, args));
+  } catch (error) {
+    return JSON.stringify({ error: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+/** Keeps a tool result under the size limit as valid JSON by shortening its longest lists, so cards still render. */
+export function fitOutput(result: unknown, limit = MAX_TOOL_OUTPUT): string {
+  let text = JSON.stringify(result) ?? "null";
+  if (text.length <= limit) return text;
+  if (isRoleReport(result)) {
+    const copy = {
+      ...result,
+      truncated: true,
+      tables: result.tables.map((table) => ({ ...table, rows: [...table.rows] })),
+      series: result.series?.map((series) => ({ ...series, points: [...series.points] })),
+      matrix: result.matrix ? { ...result.matrix, rows: [...result.matrix.rows] } : undefined,
+    };
+    while (text.length > limit) {
+      const collections = [
+        ...copy.tables.map((table) => table.rows),
+        ...(copy.series?.map((series) => series.points) ?? []),
+        ...(copy.matrix ? [copy.matrix.rows] : []),
+      ];
+      const longest = collections.filter((rows) => rows.length > 1).sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)[0];
+      if (!longest) return JSON.stringify({ error: "The result was too large. Ask a narrower question." });
+      longest.splice(Math.ceil(longest.length / 2));
+      text = JSON.stringify(copy);
+    }
+    return text;
+  }
+  if (!result || typeof result !== "object" || Array.isArray(result))
+    return JSON.stringify({ error: "The result was too large. Ask a narrower question." });
+  const copy = JSON.parse(text) as Record<string, unknown>;
+  for (let round = 0; round < 20 && text.length > limit; round++) {
+    let longest: { owner: Record<string, unknown>; key: string; size: number } | undefined;
+    const visit = (node: unknown, depth: number) => {
+      if (!node || typeof node !== "object" || depth > 4) return;
+      for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+        if (Array.isArray(value) && value.length > 1) {
+          const size = JSON.stringify(value).length;
+          if (!longest || size > longest.size) longest = { owner: node as Record<string, unknown>, key, size };
+        }
+        visit(value, depth + 1);
+      }
+    };
+    visit(copy, 0);
+    if (!longest) break;
+    const list = longest.owner[longest.key] as unknown[];
+    const keep = Math.max(1, Math.min(list.length - 1, Math.floor(list.length * Math.min(0.8, (limit / text.length) * 0.95))));
+    longest.owner[longest.key] = list.slice(0, keep);
+    copy.shortened = "Some lists were shortened to fit. Ask a narrower question to see everything.";
+    text = JSON.stringify(copy);
+  }
+  return text.length > limit ? JSON.stringify({ error: "The result was too large. Ask a narrower question." }) : text;
+}
+
+async function runTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
+  switch (name) {
+    case LOAD_SKILLS:
+      return loadSkills(args.skills);
+    default: {
+      const owner = toolModule(name);
+      if (!owner) throw new Error(`Unknown tool: ${name}`);
+      return owner.run({ ...ctx, runTool: (tool, toolArgs) => executeTool(ctx, tool, toolArgs) }, name, args);
+    }
+  }
+}

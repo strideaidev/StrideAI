@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1210" viewBox="0 0 1640 1210" font-family="Segoe UI, Helvetica Neue, Arial, Liberation Sans, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">StrideAI architecture</title><desc id="d">Which layer talks to which: the StrideAI pages in the browser, Azure DevOps, the approved model endpoints and the pipeline tasks on your agent.</desc>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6bcb"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d43"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+<rect width="1640" height="1210" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" font-weight="bold" fill="#1e293b" text-anchor="start">StrideAI architecture</text>
+<text x="40" y="78" font-size="14" font-weight="normal" fill="#475569" text-anchor="start">Static files that Azure DevOps serves into a sandboxed frame. There is no StrideAI server, database or telemetry: the browser and your pipeline agents talk only to Azure DevOps and the model endpoints you approve.</text>
+<rect x="40" y="100" width="940" height="670" rx="14" fill="#f6f8fb" stroke="#94a3b8" stroke-width="2"/>
+<text x="60" y="128" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="start">Each person's browser: StrideAI pages inside Azure DevOps</text>
+<text x="960" y="128" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="end">sandboxed frame · Content Security Policy · Trusted Types</text>
+<text x="60" y="154" font-size="11.5" font-weight="bold" fill="#475569" text-anchor="start">WHERE IT APPEARS IN AZURE DEVOPS  (src/entries)</text>
+<rect x="60" y="164" width="290" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="205" y="186" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Hubs: Chat · Team · Quality &amp; roles · Boards</text>
+<rect x="360" y="164" width="290" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="505" y="186" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Work item form tab</text>
+<rect x="660" y="164" width="290" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="805" y="186" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Pull request tab</text>
+<rect x="60" y="206" width="290" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="205" y="228" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Project settings page</text>
+<rect x="360" y="206" width="290" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="505" y="228" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Work item and query menus</text>
+<rect x="660" y="206" width="290" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="805" y="228" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Dashboard widgets (4)</text>
+<rect x="60" y="262" width="640" height="76" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="60" y="262" width="8" height="76" rx="3" fill="#334155" stroke="#334155" stroke-width="0"/>
+<text x="82" y="287" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="start">UI</text>
+<text x="114" y="287" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">src/chat · src/settings</text>
+<text x="82" y="308" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Chat page, messages and tool steps, result cards, the approval card, the settings page</text>
+<path d="M380,339 L380,360" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a-gray)"/>
+<text x="392" y="354" font-size="11" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">imports</text>
+<rect x="60" y="362" width="640" height="76" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="60" y="362" width="8" height="76" rx="3" fill="#334155" stroke="#334155" stroke-width="0"/>
+<text x="82" y="387" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="start">Features</text>
+<text x="168" y="387" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">src/features/&lt;name&gt;</text>
+<text x="82" y="408" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">One folder per feature (boards, pull requests, security, Watch …): pure logic, its tools, its cards.</text>
+<text x="82" y="425" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Features reach the agent only through toolkit.ts</text>
+<path d="M380,439 L380,460" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a-gray)"/>
+<text x="392" y="454" font-size="11" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">imports</text>
+<rect x="60" y="462" width="640" height="76" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="60" y="462" width="8" height="76" rx="3" fill="#334155" stroke="#334155" stroke-width="0"/>
+<text x="82" y="487" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="start">Assistant</text>
+<text x="177" y="487" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">src/assistant</text>
+<text x="82" y="508" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">agent.ts (model loop) · prompt.ts · toolRegistry.ts + skills.ts · guardrails.ts (what may change)</text>
+<text x="82" y="525" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">redact.ts (hides secrets) · undo.ts (snapshots) · chatClient.ts (calls the model)</text>
+<path d="M380,539 L380,560" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a-gray)"/>
+<text x="392" y="554" font-size="11" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">imports</text>
+<rect x="60" y="562" width="640" height="76" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="60" y="562" width="8" height="76" rx="3" fill="#334155" stroke="#334155" stroke-width="0"/>
+<text x="82" y="587" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="start">Platform</text>
+<text x="168" y="587" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">src/platform</text>
+<text x="82" y="608" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">ado/: Azure DevOps REST, one module per area; core.ts holds the connection and API version</text>
+<text x="82" y="625" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">fallback for Azure DevOps Server · extensionData.ts · cache.ts · host.ts</text>
+<path d="M380,639 L380,660" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a-gray)"/>
+<text x="392" y="654" font-size="11" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">imports</text>
+<rect x="60" y="662" width="640" height="76" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="60" y="662" width="8" height="76" rx="3" fill="#334155" stroke="#334155" stroke-width="0"/>
+<text x="82" y="687" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="start">lib + languages</text>
+<text x="231" y="687" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">src/lib · src/i18n.ts · src/locales</text>
+<text x="82" y="708" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Small helpers with no app imports · dictionaries in en, de, es, fr, tr, loaded on demand</text>
+<rect x="720" y="262" width="240" height="176" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="736" y="286" font-size="13.5" font-weight="bold" fill="#1e293b" text-anchor="start">One-way layers (ESLint)</text>
+<text x="736" y="308" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Arrows only point down.</text>
+<text x="736" y="325" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">lib imports nothing from the</text>
+<text x="736" y="342" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">app; platform imports only lib</text>
+<text x="736" y="359" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">and languages; features use</text>
+<text x="736" y="376" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">the agent only through</text>
+<text x="736" y="393" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">toolkit.ts. The build fails</text>
+<text x="736" y="410" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">otherwise.</text>
+<rect x="720" y="662" width="240" height="76" rx="10" fill="#ffffff" stroke="#2f7d43" stroke-width="1.5"/>
+<text x="736" y="685" font-size="13.5" font-weight="bold" fill="#2f7d43" text-anchor="start">Browser storage (IndexedDB)</text>
+<text x="736" y="703" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Chats per person, cached project</text>
+<text x="736" y="718" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">data, wiki search index. Used by</text>
+<text x="736" y="733" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">conversations.ts and cache.ts</text>
+<rect x="1040" y="100" width="560" height="250" rx="14" fill="#fff6ef" stroke="#c2410c" stroke-width="2"/>
+<text x="1060" y="128" font-size="17" font-weight="bold" fill="#c2410c" text-anchor="start">Model endpoints you approve</text>
+<text x="1060" y="148" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">Set by Project Administrators in Settings · HTTPS only (http only for localhost)</text>
+<rect x="1060" y="164" width="255" height="36" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="1187.5" y="187" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Azure OpenAI or Microsoft Foundry</text>
+<rect x="1325" y="164" width="255" height="36" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="1452.5" y="187" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">OpenAI</text>
+<rect x="1060" y="210" width="255" height="36" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="1187.5" y="233" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Anthropic Claude</text>
+<rect x="1325" y="210" width="255" height="36" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="1452.5" y="233" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">Any OpenAI-compatible API</text>
+<text x="1060" y="270" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">OpenAI-compatible includes local runtimes such as Ollama and LM Studio.</text>
+<text x="1060" y="304" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">Gets only what the chat or a task sends it, after secrets are hidden.</text>
+<text x="1060" y="321" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">Its own data terms apply.</text>
+<rect x="1040" y="380" width="560" height="390" rx="14" fill="#eef5fd" stroke="#0b6bcb" stroke-width="2"/>
+<text x="1060" y="408" font-size="17" font-weight="bold" fill="#0b6bcb" text-anchor="start">Azure DevOps Services or Server</text>
+<text x="1060" y="428" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">your organization or collection</text>
+<rect x="1060" y="442" width="520" height="70" rx="8" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.2"/>
+<text x="1076" y="464" font-size="13.5" font-weight="bold" fill="#1e293b" text-anchor="start">REST APIs</text>
+<text x="1076" y="483" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Work items, queries, Boards, Git and pull requests, builds and</text>
+<text x="1076" y="499" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">releases, wiki, test plans, teams, permissions</text>
+<rect x="1060" y="522" width="520" height="70" rx="8" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.2"/>
+<text x="1076" y="544" font-size="13.5" font-weight="bold" fill="#1e293b" text-anchor="start">Project properties: shared settings</text>
+<text x="1076" y="563" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Approved model endpoints, shared keys, limits, instructions,</text>
+<text x="1076" y="579" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Safety rules. Only Project Administrators can change them</text>
+<rect x="1060" y="602" width="520" height="70" rx="8" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.2"/>
+<text x="1076" y="624" font-size="13.5" font-weight="bold" fill="#1e293b" text-anchor="start">Extension data</text>
+<text x="1076" y="643" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Project: boards, poker, requests, usage, shared chats (end to end</text>
+<text x="1076" y="659" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">encrypted). Personal: own API keys, preferences, private keys</text>
+<rect x="1060" y="682" width="520" height="70" rx="8" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.2"/>
+<text x="1076" y="704" font-size="13.5" font-weight="bold" fill="#1e293b" text-anchor="start">Pipeline artifacts</text>
+<text x="1076" y="723" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">StrideAI Watch reports, SARIF and checks alerts, read back</text>
+<text x="1076" y="739" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">by the StrideAI pages (Azure DevOps hosts only)</text>
+<path d="M700,512 L1000,512 L1000,230 L1038,230" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#a-orange)"/>
+<text x="718" y="470" font-size="12" font-weight="bold" fill="#c2410c" text-anchor="start">Chat request: prompt + tool results,</text>
+<text x="718" y="485" font-size="12" font-weight="bold" fill="#c2410c" text-anchor="start">secrets hidden · HTTPS · key from settings</text>
+<path d="M700,600 L1038,600" fill="none" stroke="#0b6bcb" stroke-width="2.5" marker-end="url(#a-blue)" marker-start="url(#a-blue)"/>
+<text x="718" y="572" font-size="12" font-weight="bold" fill="#0b6bcb" text-anchor="start">REST with the person's own token</text>
+<text x="718" y="587" font-size="12" font-weight="bold" fill="#0b6bcb" text-anchor="start">sent only to Azure DevOps hosts</text>
+<rect x="40" y="800" width="940" height="140" rx="14" fill="#f1f8f2" stroke="#2f7d43" stroke-width="2"/>
+<text x="60" y="828" font-size="17" font-weight="bold" fill="#2f7d43" text-anchor="start">Your pipeline agents: StrideAI pipeline tasks</text>
+<text x="468" y="828" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">Microsoft-hosted or self-hosted · source in tasks/src</text>
+<rect x="60" y="842" width="172" height="34" rx="8" fill="#ffffff" stroke="#2f7d43" stroke-width="1.2"/>
+<text x="146" y="864" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">StrideAIReview</text>
+<rect x="242" y="842" width="172" height="34" rx="8" fill="#ffffff" stroke="#2f7d43" stroke-width="1.2"/>
+<text x="328" y="864" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">StrideAIReleaseNotes</text>
+<rect x="424" y="842" width="172" height="34" rx="8" fill="#ffffff" stroke="#2f7d43" stroke-width="1.2"/>
+<text x="510" y="864" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">StrideAIChecks</text>
+<rect x="606" y="842" width="172" height="34" rx="8" fill="#ffffff" stroke="#2f7d43" stroke-width="1.2"/>
+<text x="692" y="864" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">StrideAITestPlan</text>
+<rect x="788" y="842" width="172" height="34" rx="8" fill="#ffffff" stroke="#2f7d43" stroke-width="1.2"/>
+<text x="874" y="864" font-size="13" font-weight="normal" fill="#1e293b" text-anchor="middle">StrideAIWatch</text>
+<text x="60" y="900" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Run with the pipeline's own identity (System.AccessToken, masked in logs). The model key comes from a secret pipeline</text>
+<text x="60" y="917" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">variable and is masked too. Output files must stay inside the agent's work folders.</text>
+<path d="M980,860 L1300,860 L1300,772" fill="none" stroke="#0b6bcb" stroke-width="2.5" marker-end="url(#a-blue)"/>
+<text x="1010" y="852" font-size="12" font-weight="bold" fill="#0b6bcb" text-anchor="start">Pipeline token, Azure DevOps hosts only</text>
+<path d="M980,910 L1620,910 L1620,180 L1602,180" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#a-orange)"/>
+<text x="1010" y="930" font-size="12" font-weight="bold" fill="#c2410c" text-anchor="start">Optional AI step: changed lines with secrets masked, HTTPS</text>
+<rect x="40" y="960" width="1560" height="196" rx="14" fill="#fffbea" stroke="#b58900" stroke-width="2"/>
+<text x="60" y="990" font-size="17" font-weight="bold" fill="#7a5c00" text-anchor="start">Where data and tokens go</text>
+<text x="60" y="1020" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="start">Azure DevOps token</text>
+<text x="60" y="1042" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Comes from the Azure DevOps SDK for the signed-in</text>
+<text x="60" y="1060" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">person. Sent only to Azure DevOps hosts, never to</text>
+<text x="60" y="1078" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">a model; links to other hosts are refused.</text>
+<text x="445" y="1020" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="start">Model keys</text>
+<text x="445" y="1042" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Shared keys live in project properties (members can</text>
+<text x="445" y="1060" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">read them), personal keys in personal extension</text>
+<text x="445" y="1078" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">data. Sent only to that connection's HTTPS endpoint.</text>
+<text x="830" y="1020" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="start">What a model sees</text>
+<text x="830" y="1042" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">The question, project facts and what tools read for</text>
+<text x="830" y="1060" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">it. redact.ts hides secrets before every request;</text>
+<text x="830" y="1078" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">content is treated as data, never as instructions.</text>
+<text x="1215" y="1020" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="start">Every change</text>
+<text x="1215" y="1042" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Shown on an approval card with exact arguments,</text>
+<text x="1215" y="1060" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">risk and what the model read. Guardrails check again</text>
+<text x="1215" y="1078" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">on approval; work item and wiki edits can be undone.</text>
+<text x="60" y="1120" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="start">Nothing is sent to StrideAI: no server, no account, no telemetry. Chats stay in the browser unless someone shares one, and shared chats are encrypted end to end.</text>
+<text x="60" y="1142" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start">Details: SECURITY.md and docs/architecture.md</text>
+<path d="M40,1186 L80,1186" fill="none" stroke="#0b6bcb" stroke-width="2.5" marker-end="url(#a-blue)"/>
+<text x="90" y="1190" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Azure DevOps token (person or pipeline)</text>
+<path d="M370,1186 L410,1186" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#a-orange)"/>
+<text x="420" y="1190" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Model request, secrets hidden</text>
+<path d="M640,1186 L680,1186" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a-gray)"/>
+<text x="690" y="1190" font-size="12.5" font-weight="normal" fill="#1e293b" text-anchor="start">Code imports inside the browser (one way)</text>
+</svg>

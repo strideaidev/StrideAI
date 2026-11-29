@@ -1,0 +1,404 @@
+# StrideAI release notes
+
+Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
+
+## 0.77
+
+- **Remembers your field values.** When you pick a value for a custom field from its list, StrideAI saves it on this browser for that work item type and uses it next time instead of asking again. You see the value on the approval card and can change it. The saved values are under Settings > Memory, where you can delete them.
+
+## 0.75
+
+- **Customized processes.** Projects with their own required fields and work item rules no longer fail with a raw error when StrideAI creates or updates work items. A required field that allows only one value is filled in; for anything else StrideAI names each field, why it is needed and its allowed values, and the assistant asks you for them before trying again.
+
+Versions 0.64 and 0.66 to 0.74 had no changes for this edition.
+
+## 0.65
+
+- **New logo.** The Marketplace listing, the hub icon in the left navigation and the widget catalogue now use the teal S-orbit mark that also appears on aistride.dev.
+
+## 0.63
+
+- **Approve all.** When the model proposes several changes in one turn, for example one task or one test case per call, the approval card lists the changes waiting behind the current one and offers **Approve all** and **Decline all**. Each change still passes the same guardrails, undo snapshot and activity log; the confirmation word is required when any queued change is high risk, and comments or wiki pages are never approved in a batch.
+
+Version 0.62 was not published.
+
+## 0.61
+
+- **Quality & roles workspace.** A new **Quality & roles** page in the project navigation and chat sidebar with seven role packs: QA Quality, QA insights, Product Owner, Scrum Master, Manager, Release Train Engineer, and Pipeline quality. They build visual reports from the project's own evidence: coverage matrices, review queues, audited feature sign-off, release and acceptance evidence, sprint risks, portfolio forecasts, engineering measures, PI readiness, and dependency heatmaps. The reports need no model; the AI explains them on request. Explore, Studio, and Team starter duties include the new workflows.
+- **Turn packs off per project.** Every pack is included, and Settings > Features turns each one off per project.
+- **Read-only pipeline quality.** The test steward task gains optional `qualityReports` and `qualityOnly` modes that publish a JSON/Markdown quality report and `QualityGate` (`passed`, `failed`, `unknown`), `NeedsReview`, and `FlakyCandidates` outputs without writing anything. Missing, stale, incomplete, or paginated evidence cannot pass, and no tests are executed.
+- **Evidence correctness.** Flaky candidates require real passing and failing observations of the same test; absent or skipped tests are never counted as passes. Coverage deltas compare only the same plan, layers, and features. Sign-off writes its wiki audit before the live tag, and partially completed reviews remain undoable.
+
+Versions 0.56 to 0.60 were not published; 0.61 closes the role-pack roadmap phase under its planned number.
+
+## 0.55
+
+- **AI wiki search.** `search_wiki` now searches the content of every wiki page in the browser instead of relying on the Azure DevOps search service or page titles. The wiki is read from its Git repository once, kept in the browser, and only changed pages are read again, so a search takes milliseconds. Administrators can pick an embedding model under Settings → Knowledge (any OpenAI-compatible connection); passages are then embedded once, stored compactly in the browser, and ranked by meaning as well as keywords, so a paraphrase finds the page. Nothing is sent anywhere but your own model. Grounding sources read their wiki pages from the same index.
+- **Chat opens first.** The StrideAI hub group now opens on Chat; Team and Boards follow, and all three show an icon in the left navigation.
+- **Team page layout.** Text areas on the Team form (and other forms using the same style) keep their height, can only be resized vertically, and no longer stretch past their card.
+
+## 0.54
+
+- **StrideAI test steward (pipeline task).** Keeps one test plan per project: a suite per layer (E2E business logic, API and integration, regression, or your own), a suite per feature under it, and test cases written from the acceptance criteria of the stories delivered since the last run, linked to the story, filed in the right suite, tagged `needs-review`. The report gives coverage by layer, a sign-off table per feature, and the questions for the product owner where criteria are missing. Runs on its own in the pipeline with your model; without one it keeps the structure and the coverage report.
+
+## 0.53
+
+- **Team page.** A new **Team** tab in the StrideAI hub shows every teammate with its source, areas, and duties, and offers Chat, Run duties now, and Edit. **New teammate** creates one from a role template and saves it as a wiki page.
+- **Teammates from the wiki.** Pages under `/StrideAI/Teammates` and `/StrideAI/Playbooks` are read as teammates and playbooks, so non-technical teams manage them where they already write; a ```yaml block works as front matter. Settings → Teammates gets a switch and the folder, and explains the three sources: Settings library, wiki, code repositories (which are the project's repositories, not where the extension lives).
+- Folder and page names become IDs as slugs (`Product Owner` → `product-owner`) instead of being rejected.
+
+## 0.52
+
+- **Desk: teammates that do jobs for you.** A teammate's agent.md can list duties ("every day | sprint current | draft the missing acceptance criteria"). While a StrideAI page is open, due duties run in that browser with its model and permissions; results arrive as chats whose changes wait for approval. The hub's Desk panel shows each duty, its last run, Run now, and the results waiting for review. Starter pack: the Product Owner and QA Lead teammates ship with duties.
+
+- **Fix:** the pipeline tasks use the agent's TLS settings (`--sslcacert`, `--sslskipcertvalidation`) for calls outside Azure DevOps, so the OSV check works behind a proxy that re-signs TLS; the warning says what to configure otherwise.
+- **Fix:** the pipeline tasks create missing parent pages when saving to a nested wiki path, as the chat does.
+- **Fix:** the release notes and checks tasks create the project wiki when a project has none, and a wiki they can't write to is a warning, not a failed run; the notes and the report are still written to the file and the run's summary.
+
+## 0.51
+
+- **Security without a licence.** The StrideAI checks task has a built-in scan: dependencies from package.json, requirements, csproj, and go.mod are checked against the open OSV vulnerability database (only names and versions are sent), and source files are scanned for exposed secrets and risky patterns. It runs when no other source gives results (or always, by input), and the security radar shows the alerts like Advanced Security ones.
+
+## 0.50
+
+- **StrideAI in the context menus.** Select items on a backlog, a board, or in query results and right-click: Health check, Improve, Acceptance criteria, Translate, Digest, Find duplicates, or Open in Workbench. Saved queries get Open in StrideAI Workbench. The hub opens with the items picked and the action running; approvals are unchanged.
+- **Demo pipeline.** `azure-pipelines-strideai-demo.yml` runs the four StrideAI tasks against the project on a schedule or by hand.
+- **Fix:** a model input left as an unset pipeline variable (the literal `$(StrideAIKey)`) no longer fails a task; it counts as "no model", so the optional AI parts can be wired with variables that may be empty.
+
+## 0.49
+
+- **Features switchboard.** Settings → Features turns whole areas off for a project (SAFe, planning poker, security radar, …): their tools, guidance, Studio and Workbench tiles, Explore entries, and cards disappear for everyone. The Studio and Workbench panels have switches too.
+- **Document versions.** Every generated document is kept as a version; the card shows "Version n · m earlier", opens an earlier one, or marks what changed since it.
+- **Mitigation tasks.** Change impact lets you tick risks and create one task per risk under the item, for approval.
+- **Favourites and recents.** Star anything in Explore; it lands in the new Mine tab with your recent questions.
+- **Nothing goes blank.** Every card and panel is wrapped so one bad result shows a short note instead of an empty page; a new smoke suite renders every card with empty, null, junk, and oversized data, and twelve crashes it found are fixed.
+
+## 0.48
+
+- **Watch proposes next steps.** Give the StrideAI Watch task a model (optional, same inputs as the review task) and each finding comes with a proposed next step: the likely cause and what to open or whom to ask. The pipeline summary and the Watch chat show it under the finding. Without a model the task works as before.
+- **Local models in two clicks.** OpenAI-compatible connections start from Ollama, LM Studio, vLLM, LiteLLM, or OpenRouter with the endpoint and a starter model filled in and a note on the one setting each runtime needs. New guide: docs/local-models.md.
+- **Quality guard.** A golden-prompt suite in five languages checks skill routing, model tier, and request size on every build.
+- **Smaller chat page.** Cards and charts load in their own chunk when the first result arrives, so the page that opens on every work item is about 140 KB lighter. (The 0.46 and 0.47 builds exceeded the size budget on the pipeline; this fixes it.)
+
+## 0.47
+
+- **Workbench.** The hub gets a strip for one action on many items: pick a team sprint, a saved query, or a list of IDs (up to 60 items, previewed), then Health check through a lens, Improve, Acceptance criteria, Translate, Digest, or Duplicates. Changes come back as one bulk run you approve once.
+- **Why this answer.** A panel under each answer shows the model and why it was chosen, where the request went (or that it stayed on your machine), the skills loaded, the steps taken, passages quoted from your sources, project knowledge, and the rounds, tokens, and seconds. Nothing in it leaves the browser.
+- Saved queries are listed by the new `listSavedQueries`; a Spanish "masiva" now routes to the bulk skill like "masivo".
+
+## 0.46
+
+- **Rewrite with the differences marked.** Improve, Convert, Translate, and every "rewrite this" request show the current and the proposed text side by side per field, with removed and added words marked and a change percentage. Untick fields to keep them, ask for a shorter or more formal version, then apply; the update still waits for approval.
+- **Generate files.** "Generate Playwright tests for #4312", "write a pytest for", "scaffold", "pseudocode": StrideAI reads the repository's conventions, then shows complete files with their paths, what they cover, and what they don't cover yet. Copy, download, or commit them in a pull request after approval.
+
+## 0.45
+
+- **Studio.** The StrideAI tab on a work item opens with one-click tiles: Health check (with a lens picker), Improve, Acceptance criteria, Convert (user story, use case, Gherkin, stakeholder summary), Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate. Each tile runs in its own chat and shows the same cards; changes still wait for approval.
+- **Two more lenses.** Backlog Health gains **Six Cs** (clear, concise, complete, consistent, correct, concrete) and **MoSCoW fit** (must, should, could, won't, and whether the priority field agrees).
+
+## 0.44
+
+- **Knowledge: answers from your own documentation.** Administrators choose wiki pages and repository folders as the team's reference under **Settings > Knowledge**. For questions about processes, standards, architecture, or decisions, StrideAI searches those sources in the browser first and answers with quoted passages and links; it says when the sources don't cover a question. Works with every model connection and sends nothing anywhere to be indexed.
+- **Documents interview first.** For an SOP, runbook, policy, or onboarding guide, StrideAI asks the few questions that decide the content before writing the document.
+
+## 0.43
+
+- **Change impact.** Before moving, re-scoping, or removing an item, ask what it affects: StrideAI follows its links two steps out (parents, children, related, predecessors and successors, test cases, pull requests, commits, builds) and shows them by kind with ranked risks: items in progress that build on it, dependants, test cases to re-run, other teams' areas, other sprints, linked pull requests. Buttons comment the impact on the item, tell the owners, or write an impact note to the wiki.
+- **Teammates take on Watch findings.** `on: [pipelineFailures, pipelineSlower]` in a teammate's front matter makes new StrideAI Watch chats with such findings start with that teammate (`on: watch` for all kinds).
+
+## 0.42
+
+- **Bulk Run.** One instruction for many work items (translate titles, add missing acceptance criteria, set a field from the content, tag or comment): StrideAI shows a dry run with before → after per field, comments, tags, and a reason per item. Untick or edit, then apply with one approval; it can be undone, and only the fields, comments, or tags the run declared may change.
+- **Discovery.** "What do we know about X?" becomes a list of questions grouped by area, each known (with its source), assumed, or open. Pick questions and draft work items from them with Intake, or save the list to the wiki.
+
+## 0.41
+
+## 0.40
+
+- **Wireframes.** Ask for a sketch, mockup, or wireframe of a screen and StrideAI draws a low-fidelity one from the story: header, navigation, sidebar, content, and footer regions with headings, buttons, inputs, tables, lists, cards, tabs, images, and charts, as grey boxes with real labels. Several screens become tabs with the flow between them, numbered callouts explain where an element comes from, and you can download the SVG or attach a screen to a work item with one approval. The drawing is computed in the browser from a screen description, so it needs no image model.
+
+## 0.39
+
+- **Write teammates and playbooks in Settings.** No repository needed: **Settings > Teammates** now has an editor with templates, import of `.md` files, live checks (the same the chat applies), download, and delete. Files are kept in the project and apply to new messages right away for everyone; they win over a repository file with the same ID. Works on Azure DevOps Services and Server alike.
+- **Diagrams.** Ask for a flowchart, sequence, state, class, ER, Gantt, journey, mind map, or timeline diagram of work items, code, or a process. StrideAI draws it as Mermaid; the card checks the source (no HTML, no links, a type the wiki renders), shows it with the items it came from, copies it, and saves it to a wiki page under Diagrams, where Azure DevOps renders it, with your approval.
+- Overview page: screenshots of teammates, Backlog health, Intake, and diagrams rendered from the real components (`node test/screens/build.js`).
+
+## 0.38
+
+- **Intake: notes to work items, reviewed first.** Paste notes, attach a document, or name a wiki page and ask for work items. StrideAI asks up to six clarifying questions as a form (each with the assumption it makes if skipped), then drafts a hierarchy and shows it as a **draft board**: type, title, a **fit** score for how directly the source supports each item, and the sentence it came from. Edit titles, types, parents, descriptions, and acceptance criteria, untick items, and create everything with one approval. Top-level items link back to the source.
+- **Attach documents.** The paperclip now also takes `.docx`, `.md`, `.txt`, and `.csv` files (up to three, 40,000 characters each). Text is extracted in the browser, secrets are hidden before anything is stored, and the content goes to the model with the message.
+- Cards can now propose a change for approval (`CardActions.propose`); it goes through the same approval card, guardrails, activity log, and undo as a model proposal.
+
+## 0.37
+
+- **Backlog health.** Ask StrideAI to grade stories, bugs, or a whole sprint through a **lens**: Clear story, Testable, Worth doing now, Risk-aware, or Ready for a sprint. It judges every item on each criterion from 0 to 3 with a sentence of evidence, and the scorecard shows grades A to D per item, the weakest criteria across the set, per-criterion evidence on click, and how the average moved since the last check of the same sprint or backlog. Buttons improve an item, explain its score, or save the findings as comments (with approval).
+- **Settings > Backlog health.** Turn built-in lenses off, customize one, or add your own with named criteria, the question the AI should answer, and a weight. A Definition of Ready, a compliance checklist, or a bug-report standard becomes a lens in a minute.
+- `check_backlog_quality` (the structural check) now also accepts a WIQL query as scope.
+
+## 0.36
+
+- **Teammates.** Teams define their own AI roles as Markdown files in Git: `.strideai/agents/<id>/agent.md` with a name, description, instructions, an optional `tools` list (or `read-only`), and the skills it always has. Chips above the message box choose who answers, the chat remembers it, and each answer shows the teammate next to the model. A teammate's instructions add to StrideAI's rules and never replace them, and its tools can only narrow the project's Safety settings.
+- **Playbooks.** `.strideai/skills/<id>/skill.md` files join the skill catalog as `playbook:<id>`: they load when a question contains their `match` words, when the model asks for them, or for every question to a teammate that lists them, and they can bring tools with them.
+- **Settings > Teammates.** Choose which repositories to read, see every loaded teammate and playbook with its file and commit, and fix the files that need attention (unknown tools, missing playbooks, duplicate IDs, empty files). Members see the same list read-only.
+- A starter pack with five teammates (Product Owner, Business Analyst, Architect, QA Lead, Release Manager) and three playbooks (story splitting, acceptance criteria, decision record) is in `examples/.strideai`; the format is documented in `docs/teammates.md`.
+
+## 0.35
+
+- **Secrets never reach the AI.** Tokens, keys, and passwords are replaced with a placeholder such as `[hidden: JSON Web Token]` in everything StrideAI sends to the model: what people type, and what it reads from work items, code, wikis, pipelines, and logs. It recognizes Azure DevOps personal access tokens, JSON Web Tokens, GitHub, AWS, Google, Slack, and AI provider keys, Azure Storage keys and shared access signatures, private keys, Microsoft Entra client secrets, bearer and basic authentication headers, and passwords in connection strings and URLs.
+- **Your own rules.** In **Settings > Safety**, Project Administrators add patterns for their organization's own token formats, try any text to see exactly what the AI would receive, and see how many secrets each rule kept from the AI this month.
+- **Typed secrets.** When someone types a secret, a note says it will be hidden, and the message is saved with the secret already hidden, so it's not in the chat history or a shared chat either. Administrators can instead require the secret to be removed before the message can be sent.
+
+## 0.34
+
+- **Guardrails for every change.** Each approval card now shows how risky the change is and why: approving a deployment, running a pipeline, pushing to a shared branch such as main, closing or removing many items, or any change to 25 or more items is high risk. Changes that can't be undone say so, and when StrideAI proposed the change right after reading project content, such as a wiki page or a work item, the card says what it read, because content can contain instructions.
+- **Settings > Safety.** Project Administrators decide for each kind of change whether everyone, only StrideAI managers, or nobody may approve it. Turned-off changes aren't offered to the model at all, a request for one is refused with an explanation, and the setting is checked again when someone approves. High-risk changes can require typing a confirmation word, and a limit caps how many changes one person approves per hour across their chats (30 by default).
+- **Undo.** Work item changes, bulk updates, rescheduled items, and replaced wiki pages get an **Undo** button on their step in the chat. It puts back only what the change set and leaves anything someone changed again since as it is, and StrideAI hears that the change was undone.
+- **StrideAI Watch.** A new pipeline task to run on a schedule. It compares the last day (or any window) with the weeks before and finds pipelines that suddenly fail or slow down, a spike of new bugs, and one person changing or closing an unusual number of work items. It only reads, needs no model, and publishes its findings; everyone in the project then finds them as a new **StrideAI Watch** chat with a notice, and can ask StrideAI to dig into any of them.
+- Fresh look for the first page: search on top, category tabs, and role chips, including a new DevOps engineer quick start.
+
+## 0.33
+
+- **Works in a brand-new project.** Saving the monthly report or a document to a wiki folder that doesn't exist yet creates the folders first, instead of failing because Azure DevOps refuses a page without its parent. A project without a wiki gets one, and listing an empty wiki shows no pages instead of an error.
+- **Creating sprints and PIs is safe to repeat.** Parent iterations that don't exist yet, such as a new release, are created first. Running it again or clicking twice reuses the sprint that already exists, a sprint the team already has is fine, invalid names and finish dates before start dates are refused up front, and a sprint outside the team's backlog iteration says where to fix it.
+- **Empty repositories and pull requests.** StrideAI can make the first commit in an empty repository, fits each file change to what's in the branch (a new file is added, an existing one edited, deleting a missing file is skipped), refuses a pull request from a branch into itself, and returns the open pull request instead of failing on a duplicate.
+- **Clearer errors in other processes.** Creating a work item with a type or field from another process, such as a User Story in a Basic project, lists the project's types or names the missing field, so StrideAI corrects it on the next try.
+- **Fewer errors on second clicks.** Saving a query twice updates it, deciding an approval someone already decided reports its state, deleting a board or template that's already gone succeeds, large test case selections are added in batches, and clearing the cache shows why when the browser blocks storage.
+- **Each page loads only its own code.** Dashboard widgets and Boards download about 18% less, every page lists its scripts so they download at once, and shared files are cached across pages.
+- **Offline and reduced motion.** Without a connection, a notice explains that you can keep typing and send when you're back online. Animations turn off when the system asks for reduced motion.
+- **Engineering:** Prettier formats the code and `npm run check` checks it. The Azure DevOps REST client is one module per area under `src/platform/ado`, the chat page, settings, and result cards are split into smaller files, and new `ui` and `blank` test suites render the chat's building blocks and simulate a new project.
+
+## 0.32
+
+- **Answers add insight instead of repeating the card.** When a result shows as a card or chart, StrideAI no longer restates its rows, totals, or numbers. It writes what the card can't show: what the data means, what is unusual or risky and why, how it compares with the team's usual pace and related work, and the actions that matter most. Answers are shorter and cost fewer tokens.
+- **Next-step options are more reliable.** The suggested options under an answer are disabled while StrideAI is answering, the usage limit is reached, or a shared chat has ended, and a quick double click no longer sends a question twice, approves an action twice, or regenerates twice. A choices block that is still arriving no longer flashes as a code block, a stopped answer drops a half-written one, and options show as plain text without bold or link markup. Blocks with Windows line endings or a `choice` fence work too.
+- **Smoother answers.** Streamed answers update the chat at most once per screen frame instead of on every piece of text, so long answers no longer make the page work harder as they grow.
+- **Faster start.** The styles are a real stylesheet that the browser loads alongside the script, and the script every page loads is about 100 KB smaller.
+- **Security:** pages enforce Trusted Types, so the browser itself refuses to turn text into HTML or script anywhere except StrideAI's inert parser and its own code loader.
+- **Engineering:** `agent.ts` went from 1,700 lines to a 94-line dispatcher. The system prompt has its own file, and the core tools live in `src/assistant/tools` by area (work items, sprints, code, notes, tests, pull requests, pipelines), registered like every feature's tools. `main.tsx` is now only the entry point: the chat page, its turns, and the approval card have their own files in `src/chat`.
+
+## 0.31
+
+- **Opens faster in English.** Turkish now loads only for people who use it, like German, French, and Spanish, so every page downloads another 80 KB less.
+- **Turkish questions pick the right skills.** Test cases, release notes, cumulative flow, pull requests ("çekme isteği"), and secrets ("gizli bilgi") asked in Turkish load the same skills as in English, so they need no extra round. A sprint review no longer loads the pull request skill.
+- **Engineering:** the build fails if the script every page loads grows past 1.1 MB; the pipeline audits the shipped dependencies for known high-severity vulnerabilities; `.nvmrc` and `engines` name Node.js 24; `npm run check` runs every pipeline check locally; line endings are LF on every machine; the source is organized in folders by area (`assistant`, `chat`, `settings`, `platform`, `lib`, and one folder per feature under `features`). Each feature registers its tools and cards as a module, so the agent no longer chains features by hand.
+
+## 0.30
+
+- **Opens faster.** Every StrideAI page downloads about 20% less: German, French, and Spanish load only for people who use them, and the settings page and the Word and Excel writer load when they're opened.
+- **Up to date:** React 19, TypeScript 6, and the Azure DevOps Extension API 5, built on Node.js 24 LTS. ESLint 10 with the React Hooks 7 rules checks every build.
+- **Boards:** a pin's refresh button waits until its first result has loaded.
+
+## 0.29
+
+- **Lower cost, faster answers.** Each question now sends the model the core tools for work items and queries plus only the skills it needs, such as pipelines for a failed build or SAFe for a PI question, instead of all 83 tools and every instruction. A plain question went from about 19,000 to about 5,100 tokens, and a pipeline question to about 6,900. Skills are picked from the question's words in English, German, French, Spanish, and Turkish without an extra model call, stay loaded for the rest of the chat, and the model loads any other skill itself when it needs one. Answers are also asked to lead with the result and skip repeating what the cards show.
+- **German, French, and Spanish everywhere.** Cards, Explore, settings, Insights, documents, and every message are now translated, not only the chat basics.
+- **Planning poker:** starting a new round or moving to the next item clears your chosen card and note right away.
+- **Engineering:** React 18; ESLint with the TypeScript and React Hooks rules runs in the pipeline next to the typecheck and 21 test suites; the repository is scanned for secrets with StrideAI's own scanner on every build; the secret scanner no longer reports translated labels such as "API-Schlüssel" as keys; usage saving works where the browser's `navigator` is missing.
+
+## 0.28
+
+- **Installs and updates without extra approval, on every server.** StrideAI no longer asks for the Advanced Security permission that 0.26 added. Organizations that hadn't approved it get updates again, and Azure DevOps Server versions that don't know the permission install StrideAI as before.
+  - The security radar reads the newest pipeline run that published security results. For GitHub Advanced Security alerts, add the StrideAI security and backlog checks task: it reads them with the pipeline's own permission and publishes them as the StrideAISecurity artifact (new **Publish the alerts** option, on by default). SARIF results work as before, also on Azure DevOps Server.
+  - Without either, the radar says what to add instead of failing.
+- **Faster answers on reasoning models.** With GPT-5, o3, o4-mini, or a model router that picks them, lookups and short questions ask the model to think briefly; reviews, plans, and writing keep the model's full thinking. Deployments with any name are recognized from the model they report, and models that don't accept the setting are asked again without it. Claude now caches the instructions and tools between requests.
+- **StrideAI Assistant** is the name of the project menu and the Project settings page.
+- **Dark theme.** StrideAI follows the Azure DevOps dark theme everywhere: warnings, risks, badges, links, buttons, and charts use colors made for dark backgrounds, and every text passes WCAG AA contrast in both themes. Timeline bars, the forecast's reference lines, and the High severity, At risk, and Healthy badges are easier to read in the light theme too. Printed documents (PDF) and downloaded chart images are always light, so a PDF printed in the dark theme no longer has light text on white paper.
+- **Works in more environments:**
+  - Azure DevOps Server opened over http://: planning poker and shared chats need encryption that browsers allow only on https:// pages; StrideAI now says so instead of failing, and everything else works.
+  - Browsers that block storage for embedded pages (for example Chrome with third-party cookies blocked): StrideAI starts and answers, keeping chats for the visit.
+- **Security hardening** after an internal review (see SECURITY.md in the repository):
+  - Shared settings are read only from the protected project property. Earlier builds fell back to extension data that any project member could write when no settings were saved yet.
+  - Model endpoints must use HTTPS (http only for localhost), checked when saving and before every request.
+  - Every link built from data must be http(s), so a crafted tool result can't open a `javascript:` or `data:` link.
+  - Word templates that load remote content (remote templates or images, INCLUDE, LINK, or DDE fields) or contain macros are refused at upload and before filling.
+  - Usage documents are cleaned on read, so a malformed one can't break Insights or the chat.
+  - Every page has a strict Content Security Policy: no inline or remote scripts, no remote images, no frames, forms, or plugins.
+  - Pipeline tasks: output files and SARIF folders must be inside the agent's work folders, and untrusted text in logs can't issue logging commands.
+- **Faster and in sync across tabs:**
+  - Lookups the model asks for together run side by side, up to four at a time, so answers that need several queries come back sooner.
+  - Chats are kept in the browser's database instead of its small key-value storage: up to 100 chats per project instead of 30, and saving one chat no longer rewrites them all. Existing chats move over automatically.
+  - Every StrideAI tab and frame in the browser sees new and deleted chats at once; a chat started on a work item appears in the StrideAI page without reloading.
+  - Tabs take turns saving usage, so two open tabs no longer drop each other's counts.
+  - Chats are kept apart for each person, so people who share a browser profile don't see each other's chats.
+- **Shared chats.** Share a chat with up to 24 people in the project from the chat header. They see the whole chat and ask their own questions with their own model and limits; each question shows who asked it, and everyone sees new questions within a few seconds. Everything is encrypted end to end in the browser (AES-GCM, with a key for each person and signed messages), stored in the project's extension data without a server, and readable only by the people in the chat. The person who shared it can add people or end sharing, which deletes the shared messages; members can leave any time.
+
+## 0.27
+
+- **Pipeline tasks.** StrideAI adds three tasks to Azure Pipelines. They run on your agents (2.206.1 or later; Node 24, 20, or 16 handler) with the pipeline's own identity, and use a model only when you set one up in the task, with the key in a secret variable.
+- **StrideAI pull request review** (`StrideAIReview@0`): checks the lines a pull request adds with the same fixed rules as the chat's security check, adds an AI review of the added lines (secrets masked; the model's comments lose links, images, and HTML, and only land on added lines), and posts a closed summary thread plus one active thread per finding from the severity you choose, up to a limit per run. Findings are keyed, so reruns update the summary and never repeat a comment. Fails on possible secrets by default; choose never, critical, or high instead. Skips non-pull-request runs and GitHub repositories.
+- **StrideAI release notes** (`StrideAIReleaseNotes@0`): work items and commits between the last successful run on the branch (or a run you choose) and this one, grouped as new features, improvements, fixes, and other work, with pull requests from merge commits and optional highlights from the model. Writes Markdown, shows it on the run's summary, sets `ReleaseNotesPath`, and optionally saves a wiki page.
+- **StrideAI security and backlog checks** (`StrideAIChecks@0`): open Advanced Security alerts (Azure DevOps Services) and SARIF files from earlier steps, summarized like the security radar, plus backlog items in a team's current sprint or an area without acceptance criteria or estimates, in progress without an owner, or unchanged for too long. Fails on open critical alerts by default; sets `SecurityVerdict`, `BacklogIssues`, and `ReportPath`, and optionally saves a wiki page.
+- The pipeline token is sent only to Azure DevOps hosts, model endpoints must use HTTPS, and keys and tokens are masked in the logs. Each build updates the tasks' version, so agents pick up every update.
+- No new extension permissions: existing installations update without approval.
+- **Saving queries for dashboards.** The save query approval lets you choose **Shared Queries** (the team sees it, and it can be added to dashboards) or **My Queries** (only you; dashboards can't use it). Missing subfolders such as Shared Queries/Dashboards are created, saving a query with a name that already exists in the folder updates it instead of failing, and StrideAI explains how to add the saved query to a dashboard.
+
+## 0.26
+
+- **Security radar.** Ask about security alerts and StrideAI reads GitHub Advanced Security for Azure DevOps across your repositories (up to 20 at a time): a verdict (All clear, Needs attention, or Critical: fix now) with the reasons, open alerts by severity and type, exposed secrets, fixes in the last 30 days and the average days to fix, a weekly trend, alerts by repository, the alerts to fix first with links, and the packages behind most alerts. Filter by repository, severity, or type. The radar can be pinned to boards and dashboards.
+- **SARIF from pipelines.** Without Advanced Security, and on Azure DevOps Server, the radar reads the SARIF results of the newest completed run that published them (for example Microsoft Security DevOps' CodeAnalysisLogs artifact). Artifacts are downloaded only from Azure DevOps addresses, up to 25 MB.
+- **Security check of a pull request.** The lines a pull request adds are checked for exposed secrets, risky code (SQL built from strings, eval, HTML from code, shell commands, TLS checks turned off, weak hashes, open CORS, plain HTTP), and new packages with floating versions, with fixed rules and no model. Secrets are masked in the card, in exports, and in what the model sees. A **Security check** button is on every pull request's StrideAI tab.
+- **Security bugs.** After approval, StrideAI files one bug per alert (up to 25 at a time) with the severity, location, advisory, a suggested fix, and a link to the alert, tagged *StrideAI security*. Alerts that already have a bug are skipped. Bugs are counted in Insights and the activity log.
+- **Explore** has two new entries under Code: Security radar and Pull request security check.
+- **New listing name:** StrideAI Assistant, with Marketplace categories for Azure Boards, Repos, Pipelines, and Test Plans.
+- **New permission: Advanced Security (read)** (`vso.advsec`), to read alerts. StrideAI never changes or dismisses alerts. Because the permission is new, a Project Collection Administrator must approve the update in **Organization settings > Extensions** before it installs.
+
+## 0.25
+
+- **Ask for more.** People who reach their monthly limit, or their team's, select **Ask for more** and give a reason. StrideAI managers see waiting requests above the chat and in **Usage and limits**, approve an amount for this month only (half the limit is suggested) or decline, and the requester sees the answer in the chat. Approved amounts are saved in the project settings, so a request never raises a limit by itself. Optionally, each request also creates a work item of a type you choose.
+- **Activity log.** **Settings > Activity** lists every change StrideAI made after approval: who, when, what, the chat it came from, and links to the changed items, with partial changes marked. Filter by month, person, kind, or text, and download CSV. People who don't manage StrideAI see their own changes.
+- **StrideAI managers.** Anyone with the **Manage project properties** permission can manage StrideAI. StrideAI now says "Project Administrators and StrideAI managers" wherever it named only administrators, and **Check setup** explains how to set up a StrideAI managers group.
+- **Budget alerts.** From the 5th of the month, when the last seven days' pace will take the project past its budget or a team past its limit, StrideAI managers see when above the chat (one line, which they can dismiss for the month) and every alert in **Insights**. Limits, Insights, and the AI budget widget include amounts approved for the month.
+- **Quick starts by role.** In a new chat, pick Developer, Scrum Master, Product Owner, Manager, Tester, or Release Train Engineer to see six quick starts for that role. The choice is saved with your preferences.
+- **Team prompt library.** Team prompts have categories and can be pinned. Pinned prompts come first in a new chat, a **Team prompts** tab groups the library by category, the **/** picker shows each prompt's category, and **Settings > Team prompts** shows how often each prompt was used this month and by how many people.
+- No new permissions: existing installations update without approval.
+
+## 0.24 update: easier chat
+
+- **Options as buttons.** When StrideAI offers choices, they appear as buttons under the latest answer; select one to continue. Answers in progress and answers waiting for your approval don't show them.
+- **Next steps.** After a timeline, burnup, cumulative flow, metric tiles, flow chart, sprint report, backlog check, SAFe view, or document, the most useful next questions appear as buttons when the answer offers none.
+- **Explore.** A new chat lists Suggested prompts and everything StrideAI can do in five groups, with search. Each entry says what it gives back: a chart or board you can pin, a Word, PDF, and Excel document, a live session with your team, changes after you approve, or an answer with details. The grid button next to the message box opens the same list in any chat, and the **/** picker includes it with each entry's group.
+- Prompts you need to finish (a work item or pull request number, a date, a screenshot, or a pipeline name) go to the message box, with a date placeholder selected; the rest are asked right away.
+- **Answer again** on the latest answer, and **edit your last question**: the new answer replaces the old one, and **Cancel** keeps the chat as it was.
+- No new permissions: existing installations update without approval.
+
+## 0.24
+
+- **Will we make the PI?** One answer for a Planning Interval: on track, at risk, or off track, with the reasons. It combines the PI's burnup and forecast against its end date, features done, committed objectives, high-exposure risks, and critical dependencies. A running predictability only counts once the PI is scored.
+- **Program board.** Each team's features by sprint for a PI, with dependencies rated healthy, at risk (same sprint), or critical (needed later or not planned). Features without a sprint of their own are placed by their stories' sprints. Point at a feature to see what it depends on.
+- **Team plan.** A team's features and stories per sprint of the PI, with the load against its velocity in the three sprints before the PI and its capacity from Azure Boards.
+- **WSJF ranking** from the business value, time criticality, risk reduction, and job size fields in Field mapping, with missing values marked and **Suggest the missing values**.
+- **PI objectives and predictability** per team and for the train: objectives are Objective work items or items tagged *PI Objective* (tag *Uncommitted* for uncommitted ones), with planned and actual business value.
+- **ROAM risks** with an exposure matrix: Risk and Impediment items or items tagged *Risk*, with ROAM status, probability, and impact from mapped fields or tags.
+- **Set up a PI** with its sprints and an IP sprint, added to the teams after you approve the dates.
+- **Field mapping** has four new fields: actual business value, ROAM status, risk probability, and risk impact.
+- PIs and trains need no setup: a PI is a parent iteration with sprints, and its teams are the ones that follow those sprints. All SAFe views can be pinned to Boards and dashboards.
+- Charts no longer crowd their last date label, and day counts read "1 day" instead of "1 days".
+- No new permissions: existing installations update without approval.
+
+## 0.23
+
+- **Planning poker.** Ask StrideAI to estimate items with the team. It starts a session, flags items that aren't ready (no description or acceptance criteria, too big, or a vague title), and shows similar finished stories with their estimates. Everyone in the project sees open sessions at the top of their StrideAI page and joins with one click, even without a model key. Decks: Fibonacci, T-shirt sizes, and powers of two; with a team named, the card shows who hasn't voted yet.
+- **Sealed votes.** Votes and notes are encrypted in the voter's browser with the session's key, which only the person who started it holds. After **Reveal votes**, the card names the highest and lowest voters with their notes and suggests the most common value. **Discuss with StrideAI**, **Vote again**, **Next item**, and **Save to #id** (written after your approval) follow. Ending a session removes the votes and the key.
+- **Confidence votes.** A fist of five (1 to 5) on a sprint or PI plan, with the average and the concerns behind every 1 or 2.
+- **Pull request risk.** The pull request tab shows a low, medium, or high risk level at no AI cost, from the files changed, sensitive areas (sign-in, payments, database, pipelines and configuration, dependencies), code without tests, linked work items, the description, failing checks, rejections, merge conflicts, and unresolved comments. **Why?** lists the reasons; **Explain the risk** and **Review with StrideAI** ask in one click.
+- **One-click work item actions.** Above the message box on a work item: Break down, Acceptance criteria, Estimate with the team, Find duplicates, and Test cases (linked to the item, with an offer to add them to its requirement-based suite).
+- No new permissions: existing installations update without approval.
+
+## 0.22
+
+- **Reports and documents.** Ask for a status report, sprint review, retrospective summary, release notes, requirements specification, traceability, or test execution report. StrideAI writes the text; tables, key figures, and charts come from Azure DevOps through each section's source: the sprint's results or its completed and open items, any query (a links query lists each link), a test suite's results, a release's work items or pull requests, or any timeline, burnup, cumulative flow, metric tiles, or flow chart.
+- **Preview, then download.** The document appears in the chat. **Word** downloads it in the StrideAI style or in a company template, with charts as images; **PDF** opens the print window for just the document; **Excel** has the key figures and one sheet per table, and text that looks like a formula stays text. **Save to wiki** stores it with its charts in the project wiki.
+- **Your own Word templates.** Administrators upload .docx templates in the new **Settings > Documents** tab. Placeholders fill in fields (`{{title}}`, `{{subtitle}}`, `{{date}}`, `{{project}}`, `{{author}}`), key figures (`{{kpi:Done}}`), sections (`{{section:Risks}}`, `{{content}}`), and conditions (`{{#if section:Risks}}` … `{{/if}}`). Styles, headers, footers, and logos are kept, and placeholders split by Word's formatting still work.
+- No new permissions: existing installations update without approval.
+
+## 0.21
+
+- **Pin charts to boards.** A pin button on timelines, burnups, cumulative flow, metric tiles, and flow charts adds them to a named board. Pinning the same chart again moves it to the top instead of adding a copy.
+- **Boards page.** A new **StrideAI > Boards** page shows the project's boards to everyone. Charts are calculated again with the viewer's own permissions each time a board opens, so they are current and use no AI. Boards can be renamed and deleted, and charts removed. Only read-only charts can be pinned; boards store each chart's question, never its data.
+- **Dashboard widgets.** Four widgets for Azure DevOps dashboards: **StrideAI Visual** (any pinned chart), **AI budget** (this month's spend for the project or a team against its budget or limit, with a forecast), **Sprint health** (progress, remaining work against capacity, and what needs attention), and **StrideAI impact** (changes approved and hours saved this month).
+- **Monthly report.** In **Settings > Insights**, publish a month's usage, cost, adoption, and impact to the project wiki at *StrideAI/Reports/YYYY-MM*, with the data as CSV. After a month ends, Insights offers last month's report to the first administrator who opens it. Names follow the **Hide names** switch, and names and labels can't add links or formatting to the page.
+- No new permissions: existing installations update without approval.
+
+## 0.20
+
+- **Metric tiles (KPIs).** Ask for numbers as tiles: counts, sums, averages, minimums, maximums, and medians of a number field, or the cycle time and lead time of a query. Combine queries with a formula such as `bugs / stories`, color tiles with rules such as red above 5, and compare with last week, the start of the sprint, or last month. **Show the items** asks StrideAI for the work items behind a tile. Formulas allow only numbers, query names, + - * / and parentheses.
+- **Burnup with a forecast.** Scope and finished work over time for an epic, a feature, or a query, in items or story points, with a forecast finish from the pace of the last six weeks, a range, the target date, and how scope growth moves the date.
+- **Cumulative flow.** Items per state on each day or week for a team or a query, with work in progress and items added and finished per week, to show where work piles up.
+- **Flow metrics with charts.** The flow card now has a cycle time scatter with 50%, 85%, and 95% lines (each dot opens its item), throughput per week with the average, and velocity per sprint with the average and the lowest-to-highest range.
+- History for burnups, cumulative flow, and tile trends comes from your work items' revisions, so it needs no Analytics and no new permissions. Every chart has **How it's calculated**, **Download CSV**, **Download image**, and **Full screen**.
+- Long results such as big timelines are now shortened so their cards still show, instead of being cut off.
+- No new permissions: existing installations update without approval.
+
+## 0.19
+
+- **Timelines (Gantt charts) in chat.** Ask for the timeline of an epic, a feature, a query, or a list of items. StrideAI draws the items and their children with dependencies, the critical path, progress, target dates, and today's date. Switch between weeks, months, and quarters, collapse parents, and turn the critical path and dependency arrows on or off.
+- **Roadmaps by project, area, sprint, person, type, or tag.** Each group shows its span and a status, **On track**, **At risk**, **Late**, or **Done**, with the reasons, such as "#1201 overdue by 4 days". Grouping by project uses the project field from **Field mapping**.
+- **Forecasts.** Items that can't start until another finishes are pushed out, parents end with their latest child, and anything forecast after its target date is marked.
+- **What-if.** Ask *"What if #1112 slips 10 days?"* to see which items move and how the end date changes, with the old dates as outlines.
+- **Change dates with approval.** Drag a bar to try new dates, then select **Ask StrideAI to apply**. StrideAI shows the new start and target dates in an approval card and changes nothing until you approve. Only leaf items get new dates; epics and features keep their targets.
+- Every timeline has **How it's calculated**, **Download CSV**, **Download image**, and **Full screen**, and each bar explains where its dates came from.
+- No new permissions: existing installations update without approval.
+
+## 0.18
+
+- **Insights.** A new **Insights** tab for administrators turns usage into charts: spend over time with a forecast to month end and your budget, teams against their limits, top users (by answers, changes, cost, or active days), adoption per week and per team, impact, the model mix, and usage by weekday and hour. Filter by month, team, and model.
+- **Impact and hours saved.** StrideAI now counts every change it makes in Azure DevOps after approval, such as work items created or updated, comments, pull request votes, test plan changes, branches, commits, pull requests, wiki pages, pipeline actions, saved queries, and sprints. Administrators set the minutes each kind of change saves, and Insights shows the hours saved and the cost per change.
+- **Every chart can be explained and exported.** Each chart has **How it's calculated**, **Download CSV**, **Download image**, and **Full screen**. CSV files open correctly in Excel, and text that looks like a formula is neutralized.
+- **Budget and privacy settings.** Set a monthly project budget for the forecast (it doesn't stop anyone), and **Hide names** to show people as Person 1, Person 2, and so on.
+- **Field mapping.** A new **Field mapping** tab tells StrideAI which fields your project uses for the delivery project, start and target dates, business value, time criticality, risk reduction, and job size, including custom fields. **Suggest from this project's fields** fills them in. StrideAI uses them when it writes queries and creates or updates items, and later timelines, roadmaps, and prioritization build on them.
+- **Daily usage history.** Usage is now kept per day and by hour of the week. Usage recorded before this version has no daily detail and counts on the first day of the month.
+- No new permissions: existing installations update without approval.
+
+## 0.17
+
+- **Team limits.** Administrators set a monthly cost or token limit for an Azure DevOps team in **Settings > Usage and limits**, on top of personal limits. The table shows each team's people, tokens, cost, and how much of the limit is used.
+- **One team per person.** A person's usage counts toward one team only. For people in more than one team with a limit, administrators choose the team; until then it is the first of their teams in the list. Changing someone's team moves their usage this month to the new team from their next answer.
+- **Team notices in chat.** From 80% of the team's limit, members see a notice; at the limit, the team gets Fast models only or a pause, the same choice as for personal limits. "No limit" for a person also frees them from their team's limit, while their usage still counts toward it.
+- **My usage** shows members their team's limit next to their own.
+
+## 0.16
+
+- **Settings in tabs.** Settings are now split into tabs: **Models**, **Usage and limits**, **Team prompts**, **Instructions**, **My preferences**, **Memory**, and **Check setup**. Members see **My preferences**, **My usage**, **Project**, **Memory**, and **Check setup**.
+- **Each tab saves on its own.** **Save** stores only the tab you are on, on top of the latest saved settings, so it never overwrites another tab or another administrator's changes. A dot marks tabs with unsaved changes, and **Discard changes** undoes them.
+- **Settings stay open after saving**, so you can move on to the next tab.
+
+## 0.15
+
+- **New publisher.** StrideAI is now published by the `strideai` publisher (extension ID `strideai.strideai`). This is a new Marketplace listing: install it, then uninstall the old `tugaytaskin` one.
+- **What carries over:** each project's StrideAI settings (connections, models, routing, limits, instructions, team prompts). On Azure DevOps Server, chats, notes, and cache also stay.
+- **What starts fresh:** personal API keys, personal model choice and interface language, and usage counts, because Azure DevOps keeps extension data per extension. On Azure DevOps Services, chats, notes, and cached data in the browser also start fresh.
+
+## 0.14
+
+- **Usage and cost per person.** Administrators see each person's answers, tokens, and estimated cost for this month and last month, next to the totals per model.
+- **Monthly limits.** Set a cost limit, a token limit, or both: a default for everyone, a different limit per person, or no limit for someone. At the limit StrideAI either answers with Fast models only or stops until next month. People see their own limit and get a notice at 80%.
+- **Accurate counts across browsers.** Usage from several browsers or devices of the same person is now added up instead of overwritten.
+- **Release notes moved here.** The Marketplace page now only describes the features.
+
+## 0.13
+
+- **Works on Azure DevOps Server 2022 project settings pages.** StrideAI now finds the current project even when the server doesn't pass it to extensions, so the settings page no longer stops with "Open StrideAI from an Azure DevOps project".
+- **Uses the address you opened.** When an Azure DevOps Server is configured with a different public URL, such as an internal http address, StrideAI talks to the server at the address people actually use.
+- **Check setup.** A new card in **Settings** tests every step StrideAI depends on, from the server connection and project settings to each model, and gives you a report to copy for your administrator.
+- **Clear messages instead of silence.** If Azure DevOps can't be reached, StrideAI says so and shows why, instead of asking you to set it up again.
+
+## 0.12
+
+- **Screenshots in chat.** Paste, drop, or attach up to four screenshots. StrideAI reads error messages and screen states, and can log a bug from a screenshot and attach the screenshot to it, after your approval.
+- **Quick references.** Type **#** to pick a work item, **!** for a pull request, **@** for a person, and **/** for a prompt.
+- **Team prompts.** Administrators add ready-made prompts for the whole project. They appear in every new chat and in the **/** picker.
+- **Usage and cost.** See answers and tokens per model for this month and last month, add your prices to estimate the cost, and see how much Auto saves. Everyone can see their own usage.
+- **Automatic fallback.** When a model is rate-limited, overloaded, or unreachable, another approved model answers instead, preferably one of the same kind. The answer shows which model stepped in.
+- **Save a chat.** Keep a summary of a conversation as a work item comment or a wiki page.
+- **More languages.** The chat is now also available in German, French, and Spanish.
+
+## 0.11
+
+- **Forecast delivery.** Ask *"When will this epic be done?"* and get a date range with confidence levels, based on your team's real pace. See cycle time, lead time, throughput, work in progress, and velocity per sprint.
+- **Refine the backlog.** Find items without a description, acceptance criteria, or estimate, items that are too big or stale, and likely duplicates. StrideAI checks for duplicates before it creates a bug.
+- **Work item history.** See who changed what and when, and how long an item spent in each state.
+- **Dependencies and risks.** Find predecessor and successor links that put delivery at risk, also across teams.
+- **Release notes.** Write release notes from completed pull requests and work items, or from the changes between two pipeline runs, and save them to the wiki.
+- **Wiki.** Ask questions answered from your wiki, and save summaries, release notes, and decisions as wiki pages.
+- **From work item to pull request.** StrideAI can create a branch, commit code changes, and open a linked pull request, each after your approval. Also new: commit history and branch comparison.
+- **Pipeline insights.** Explain and fix YAML pipelines (proposed fixes are validated first), see a pipeline's success rate and the steps that fail most, and find flaky tests.
+
+This update adds the **Wiki (read and write)** permission. An organization or collection administrator approves the update once.
+
+## 0.10
+
+- **Bring any model.** Connect Azure OpenAI, Microsoft Foundry (including the model router and Claude in Foundry), OpenAI, Anthropic Claude, or any OpenAI-compatible API such as OpenRouter, LiteLLM, or Ollama. Use several at once.
+- **Auto model routing.** Quick lookups go to a Fast model to save cost. Reviews, investigations, planning, writing, and bulk changes go to an Advanced model. A short follow-up such as "yes, go ahead" stays on the model that did the work.
+- **Choose your model.** Pick Auto or any approved model from the top of the chat. Each answer shows which model wrote it, and for the Foundry model router, which model it chose.
+- **Keys per connection.** Share one key with the project or let each person add their own, separately for each connection.
+- **Test models** checks every approved model in one click.
+
+Existing setups keep working: your current endpoint and key become the first connection automatically.
+
+## 0.9
+
+- A StrideAI tab on every work item and pull request.
+- Stand-up and sprint health reports, bulk updates of up to 200 items, and moving unfinished work to the next sprint.
+- Memory: saved notes about how your team works, and a self-refreshing cache for faster answers.
+- Support for Azure DevOps Server 2020 and 2022.
+- The extension is now called **StrideAI**.

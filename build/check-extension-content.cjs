@@ -1,0 +1,27 @@
+// Check the actual manifest-declared release trees, without opening local secret files.
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+
+const root = fs.realpathSync(path.resolve(process.argv[2] || "."));
+for (const name of ["vss-extension.json", "vss-extension-dev.json"]) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
+  for (const entry of manifest.files) {
+    assert.ok(/^(dist|taskdist|images)(\/|$)/.test(entry.path), `Unexpected packaged tree: ${entry.path}`);
+    inspect(path.resolve(root, entry.path));
+  }
+}
+console.log("Release content contains only approved built assets; no source maps or credential filenames.");
+
+function inspect(file) {
+  const relative = path.relative(root, file);
+  assert.ok(relative && !relative.startsWith("..") && !path.isAbsolute(relative), "Package path escapes the extension.");
+  assert.ok(!fs.lstatSync(file).isSymbolicLink(), `Symlink cannot be packaged: ${relative}`);
+  assert.equal(fs.realpathSync(file), file, `Symlinked package parent: ${relative}`);
+  const name = path.basename(file);
+  assert.ok(
+    !/^\.env(?:\.|$)|^token\.txt$|\.map$|\.(?:pem|pfx|p12|key|ts|tsx)$/i.test(name),
+    `Private/source file cannot be packaged: ${relative}`,
+  );
+  if (fs.statSync(file).isDirectory()) for (const child of fs.readdirSync(file)) inspect(path.join(file, child));
+}

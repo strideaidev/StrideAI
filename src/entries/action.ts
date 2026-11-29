@@ -1,0 +1,92 @@
+// The StrideAI entries in the context menus of backlogs, boards, query results, and the query tree. Nothing runs here:
+// each entry opens the StrideAI hub with the picked items (or the query) and the action, where the normal agent loop,
+// cards, and approvals take over. No model call, no data read, until the person is on the StrideAI page.
+import * as SDK from "azure-devops-extension-sdk";
+import { CommonServiceIds } from "azure-devops-extension-api";
+import { hubUrl, WORKBENCH_ACTION_IDS } from "../platform/deepLink";
+
+interface ActionContext {
+  workItemIds?: number[];
+  workItemId?: number;
+  id?: number;
+  ids?: number[];
+  query?: { id?: string; name?: string };
+  queryId?: string;
+}
+
+interface MenuItem {
+  id: string;
+  text: string;
+  title?: string;
+  icon?: string;
+  separator?: boolean;
+  childItems?: MenuItem[];
+  action?: (context: ActionContext) => void;
+}
+
+const LABELS: Record<(typeof WORKBENCH_ACTION_IDS)[number], string> = {
+  health: "Health check",
+  improve: "Improve",
+  criteria: "Acceptance criteria",
+  translate: "Translate",
+  digest: "Digest",
+  duplicates: "Find duplicates",
+};
+
+function pickedIds(context: ActionContext): number[] {
+  const list = context.workItemIds || context.ids || (context.workItemId ? [context.workItemId] : context.id ? [context.id] : []);
+  return [...new Set(list.map(Number).filter((id) => id > 0 && Number.isSafeInteger(id)))].slice(0, 60);
+}
+
+async function open(link: { ids?: number[]; query?: string; action?: string }): Promise<void> {
+  const web = SDK.getWebContext();
+  const project = web?.project?.name;
+  const navigation = await SDK.getService<{ navigate(url: string): void }>(CommonServiceIds.HostNavigationService);
+  const host = SDK.getHost();
+  const collection = (host as { uri?: string }).uri || `${location.origin}/${host.name}/`;
+  if (!project) return;
+  navigation.navigate(hubUrl(collection, project, link));
+}
+
+SDK.init({ loaded: false });
+void SDK.ready().then(() => {
+  const register = (id: string, items: (context: ActionContext) => MenuItem[]) =>
+    SDK.register(id, () => ({ getMenuItems: (context: ActionContext) => items(context) }));
+
+  register("strideai-item-menu", (context) => {
+    const ids = pickedIds(context);
+    if (!ids.length) return [];
+    const count = ids.length === 1 ? "this item" : `these ${ids.length} items`;
+    return [
+      {
+        id: "strideai-menu",
+        text: "StrideAI",
+        title: `Run StrideAI on ${count}`,
+        childItems: [
+          ...WORKBENCH_ACTION_IDS.map((action) => ({
+            id: `strideai-${action}`,
+            text: LABELS[action],
+            action: () => void open({ ids, action }),
+          })),
+          { id: "strideai-sep", text: "", separator: true },
+          { id: "strideai-workbench", text: "Open in Workbench…", action: () => void open({ ids }) },
+        ],
+      },
+    ];
+  });
+
+  register("strideai-query-menu", (context) => {
+    const query = context.query?.id || context.queryId;
+    if (!query) return [];
+    return [
+      {
+        id: "strideai-query",
+        text: "Open in StrideAI Workbench",
+        title: "Run one StrideAI action on every item of this query",
+        action: () => void open({ query }),
+      },
+    ];
+  });
+
+  SDK.notifyLoadSucceeded();
+});

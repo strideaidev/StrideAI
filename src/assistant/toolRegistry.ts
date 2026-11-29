@@ -1,0 +1,75 @@
+import { ActionKind } from "../settings/settingsStore";
+import { ToolDefinition } from "./chatClient";
+import { ToolModule } from "./toolkit";
+import { workItemTools } from "./tools/workItems";
+import { sprintTools } from "./tools/sprints";
+import { codeTools } from "./tools/code";
+import { memoryTools } from "./tools/memory";
+import { testTools } from "./tools/tests";
+import { pullRequestTools } from "./tools/pullRequests";
+import { pipelineTools } from "./tools/pipelines";
+import { backlogTools } from "./tools/backlog";
+import { wikiTools } from "./tools/wiki";
+import { gitTools } from "./tools/git";
+import { pipelineInsightTools } from "./tools/pipelineInsights";
+import { docTools } from "../features/documents/toolsDocs";
+import { metricTools } from "../features/metrics/toolsMetrics";
+import { pokerTools } from "../features/poker/toolsPoker";
+import { safeTools } from "../features/safe/toolsSafe";
+import { securityTools } from "../features/security/toolsSecurity";
+import { timelineTools } from "../features/timeline/toolsTimeline";
+import { healthTools } from "../features/health/toolsHealth";
+import { intakeTools } from "../features/intake/toolsIntake";
+import { visualizeTools } from "../features/visualize/toolsVisualize";
+import { wireframeTools } from "../features/wireframe/toolsWireframe";
+import { bulkTools } from "../features/bulk/toolsBulk";
+import { discoveryTools } from "../features/discovery/toolsDiscovery";
+import { impactTools } from "../features/impact/toolsImpact";
+import { groundingTools } from "../features/grounding/toolsGrounding";
+import { rewriteTools } from "../features/rewrite/toolsRewrite";
+import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePacks/lazyTools";
+
+/** Every tool the agent can call, grouped by module, in the order the model sees them. A new feature adds its module here. */
+export const TOOL_MODULES: readonly ToolModule[] = [
+  workItemTools,
+  sprintTools,
+  codeTools,
+  memoryTools,
+  testTools,
+  pullRequestTools,
+  pipelineTools,
+  backlogTools,
+  wikiTools,
+  gitTools,
+  pipelineInsightTools,
+  timelineTools,
+  metricTools,
+  docTools,
+  pokerTools,
+  safeTools,
+  securityTools,
+  healthTools,
+  intakeTools,
+  visualizeTools,
+  wireframeTools,
+  bulkTools,
+  discoveryTools,
+  impactTools,
+  groundingTools,
+  rewriteTools,
+  qualityTools,
+  deliveryTools,
+  portfolioTools,
+];
+
+export const ALL_TOOLS: readonly ToolDefinition[] = TOOL_MODULES.flatMap((entry) => entry.tools);
+export const WRITE_ACTIONS: Readonly<Record<string, ActionKind>> = Object.assign(
+  {},
+  ...TOOL_MODULES.map((entry) => entry.writeTools || {}),
+);
+
+const MODULE_OF = new Map(TOOL_MODULES.flatMap((entry) => entry.tools.map((tool) => [tool.function.name, entry] as const)));
+
+export function toolModule(name: string): ToolModule | undefined {
+  return MODULE_OF.get(name);
+}

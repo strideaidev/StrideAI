@@ -1,0 +1,1759 @@
+import * as React from "react";
+import * as SDK from "azure-devops-extension-sdk";
+import { AdoProject, adoEnvironment, getFieldDefinitions, getPullRequest, initializeAdo, workItemUrl } from "../platform/ado";
+import { approvedAction, executeTool, parseToolArgs, toolLabel, TOOLS, WRITE_TOOLS } from "../assistant/agent";
+import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
+import { AgentContext, ToolArgs } from "../assistant/toolkit";
+import { sweepCache } from "../platform/cache";
+import { AppEnv, AppEnvContext } from "../platform/appEnv";
+import { boardsUrl, cleanPin, listBoards, newId, pinToBoard } from "../features/boards/boards";
+import { AdoLinks, CardActions, CardActionsContext, LinksContext } from "./cards";
+import { CARD_TOOLS } from "./cardTools";
+import { requireRoleAccess, roleReportRunner } from "../features/rolePacks/access";
+import { PokerInvites } from "../features/poker/cardsPoker";
+import { PinActions, PinActionsContext } from "./pinContext";
+import { docActions, DocActionsContext } from "../features/documents/docActions";
+import {
+  AnswerMeta,
+  ApiMessage,
+  ChatDocument,
+  ChatImage,
+  ModelError,
+  streamChat,
+  StreamResult,
+  AnswerTrace,
+  targetHost,
+} from "../assistant/chatClient";
+import { Composer, PromptChoice } from "./composer";
+import {
+  chatSpace,
+  compactForRequest,
+  Conversation,
+  deleteConversation,
+  initConversations,
+  loadConversations,
+  newConversation,
+  onConversationsChanged,
+  PendingAction,
+  sameFocus,
+  saveConversation,
+  settleToolCalls,
+  titleFrom,
+} from "../assistant/conversations";
+import { AgentFocus, currentPullRequestId, EMBEDDED, focusLabel, HOST_MODE, IS_HUB, watchWorkItemForm } from "../platform/host";
+import { capabilities, EXPLORE_GROUPS, needsInput, teamPromptCard } from "../assistant/explore";
+import { activityEntry, recordActivity } from "../features/governance/governance";
+import { AdminNotices, RequestMore } from "../features/governance/governanceUi";
+import {
+  IconAlert,
+  IconBoard,
+  IconClose,
+  IconEdit,
+  IconPlus,
+  IconPullRequest,
+  IconRetry,
+  IconSave,
+  IconSettings,
+  IconSidebar,
+  IconUsers,
+} from "./icons";
+import { detectLanguage, Language, loadLanguage, MessageKey, setLanguage, t } from "../i18n";
+import { errorText } from "../lib/errors";
+import { PullRequestOverview } from "../features/pullRequests/prOverview";
+import { classify, fallbackOptions, routeModel } from "../assistant/router";
+import { chooseSkills, selectTools, setDisabledSkills } from "../assistant/skills";
+import { ModelSelect } from "../settings/modelSelect";
+import type { SettingsStartTab } from "../settings/settings";
+import {
+  activeChoice,
+  AUTO_MODEL,
+  DEFAULT_MINUTES,
+  DEFAULT_SAFETY,
+  DEFAULT_HEALTH,
+  DEFAULT_TEAMMATES,
+  DEFAULT_GROUNDING,
+  DEFAULT_FEATURES,
+  embeddingTarget,
+  LoadedSettings,
+  loadSettings,
+  modelOptions,
+  Role,
+  savePersonal,
+  saveUserRole,
+} from "../settings/settingsStore";
+import { forModel } from "../features/sharedChats/shared";
+import { newId as newSharedId } from "../features/sharedChats/sharedCrypto";
+import { Contact } from "../features/sharedChats/sharedStore";
+import { SharedBar, ShareDialog } from "../features/sharedChats/sharedUi";
+import { recordAction, recordPromptUse, recordSecrets, recordUsage } from "../features/usage/usage";
+import { useUsageLimits } from "../features/usage/useUsageLimits";
+import { QuotaPill } from "../features/usage/quotaPill";
+import { useSharedChat } from "../features/sharedChats/useSharedChat";
+import { useTeammates } from "../features/teammates/useTeammates";
+import { findTeammate } from "../features/teammates/loader";
+import { teammateTools } from "../features/teammates/tools";
+import { TeammateBar } from "../features/teammates/teammateBar";
+import { StudioPanel } from "../features/studio/studioPanel";
+import { WorkbenchPanel } from "../features/workbench/workbenchPanel";
+import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
+import { warmWikiSearch } from "../features/wikiSearch/warm";
+import { rememberRecent } from "./favourites";
+import { ErrorBoundary } from "./errorBoundary";
+import { DeepLink, takeDeepLink } from "../platform/deepLink";
+import { dutyKey, isDue } from "../features/desk/desk";
+import { claimRun, finishRun } from "../features/desk/deskStore";
+import { prepareDuty } from "../features/desk/runDuty";
+import { DeskEntry, deskEntries, DeskPanel } from "../features/desk/deskPanel";
+import { useDeskRuns } from "../features/desk/useDeskRuns";
+import { TeamPage } from "../features/team/teamPage";
+import { availableLenses } from "../features/health/lenses";
+import { splitChoices } from "../assistant/choices";
+import {
+  AssistantTurn,
+  DocumentStrip,
+  ImageStrip,
+  latestImages,
+  parseResult,
+  ToolMessage,
+  toTurns,
+  UndoActions,
+  UndoContext,
+} from "./turns";
+import { ApprovalCard } from "./approvalCard";
+import {
+  allowedTools,
+  blockedBy,
+  blockedOutput,
+  loadApprovals,
+  overHourlyLimit,
+  readsBefore,
+  rememberApproval,
+} from "../assistant/guardrails";
+import { applyUndo, captureUndo, snapshotBefore, UndoRecord } from "../assistant/undo";
+import { BUILT_IN_RULES, customRules, findSecrets, redactMessages, redactText } from "../assistant/redact";
+import { ChatSidebar } from "./chatSidebar";
+import { useWatch } from "../features/watch/watchFeed";
+import { useOnline } from "../platform/online";
+
+const SETTINGS_ONLY = HOST_MODE === "settings";
+
+/** How many passages a search_sources result returned. */
+function countHits(output: string): number {
+  try {
+    const parsed = JSON.parse(output) as { hits?: unknown[] };
+    return Array.isArray(parsed.hits) ? parsed.hits.length : 0;
+  } catch {
+    return 0;
+  }
+}
+// Settings, Insights, and their tabs load only when someone opens them.
+const SettingsPage = React.lazy(() =>
+  import(/* webpackChunkName: "settings" */ "../settings/settings").then((module) => ({ default: module.SettingsPage })),
+);
+const RoleHub = React.lazy(() =>
+  import(/* webpackChunkName: "quality-roles" */ "../features/rolePacks/roleHub").then((module) => ({ default: module.RoleHub })),
+);
+const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({ default: module.ChatWelcome })));
+const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
+const pageLoading = (
+  <div className="boot">
+    <span className="spinner large" />
+    <span>{t("loading")}</span>
+  </div>
+);
+const MAX_ROUNDS = 10;
+
+const EMPTY_SETTINGS: LoadedSettings = {
+  shared: {
+    connections: [],
+    defaultModel: AUTO_MODEL,
+    allowModelChoice: true,
+    currency: "$",
+    teamPrompts: [],
+    limits: { everyone: {}, people: {}, action: "fast", teams: {}, teamOf: {} },
+    extraLimits: {},
+    insights: { hideNames: false, minutes: { ...DEFAULT_MINUTES } },
+    fields: {},
+    safety: DEFAULT_SAFETY,
+    teammates: DEFAULT_TEAMMATES,
+    grounding: DEFAULT_GROUNDING,
+    features: DEFAULT_FEATURES,
+    health: DEFAULT_HEALTH,
+    defaultSystemPrompt: "",
+    workItemTypePrompts: {},
+    contentLanguage: "",
+  },
+  personalKeys: {},
+  preferredModel: "",
+  uiLanguage: "",
+  role: "",
+  canManage: undefined,
+};
+
+type Suggestion = { title: MessageKey; detail: MessageKey; prompt: MessageKey };
+
+const SUGGESTIONS: Record<"hub" | "workitem" | "pullrequest", Suggestion[]> = {
+  hub: [
+    { title: "suggestExplainTitle", detail: "suggestExplainDetail", prompt: "suggestExplainPrompt" },
+    { title: "suggestBreakdownTitle", detail: "suggestBreakdownDetail", prompt: "suggestBreakdownPrompt" },
+    { title: "suggestStandupTitle", detail: "suggestStandupDetail", prompt: "suggestStandupPrompt" },
+    { title: "suggestHealthTitle", detail: "suggestHealthDetail", prompt: "suggestHealthPrompt" },
+    { title: "suggestReviewTitle", detail: "suggestReviewDetail", prompt: "suggestReviewPrompt" },
+    { title: "suggestPipelinesTitle", detail: "suggestPipelinesDetail", prompt: "suggestPipelinesPrompt" },
+    { title: "suggestReleaseTitle", detail: "suggestReleaseDetail", prompt: "suggestReleasePrompt" },
+    { title: "suggestRefineTitle", detail: "suggestRefineDetail", prompt: "suggestRefinePrompt" },
+  ],
+  workitem: [
+    { title: "suggestExplainTitle", detail: "suggestThisExplainDetail", prompt: "suggestThisExplainPrompt" },
+    { title: "suggestBreakdownTitle", detail: "suggestThisBreakdownDetail", prompt: "suggestThisBreakdownPrompt" },
+    { title: "suggestTestsTitle", detail: "suggestThisTestsDetail", prompt: "suggestThisTestsPrompt" },
+    { title: "suggestPlanTitle", detail: "suggestThisPlanDetail", prompt: "suggestThisPlanPrompt" },
+    { title: "suggestHistoryTitle", detail: "suggestHistoryDetail", prompt: "suggestHistoryPrompt" },
+    { title: "suggestImplementTitle", detail: "suggestImplementDetail", prompt: "suggestImplementPrompt" },
+  ],
+  pullrequest: [
+    { title: "suggestReviewTitle", detail: "suggestThisReviewDetail", prompt: "suggestThisReviewPrompt" },
+    { title: "suggestSummaryTitle", detail: "suggestSummaryDetail", prompt: "suggestSummaryPrompt" },
+    { title: "suggestCoverageTitle", detail: "suggestCoverageDetail", prompt: "suggestCoveragePrompt" },
+    { title: "suggestRiskTitle", detail: "suggestRiskDetail", prompt: "suggestRiskPrompt" },
+  ],
+};
+
+export function ChatApp(): React.JSX.Element {
+  const [project, setProject] = React.useState<AdoProject>();
+  const [userName, setUserName] = React.useState("");
+  const [userId, setUserId] = React.useState("");
+  const [settings, setSettings] = React.useState<LoadedSettings>(EMPTY_SETTINGS);
+  const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState("");
+  const [slowLoad, setSlowLoad] = React.useState(false);
+  const [view, setView] = React.useState<"chat" | "settings" | "team" | "quality">(
+    SETTINGS_ONLY ? "settings" : HOST_MODE === "team" ? "team" : HOST_MODE === "quality" ? "quality" : "chat",
+  );
+  const [checkSetupFirst, setCheckSetupFirst] = React.useState(false);
+  const [settingsTab, setSettingsTab] = React.useState<SettingsStartTab>();
+  const [deepLink, setDeepLink] = React.useState<DeepLink>();
+  const showChat = () => {
+    setView("chat");
+    setCheckSetupFirst(false);
+    setSettingsTab(undefined);
+  };
+  const [conversations, setConversations] = React.useState<Conversation[]>([]);
+  const [activeId, setActiveId] = React.useState<string>();
+  const [input, setInput] = React.useState("");
+  const [images, setImages] = React.useState<ChatImage[]>([]);
+  const [documents, setDocuments] = React.useState<ChatDocument[]>([]);
+  const [saveOpen, setSaveOpen] = React.useState(false);
+  const [exploreOpen, setExploreOpen] = React.useState(false);
+  /** The index of the question being edited; sending replaces it and everything after it. */
+  const [editFrom, setEditFrom] = React.useState<number>();
+  const [runningId, setRunningId] = React.useState<string>();
+  const [streaming, setStreaming] = React.useState("");
+  const [activeToolId, setActiveToolId] = React.useState<string>();
+  const [error, setError] = React.useState("");
+  const [sidebarOpen, setSidebarOpen] = React.useState(() => window.innerWidth > 760);
+  const [detectedLanguage, setDetectedLanguage] = React.useState<Language>(() => detectLanguage());
+  const [focus, setFocus] = React.useState<AgentFocus>();
+  const [fieldNames, setFieldNames] = React.useState<ReadonlyMap<string, string>>(() => new Map());
+  const abortRef = React.useRef<AbortController | undefined>(undefined);
+  const streamRef = React.useRef("");
+  const streamFrameRef = React.useRef(0);
+  const threadRef = React.useRef<HTMLDivElement>(null);
+  const nearBottomRef = React.useRef(true);
+  // Tokens arrive faster than the screen refreshes, so streamed text renders at most once per frame.
+  const showStream = (text: string) => {
+    streamRef.current = text;
+    if (!text) {
+      cancelAnimationFrame(streamFrameRef.current);
+      streamFrameRef.current = 0;
+      setStreaming("");
+    } else if (!streamFrameRef.current) {
+      streamFrameRef.current = requestAnimationFrame(() => {
+        streamFrameRef.current = 0;
+        setStreaming(streamRef.current);
+      });
+    }
+  };
+  const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  const runningRef = React.useRef<string | undefined>(undefined);
+  runningRef.current = runningId;
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setSlowLoad(true), 15000);
+    SDK.ready()
+      .then(async () => {
+        const adoProject = await initializeAdo();
+        const user = SDK.getUser();
+        await initConversations(adoProject.id, user.id);
+        setDetectedLanguage(detectLanguage());
+        setProject(adoProject);
+        void sweepCache().catch(() => undefined);
+        // Warm the cached project knowledge so the first question does not wait for it.
+        void buildProjectKnowledge(adoProject).catch(() => "");
+        if (HOST_MODE === "workitem") watchWorkItemForm(setFocus);
+        if (HOST_MODE === "pullrequest") {
+          void currentPullRequestId().then(async (id) => {
+            if (!id) return;
+            const pr = await getPullRequest(adoProject, id).catch(() => undefined);
+            const branch = (ref: string) => ref.replace("refs/heads/", "");
+            setFocus({
+              kind: "pullrequest",
+              id,
+              label: focusLabel(
+                pr ? `!${id} ${pr.title} (${pr.repository.name}: ${branch(pr.sourceRefName)} → ${branch(pr.targetRefName)})` : `!${id}`,
+              ),
+            });
+          });
+        }
+        getFieldDefinitions(adoProject)
+          .then((definitions) => {
+            setFieldNames(new Map([...definitions].map(([key, field]) => [key, field.name])));
+          })
+          .catch(() => undefined);
+        setUserName(user.displayName || user.name || "");
+        setUserId(user.id);
+        setConversations(loadConversations(adoProject.id));
+        const loaded = await loadSettings(adoProject);
+        await loadLanguage(loaded.uiLanguage || detectLanguage()).catch(() => undefined);
+        setDisabledSkills(loaded.shared.features.off);
+        setSettings(loaded);
+        if (IS_HUB) setDeepLink(await takeDeepLink());
+        setLoading(false);
+        window.clearTimeout(timer);
+        SDK.notifyLoadSucceeded();
+      })
+      .catch((reason: unknown) => {
+        window.clearTimeout(timer);
+        setLoadError(errorText(reason));
+        setLoading(false);
+        SDK.notifyLoadFailed(errorText(reason));
+      });
+  }, []);
+
+  const active = conversations.find((conversation) => conversation.id === activeId);
+  const visibleConversations = EMBEDDED ? conversations.filter((conversation) => sameFocus(conversation.focus, focus)) : conversations;
+  const live = !!active && runningId === active.id;
+  const uiLanguage = settings.uiLanguage || detectedLanguage;
+  setLanguage(uiLanguage);
+  // A language chosen later in settings shows once its strings arrive.
+  const [, setShownLanguage] = React.useState<Language>();
+  React.useEffect(() => {
+    void loadLanguage(uiLanguage)
+      .then(() => setShownLanguage(uiLanguage))
+      .catch(() => undefined);
+  }, [uiLanguage]);
+  const embedding = React.useMemo(() => embeddingTarget(settings), [settings]);
+  const options = React.useMemo(() => modelOptions(settings), [settings]);
+  const choice = activeChoice(settings, options);
+  const chosen = choice === AUTO_MODEL ? undefined : options.find((option) => option.ref === choice);
+  const links = React.useMemo<AdoLinks | undefined>(
+    () => (project ? { workItemUrl: (id: number) => workItemUrl(project, id) } : undefined),
+    [project],
+  );
+  const configured = chosen ? options.some((option) => option.ref === chosen.ref && option.ready) : options.some((option) => option.ready);
+  const {
+    limits,
+    teamId,
+    teamName,
+    status,
+    byTeam,
+    limitStopped,
+    limitDetail,
+    limitMessage,
+    allowedOptions,
+    allowedChoice,
+    setMyUsage,
+    readTeamUsage,
+  } = useUsageLimits({ project, userId, userName, settings, options, choice, chosen });
+  // The connection that still needs this person's key before they can chat.
+  const keyConnection = configured ? undefined : (chosen || options.find((option) => !option.ready))?.connection;
+  const { library: teammates, reload: reloadTeammates } = useTeammates(project, settings.shared.teammates);
+  /** The teammate chosen for the next new chat. */
+  const [draftTeammate, setDraftTeammate] = React.useState<string>();
+  const teammateId = active ? active.teammate : draftTeammate;
+
+  React.useEffect(() => {
+    const thread = threadRef.current;
+    if (thread && nearBottomRef.current) thread.scrollTop = thread.scrollHeight;
+  }, [active?.messages.length, active?.pending, streaming, activeToolId, error]);
+
+  React.useEffect(() => {
+    nearBottomRef.current = true;
+    const thread = threadRef.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }, [activeId]);
+
+  React.useEffect(() => {
+    const box = inputRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    box.style.height = `${Math.min(box.scrollHeight, 220)}px`;
+  }, [input]);
+
+  // Inside a work item or pull request, reopen the latest chat about it when the item changes.
+  const focusKey = `${project?.id}|${focus?.kind}|${focus?.id}`;
+  const [openedFor, setOpenedFor] = React.useState(focusKey);
+  if (project && openedFor !== focusKey) {
+    setOpenedFor(focusKey);
+    if (EMBEDDED && !runningId) {
+      setActiveId(loadConversations(project.id).find((conversation) => sameFocus(conversation.focus, focus))?.id);
+      setError("");
+    }
+  }
+
+  // Chats saved in other StrideAI tabs and frames, such as a work item's tab, show up here at once.
+  React.useEffect(() => {
+    if (!project) return undefined;
+    return onConversationsChanged((projectId) => {
+      if (projectId === project.id) setConversations(loadConversations(projectId));
+    });
+  }, [project]);
+
+  // The wiki index is built while the page is idle, so the first wiki question answers from the browser at once.
+  const wikiOn = !settings.shared.features.off.includes("wiki");
+  React.useEffect(() => {
+    if (!project || loading || !IS_HUB || !wikiOn) return undefined;
+    return warmWikiSearch(project, embedding);
+  }, [project, loading, wikiOn, embedding]);
+
+  const {
+    identity,
+    shareMode,
+    setShareMode,
+    sharing,
+    sharedNotices,
+    setSharedNotices,
+    schedulePublish,
+    shareChat,
+    endSharedChat,
+    leaveShared,
+  } = useSharedChat({ project, userId, userName, active, runningRef, setConversations, setError });
+
+  const commit = (conversation: Conversation): Conversation => {
+    const updated = { ...conversation, updatedAt: Date.now() };
+    if (project) setConversations(saveConversation(project.id, updated));
+    if (updated.shared && !updated.shared.ended) schedulePublish(updated.id);
+    return updated;
+  };
+
+  const context = (conversation?: Conversation): AgentContext | undefined =>
+    project
+      ? {
+          project,
+          instructions: { general: settings.shared.defaultSystemPrompt, perType: settings.shared.workItemTypePrompts },
+          userName: userName || "the user",
+          userId,
+          uiLanguage,
+          contentLanguage: settings.shared.contentLanguage,
+          fields: settings.shared.fields,
+          focus: conversation?.focus || (EMBEDDED ? focus : undefined),
+          images: latestImages(conversation),
+          teammate: findTeammate(teammates, conversation?.teammate),
+          lenses: availableLenses(settings.shared.health),
+          grounding: settings.shared.grounding,
+          embedding,
+          features: settings.shared.features,
+          roleReport: roleReportRunner(settings),
+          roleAuthorize: async (feature) => {
+            await requireRoleAccess(settings, feature);
+          },
+        }
+      : undefined;
+
+  const roleContext = context();
+  const runAgent = async (start: Conversation) => {
+    const ctx = context(start);
+    if (!ctx) return;
+    const route = routeModel(allowedOptions, allowedChoice, start.messages, ctx.focus?.kind);
+    if (limitStopped) {
+      setError(limitMessage);
+      return;
+    }
+    if (!route || !route.option.ready) {
+      setError(t("errNoModel"));
+      return;
+    }
+    let model = route.option;
+    let meta: AnswerMeta = {
+      ref: model.ref,
+      model: model.label,
+      tier: model.tier,
+      ...(route.auto ? { auto: route.auto } : {}),
+      ...(ctx.teammate ? { teammate: ctx.teammate.name } : {}),
+    };
+    const tried = new Set([model.ref]);
+    const startedAt = Date.now();
+    const trace: AnswerTrace = { host: targetHost(model.target), skills: [], rounds: 0, ms: 0, knowledge: false };
+    const lastUser = [...start.messages].reverse().find((message) => message.role === "user");
+    const attachments = (lastUser?.images?.length || 0) + (lastUser?.documents?.length || 0);
+    if (attachments) trace.attachments = attachments;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setRunningId(start.id);
+    // A second click before the next render must see the chat as busy.
+    runningRef.current = start.id;
+    setError("");
+    let current = start;
+    // Reasoning models think less for lookups and short questions; reviews, plans, and writing keep their full thinking.
+    const effort = (route.auto || classify(start.messages, ctx.focus?.kind)) === "simple" ? "low" : undefined;
+    if (effort) trace.effort = effort;
+    try {
+      ctx.knowledge = await buildProjectKnowledge(ctx.project).catch(() => "");
+      trace.knowledge = !!ctx.knowledge;
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        showStream("");
+        const skills = chooseSkills(current.messages, ctx.focus?.kind, ctx.teammate?.skills);
+        trace.rounds = round + 1;
+        trace.skills = [...new Set([...trace.skills, ...skills])];
+        const tools = selectTools(teammateTools(allowedTools(TOOLS, settings.shared.safety, settings.canManage), ctx.teammate), skills);
+        const request = redactMessages(
+          [
+            { role: "system" as const, content: buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS }) },
+            ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
+            ...compactForRequest(start.shared ? forModel(current.messages) : current.messages),
+          ],
+          secretRules,
+        );
+        let result: StreamResult;
+        for (;;) {
+          try {
+            result = await streamChat(model.target, request, tools, showStream, controller.signal, effort);
+            break;
+          } catch (reason) {
+            // Another approved model can answer when this one is rate-limited, overloaded, or unreachable.
+            const next =
+              reason instanceof ModelError && reason.retryable && !streamRef.current && !controller.signal.aborted
+                ? fallbackOptions(allowedOptions, model).find((option) => !tried.has(option.ref))
+                : undefined;
+            if (!next) throw reason;
+            tried.add(next.ref);
+            meta = {
+              ref: next.ref,
+              model: next.label,
+              tier: next.tier,
+              ...(meta.auto ? { auto: meta.auto } : {}),
+              fallbackFrom: meta.fallbackFrom || model.label,
+            };
+            model = next;
+            trace.host = targetHost(model.target);
+          }
+        }
+        if (result.usage) {
+          const tokens = trace.tokens || { input: 0, output: 0 };
+          trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
+        }
+        if (project && result.usage) {
+          void recordUsage(
+            project.id,
+            { id: userId, name: userName },
+            model.ref,
+            model.label,
+            result.usage,
+            meta.auto === "simple" && model.tier === "fast",
+            teamId,
+          )
+            .then((doc) => {
+              setMyUsage({ ...doc, models: { ...doc.models } });
+              readTeamUsage();
+            })
+            .catch(() => undefined);
+        }
+        showStream("");
+        if (!result.content && !result.toolCalls.length) {
+          setError(t("errorEmpty"));
+          return;
+        }
+        const answeredBy: AnswerMeta = {
+          ...meta,
+          ...(result.served ? { served: result.served } : {}),
+          trace: { ...trace, ms: Date.now() - startedAt },
+        };
+        const assistant: ApiMessage = result.toolCalls.length
+          ? { role: "assistant", content: result.content || null, tool_calls: result.toolCalls, meta: answeredBy }
+          : { role: "assistant", content: result.content, meta: answeredBy };
+        current = commit({ ...current, messages: [...current.messages, assistant] });
+        if (!result.toolCalls.length) return;
+
+        const pending: PendingAction[] = [];
+        const reads: { id: string; name: string; args: ToolArgs }[] = [];
+        for (const call of result.toolCalls) {
+          const args = parseToolArgs(call.function.arguments);
+          const blocked = WRITE_TOOLS.has(call.function.name)
+            ? blockedBy(settings.shared.safety, call.function.name, settings.canManage)
+            : undefined;
+          // A change this person can't approve never reaches a card: the model hears why and tells them.
+          if (blocked)
+            current = commit({
+              ...current,
+              messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: blockedOutput(blocked) }],
+            });
+          else if (WRITE_TOOLS.has(call.function.name)) pending.push({ toolCallId: call.id, name: call.function.name, args });
+          else reads.push({ id: call.id, name: call.function.name, args });
+        }
+        // Lookups the model asked for together don't depend on each other, so they run side by side.
+        let next = 0;
+        const worker = async () => {
+          while (next < reads.length && !controller.signal.aborted) {
+            const call = reads[next++];
+            const output = await executeTool(ctx, call.name, call.args);
+            countSecrets(output);
+            if (call.name === SEARCH_SOURCES) trace.sources = (trace.sources || 0) + countHits(output);
+            if (controller.signal.aborted) return;
+            current = commit({ ...current, messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: output }] });
+          }
+        };
+        if (reads.length) setActiveToolId(reads[0].id);
+        await Promise.all(Array.from({ length: Math.min(4, reads.length) }, worker));
+        if (controller.signal.aborted) return;
+        setActiveToolId(undefined);
+        if (pending.length) {
+          commit({ ...current, pending });
+          return;
+        }
+      }
+      setError(t("errorPaused"));
+    } catch (reason) {
+      if (controller.signal.aborted) {
+        // A stopped answer keeps its text but not a half-written choices block.
+        const partial = splitChoices(streamRef.current, true).text;
+        if (partial)
+          commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
+      } else {
+        setError(errorText(reason));
+      }
+    } finally {
+      abortRef.current = undefined;
+      showStream("");
+      setRunningId(undefined);
+      runningRef.current = undefined;
+      setActiveToolId(undefined);
+      if (start.shared) schedulePublish(start.id);
+    }
+  };
+
+  const online = useOnline();
+  const secretSettings = settings.shared.safety.secrets;
+  const secretRules = React.useMemo(
+    () => (secretSettings.enabled ? [...BUILT_IN_RULES, ...customRules(secretSettings.custom)] : []),
+    [secretSettings],
+  );
+  const typedSecrets = React.useMemo(() => findSecrets(input, secretRules), [input, secretRules]);
+  const blockTyped = secretSettings.typed === "block" && typedSecrets.length > 0;
+  /** Counts the secrets in content as it enters the chat, so each one is counted once however often it's sent. */
+  const countSecrets = (text: string) => {
+    if (!project || !secretRules.length) return;
+    const { counts } = redactText(text, secretRules);
+    void recordSecrets(project.id, { id: userId, name: userName }, counts).catch(() => undefined);
+  };
+  const send = (
+    text: string,
+    attached: ChatImage[] = images,
+    files: ChatDocument[] = documents,
+    fresh?: { title: string; studio: string; teammate?: string },
+  ): string | undefined => {
+    const typed = text.trim() || (attached.length ? t("imagesOnlyMessage") : files.length ? t("documentsOnlyMessage") : "");
+    if (!typed || !online || runningId || runningRef.current || !project || !configured || limitStopped || active?.shared?.ended)
+      return undefined;
+    if (secretSettings.typed === "block" && findSecrets(typed, secretRules).length) return undefined;
+    // What the person typed is kept with its secrets hidden, so they never reach the model, the history, or a shared chat.
+    const message = redactText(typed, secretRules).text;
+    countSecrets(typed);
+    // Only typed questions become recents: Studio and Workbench have their own tiles, and a redacted text is safe to keep.
+    if (!fresh && text.trim() && !EMBEDDED) rememberRecent(project.id, message);
+    // Attached documents are stored with their secrets hidden too.
+    const attachedDocuments = files.map((file) => {
+      countSecrets(file.text);
+      return { ...file, text: redactText(file.text, secretRules).text };
+    });
+    // Studio actions start their own chat, so each result stands alone in the list.
+    const settled =
+      active && !fresh
+        ? settleToolCalls(active)
+        : {
+            ...newConversation(EMBEDDED ? focus : undefined),
+            ...(fresh?.teammate ? { teammate: fresh.teammate } : draftTeammate ? { teammate: draftTeammate } : {}),
+            ...(fresh ? { studio: fresh.studio } : {}),
+          };
+    const base =
+      editFrom !== undefined && active && !active.shared
+        ? { ...settled, messages: settled.messages.slice(0, editFrom), pending: undefined }
+        : settled;
+    // In a shared chat each question says who asked, so everyone's copy and the model know.
+    const asker = base.shared ? { author: { id: userId, name: userName }, turn: newSharedId(12), at: Date.now() } : {};
+    setEditFrom(undefined);
+    setExploreOpen(false);
+    // Count uses of team prompts for the prompt library; prompts that wait for an item count when they're finished.
+    const teamPrompt = settings.shared.teamPrompts.find(
+      (prompt) => message === prompt.prompt || (needsInput(prompt.prompt) && message.startsWith(prompt.prompt)),
+    );
+    if (teamPrompt) void recordPromptUse(project.id, { id: userId, name: userName }, teamPrompt.id).catch(() => undefined);
+    const conversation = commit({
+      ...base,
+      title: base.messages.length ? base.title : fresh?.title || titleFrom(message),
+      messages: [
+        ...base.messages,
+        {
+          role: "user",
+          content: message,
+          ...(attached.length ? { images: attached } : {}),
+          ...(attachedDocuments.length ? { documents: attachedDocuments } : {}),
+          ...asker,
+        },
+      ],
+    });
+    setActiveId(conversation.id);
+    setInput("");
+    setImages([]);
+    setDocuments([]);
+    nearBottomRef.current = true;
+    void runAgent(conversation);
+    return conversation.id;
+  };
+  const sendRef = React.useRef(send);
+  sendRef.current = send;
+  // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle.
+  const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
+  const deskBusy = !!runningId || !!runningRef.current || !online || limitStopped;
+  const runDuty = React.useCallback(
+    async (entry: DeskEntry, force: boolean) => {
+      if (!project) return;
+      const key = dutyKey(entry.teammate.id, entry.duty);
+      if (!force && !isDue(entry.duty, deskRuns.runs[key])) return;
+      if (!(await claimRun(project.id, key, userName || userId))) return;
+      deskRuns.refresh();
+      try {
+        const prepared = await prepareDuty(project, entry.duty);
+        if (!prepared) {
+          await finishRun(project.id, key, { items: 0 });
+          return;
+        }
+        const title = t("deskChatTitle", { teammate: entry.teammate.name, task: entry.duty.task.slice(0, 50) });
+        const conversationId = sendRef.current(prepared.prompt, [], [], { title, studio: "desk", teammate: entry.teammate.id });
+        await finishRun(project.id, key, { items: prepared.ids.length, ...(conversationId ? { conversationId } : {}) });
+      } catch (error) {
+        await finishRun(project.id, key, { error: errorText(error).slice(0, 200) });
+      } finally {
+        deskRuns.refresh();
+      }
+    },
+    [project, deskRuns, userName, userId],
+  );
+  const deskEntryList = React.useMemo(() => deskEntries(deskRuns.teammates, deskRuns.runs), [deskRuns.teammates, deskRuns.runs]);
+  React.useEffect(() => {
+    if (deskBusy || !deskRuns.loaded) return;
+    const due = deskEntryList.find((entry) => isDue(entry.duty, entry.run));
+    if (due) void runDuty(due, false);
+  }, [deskBusy, deskRuns.loaded, deskRuns.tick, deskEntryList, runDuty]);
+  const deskWaiting = conversations.filter((conversation) => conversation.studio === "desk" && conversation.pending?.length).length;
+  const proposeRef = React.useRef<(tool: string, args: ToolArgs) => void>(() => undefined);
+  const cardActions = React.useMemo<CardActions>(
+    () => ({ ask: (text) => sendRef.current(text, [], []), propose: (tool, args) => proposeRef.current(tool, args) }),
+    [],
+  );
+  const pinActions = React.useMemo<PinActions | undefined>(
+    () =>
+      project
+        ? {
+            boards: async () => (await listBoards(project.id)).map((board) => board.name),
+            pin: async (target, title, board) => {
+              const pin = cleanPin({
+                id: newId(),
+                tool: target.tool,
+                args: target.args,
+                title,
+                pinnedBy: userName,
+                pinnedAt: new Date().toISOString(),
+              });
+              if (!pin) throw new Error(t("pinNotAllowed"));
+              await pinToBoard(project.id, board, pin);
+              return boardsUrl(project.collectionUri, project.name);
+            },
+          }
+        : undefined,
+    [project, userName],
+  );
+  const documentActions = React.useMemo(() => (project ? docActions(project) : undefined), [project]);
+  const canAsk = configured && !limitStopped;
+  const appEnv = React.useMemo<AppEnv | undefined>(
+    () => (project && userId ? { project, userId, userName, canAsk } : undefined),
+    [project, userId, userName, canAsk],
+  );
+
+  const saveChat = (target: "comment" | "wiki") => {
+    setSaveOpen(false);
+    if (target === "wiki") {
+      send(t("saveChatWikiPrompt", { date: new Date().toISOString().slice(0, 10) }), []);
+      return;
+    }
+    const id = active?.focus?.kind === "workitem" ? active.focus.id : undefined;
+    if (id) send(t("saveChatCommentPrompt", { id }), []);
+    else applySuggestion(t("saveChatCommentPrompt", { id: "" }));
+  };
+
+  /**
+   * Runs one waiting change after the person decided on it, with the guardrails read fresh, and returns the tool result
+   * plus the undo record. Shared by a single Approve and by Approve all.
+   */
+  const runDecision = async (
+    ctx: NonNullable<ReturnType<typeof context>>,
+    chat: Conversation,
+    action: PendingAction,
+    approve: boolean,
+    args?: ToolArgs,
+  ): Promise<{ output: string; record?: UndoRecord }> => {
+    setActiveToolId(action.toolCallId);
+    const used = args || action.args;
+    // An administrator may have changed the guardrails since this page opened, so they're read again on approval.
+    const fresh = approve && project ? await loadSettings(project).catch(() => undefined) : undefined;
+    // Settings that couldn't be read come back as defaults, which must never loosen the guardrails.
+    const current = fresh && !fresh.problem ? fresh : settings;
+    if (current !== settings) {
+      setDisabledSkills(current.shared.features.off);
+      setSettings(current);
+    }
+    const safety = current.shared.safety;
+    const space = project ? chatSpace(project.id) : "";
+    const blocked = approve ? blockedBy(safety, action.name, current.canManage) : undefined;
+    const limited = approve && !blocked && overHourlyLimit(safety, loadApprovals(space));
+    let record: UndoRecord | undefined;
+    let output: string;
+    if (!approve) output = JSON.stringify({ declined: true, message: "The user declined this action." });
+    else if (blocked || limited) {
+      output = blockedOutput(blocked || "rate", safety.maxPerHour);
+      setError(
+        blocked ? t(blocked === "off" ? "riskBlockedOff" : "riskBlockedManagers") : t("riskRateLimit", { count: safety.maxPerHour }),
+      );
+    } else {
+      rememberApproval(space);
+      // What the change is about to overwrite, so it can be undone from the chat.
+      const before = await snapshotBefore(ctx, action.name, used).catch(() => undefined);
+      output = await executeTool(
+        {
+          ...ctx,
+          features: current.shared.features,
+          roleReport: roleReportRunner(current),
+          roleAuthorize: async (feature) => {
+            if (!fresh || fresh.problem) throw new Error("Cannot verify current project controls. Refresh settings before approving.");
+            await requireRoleAccess(current, feature);
+          },
+        },
+        action.name,
+        used,
+      );
+      countSecrets(output);
+      if (before && (!parseResult(output).error || action.name === "review_test_cases" || action.name === "sign_off_feature"))
+        record = await captureUndo(ctx.project, before).catch(() => undefined);
+    }
+    const done = approve ? approvedAction(action.name, output) : undefined;
+    if (done && project) {
+      void recordAction(project.id, { id: userId, name: userName }, done.kind, done.count)
+        .then((doc) => setMyUsage({ ...doc, models: { ...doc.models } }))
+        .catch(() => undefined);
+    }
+    if (approve && project && !blocked && !limited) {
+      const entry = activityEntry({
+        tool: action.name,
+        args: used,
+        output,
+        label: toolLabel(action.name, used),
+        done,
+        chat: chat.title,
+        at: Date.now(),
+        workItemUrl: (id) => workItemUrl(project, id),
+      });
+      if (entry) void recordActivity(project.id, { id: userId, name: userName }, entry).catch(() => undefined);
+    }
+    return { output, record };
+  };
+
+  /** Decides the first waiting change; with `all`, every waiting change in turn, so a breakdown or a set of test cases needs one click. */
+  const decide = async (approve: boolean, args?: ToolArgs, all = false) => {
+    const ctx = context(active);
+    if (!ctx || !active?.pending?.length || runningId || runningRef.current) return;
+    setRunningId(active.id);
+    // A second click on Approve before the next render must not run the action twice.
+    runningRef.current = active.id;
+    let chat = active;
+    const queue = all ? active.pending : active.pending.slice(0, 1);
+    try {
+      for (const action of queue) {
+        const { output, record } = await runDecision(ctx, chat, action, approve, action === queue[0] ? args : undefined);
+        chat = commit({
+          ...chat,
+          messages: [...chat.messages, { role: "tool", tool_call_id: action.toolCallId, content: output }],
+          pending: chat.pending?.filter((entry) => entry.toolCallId !== action.toolCallId),
+          undo: record ? { ...chat.undo, [action.toolCallId]: { record } } : chat.undo,
+        });
+      }
+    } finally {
+      setActiveToolId(undefined);
+      setRunningId(undefined);
+      runningRef.current = undefined;
+    }
+    if (!chat.pending?.length) {
+      chat = commit({ ...chat, pending: undefined });
+      if (configured) await runAgent(chat);
+    }
+  };
+
+  /** A card proposes a change (for example the Intake draft board): it waits on an approval card like any model proposal. */
+  const propose = (tool: string, args: ToolArgs) => {
+    const source = view === "quality" ? { ...newConversation(), title: toolLabel(tool, args) } : active;
+    if (!project || !source || runningId || runningRef.current || source.shared?.ended || !WRITE_TOOLS.has(tool)) return;
+    const blocked = blockedBy(settings.shared.safety, tool, settings.canManage);
+    if (blocked) {
+      setError(t(blocked === "off" ? "riskBlockedOff" : "riskBlockedManagers"));
+      return;
+    }
+    const id = `card-${newId()}`;
+    const settled = settleToolCalls(source);
+    setError("");
+    commit({
+      ...settled,
+      messages: [
+        ...settled.messages,
+        {
+          role: "assistant",
+          content: null,
+          tool_calls: [{ id, type: "function", function: { name: tool, arguments: JSON.stringify(args) } }],
+        },
+      ],
+      pending: [{ toolCallId: id, name: tool, args }],
+    });
+    setActiveId(source.id);
+    setView("chat");
+  };
+  proposeRef.current = propose;
+
+  // New StrideAI Watch findings arrive as their own chat; embedded tabs about one item don't show them.
+  const watch = useWatch(project, !EMBEDDED, setConversations, teammates.teammates);
+  const [undoBusy, setUndoBusy] = React.useState<string>();
+  /** Puts back what an approved change set, and tells the model in that change's result that it was undone. */
+  const undoChange = async (toolCallId: string) => {
+    const entry = active?.undo?.[toolCallId];
+    if (!project || !active || !entry || entry.undoneAt || undoBusy) return;
+    const conversationId = active.id;
+    setUndoBusy(toolCallId);
+    setError("");
+    try {
+      const result = await applyUndo(project, entry.record);
+      const parts = [t("undoDone", { count: result.restored })];
+      if (result.skipped) parts.push(t("undoSkipped", { count: result.skipped }));
+      const failures = result.failed.map((failure) => `#${failure.id}: ${failure.error}`).join("; ");
+      if (failures) setError(t("undoFailed", { error: failures }));
+      const summary = parts.join(" ");
+      const latest = loadConversations(project.id).find((conversation) => conversation.id === conversationId);
+      if (!latest) return;
+      commit({
+        ...latest,
+        messages: latest.messages.map((message) => {
+          if (message.role !== "tool" || message.tool_call_id !== toolCallId) return message;
+          try {
+            const parsed = JSON.parse(message.content) as Record<string, unknown>;
+            return { ...message, content: JSON.stringify({ ...parsed, undoneByUser: summary }) };
+          } catch {
+            return message;
+          }
+        }),
+        undo: { ...latest.undo, [toolCallId]: { ...entry, undoneAt: Date.now(), summary } },
+      });
+    } catch (reason) {
+      setError(t("undoFailed", { error: errorText(reason) }));
+    } finally {
+      setUndoBusy(undefined);
+    }
+  };
+  const undoActions: UndoActions = {
+    state: (id) => {
+      const entry = active?.undo?.[id];
+      if (!entry) return undefined;
+      if (entry.undoneAt) return "undone";
+      return undoBusy === id ? "busy" : "ready";
+    },
+    summary: (id) => active?.undo?.[id]?.summary,
+    undo: (id) => void undoChange(id),
+  };
+
+  const startNewChat = () => {
+    setActiveId(undefined);
+    setError("");
+    setEditFrom(undefined);
+    showChat();
+    setInput("");
+    setImages([]);
+    if (window.innerWidth <= 760) setSidebarOpen(false);
+    window.setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const chatWithTeammate = (id: string) => {
+    startNewChat();
+    setDraftTeammate(id);
+  };
+  const openConversation = (id: string) => {
+    setActiveId(id);
+    setError("");
+    setEditFrom(undefined);
+    showChat();
+    if (window.innerWidth <= 760) setSidebarOpen(false);
+  };
+
+  const removeConversation = (id: string) => {
+    if (!project || runningId === id) return;
+    const shared = conversations.find((item) => item.id === id)?.shared;
+    if (shared) leaveShared(shared);
+    setConversations(deleteConversation(project.id, id));
+    if (activeId === id) setActiveId(undefined);
+  };
+
+  const shareActive = (people: Contact[]) => shareChat(people, commit);
+  const endShared = () => endSharedChat(commit);
+
+  const lastUserIndex = (conversation: Conversation) => conversation.messages.map((message) => message.role).lastIndexOf("user");
+
+  /** Answers the latest question again; approvals it was waiting for are dropped. */
+  const regenerate = () => {
+    if (!active || runningId || runningRef.current) return;
+    const index = lastUserIndex(active);
+    if (index < 0) return;
+    setError("");
+    void runAgent(commit({ ...active, messages: active.messages.slice(0, index + 1), pending: undefined }));
+  };
+
+  const editLastQuestion = (text: string, attached?: ChatImage[]) => {
+    if (!active || runningId) return;
+    const index = lastUserIndex(active);
+    if (index < 0) return;
+    setEditFrom(index);
+    setInput(text);
+    setImages((attached || []).filter((image) => image.data));
+    window.setTimeout(() => {
+      const box = inputRef.current;
+      if (box) {
+        box.focus();
+        box.setSelectionRange(text.length, text.length);
+      }
+    }, 0);
+  };
+
+  const cancelEdit = () => {
+    setEditFrom(undefined);
+    setInput("");
+    setImages([]);
+  };
+
+  const applySuggestion = (prompt: string, edit = false) => {
+    if (edit || needsInput(prompt)) {
+      setInput(prompt);
+      // A date placeholder is selected so typing replaces it.
+      const placeholder = /YYYY-[A-Z]{2}-[A-Z]{2}/.exec(prompt);
+      window.setTimeout(() => {
+        const box = inputRef.current;
+        if (box) {
+          box.focus();
+          if (placeholder) box.setSelectionRange(placeholder.index, placeholder.index + placeholder[0].length);
+          else box.setSelectionRange(prompt.length, prompt.length);
+        }
+      }, 0);
+    } else {
+      send(prompt);
+    }
+  };
+
+  /** Saves this person's key for the connection that still needs one; true when it was saved. */
+  const saveKey = async (key: string): Promise<boolean> => {
+    if (!project || !keyConnection || !key) return false;
+    const personalKeys = { ...settings.personalKeys, [keyConnection.id]: key };
+    try {
+      await savePersonal(project.id, personalKeys, settings.preferredModel);
+      setSettings({ ...settings, personalKeys });
+      return true;
+    } catch (reason) {
+      setError(t("keySaveFailed", { error: errorText(reason) }));
+      return false;
+    }
+  };
+
+  const chooseModel = (value: string) => {
+    if (!project) return;
+    setSettings({ ...settings, preferredModel: value });
+    savePersonal(project.id, settings.personalKeys, value).catch((reason: unknown) =>
+      setError(t("modelChoiceFailed", { error: errorText(reason) })),
+    );
+  };
+
+  if (loading || loadError || !project) {
+    return (
+      <div className="boot">
+        {loadError ? (
+          <div className="error-block">
+            <IconAlert size={18} />
+            <span>{loadError}</span>
+          </div>
+        ) : (
+          <>
+            <span className="spinner large" />
+            <span>{t("loading")}</span>
+            {slowLoad && <p className="boot-hint">{t("loadingSlow")}</p>}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  if (SETTINGS_ONLY) {
+    return (
+      <React.Suspense fallback={pageLoading}>
+        <SettingsPage
+          project={project}
+          userId={userId}
+          userName={userName}
+          settings={settings}
+          detectedLanguage={detectedLanguage}
+          standalone
+          onSaved={setSettings}
+        />
+      </React.Suspense>
+    );
+  }
+
+  const turns = active ? toTurns(active.messages) : [];
+  if (live && (!turns.length || turns[turns.length - 1].kind === "user")) turns.push({ kind: "assistant", key: "live", messages: [] });
+  const lastUserTurn = turns.map((turn) => turn.kind).lastIndexOf("user");
+  const results = new Map<string, string>();
+  active?.messages.forEach((message) => {
+    if (message.role === "tool") results.set((message as ToolMessage).tool_call_id, message.content);
+  });
+  const pendingIds = new Set([...(active?.pending || []).map((action) => action.toolCallId), ...(active?.shared?.waiting || [])]);
+  const lastRole = active?.messages[active.messages.length - 1]?.role;
+  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool");
+  const firstName = userName.split(" ")[0];
+  const suggestions = SUGGESTIONS[HOST_MODE === "workitem" || HOST_MODE === "pullrequest" ? HOST_MODE : "hub"];
+  const teamPrompts = settings.shared.teamPrompts
+    .filter((prompt) => prompt.title.trim() && prompt.prompt.trim())
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+  const groupLabels = Object.fromEntries(EXPLORE_GROUPS.map((group) => [group.id, t(group.label)]));
+  const promptChoices: PromptChoice[] = [
+    ...teamPrompts.map((prompt) => ({ title: prompt.title, prompt: prompt.prompt, team: true, badge: prompt.category })),
+    ...suggestions.map((suggestion) => ({ title: t(suggestion.title), prompt: t(suggestion.prompt) })),
+    ...capabilities().map((capability) => ({ title: capability.title, prompt: capability.prompt, badge: groupLabels[capability.group] })),
+  ].filter((choice, index, all) => all.findIndex((other) => other.prompt === choice.prompt) === index);
+  const suggestionCards = [
+    ...teamPrompts.map(teamPromptCard),
+    ...suggestions.map((suggestion) => ({
+      key: suggestion.title,
+      title: t(suggestion.title),
+      detail: t(suggestion.detail),
+      prompt: t(suggestion.prompt),
+      team: false,
+    })),
+  ].slice(0, EMBEDDED ? 6 : 8);
+  const changeRole = (role: Role | "") => {
+    setSettings((current) => ({ ...current, role }));
+    void saveUserRole(role).catch(() => undefined);
+  };
+  // Roles are for the full page; on a work item or pull request the suggestions are about that item.
+  const roleProps = EMBEDDED ? {} : { role: settings.role, onRole: changeRole };
+  const reloadSettings = () => {
+    void loadSettings(project)
+      .then((loaded) => {
+        setDisabledSkills(loaded.shared.features.off);
+        setSettings(loaded);
+      })
+      .catch(() => undefined);
+  };
+  const openSettings = (tab: SettingsStartTab) => {
+    setSettingsTab(tab);
+    setView("settings");
+  };
+  const saveMenu =
+    view === "chat" && active?.messages.length ? (
+      <div
+        className="save-menu"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSaveOpen(false);
+        }}
+      >
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={t("saveChat")}
+          title={t("saveChat")}
+          aria-haspopup="menu"
+          aria-expanded={saveOpen}
+          disabled={!!runningId || !configured}
+          onClick={() => setSaveOpen(!saveOpen)}
+        >
+          <IconSave size={17} />
+        </button>
+        {saveOpen && (
+          <div className="save-menu-list" role="menu">
+            <button type="button" role="menuitem" onClick={() => saveChat("comment")}>
+              {t("saveChatComment")}
+            </button>
+            <button type="button" role="menuitem" onClick={() => saveChat("wiki")}>
+              {t("saveChatWiki")}
+            </button>
+          </div>
+        )}
+      </div>
+    ) : null;
+  const intro = !EMBEDDED
+    ? t("intro", { project: project.name })
+    : focus
+      ? t(focus.kind === "pullrequest" ? "introPullRequest" : "introWorkItem", { id: focus.id })
+      : t(HOST_MODE === "pullrequest" ? "introNoPullRequest" : "introUnsavedItem");
+  const quotaPill = view !== "chat" || !options.length ? null : <QuotaPill status={status} limitDetail={limitDetail} teamName={teamName} />;
+  const modelPicker =
+    view !== "chat" || !options.length ? null : settings.shared.allowModelChoice && options.length > 1 ? (
+      <ModelSelect
+        className="input model-select"
+        options={options}
+        value={choice}
+        autoLabel={t("modelAuto")}
+        onChange={chooseModel}
+        compact
+      />
+    ) : (
+      <span className="model-pill" title={t("modelPicker")}>
+        {chosen?.label || (options.length === 1 ? options[0].label : t("modelAuto"))}
+      </span>
+    );
+
+  return (
+    <UndoContext.Provider value={undoActions}>
+      <LinksContext.Provider value={links}>
+        <CardActionsContext.Provider value={cardActions}>
+          <PinActionsContext.Provider value={pinActions}>
+            <DocActionsContext.Provider value={documentActions}>
+              <AppEnvContext.Provider value={appEnv}>
+                <div className={`app ${EMBEDDED ? "embedded sidebar-hidden" : sidebarOpen ? "" : "sidebar-hidden"}`}>
+                  {!EMBEDDED && (
+                    <ChatSidebar
+                      conversations={conversations}
+                      activeId={view === "chat" ? activeId : undefined}
+                      userName={userName}
+                      settingsOpen={view === "settings"}
+                      teamOpen={view === "team"}
+                      qualityOpen={view === "quality"}
+                      onOpenQuality={() => {
+                        setView("quality");
+                        if (window.innerWidth <= 760) setSidebarOpen(false);
+                      }}
+                      onOpenTeam={() => {
+                        setView("team");
+                        if (window.innerWidth <= 760) setSidebarOpen(false);
+                      }}
+                      onNew={startNewChat}
+                      onOpen={openConversation}
+                      onRemove={removeConversation}
+                      onOpenSettings={() => {
+                        setView("settings");
+                        if (window.innerWidth <= 760) setSidebarOpen(false);
+                      }}
+                    />
+                  )}
+                  {!EMBEDDED && sidebarOpen && <div className="scrim" onClick={() => setSidebarOpen(false)} />}
+
+                  <main className="main">
+                    {EMBEDDED ? (
+                      <header className="header">
+                        <span className="focus-chip" title={focus?.label}>
+                          {HOST_MODE === "pullrequest" ? <IconPullRequest size={14} /> : <IconBoard size={14} />}
+                          {focus ? (focus.kind === "pullrequest" ? `!${focus.id}` : `#${focus.id}`) : t("unsavedItem")}
+                        </span>
+                        <div className="header-title">{(view === "chat" && active?.title) || "StrideAI"}</div>
+                        <span className="spacer" />
+                        {quotaPill}
+                        {modelPicker}
+                        {saveMenu}
+                        {view === "chat" && visibleConversations.length > 0 && (
+                          <select
+                            className="input history-select"
+                            value={activeId || ""}
+                            aria-label={t("chatHistory")}
+                            onChange={(event) => (event.target.value ? openConversation(event.target.value) : startNewChat())}
+                          >
+                            <option value="">{t("newChat")}</option>
+                            {visibleConversations.map((conversation) => (
+                              <option key={conversation.id} value={conversation.id}>
+                                {conversation.title}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        <button type="button" className="icon-button" aria-label={t("newChat")} title={t("newChat")} onClick={startNewChat}>
+                          <IconPlus />
+                        </button>
+                        <button
+                          type="button"
+                          className={`icon-button ${view === "settings" ? "active" : ""}`}
+                          aria-label={t("settings")}
+                          title={t("settings")}
+                          onClick={() => (view === "settings" ? showChat() : setView("settings"))}
+                        >
+                          <IconSettings size={17} />
+                        </button>
+                      </header>
+                    ) : (
+                      <header className="header">
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={t("toggleSidebar")}
+                          title={t("toggleSidebar")}
+                          onClick={() => setSidebarOpen(!sidebarOpen)}
+                        >
+                          <IconSidebar />
+                        </button>
+                        {!sidebarOpen && (
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={t("newChat")}
+                            title={t("newChat")}
+                            onClick={startNewChat}
+                          >
+                            <IconPlus />
+                          </button>
+                        )}
+                        <div className="header-title">{(view === "chat" && active?.title) || "StrideAI"}</div>
+                        <span className="spacer" />
+                        {quotaPill}
+                        {modelPicker}
+                        {view === "chat" && identity && active?.messages.length && !active.shared ? (
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={t("shareChat")}
+                            title={t("shareChat")}
+                            disabled={!!runningId}
+                            onClick={() => setShareMode("share")}
+                          >
+                            <IconUsers size={17} />
+                          </button>
+                        ) : null}
+                        {saveMenu}
+                      </header>
+                    )}
+                    {view === "chat" && shareMode && project && (
+                      <ShareDialog
+                        projectId={project.id}
+                        me={userId}
+                        members={shareMode === "add" ? active?.shared?.members.map((member) => member.id) : undefined}
+                        busy={sharing}
+                        onShare={(people) => void shareActive(people)}
+                        onClose={() => setShareMode(undefined)}
+                      />
+                    )}
+                    {view === "chat" && active?.shared && (
+                      <SharedBar
+                        info={active.shared}
+                        me={userId}
+                        onAdd={() => setShareMode("add")}
+                        onEnd={() => void endShared()}
+                        onLeave={() => removeConversation(active.id)}
+                      />
+                    )}
+
+                    {view === "team" && project ? (
+                      <ErrorBoundary label={t("teamTitle")}>
+                        <TeamPage
+                          project={project}
+                          library={teammates}
+                          settings={settings.shared.teammates}
+                          runs={deskRuns.runs}
+                          busy={deskBusy}
+                          onChat={chatWithTeammate}
+                          onRunDuties={(teammate) => {
+                            for (const entry of deskEntryList.filter((item) => item.teammate.id === teammate.id)) void runDuty(entry, true);
+                          }}
+                          onOpenSettings={() => openSettings("teammates")}
+                          onSaved={reloadTeammates}
+                        />
+                      </ErrorBoundary>
+                    ) : view === "quality" && project ? (
+                      <React.Suspense fallback={pageLoading}>
+                        <ErrorBoundary label={t("rolesTitle")}>
+                          {roleContext && (
+                            <RoleHub
+                              ctx={roleContext}
+                              settings={settings}
+                              canExplain={canAsk}
+                              pending={!!runningId}
+                              onPropose={propose}
+                              onAsk={(prompt) => {
+                                setView("chat");
+                                sendRef.current(prompt, [], []);
+                              }}
+                            />
+                          )}
+                        </ErrorBoundary>
+                      </React.Suspense>
+                    ) : view === "settings" ? (
+                      <React.Suspense fallback={pageLoading}>
+                        <SettingsPage
+                          project={project}
+                          userId={userId}
+                          userName={userName}
+                          settings={settings}
+                          detectedLanguage={detectedLanguage}
+                          standalone={false}
+                          onBack={showChat}
+                          startTab={checkSetupFirst ? "check" : settingsTab}
+                          onSaved={setSettings}
+                        />
+                      </React.Suspense>
+                    ) : (
+                      <>
+                        <div className="context-strip">
+                          {HOST_MODE === "pullrequest" && focus && <PullRequestOverview project={project} id={focus.id} />}
+                          {!EMBEDDED && settings.canManage === true && (
+                            <AdminNotices project={project} shared={settings.shared} onOpen={openSettings} />
+                          )}
+                          <PokerInvites />
+                          {watch.notice && (
+                            <div className="shared-notice" role="status">
+                              <IconAlert size={15} />
+                              <span className="grow">{t("watchNotice", { count: watch.notice.count })}</span>
+                              <button
+                                type="button"
+                                className="btn btn-small"
+                                onClick={() => {
+                                  const id = watch.notice?.id;
+                                  watch.dismiss();
+                                  if (id) openConversation(id);
+                                }}
+                              >
+                                {t("sharedOpen")}
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-button small"
+                                aria-label={t("close")}
+                                title={t("close")}
+                                onClick={watch.dismiss}
+                              >
+                                <IconClose size={14} />
+                              </button>
+                            </div>
+                          )}
+                          {sharedNotices.map((notice) => (
+                            <div className="shared-notice" role="status" key={notice.id}>
+                              <IconUsers size={15} />
+                              <span className="grow">{t("sharedNew", { name: notice.from, title: notice.title })}</span>
+                              <button
+                                type="button"
+                                className="btn btn-small"
+                                onClick={() => {
+                                  setSharedNotices((list) => list.filter((item) => item.id !== notice.id));
+                                  openConversation(notice.id);
+                                }}
+                              >
+                                {t("sharedOpen")}
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-button small"
+                                aria-label={t("close")}
+                                title={t("close")}
+                                onClick={() => setSharedNotices((list) => list.filter((item) => item.id !== notice.id))}
+                              >
+                                <IconClose size={14} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                        <div
+                          className="thread"
+                          ref={threadRef}
+                          onScroll={(event) => {
+                            const element = event.currentTarget;
+                            nearBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+                          }}
+                        >
+                          {!active || !active.messages.length ? (
+                            <React.Suspense fallback={pageLoading}>
+                              <ChatWelcome
+                                firstName={firstName}
+                                intro={intro}
+                                problem={settings.problem || adoEnvironment().problem}
+                                onCheckSetup={() => {
+                                  setCheckSetupFirst(true);
+                                  setView("settings");
+                                }}
+                                hasModels={options.length > 0}
+                                canManage={settings.canManage}
+                                onSetUp={() => setView("settings")}
+                                keyConnectionName={keyConnection?.name}
+                                onSaveKey={saveKey}
+                              >
+                                {!EMBEDDED || focus ? (
+                                  <React.Suspense fallback={pageLoading}>
+                                    <Explorer
+                                      suggested={suggestionCards}
+                                      teamPrompts={teamPrompts}
+                                      {...roleProps}
+                                      onPick={applySuggestion}
+                                      projectId={project?.id}
+                                    />
+                                  </React.Suspense>
+                                ) : null}
+                              </ChatWelcome>
+                            </React.Suspense>
+                          ) : (
+                            <div className="thread-inner">
+                              {turns.map((turn, index) =>
+                                turn.kind === "user" ? (
+                                  <div className="turn turn-user" key={turn.key}>
+                                    <div className="turn-user-stack">
+                                      {active.shared && turn.author && turn.author.id !== userId && (
+                                        <span className="turn-author">{turn.author.name}</span>
+                                      )}
+                                      {turn.documents?.length ? <DocumentStrip documents={turn.documents} /> : null}
+                                      {turn.images?.length ? <ImageStrip images={turn.images} /> : null}
+                                      <div className={`user-bubble ${editFrom !== undefined && index === lastUserTurn ? "editing" : ""}`}>
+                                        {turn.text}
+                                      </div>
+                                      {index === lastUserTurn && !live && !runningId && !active.shared && (
+                                        <button
+                                          type="button"
+                                          className="icon-button small edit-question"
+                                          title={t("editQuestion")}
+                                          aria-label={t("editQuestion")}
+                                          onClick={() => editLastQuestion(turn.text, turn.images)}
+                                        >
+                                          <IconEdit size={14} />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <AssistantTurn
+                                    key={turn.key}
+                                    messages={turn.messages}
+                                    results={results}
+                                    pendingIds={pendingIds}
+                                    activeToolId={activeToolId}
+                                    live={live && index === turns.length - 1}
+                                    streaming={live && index === turns.length - 1 ? streaming : ""}
+                                    last={index === turns.length - 1 && editFrom === undefined}
+                                    canAsk={canAsk && !runningId && !active.shared?.ended}
+                                    onRegenerate={runningId || active.shared ? undefined : regenerate}
+                                  />
+                                ),
+                              )}
+                              {active.pending?.length ? (
+                                <ApprovalCard
+                                  key={active.pending[0].toolCallId}
+                                  action={active.pending[0]}
+                                  confirmHighRisk={settings.shared.safety.confirmHighRisk}
+                                  basedOn={readsBefore(active.messages, active.pending[0].toolCallId).map((read) =>
+                                    toolLabel(read.name, parseToolArgs(read.args)),
+                                  )}
+                                  blocked={blockedBy(settings.shared.safety, active.pending[0].name, settings.canManage)}
+                                  index={0}
+                                  total={active.pending.length}
+                                  queue={active.pending.slice(1)}
+                                  busy={!!runningId}
+                                  images={latestImages(active)}
+                                  fieldNames={fieldNames}
+                                  onDecide={(approve, args) => void decide(approve, args)}
+                                  onDecideAll={(approve) => void decide(approve, undefined, true)}
+                                />
+                              ) : null}
+                            </div>
+                          )}
+                          {error && (
+                            <div className="thread-inner error-wrap">
+                              <div className="error-block" role="alert">
+                                <IconAlert size={18} />
+                                <span className="grow">{error}</span>
+                                {canRetry && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    onClick={() => {
+                                      setError("");
+                                      void runAgent(settleToolCalls(active as Conversation));
+                                    }}
+                                  >
+                                    <IconRetry size={15} />
+                                    {t("retry")}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="composer-wrap">
+                          {typedSecrets.length > 0 && (
+                            <div className={`limit-note ${blockTyped ? "reached" : ""}`} role="status">
+                              <span>
+                                {t(blockTyped ? "secretsTypedBlock" : "secretsTypedMask", {
+                                  kinds: typedSecrets.map((secret) => secret.label).join(", "),
+                                })}
+                              </span>
+                            </div>
+                          )}
+                          {!online && (
+                            <div className="limit-note offline-note" role="status">
+                              <span>{t("offlineNotice")}</span>
+                            </div>
+                          )}
+                          {limitMessage && (
+                            <div className={`limit-note ${limitStopped ? "reached" : ""}`} role="status">
+                              <span>{limitMessage}</span>
+                              {status?.reached && userId && (
+                                <RequestMore
+                                  project={project}
+                                  userId={userId}
+                                  userName={userName}
+                                  team={byTeam && teamId ? { id: teamId, name: teamName } : undefined}
+                                  usage={limitDetail}
+                                  requestType={limits.requestType}
+                                  onApproved={reloadSettings}
+                                />
+                              )}
+                            </div>
+                          )}
+                          {exploreOpen && (
+                            <div
+                              className="explore-panel"
+                              role="dialog"
+                              aria-label={t("exploreTitle")}
+                              onKeyDown={(event) => {
+                                if (event.key === "Escape") {
+                                  setExploreOpen(false);
+                                  inputRef.current?.focus();
+                                }
+                              }}
+                            >
+                              <div className="explore-panel-head">
+                                <strong>{t("exploreTitle")}</strong>
+                                <span className="hint">{t("exploreHint")}</span>
+                                <span className="spacer" />
+                                <button
+                                  type="button"
+                                  className="icon-button small"
+                                  aria-label={t("exploreClose")}
+                                  title={t("exploreClose")}
+                                  onClick={() => setExploreOpen(false)}
+                                >
+                                  <IconClose size={15} />
+                                </button>
+                              </div>
+                              <React.Suspense fallback={pageLoading}>
+                                <Explorer
+                                  compact
+                                  projectId={project?.id}
+                                  suggested={suggestionCards}
+                                  teamPrompts={teamPrompts}
+                                  {...roleProps}
+                                  onPick={(prompt, edit) => {
+                                    setExploreOpen(false);
+                                    applySuggestion(prompt, edit);
+                                  }}
+                                />
+                              </React.Suspense>
+                            </div>
+                          )}
+                          {editFrom !== undefined && (
+                            <div className="edit-note" role="status">
+                              <IconEdit size={14} />
+                              <span className="grow">{t("editingNote")}</span>
+                              <button type="button" className="link-button" onClick={cancelEdit}>
+                                {t("editCancel")}
+                              </button>
+                            </div>
+                          )}
+                          {HOST_MODE === "workitem" && focus && configured && !limitStopped && settings.shared.features.studio && (
+                            <ErrorBoundary>
+                              <StudioPanel
+                                features={settings.shared.features}
+                                workItemId={focus.id}
+                                lenses={availableLenses(settings.shared.health)}
+                                disabled={!!runningId}
+                                onRun={(prompt, title, studio) => send(prompt, [], [], { title, studio })}
+                              />
+                            </ErrorBoundary>
+                          )}
+                          {IS_HUB && project && configured && !active?.shared && settings.shared.features.desk && (
+                            <ErrorBoundary>
+                              <DeskPanel
+                                entries={deskEntryList}
+                                waiting={deskWaiting}
+                                disabled={deskBusy}
+                                onRun={(entry) => void runDuty(entry, true)}
+                                onOpen={(id) => {
+                                  setActiveId(id);
+                                  setView("chat");
+                                }}
+                              />
+                            </ErrorBoundary>
+                          )}
+                          {IS_HUB && project && configured && !limitStopped && !active?.shared && settings.shared.features.workbench && (
+                            <ErrorBoundary>
+                              <WorkbenchPanel
+                                start={deepLink}
+                                features={settings.shared.features}
+                                project={project}
+                                lenses={availableLenses(settings.shared.health)}
+                                disabled={!!runningId}
+                                onRun={(prompt, title, action) => send(prompt, [], [], { title, studio: `workbench-${action}` })}
+                              />
+                            </ErrorBoundary>
+                          )}
+                          {teammates.teammates.length > 0 && !active?.shared && (
+                            <TeammateBar
+                              teammates={teammates.teammates}
+                              active={teammateId}
+                              disabled={!!runningId}
+                              onChange={(id) => {
+                                if (active) commit({ ...active, teammate: id });
+                                else setDraftTeammate(id);
+                              }}
+                            />
+                          )}
+                          <Composer
+                            project={project}
+                            value={input}
+                            onChange={setInput}
+                            images={images}
+                            onImages={setImages}
+                            documents={documents}
+                            onDocuments={setDocuments}
+                            onSend={() => send(input)}
+                            onStop={() => abortRef.current?.abort()}
+                            enabled={configured && !limitStopped && !active?.shared?.ended}
+                            offline={!online}
+                            blockReason={
+                              blockTyped
+                                ? t("secretsTypedBlock", { kinds: typedSecrets.map((secret) => secret.label).join(", ") })
+                                : undefined
+                            }
+                            running={!!runningId}
+                            disabledText={
+                              active?.shared?.ended ? t("sharedEndedPlaceholder") : limitStopped ? t("limitPlaceholder") : undefined
+                            }
+                            canStop={live && !active?.pending?.length}
+                            prompts={promptChoices}
+                            inputRef={inputRef}
+                            onError={setError}
+                            onExplore={() => setExploreOpen(!exploreOpen)}
+                            exploreOpen={exploreOpen}
+                          />
+                          <p className="composer-note">{t("composerNote")}</p>
+                        </div>
+                      </>
+                    )}
+                  </main>
+                </div>
+              </AppEnvContext.Provider>
+            </DocActionsContext.Provider>
+          </PinActionsContext.Provider>
+        </CardActionsContext.Provider>
+      </LinksContext.Provider>
+    </UndoContext.Provider>
+  );
+}

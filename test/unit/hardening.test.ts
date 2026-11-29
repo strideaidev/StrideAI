@@ -1,0 +1,200 @@
+import { checkTemplateSafety, readTemplate } from "../../src/features/documents/office";
+import { safeHref } from "../../src/lib/safeUrl";
+import { mayCarryAdoToken } from "../../src/platform/ado/core";
+import { cleanUsageDocument, summarizeUsage } from "../../src/features/usage/usage";
+import { utf8, zip } from "../../src/lib/zip";
+import * as fs from "fs";
+import * as path from "path";
+
+let failures = 0;
+function check(name: string, condition: unknown, detail?: unknown) {
+  if (condition) console.log(`ok   ${name}`);
+  else {
+    failures++;
+    console.log(`FAIL ${name}`, detail === undefined ? "" : JSON.stringify(detail).slice(0, 700));
+  }
+}
+const throws = (run: () => unknown, pattern: RegExp) => {
+  try {
+    run();
+    return false;
+  } catch (error) {
+    return pattern.test(String(error));
+  }
+};
+
+(async () => {
+  // ---------- Azure DevOps token ----------
+  check(
+    "token: goes to the collection and to Azure DevOps Services hosts",
+    mayCarryAdoToken("https://dev.azure.com/contoso/_apis/projects", ["https://dev.azure.com/contoso/"]) &&
+      mayCarryAdoToken("https://almsearch.dev.azure.com/contoso/_apis/search", ["https://dev.azure.com/contoso/"]) &&
+      mayCarryAdoToken("https://contoso.visualstudio.com/_apis/projects", []) &&
+      mayCarryAdoToken("http://tfs:8080/tfs/DefaultCollection/_apis/projects", ["", "http://tfs:8080/tfs/DefaultCollection/"]),
+  );
+  check(
+    "token: never goes to another host, a look-alike, or plain http on Services",
+    [
+      "https://evil.example/_apis/projects",
+      "https://dev.azure.com.evil.example/x",
+      "https://evilvisualstudio.com/x",
+      "http://dev.azure.com/contoso/_apis/projects",
+      "http://tfs:8081/tfs/x",
+      "not a url",
+    ].every((url) => !mayCarryAdoToken(url, ["https://dev.azure.com/contoso/", "http://tfs:8080/tfs/DefaultCollection/"])),
+  );
+
+  // ---------- Links ----------
+  check(
+    "links: http and https pass",
+    safeHref("https://dev.azure.com/contoso/Shop/_workitems/edit/1") === "https://dev.azure.com/contoso/Shop/_workitems/edit/1" &&
+      safeHref("http://tfs:8080/tfs/x") === "http://tfs:8080/tfs/x",
+  );
+  check(
+    "links: script and data schemes are dropped",
+    [
+      "javascript:alert(1)",
+      " JaVaScRiPt:alert(1)",
+      "data:text/html,<script>x</script>",
+      "vbscript:msgbox",
+      "blob:https://x/1",
+      "file:///etc/passwd",
+      "//evil.example",
+      "",
+      42,
+      undefined,
+    ].every((value) => safeHref(value) === undefined),
+  );
+
+  // ---------- Usage documents written by anyone ----------
+  check(
+    "usage: junk documents are dropped",
+    [null, "x", 5, {}, { id: "a", projectId: "p", userId: "u", month: "nope" }].every((value) => cleanUsageDocument(value) === undefined),
+  );
+  const dirty = cleanUsageDocument({
+    id: "p1-u1-2026-11",
+    projectId: "p1",
+    userId: "u1",
+    userName: "Jordan",
+    month: "2026-11",
+    updatedAt: "soon",
+    models: { "c1/gpt": { label: "GPT", answers: "9", input: -5, output: 1e30 }, weird: "string", nil: null },
+    days: { "01": { "c1/gpt": [1, "x", 3] }, bad: { x: [1] } },
+    hours: { "1-9": 2, "1-10": "y" },
+    actions: { "01": { workItemsCreated: 2, x: {} } },
+    prompts: "nope",
+  });
+  check(
+    "usage: fields get the right shape and numbers are safe",
+    !!dirty &&
+      dirty.models["c1/gpt"].answers === 0 &&
+      dirty.models["c1/gpt"].input === 0 &&
+      dirty.models["c1/gpt"].output === 1e12 &&
+      dirty.models.weird.answers === 0 &&
+      JSON.stringify(dirty.days) === JSON.stringify({ "01": { "c1/gpt": [1, 0, 3, 0, 0] } }) &&
+      dirty.hours!["1-10"] === 0 &&
+      JSON.stringify(dirty.prompts) === "{}" &&
+      dirty.updatedAt === 0,
+    dirty,
+  );
+  check("usage: summaries of cleaned documents don't crash", Array.isArray(summarizeUsage([dirty!])));
+  const many = cleanUsageDocument({
+    id: "a",
+    projectId: "p",
+    userId: "u",
+    month: "2026-11",
+    models: Object.fromEntries(Array.from({ length: 5000 }, (_, index) => [`m${index}`, { answers: 1 }])),
+  });
+  check("usage: huge documents are capped", Object.keys(many!.models).length === 400);
+
+  // ---------- Word templates anyone could replace ----------
+  const docx = (extra: [string, string][]) =>
+    new Map<string, Uint8Array<ArrayBuffer>>([
+      ["[Content_Types].xml", utf8("<Types/>")],
+      ["word/document.xml", utf8("<w:document><w:body><w:p><w:r><w:t>{{title}}</w:t></w:r></w:p></w:body></w:document>")],
+      [
+        "word/_rels/document.xml.rels",
+        utf8(
+          '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://contoso.com" TargetMode="External"/></Relationships>',
+        ),
+      ],
+      ...extra.map(([name, value]) => [name, utf8(value)] as [string, Uint8Array<ArrayBuffer>]),
+    ]);
+  check("templates: a plain template with a hyperlink is fine", !throws(() => checkTemplateSafety(docx([])), /./));
+  check(
+    "templates: a remote attached template is refused",
+    throws(
+      () =>
+        checkTemplateSafety(
+          docx([
+            [
+              "word/_rels/settings.xml.rels",
+              '<Relationships><Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/attachedTemplate" Target="https://evil.example/t.dotm" TargetMode="External"/></Relationships>',
+            ],
+          ]),
+        ),
+      /outside the document/,
+    ),
+  );
+  check(
+    "templates: a remote image is refused",
+    throws(
+      () =>
+        checkTemplateSafety(
+          docx([
+            [
+              "word/_rels/header1.xml.rels",
+              "<Relationships><Relationship TargetMode='External' Id='r2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/image' Target='\\\\evil\\share\\x.png'/></Relationships>",
+            ],
+          ]),
+        ),
+      /outside the document/,
+    ),
+  );
+  check(
+    "templates: INCLUDEPICTURE and DDE fields are refused",
+    throws(
+      () =>
+        checkTemplateSafety(
+          docx([["word/footer1.xml", '<w:ftr><w:r><w:instrText> INCLUDEPICTURE "http://evil/x.png" \\d </w:instrText></w:r></w:ftr>']]),
+        ),
+      /INCLUDE, LINK, or DDE/,
+    ) &&
+      throws(
+        () => checkTemplateSafety(docx([["word/document.xml", '<w:fldSimple w:instr=" DDEAUTO c:\\\\windows\\\\system32\\\\cmd.exe "/>']])),
+        /INCLUDE, LINK, or DDE/,
+      ),
+  );
+  check(
+    "templates: macros are refused",
+    throws(() => checkTemplateSafety(docx([["word/vbaProject.bin", "x"]])), /macros/),
+  );
+  let uploadProblem = "";
+  await readTemplate(
+    zip(
+      docx([
+        [
+          "word/_rels/settings.xml.rels",
+          '<Relationships><Relationship Type="x/attachedTemplate" Target="https://evil.example/t.dotm" TargetMode="External"/></Relationships>',
+        ],
+      ]),
+    ),
+  ).catch((error) => {
+    uploadProblem = String(error);
+  });
+  check("templates: refused at upload too", /outside the document/.test(uploadProblem));
+
+  // ---------- Shared settings come only from the protected property ----------
+  const settingsSource = fs.readFileSync(path.join(__dirname, "../../src/settings/settingsStore.ts"), "utf8");
+  const loader = settingsSource.slice(
+    settingsSource.indexOf("async function loadSharedSettings"),
+    settingsSource.indexOf("export async function hasProjectSettings"),
+  );
+  check(
+    "settings: no fallback to member-writable extension data or browser storage",
+    loader.length > 0 && !/readDocument|localStorage/.test(loader),
+  );
+
+  console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
+  process.exit(failures ? 1 : 0);
+})();

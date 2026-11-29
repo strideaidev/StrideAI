@@ -1,0 +1,171 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "7b9f2c4e-5d1a-4e8b-9c3f-2a6d8e1f4b70",
+  "name": "StrideAIWatch",
+  "friendlyName": "StrideAI Watch",
+  "description": "A scheduled look at the project for anomalies: pipelines that suddenly fail or slow down, a spike of new bugs, and one person changing or closing an unusual number of work items. StrideAI shows the findings as a new chat.",
+  "helpMarkDown": "Run it on a schedule, for example every morning. It only reads: pipeline runs, bugs, and work item changes. The findings are published as the StrideAIWatch artifact and the run is tagged strideai-watch, so StrideAI opens them as a new chat for everyone in the project.",
+  "category": "Utility",
+  "author": "StrideAI",
+  "version": {
+    "Major": 0,
+    "Minor": 48,
+    "Patch": 0
+  },
+  "minimumAgentVersion": "2.206.1",
+  "instanceNameFormat": "StrideAI Watch",
+  "groups": [
+    {
+      "name": "checks",
+      "displayName": "What to watch",
+      "isExpanded": true
+    },
+    {
+      "name": "report",
+      "displayName": "Report",
+      "isExpanded": false
+    },
+    {
+      "name": "model",
+      "displayName": "Model for proposed next steps (optional)",
+      "isExpanded": false
+    }
+  ],
+  "inputs": [
+    {
+      "name": "windowHours",
+      "type": "string",
+      "label": "Look back (hours)",
+      "defaultValue": "24",
+      "required": false,
+      "groupName": "checks",
+      "helpMarkDown": "Compared with the two weeks before (four for bugs). Match it to the schedule, for example 24 for a daily run."
+    },
+    {
+      "name": "pipelines",
+      "type": "boolean",
+      "label": "Pipelines that fail or slow down",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "checks"
+    },
+    {
+      "name": "bugs",
+      "type": "boolean",
+      "label": "A spike of new bugs",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "checks"
+    },
+    {
+      "name": "workItemChanges",
+      "type": "boolean",
+      "label": "Unusual bulk changes to work items",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "checks"
+    },
+    {
+      "name": "bulkThreshold",
+      "type": "string",
+      "label": "Changed items that count as a bulk change",
+      "defaultValue": "50",
+      "required": false,
+      "groupName": "checks",
+      "visibleRule": "workItemChanges = true",
+      "helpMarkDown": "Work items one person changed in the window. Closing or removing half as many counts too."
+    },
+    {
+      "name": "ignorePeople",
+      "type": "string",
+      "label": "People to ignore (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "checks",
+      "visibleRule": "workItemChanges = true",
+      "helpMarkDown": "Display names separated by commas, such as service accounts that update many items on purpose."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "label": "Report title",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "report"
+    },
+    {
+      "name": "outputFile",
+      "type": "string",
+      "label": "Markdown file",
+      "defaultValue": "$(Build.ArtifactStagingDirectory)/strideai-watch.md",
+      "required": false,
+      "groupName": "report"
+    },
+    {
+      "name": "provider",
+      "type": "pickList",
+      "label": "Provider",
+      "defaultValue": "azure",
+      "required": false,
+      "groupName": "model",
+      "options": {
+        "azure": "Azure OpenAI or Microsoft Foundry",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic Claude",
+        "compatible": "OpenAI-compatible API"
+      }
+    },
+    {
+      "name": "endpoint",
+      "type": "string",
+      "label": "Endpoint",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "For example https://contoso.openai.azure.com. Optional for OpenAI and Anthropic. Must use HTTPS."
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "label": "Model or deployment",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model"
+    },
+    {
+      "name": "apiKey",
+      "type": "string",
+      "label": "API key",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Use a secret pipeline variable, for example $(StrideAIKey). Never type the key here."
+    },
+    {
+      "name": "apiVersion",
+      "type": "string",
+      "label": "API version (Azure, optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Leave empty for the Azure OpenAI v1 API."
+    }
+  ],
+  "outputVariables": [
+    {
+      "name": "Findings",
+      "description": "How many anomalies were found."
+    }
+  ],
+  "execution": {
+    "Node24": {
+      "target": "index.js"
+    },
+    "Node20_1": {
+      "target": "index.js"
+    },
+    "Node16": {
+      "target": "index.js"
+    }
+  }
+}

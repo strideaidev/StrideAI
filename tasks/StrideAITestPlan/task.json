@@ -1,0 +1,275 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "c4d2e8f1-7a3b-4c5d-9e6f-1b2a3c4d5e6f",
+  "name": "StrideAITestPlan",
+  "friendlyName": "StrideAI test steward",
+  "description": "Keeps one test plan for the project: a suite per test layer (E2E business logic, API, regression…), a suite per feature, and test cases written from the acceptance criteria of the stories delivered since the last run. Reports coverage and sign-off per feature.",
+  "helpMarkDown": "Run it on a schedule or after a release build. New test cases are linked to their story, filed in the right suite, and tagged StrideAI and needs-review. Give the build service **Contribute** on work items and test plans. Without a model the structure and the coverage report are still kept.",
+  "category": "Test",
+  "author": "StrideAI",
+  "version": {
+    "Major": 0,
+    "Minor": 54,
+    "Patch": 0
+  },
+  "instanceNameFormat": "StrideAI test steward",
+  "groups": [
+    {
+      "name": "scope",
+      "displayName": "What to look at",
+      "isExpanded": true
+    },
+    {
+      "name": "plan",
+      "displayName": "Test plan structure",
+      "isExpanded": true
+    },
+    {
+      "name": "report",
+      "displayName": "Report",
+      "isExpanded": false
+    },
+    {
+      "name": "quality",
+      "displayName": "Read-only quality jobs",
+      "isExpanded": false
+    },
+    {
+      "name": "model",
+      "displayName": "Model for writing test cases",
+      "isExpanded": true
+    }
+  ],
+  "inputs": [
+    {
+      "name": "qualityOnly",
+      "type": "boolean",
+      "label": "Read-only quality job (skip all steward writes)",
+      "defaultValue": "false",
+      "groupName": "quality",
+      "helpMarkDown": "Reads published results, steward artifacts and tagged cases. Never creates plans/cases/suites, runs tests, posts comments or calls a model."
+    },
+    {
+      "name": "qualityReports",
+      "type": "boolean",
+      "label": "Also publish quality digest, flaky/regression evidence and review reminders",
+      "defaultValue": "false",
+      "groupName": "quality"
+    },
+    {
+      "name": "qualityPipeline",
+      "type": "string",
+      "label": "Quality pipeline definition ID",
+      "defaultValue": "",
+      "groupName": "quality",
+      "helpMarkDown": "Empty uses System.DefinitionId. Select the same tested build pipeline for comparable outcomes."
+    },
+    { "name": "qualityRuns", "type": "string", "label": "Completed runs to inspect (2–20)", "defaultValue": "5", "groupName": "quality" },
+    {
+      "name": "qualityFail",
+      "type": "boolean",
+      "label": "Fail when the quality gate is failed or unknown",
+      "defaultValue": "false",
+      "groupName": "quality",
+      "helpMarkDown": "Missing/stale/truncated evidence cannot pass. Off still publishes explicit passed/failed/unknown outputs."
+    },
+    {
+      "name": "escapedBugTags",
+      "type": "string",
+      "label": "Explicit escaped/production bug tags for historical snapshots",
+      "defaultValue": "",
+      "groupName": "quality",
+      "helpMarkDown": "Counts observed Bug work items with these tags, not inferred production incidents. Empty or over 500 matches remains unknown."
+    },
+    {
+      "name": "workItemTypes",
+      "type": "string",
+      "label": "Work item types",
+      "defaultValue": "User Story, Product Backlog Item, Requirement, Bug",
+      "required": false,
+      "groupName": "scope"
+    },
+    {
+      "name": "states",
+      "type": "string",
+      "label": "States that count as delivered or in delivery",
+      "defaultValue": "Active, Resolved, Closed, Done, Committed",
+      "required": false,
+      "groupName": "scope"
+    },
+    {
+      "name": "areaPath",
+      "type": "string",
+      "label": "Area path (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "scope"
+    },
+    {
+      "name": "since",
+      "type": "string",
+      "label": "Look at items changed since (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "scope",
+      "helpMarkDown": "A date such as 2026-11-01. Empty: since this pipeline's last successful run, or the last N days on the first run."
+    },
+    {
+      "name": "windowDays",
+      "type": "string",
+      "label": "Days to look back on the first run",
+      "defaultValue": "14",
+      "required": false,
+      "groupName": "scope"
+    },
+    {
+      "name": "maxItems",
+      "type": "string",
+      "label": "Most items per run",
+      "defaultValue": "20",
+      "required": false,
+      "groupName": "scope"
+    },
+    {
+      "name": "planName",
+      "type": "string",
+      "label": "Test plan name",
+      "defaultValue": "StrideAI Test Pool",
+      "required": false,
+      "groupName": "plan",
+      "helpMarkDown": "Created when it doesn't exist."
+    },
+    {
+      "name": "layers",
+      "type": "string",
+      "label": "Layers (suites), separated by |",
+      "defaultValue": "E2E Business Logic | API and Integration | Regression",
+      "required": false,
+      "groupName": "plan",
+      "helpMarkDown": "Each layer becomes a suite under the plan; under it, a suite per feature. The three defaults carry built-in guidance for the model; your own names work too."
+    },
+    {
+      "name": "createCases",
+      "type": "boolean",
+      "label": "Write test cases for items that have none in a layer",
+      "defaultValue": "true",
+      "required": false,
+      "groupName": "plan"
+    },
+    {
+      "name": "failOn",
+      "type": "pickList",
+      "label": "Fail the run when",
+      "defaultValue": "never",
+      "required": false,
+      "groupName": "plan",
+      "options": {
+        "never": "Never",
+        "criteria": "Items without acceptance criteria",
+        "uncovered": "Items without tests in some layer"
+      }
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "label": "Report title",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "report"
+    },
+    {
+      "name": "outputFile",
+      "type": "string",
+      "label": "Markdown file",
+      "defaultValue": "$(Build.ArtifactStagingDirectory)/strideai-testplan.md",
+      "required": false,
+      "groupName": "report"
+    },
+    {
+      "name": "wikiPath",
+      "type": "string",
+      "label": "Wiki page (optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "report",
+      "helpMarkDown": "For example StrideAI/Test pool/Latest. Give the build service Contribute on the wiki."
+    },
+    {
+      "name": "provider",
+      "type": "pickList",
+      "label": "Provider",
+      "defaultValue": "azure",
+      "required": false,
+      "groupName": "model",
+      "options": {
+        "azure": "Azure OpenAI or Microsoft Foundry",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic Claude",
+        "compatible": "OpenAI-compatible API"
+      }
+    },
+    {
+      "name": "endpoint",
+      "type": "string",
+      "label": "Endpoint",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "For example https://contoso.openai.azure.com. Optional for OpenAI and Anthropic. Must use HTTPS."
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "label": "Model or deployment",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model"
+    },
+    {
+      "name": "apiKey",
+      "type": "string",
+      "label": "API key",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Use a secret pipeline variable, for example $(StrideAIKey). Never type the key here."
+    },
+    {
+      "name": "apiVersion",
+      "type": "string",
+      "label": "API version (Azure, optional)",
+      "defaultValue": "",
+      "required": false,
+      "groupName": "model",
+      "helpMarkDown": "Leave empty for the Azure OpenAI v1 API."
+    }
+  ],
+  "outputVariables": [
+    { "name": "QualityGate", "description": "passed, failed or unknown. Unknown never passes an enabled qualityFail gate." },
+    { "name": "NeedsReview", "description": "Observed tagged test cases needing review, or unknown." },
+    { "name": "FlakyCandidates", "description": "Observed flaky/consistently failing candidates, or unknown." },
+    {
+      "name": "CasesCreated",
+      "description": "Test cases created this run."
+    },
+    {
+      "name": "ItemsWithoutTests",
+      "description": "Items still without a test case in at least one layer."
+    },
+    {
+      "name": "ItemsWithoutCriteria",
+      "description": "Items without acceptance criteria."
+    }
+  ],
+  "execution": {
+    "Node24": {
+      "target": "index.js"
+    },
+    "Node20_1": {
+      "target": "index.js"
+    },
+    "Node16": {
+      "target": "index.js"
+    }
+  }
+}

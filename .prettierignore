@@ -1,0 +1,8 @@
+dist/
+taskdist/
+out/
+node_modules/
+test/.build/
+*.md
+*.json
+test/screens/.build/

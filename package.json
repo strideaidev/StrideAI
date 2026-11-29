@@ -1,0 +1,49 @@
+{
+  "name": "strideai-azure-devops-extension",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "StrideAI, the AI teammate for Azure DevOps",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "webpack --mode production",
+    "build:dev": "webpack --mode development",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tasks/tsconfig.json && tsc -p test/tsconfig.json",
+    "lint": "eslint .",
+    "test": "node test/run.js",
+    "check:content": "node --test build/check-extension-content.test.cjs build/use-own-publisher.test.cjs && node build/check-extension-content.cjs",
+    "own-publisher": "node build/use-own-publisher.cjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path out --rev-version",
+    "package:dev": "npm run build && tfx extension create --manifest-globs vss-extension-dev.json --output-path out",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "azure-devops-extension-api": "^5.280.1",
+    "azure-devops-extension-sdk": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "css-loader": "^7.1.2",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "html-webpack-plugin": "^5.6.3",
+    "mini-css-extract-plugin": "^2.10.2",
+    "prettier": "^3.9.10",
+    "tfx-cli": "^0.24.2",
+    "ts-loader": "^9.5.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "webpack": "^5.99.0",
+    "webpack-cli": "^7.3.1"
+  }
+}
