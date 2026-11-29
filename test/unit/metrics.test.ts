@@ -6,6 +6,7 @@ import {
   flowStates,
   flowSummary,
   formulaNames,
+  missingHistory,
   snapshotDates,
   toneFor,
 } from "../../src/features/metrics/metrics";
@@ -116,6 +117,15 @@ const throws = (task: () => unknown) => {
   check("burnup: pace per week", forecast.ratePerWeek === 2, forecast);
   check("burnup: forecast date from the pace", forecast.forecastDate === "2026-12-13" && forecast.remaining === 10, forecast.forecastDate);
   check("burnup: projection reaches the scope", forecast.projection[forecast.projection.length - 1].done === 30);
+  // A chart over time is offered only when there is history to draw.
+  const weekDates = ["2026-10-01", "2026-10-08", "2026-10-15", "2026-10-22"];
+  const empty = missingHistory(weekDates, [0, 0, 0, 0], "burnup");
+  check("history: an empty project says there isn't enough history", !!empty && /isn't enough history for a burnup/.test(empty), empty);
+  const brandNew = missingHistory(weekDates, [0, 0, 0, 5], "cumulative flow diagram");
+  check("history: items that exist on one date only aren't enough", !!brandNew && brandNew.includes("2026-10-22"), brandNew);
+  const fewDays = missingHistory(["2026-10-20", "2026-10-22", "2026-10-24"], [3, 4, 5], "burnup");
+  check("history: a few days aren't a week", !!fewDays, fewDays);
+  check("history: two weeks of items can be drawn", missingHistory(weekDates, [0, 0, 4, 6], "burnup") === undefined);
   const growing: any = burnupForecast(points.map((point, index) => ({ ...point, scope: 30 + index })));
   check(
     "burnup: scope growth gives a later date",
