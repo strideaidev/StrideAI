@@ -661,3 +661,87 @@ export async function embedTexts(target: ModelTarget, texts: string[], dimension
   if (vectors.some((vector) => !vector)) throw new ModelError("The embeddings endpoint returned fewer vectors than texts.", 502, true);
   return vectors;
 }
+
+/** A model a provider offers to this key, for the model picker in Settings. */
+export interface CatalogModel {
+  id: string;
+  /** The provider's display name, when it has one. */
+  name?: string;
+}
+
+/** Whether the provider can list the models a key may use. Azure OpenAI keys can't list deployments. */
+export function canListModels(provider: Provider): boolean {
+  return provider !== "azure";
+}
+
+// Model families that can't hold a tool-calling chat: embeddings, rerankers, speech, images and moderation.
+const NOT_CHAT = /(embed|rerank|tts|whisper|dall-e|gpt-image|audio|realtime|transcribe|moderation|guard)/i;
+// OpenAI models that are completions-only or Responses-only, so the chat completions API can't call them.
+const OPENAI_NOT_CHAT = /(instruct|codex|search|computer-use|deep-research|davinci|babbage|-pro(?:-|$)|image)/i;
+
+/** Only the chat models from a provider's list: OpenAI's own ids, models that report tool support, or anything not obviously something else. */
+export function chatModelsOnly(provider: Provider, raw: unknown): CatalogModel[] {
+  const data = Array.isArray((raw as { data?: unknown })?.data)
+    ? ((raw as { data: unknown[] }).data as Record<string, unknown>[])
+    : Array.isArray((raw as { models?: unknown })?.models)
+      ? ((raw as { models: unknown[] }).models as Record<string, unknown>[])
+      : [];
+  const seen = new Set<string>();
+  const models: CatalogModel[] = [];
+  for (const item of data) {
+    const id = typeof item?.id === "string" ? item.id.trim() : "";
+    if (!id || seen.has(id) || NOT_CHAT.test(id)) continue;
+    if (provider === "openai" && (!/^(gpt-|o\d|chatgpt-)/i.test(id) || OPENAI_NOT_CHAT.test(id))) continue;
+    if (provider === "anthropic" && !/^claude/i.test(id)) continue;
+    // OpenRouter and some gateways say which parameters a model takes; keep only the ones that take tools.
+    const params = item.supported_parameters;
+    if (Array.isArray(params) && !params.includes("tools")) continue;
+    seen.add(id);
+    const name = typeof item.display_name === "string" ? item.display_name : typeof item.name === "string" ? item.name : undefined;
+    models.push(name && name !== id ? { id, name } : { id });
+  }
+  return models.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 300);
+}
+
+/** The list request for a connection; it goes to the connection's own endpoint, the only place its key is ever sent. */
+export function listModelsRequest(target: Omit<ModelTarget, "model">): Request {
+  if (!canListModels(target.provider)) throw new Error("Azure OpenAI keys can't list deployments. Type the deployment name.");
+  const endpoint = baseUrl({ ...target, model: "" });
+  const headers: Record<string, string> = {};
+  let url: string;
+  if (target.provider === "anthropic") {
+    const root = endpoint.replace(/\/messages$/, "").replace(/\/v1$/, "");
+    url = `${root}/v1/models?limit=1000`;
+    headers["x-api-key"] = target.apiKey;
+    headers["anthropic-version"] = ANTHROPIC_VERSION;
+    if (/(^|\.)anthropic\.com$/i.test(new URL(url).hostname)) headers["anthropic-dangerous-direct-browser-access"] = "true";
+  } else {
+    url = `${endpoint.replace(/\/chat\/completions$/, "")}/models`;
+    if (target.apiKey) headers.Authorization = `Bearer ${target.apiKey}`;
+  }
+  // A redirect could carry the key to another host, so none is followed.
+  return { url, init: { method: "GET", headers, redirect: "error", credentials: "omit" } };
+}
+
+/** The chat models this key may use, sorted by id. */
+export async function listModels(target: Omit<ModelTarget, "model">, signal?: AbortSignal): Promise<CatalogModel[]> {
+  if (!target.apiKey && keyRequired(target.provider)) throw new ModelError("Add an API key for this connection first.", 401, false);
+  const { url, init } = listModelsRequest(target);
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ModelError(
+      `Could not reach ${new URL(url).host}. Check the endpoint and your network, and that the service accepts requests from a browser (CORS).`,
+      0,
+      true,
+    );
+  }
+  if (!response.ok) {
+    if (response.status === 404 || response.status === 405)
+      throw new ModelError("This endpoint has no model list. Type the model name.", response.status, false);
+    throw new ModelError(await readError(response), response.status, false);
+  }
+  return chatModelsOnly(target.provider, await response.json().catch(() => ({})));
+}

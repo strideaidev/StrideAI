@@ -1,6 +1,16 @@
 import * as React from "react";
 import { AdoProject, adoEnvironment, listWorkItemTypes } from "../platform/ado";
-import { completeChat, endpointRequired, keyRequired, ModelTier, Provider, PROVIDERS } from "../assistant/chatClient";
+import {
+  canListModels,
+  CatalogModel,
+  completeChat,
+  endpointRequired,
+  keyRequired,
+  listModels,
+  ModelTier,
+  Provider,
+  PROVIDERS,
+} from "../assistant/chatClient";
 import { CheckSetupCard } from "./diagnostics";
 import { FieldMapping } from "./fieldMapping";
 import { ActivityTab, RequestsCard } from "../features/governance/governanceUi";
@@ -157,6 +167,9 @@ function adminErrorText(error: unknown): string {
   return message.startsWith("Only Project Administrators") ? t("errAdminOnly") : message;
 }
 
+/** Names that usually mean a small, quick model, so a picked model starts as Fast. */
+const FAST_NAME = /(mini|nano|haiku|flash|small|lite)|(^|[^\d])[1-9]b\b/i;
+
 function parseUrl(value: string): URL | undefined {
   try {
     return new URL(value);
@@ -191,6 +204,8 @@ export function SettingsPage({
   const [status, setStatus] = React.useState<Status>();
   /** Test outcome per model reference: "ok" or the error. */
   const [results, setResults] = React.useState<Record<string, string>>({});
+  /** What each connection's provider listed for its key, by connection id: the models, "loading", or the error. */
+  const [catalogs, setCatalogs] = React.useState<Record<string, CatalogModel[] | "loading" | { error: string }>>({});
   const [busy, setBusy] = React.useState(false);
   const isAdmin = canManage !== false;
   const [tab, setTab] = React.useState<Tab>(startTab || (settings.canManage !== false ? "models" : "preferences"));
@@ -258,6 +273,7 @@ export function SettingsPage({
 
   const updateConnection = (id: string, patch: Partial<Connection>) => {
     setResults({});
+    if ("endpoint" in patch || "sharedKey" in patch) setCatalogs(({ [id]: _stale, ...rest }) => rest);
     setShared((current) => ({
       ...current,
       connections: current.connections.map((connection) => (connection.id === id ? { ...connection, ...patch } : connection)),
@@ -267,6 +283,34 @@ export function SettingsPage({
     updateConnection(connection.id, {
       models: connection.models.map((model, position) => (position === index ? { ...model, ...patch } : model)),
     });
+  /** Asks the connection's own endpoint which chat models its key may use; the key goes nowhere else. */
+  const fetchModels = async (connection: Connection) => {
+    const { id, provider, endpoint, apiVersion } = connection;
+    const apiKey = connection.sharedKey.trim() || personalKeys[id]?.trim() || "";
+    if (!apiKey && keyRequired(provider)) {
+      setCatalogs((current) => ({ ...current, [id]: { error: t("fetchModelsNeedKey") } }));
+      return;
+    }
+    setCatalogs((current) => ({ ...current, [id]: "loading" }));
+    try {
+      const models = await listModels({ provider, endpoint, apiVersion, apiKey });
+      setCatalogs((current) => ({ ...current, [id]: models }));
+    } catch (error) {
+      setCatalogs((current) => ({ ...current, [id]: { error: errorText(error) } }));
+    }
+  };
+  /** Adds a listed model: into the first empty row, or as a new row. */
+  const pickModel = (connection: Connection, modelId: string) => {
+    if (connection.models.some((model) => model.id.trim() === modelId)) return;
+    const tier: ModelTier = FAST_NAME.test(modelId) ? "fast" : "smart";
+    const empty = connection.models.findIndex((model) => !model.id.trim());
+    updateConnection(connection.id, {
+      models:
+        empty >= 0
+          ? connection.models.map((model, position) => (position === empty ? { ...model, id: modelId, tier } : model))
+          : [...connection.models, { id: modelId, label: "", tier }],
+    });
+  };
   const addConnection = (provider: Provider) => {
     const id = newConnectionId();
     update({
@@ -531,6 +575,8 @@ export function SettingsPage({
 
   const connectionCard = (connection: Connection) => {
     const { id, provider } = connection;
+    const catalog = catalogs[id];
+    const listed = Array.isArray(catalog) ? catalog : undefined;
     return (
       <div className="connection" key={id}>
         <div className="connection-head">
@@ -610,6 +656,7 @@ export function SettingsPage({
                   className="input"
                   value={model.id}
                   placeholder={MODEL_EXAMPLES[provider]}
+                  list={listed?.length ? `catalog-${id}` : undefined}
                   aria-label={provider === "azure" ? t("deploymentName") : t("modelNameLabel")}
                   onChange={(event) => updateModel(connection, index, { id: event.target.value })}
                 />
@@ -649,14 +696,53 @@ export function SettingsPage({
             );
           })}
         </div>
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => updateConnection(id, { models: [...connection.models, { id: "", label: "", tier: "fast" }] })}
-        >
-          <IconPlus size={14} />
-          {t("addModel")}
-        </button>
+        <div className="model-actions">
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => updateConnection(id, { models: [...connection.models, { id: "", label: "", tier: "fast" }] })}
+          >
+            <IconPlus size={14} />
+            {t("addModel")}
+          </button>
+          {canListModels(provider) && (
+            <button type="button" className="link-button" disabled={catalog === "loading"} onClick={() => void fetchModels(connection)}>
+              {catalog === "loading" ? t("fetchingModels") : t("fetchModels")}
+            </button>
+          )}
+        </div>
+        {!canListModels(provider) && <p className="hint catalog-note">{t("fetchModelsAzure")}</p>}
+        {catalog && typeof catalog === "object" && "error" in catalog && <p className="warning catalog-note">{catalog.error}</p>}
+        {listed && (
+          <div className="catalog">
+            <p className="hint">
+              {listed.length ? t("fetchedModels", { count: String(listed.length) }) : t("fetchedNone")}
+              {listed.length > 0 && provider === "compatible" ? ` ${t("fetchedCompatibleNote")}` : ""}
+            </p>
+            {listed.length > 0 && (
+              <div className="preset-row" role="group" aria-label={t("fetchModels")}>
+                {listed.map((model) => (
+                  <button
+                    type="button"
+                    key={model.id}
+                    className={`chip ${connection.models.some((entry) => entry.id.trim() === model.id) ? "on" : ""}`}
+                    title={model.name}
+                    onClick={() => pickModel(connection, model.id)}
+                  >
+                    {model.id}
+                  </button>
+                ))}
+              </div>
+            )}
+            <datalist id={`catalog-${id}`}>
+              {listed.map((model) => (
+                <option key={model.id} value={model.id}>
+                  {model.name}
+                </option>
+              ))}
+            </datalist>
+          </div>
+        )}
 
         {
           <>

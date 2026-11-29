@@ -270,3 +270,16 @@ export function flowSummary(dates: string[], counts: Record<string, number>[], c
     donePerWeek: round((total(last, ["Completed"]) - total(0, ["Completed"])) / weeks),
   };
 }
+
+/**
+ * Why a chart over time can't be drawn yet, or undefined when it can. `totals` is how many items (or points) the chart holds on
+ * each date, oldest first; a burnup or cumulative flow needs work on at least two dates, a week apart.
+ */
+export function missingHistory(dates: string[], totals: number[], chart: string): string | undefined {
+  const filled = dates.filter((_, index) => (totals[index] || 0) > 0);
+  if (!filled.length)
+    return `There isn't enough history for a ${chart} yet: no work items were found in this period. Show the items as a list instead, or try again once the team has worked on them for a week or two.`;
+  if (filled.length < 2 || daysBetween(filled[0], filled[filled.length - 1]) < 7)
+    return `There isn't enough history for a ${chart} yet: the work items only go back to ${filled[0]}, and the chart needs at least a week. Show the current numbers instead, or try again in a week.`;
+  return undefined;
+}

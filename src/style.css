@@ -7845,3 +7845,50 @@ a.btn {
   box-sizing: border-box;
   width: 100%;
 }
+
+.model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.catalog-note {
+  margin-top: -10px;
+}
+
+.catalog {
+  margin: -8px 0 16px;
+}
+
+.catalog .preset-row {
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.zoom-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zoom-level {
+  min-width: 42px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ai-muted);
+  background: transparent;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.zoom-level:hover {
+  background: var(--ai-hover);
+}
+
+@media (max-width: 520px) {
+  .zoom-control .zoom-level {
+    display: none;
+  }
+}

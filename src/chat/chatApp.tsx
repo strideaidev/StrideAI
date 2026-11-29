@@ -95,6 +95,8 @@ import { teammateTools } from "../features/teammates/tools";
 import { TeammateBar } from "../features/teammates/teammateBar";
 import { StudioPanel } from "../features/studio/studioPanel";
 import { WorkbenchPanel } from "../features/workbench/workbenchPanel";
+import { ZoomControl } from "./zoomControl";
+import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
 import { rememberRecent } from "./favourites";
@@ -1280,6 +1282,7 @@ export function ChatApp(): React.JSX.Element {
                         <span className="spacer" />
                         {quotaPill}
                         {modelPicker}
+                        <ZoomControl />
                         {saveMenu}
                         {view === "chat" && visibleConversations.length > 0 && (
                           <select
@@ -1347,6 +1350,7 @@ export function ChatApp(): React.JSX.Element {
                             <IconUsers size={17} />
                           </button>
                         ) : null}
+                        <ZoomControl />
                         {saveMenu}
                       </header>
                     )}
@@ -1707,18 +1711,28 @@ export function ChatApp(): React.JSX.Element {
                               />
                             </ErrorBoundary>
                           )}
-                          {IS_HUB && project && configured && !limitStopped && !active?.shared && settings.shared.features.workbench && (
-                            <ErrorBoundary>
-                              <WorkbenchPanel
-                                start={deepLink}
-                                features={settings.shared.features}
-                                project={project}
-                                lenses={availableLenses(settings.shared.health)}
-                                disabled={!!runningId}
-                                onRun={(prompt, title, action) => send(prompt, [], [], { title, studio: `workbench-${action}` })}
-                              />
-                            </ErrorBoundary>
-                          )}
+                          {IS_HUB &&
+                            project &&
+                            configured &&
+                            !limitStopped &&
+                            !active?.shared &&
+                            settings.shared.features.workbench &&
+                            showWorkbench({
+                              messages: active?.messages.length || 0,
+                              deepLink: !!deepLink,
+                              leftOpen: workbenchLeftOpen(),
+                            }) && (
+                              <ErrorBoundary>
+                                <WorkbenchPanel
+                                  start={deepLink}
+                                  features={settings.shared.features}
+                                  project={project}
+                                  lenses={availableLenses(settings.shared.health)}
+                                  disabled={!!runningId}
+                                  onRun={(prompt, title, action) => send(prompt, [], [], { title, studio: `workbench-${action}` })}
+                                />
+                              </ErrorBoundary>
+                            )}
                           {teammates.teammates.length > 0 && !active?.shared && (
                             <TeammateBar
                               teammates={teammates.teammates}

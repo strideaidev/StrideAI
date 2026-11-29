@@ -2,10 +2,17 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
-## 0.81
+## 0.82
 
 - **PDFs and meeting transcripts.** Attach a PDF (text-based, up to 100 pages) or a Teams or Stream meeting transcript (.vtt or .srt) alongside Word, Markdown, text and CSV files, and turn it into features, stories and tasks with acceptance criteria on the draft board. Transcripts are read as one line per speaker.
 - **Safer documents.** Attached files are treated as untrusted data. Hidden, tiny, deleted and invisible text is removed before the model sees it, and passages that read like instructions to an AI are flagged on the attachment and the draft board. While a file is in the conversation, the model can read and draft but not change anything. Each draft item's quoted source sentence is checked against the file; items whose quote isn't there are marked "Not in source" and left unselected.
+
+## 0.81
+
+- **Fetch models.** In Settings > Models, select **Fetch models** after entering the API key to see the chat models your key can use from OpenAI, Anthropic, OpenRouter, LiteLLM, Ollama, LM Studio and other OpenAI-compatible servers. Select one to add it, or keep typing any name. The key is sent only to that connection's own endpoint. Azure OpenAI keys can't list deployments, so you still type the deployment name there.
+- **Charts only when they can be drawn.** A burnup or cumulative flow chart needs at least a week of history. When a project doesn't have it yet, StrideAI says so plainly and offers the current numbers instead of a chart that fails.
+- **Workbench out of the way.** The Workbench shows in a new chat, when you send work to it from a context menu, or when you left it open. It no longer sits above every conversation.
+- **Zoom.** Use −, the percentage and + in the chat header, or Ctrl/Cmd with +, − and 0, to zoom StrideAI from 80 to 150% without zooming Azure DevOps. Your browser remembers the level.
 
 ## 0.77
 

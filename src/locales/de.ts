@@ -190,6 +190,20 @@ export const de: Messages = {
   tierHint: "Schnelle Modelle beantworten kurze Fragen kostengünstiger. Erweiterte Modelle übernehmen Reviews, Planung und Änderungen.",
   addModel: "Modell hinzufügen",
   removeModel: "{model} entfernen",
+  zoomTitle: "Zoom",
+  zoomOut: "Verkleinern",
+  zoomIn: "Vergrößern",
+  zoomReset: "Zoom auf 100 % zurücksetzen",
+  fetchModels: "Modelle abrufen",
+  fetchingModels: "Modelle werden abgerufen…",
+  fetchedModels:
+    "Mit diesem Schlüssel sind {count} Chatmodelle verfügbar. Wählen Sie eines aus, um es hinzuzufügen, oder geben Sie einen beliebigen Namen in ein Modellfeld ein.",
+  fetchedNone: "Der Anbieter hat für diesen Schlüssel keine Chatmodelle aufgelistet. Geben Sie den Modellnamen ein.",
+  fetchedCompatibleNote:
+    "Gateways und lokale Server geben nicht immer an, welche Modelle Toolaufrufe unterstützen; prüfen Sie es mit Modelle testen.",
+  fetchModelsNeedKey: "Geben Sie zuerst den API-Schlüssel ein, unten oder unter Meine Einstellungen, und rufen Sie dann die Modelle ab.",
+  fetchModelsAzure:
+    "Azure OpenAI-Schlüssel können keine Deployments auflisten. Geben Sie den Deploymentnamen genau so ein, wie Microsoft Foundry ihn unter Deployments anzeigt.",
   modelWorks: "Funktioniert",
   shareKeyToggle: "Einen Schlüssel mit dem ganzen Projekt teilen",
   shareKeyOffHint: "Jede Person fügt unter „Ihre Einstellungen“ ihren eigenen Schlüssel für diese Verbindung hinzu.",
