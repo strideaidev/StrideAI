@@ -109,3 +109,22 @@ export function workbenchPrompt(template: string, values: { count: number; scope
     .replace(/\{ids\}/g, values.ids.map((id) => `#${id}`).join(", "))
     .replace(/\{option\}/g, values.option || "");
 }
+
+/** Where the Workbench remembers, per browser, whether the person left it open. */
+export const WORKBENCH_OPEN_KEY = "strideai:workbench:open";
+
+/**
+ * Whether the chat shows the Workbench: in a new chat, when a context menu sent work to it, or when the person left it open.
+ * During a conversation it stays out of the way unless asked for.
+ */
+export function showWorkbench(state: { messages: number; deepLink: boolean; leftOpen: boolean }): boolean {
+  return state.messages === 0 || state.deepLink || state.leftOpen;
+}
+
+export function workbenchLeftOpen(): boolean {
+  try {
+    return localStorage.getItem(WORKBENCH_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}

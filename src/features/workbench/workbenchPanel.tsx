@@ -13,6 +13,7 @@ import {
   ResolvedScope,
   resolveScope,
   WORKBENCH_ACTIONS,
+  WORKBENCH_OPEN_KEY,
   WorkbenchAction,
   WorkbenchScope,
   workbenchPrompt,
@@ -61,7 +62,7 @@ export function WorkbenchPanel({
   const [open, setOpen] = React.useState(() => {
     if (initial || start) return true;
     try {
-      return localStorage.getItem("strideai:workbench:open") === "1";
+      return localStorage.getItem(WORKBENCH_OPEN_KEY) === "1";
     } catch {
       return false;
     }
@@ -86,7 +87,7 @@ export function WorkbenchPanel({
   const toggle = () => {
     setOpen(!open);
     try {
-      localStorage.setItem("strideai:workbench:open", open ? "0" : "1");
+      localStorage.setItem(WORKBENCH_OPEN_KEY, open ? "0" : "1");
     } catch {
       // Storage may be blocked; the panel still toggles for this page.
     }

@@ -1,4 +1,4 @@
-import { streamChat, ApiMessage, ToolDefinition, ModelTarget, ModelError } from "../../src/assistant/chatClient";
+import { streamChat, ApiMessage, ToolDefinition, ModelTarget, ModelError, listModels, canListModels } from "../../src/assistant/chatClient";
 import { classify, fallbackOptions, routeModel } from "../../src/assistant/router";
 import {
   activeChoice,
@@ -28,7 +28,7 @@ function check(name: string, condition: unknown, detail?: unknown) {
   }
 }
 
-type Captured = { url: string; headers: Record<string, string>; body: any };
+type Captured = { url: string; headers: Record<string, string>; body: any; init?: RequestInit };
 let captured: Captured[] = [];
 let reply: () => Response = () => new Response("{}");
 
@@ -56,7 +56,12 @@ let adoProperty: string | undefined;
     return new Response("{}", { status: 200 });
   }
   if (url.includes("unreachable.example")) throw new TypeError("Failed to fetch");
-  captured.push({ url, headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) });
+  captured.push({
+    url,
+    headers: init.headers as Record<string, string>,
+    body: init.body ? JSON.parse(String(init.body)) : undefined,
+    init,
+  });
   return reply();
 };
 
@@ -667,6 +672,118 @@ function testPresets() {
   );
 }
 
+async function testCatalog() {
+  const json =
+    (value: unknown, status = 200) =>
+    () =>
+      new Response(JSON.stringify(value), { status });
+  // OpenAI: only chat models that the chat completions API can call, and the key only to api.openai.com.
+  captured = [];
+  reply = json({
+    data: [
+      { id: "gpt-4.1" },
+      { id: "gpt-4.1-mini" },
+      { id: "o4-mini" },
+      { id: "text-embedding-3-small" },
+      { id: "whisper-1" },
+      { id: "gpt-4o-realtime-preview" },
+      { id: "gpt-3.5-turbo-instruct" },
+      { id: "gpt-5-codex" },
+      { id: "o3-pro" },
+      { id: "dall-e-3" },
+      { id: "gpt-image-1" },
+      { id: "omni-moderation-latest" },
+      { id: "gpt-4.1" },
+    ],
+  });
+  const openai = await listModels({ provider: "openai", endpoint: "", apiKey: "sk-test" });
+  check(
+    "catalog: OpenAI lists only chat models",
+    JSON.stringify(openai.map((m) => m.id)) === JSON.stringify(["gpt-4.1", "gpt-4.1-mini", "o4-mini"]),
+    openai,
+  );
+  check("catalog: OpenAI asks its own endpoint", captured[0]?.url === "https://api.openai.com/v1/models", captured[0]?.url);
+  check("catalog: OpenAI sends the key as a bearer token", captured[0]?.headers.Authorization === "Bearer sk-test");
+  check(
+    "catalog: no redirect may carry the key elsewhere",
+    captured[0]?.init?.redirect === "error" && captured[0]?.init?.credentials === "omit",
+  );
+
+  // Anthropic: /v1/models with its headers, display names kept.
+  captured = [];
+  reply = json({ data: [{ id: "claude-sonnet-4-5", display_name: "Claude Sonnet 4.5" }, { id: "claude-haiku-4-5" }] });
+  const claude = await listModels({ provider: "anthropic", endpoint: "https://api.anthropic.com/v1", apiKey: "ak" });
+  check("catalog: Anthropic lists its models", claude.length === 2 && claude[1].name === "Claude Sonnet 4.5", claude);
+  check("catalog: Anthropic URL", captured[0]?.url === "https://api.anthropic.com/v1/models?limit=1000", captured[0]?.url);
+  check(
+    "catalog: Anthropic headers",
+    captured[0]?.headers["x-api-key"] === "ak" && !!captured[0]?.headers["anthropic-version"] && !captured[0]?.headers.Authorization,
+  );
+  captured = [];
+  await listModels({ provider: "anthropic", endpoint: "https://contoso.services.ai.azure.com/anthropic", apiKey: "ak" });
+  check(
+    "catalog: Claude in Foundry asks the Foundry resource, without the browser opt-in header",
+    captured[0]?.url === "https://contoso.services.ai.azure.com/anthropic/v1/models?limit=1000" &&
+      !captured[0]?.headers["anthropic-dangerous-direct-browser-access"],
+    captured[0],
+  );
+
+  // OpenRouter reports tool support; keep only models that take tools, and other vendors' names (Gemini Pro, Llama Instruct).
+  captured = [];
+  reply = json({
+    data: [
+      { id: "google/gemini-2.5-pro", name: "Gemini 2.5 Pro", supported_parameters: ["tools", "temperature"] },
+      { id: "meta-llama/llama-3.1-8b-instruct", supported_parameters: ["tools"] },
+      { id: "some/no-tools", supported_parameters: ["temperature"] },
+    ],
+  });
+  const router = await listModels({ provider: "compatible", endpoint: "https://openrouter.ai/api/v1", apiKey: "or" });
+  check(
+    "catalog: OpenRouter keeps tool-calling models only",
+    JSON.stringify(router.map((m) => m.id)) === JSON.stringify(["google/gemini-2.5-pro", "meta-llama/llama-3.1-8b-instruct"]),
+    router,
+  );
+
+  // A local runtime without a key: no Authorization header, embedding models left out.
+  captured = [];
+  reply = json({ data: [{ id: "llama3.1:latest" }, { id: "qwen2.5-7b-instruct" }, { id: "nomic-embed-text" }] });
+  const local = await listModels({ provider: "compatible", endpoint: "http://localhost:11434/v1/", apiKey: "" });
+  check(
+    "catalog: local runtime lists chat models",
+    JSON.stringify(local.map((m) => m.id)) === JSON.stringify(["llama3.1:latest", "qwen2.5-7b-instruct"]),
+    local,
+  );
+  check(
+    "catalog: local runtime URL and no key",
+    captured[0]?.url === "http://localhost:11434/v1/models" && !captured[0]?.headers.Authorization,
+    captured[0],
+  );
+
+  // Errors are readable and never retried; Azure can't list deployments; plain http is refused for remote hosts.
+  reply = json({}, 404);
+  const missing = await listModels({ provider: "compatible", endpoint: "https://gateway.example/v1", apiKey: "k" }).catch((error) => error);
+  check(
+    "catalog: no list endpoint says to type the name",
+    missing instanceof ModelError && /Type the model name/.test(missing.message),
+    missing?.message,
+  );
+  reply = json({ error: { message: "Incorrect API key provided" } }, 401);
+  const denied = await listModels({ provider: "openai", endpoint: "", apiKey: "bad" }).catch((error) => error);
+  check(
+    "catalog: a wrong key shows the provider's message",
+    denied instanceof ModelError && /Incorrect API key/.test(denied.message),
+    denied?.message,
+  );
+  const offline = await listModels({ provider: "openai", endpoint: "https://unreachable.example/v1", apiKey: "k" }).catch((error) => error);
+  check("catalog: unreachable endpoint mentions CORS", /CORS/.test(String(offline?.message)), offline?.message);
+  const noKey = await listModels({ provider: "openai", endpoint: "", apiKey: "" }).catch((error) => error);
+  check("catalog: a key is required before asking", /API key/.test(String(noKey?.message)));
+  check("catalog: Azure keys can't list deployments", !canListModels("azure") && canListModels("openai") && canListModels("compatible"));
+  captured = [];
+  const insecure = await listModels({ provider: "compatible", endpoint: "http://models.example/v1", apiKey: "k" }).catch((error) => error);
+  check("catalog: the key never goes over plain http to a remote host", /https/.test(String(insecure?.message)) && captured.length === 0);
+}
+
 (async () => {
   testPresets();
   await testClient();
@@ -676,6 +793,7 @@ function testPresets() {
   await testSettings();
   await testErrors();
   await testUsage();
+  await testCatalog();
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);
 })().catch((error) => {

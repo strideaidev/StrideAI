@@ -8,6 +8,7 @@ import { ApiMessage } from "../../src/assistant/chatClient";
 import { chooseSkills } from "../../src/assistant/skills";
 import { AssistantTurn } from "../../src/chat/turns";
 import {
+  showWorkbench,
   MAX_WORKBENCH_ITEMS,
   parseIds,
   resolveScope,
@@ -248,6 +249,11 @@ async function main() {
     html.includes(`aria-label="${t("whyButton")}"`) && html.includes("GPT-5"),
     html.slice(-600),
   );
+  // The Workbench stays out of a conversation unless the person asked for it.
+  check("workbench: shown in a new chat", showWorkbench({ messages: 0, deepLink: false, leftOpen: false }));
+  check("workbench: hidden during a conversation", !showWorkbench({ messages: 4, deepLink: false, leftOpen: false }));
+  check("workbench: shown when a context menu sent work to it", showWorkbench({ messages: 4, deepLink: true, leftOpen: false }));
+  check("workbench: shown when the person left it open", showWorkbench({ messages: 4, deepLink: false, leftOpen: true }));
   console.log(failures ? `\n${failures} failing` : "\nall passed");
   process.exitCode = failures ? 1 : 0;
 }

@@ -4,8 +4,10 @@ import { createRoot } from "react-dom/client";
 import * as SDK from "azure-devops-extension-sdk";
 import { ChatApp } from "../chat/chatApp";
 import { watchTheme } from "../platform/theme";
+import { installZoom } from "../platform/zoom";
 import "../style.css";
 
 watchTheme();
+installZoom();
 SDK.init({ loaded: false, applyTheme: true });
 createRoot(document.getElementById("root") as HTMLElement).render(<ChatApp />);

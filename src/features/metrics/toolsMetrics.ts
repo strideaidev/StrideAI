@@ -39,6 +39,7 @@ import {
   snapshotDates,
   toneFor,
   ToneRule,
+  missingHistory,
 } from "./metrics";
 import { stateCategories, wiqlList } from "../../assistant/toolkit";
 
@@ -490,6 +491,13 @@ async function burnup(ctx: AgentContext, args: ToolArgs) {
       done: Math.round(done.reduce((sum, item) => sum + size(item), 0) * 10) / 10,
     };
   });
+  // Without history the chart has nothing to draw, so say so instead of offering an empty chart.
+  const tooNew = missingHistory(
+    points.map((point) => point.date),
+    points.map((point) => point.scope),
+    "burnup",
+  );
+  if (tooNew) return { error: tooNew, notEnoughHistory: true };
   const forecast = burnupForecast(points);
   const targetDate = optionalString(args.targetDate);
   if (targetDate && !/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) throw new Error(`'${targetDate}' is not a date in YYYY-MM-DD format.`);
@@ -562,6 +570,12 @@ async function cumulativeFlow(ctx: AgentContext, args: ToolArgs) {
     }
     return byState;
   });
+  const tooNew = missingHistory(
+    list.map(({ date }) => date),
+    counts.map((snapshot) => Object.values(snapshot).reduce((sum, count) => sum + count, 0)),
+    "cumulative flow diagram",
+  );
+  if (tooNew) return { error: tooNew, notEnoughHistory: true };
   const categoryOf = (state: string) => states.category(typeOf.get(state), state);
   const order = flowStates(counts, categoryOf);
   return {

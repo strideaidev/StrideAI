@@ -2,6 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.81
+
+- **Fetch models.** In Settings > Models, select **Fetch models** after entering the API key to see the chat models your key can use from OpenAI, Anthropic, OpenRouter, LiteLLM, Ollama, LM Studio and other OpenAI-compatible servers. Select one to add it, or keep typing any name. The key is sent only to that connection's own endpoint. Azure OpenAI keys can't list deployments, so you still type the deployment name there.
+- **Charts only when they can be drawn.** A burnup or cumulative flow chart needs at least a week of history. When a project doesn't have it yet, StrideAI says so plainly and offers the current numbers instead of a chart that fails.
+- **Workbench out of the way.** The Workbench shows in a new chat, when you send work to it from a context menu, or when you left it open. It no longer sits above every conversation.
+- **Zoom.** Use −, the percentage and + in the chat header, or Ctrl/Cmd with +, − and 0, to zoom StrideAI from 80 to 150% without zooming Azure DevOps. Your browser remembers the level.
+
 ## 0.77
 
 - **Remembers your field values.** When you pick a value for a custom field from its list, StrideAI saves it on this browser for that work item type and uses it next time instead of asking again. You see the value on the approval card and can change it. The saved values are under Settings > Memory, where you can delete them.
