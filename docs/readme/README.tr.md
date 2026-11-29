@@ -49,6 +49,20 @@ Tamamen tarayıcınızda, **kendi modellerinizle** çalışır: Azure OpenAI, Mi
 
 Geliştirici dokümantasyonu İngilizcedir: [README](../../README.md), [mimari](../architecture.md), [CONTRIBUTING](../../CONTRIBUTING.md).
 
+## Desteklenen modeller
+
+Kendi modelinizi ve anahtarınızı getirin; StrideAI ikisini de içermez. Araç çağırmayı (function calling) destekleyen her model çalışır:
+
+| Sağlayıcı | Örnek modeller | Nerede çalışır |
+| --- | --- | --- |
+| Azure OpenAI / Microsoft Foundry | `gpt-4.1`, `gpt-5`, `o4-mini`, model router, Claude in Foundry | Kendi Azure aboneliğiniz |
+| OpenAI | `gpt-4.1`, `gpt-4.1-mini`, `gpt-5` | OpenAI bulutu |
+| Anthropic Claude | `claude-sonnet-4-5`, `claude-haiku-4-5` | Anthropic bulutu |
+| OpenAI uyumlu API | OpenRouter (Gemini, Mistral, Llama…), LiteLLM, vLLM | Seçtiğiniz ağ geçidi veya sunucu |
+| Yerel çalışma ortamı | Ollama, LM Studio (`llama3.1`, `qwen2.5`) | Kendi bilgisayarınız |
+
+Hepsi Azure DevOps Services ve Azure DevOps Server ile çalışır. Uç noktalar, pipeline görevleri ve anahtarların saklandığı yer: [models.md](../models.md) (İngilizce).
+
 ## Lisans
 
 StrideAI, [MIT lisansı](../../LICENSE) ile ücretsiz ve açık kaynaktır.
