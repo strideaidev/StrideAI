@@ -7818,3 +7818,22 @@ a.btn {
   box-sizing: border-box;
   width: 100%;
 }
+
+.model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.catalog-note {
+  margin-top: -10px;
+}
+
+.catalog {
+  margin: -8px 0 16px;
+}
+
+.catalog .preset-row {
+  max-height: 160px;
+  overflow-y: auto;
+}

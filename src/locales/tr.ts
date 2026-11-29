@@ -191,6 +191,16 @@ export const tr: Messages = {
     "Hızlı modeller kısa soruları daha düşük maliyetle yanıtlar. Gelişmiş modeller incelemeleri, planlamayı ve değişiklikleri üstlenir.",
   addModel: "Model ekle",
   removeModel: "{model} modelini kaldır",
+  fetchModels: "Modelleri getir",
+  fetchingModels: "Modeller getiriliyor…",
+  fetchedModels:
+    "Bu anahtarla {count} sohbet modeli kullanılabilir. Eklemek için birini seçin veya bir model alanına istediğiniz adı yazın.",
+  fetchedNone: "Sağlayıcı bu anahtar için hiçbir sohbet modeli listelemedi. Model adını yazın.",
+  fetchedCompatibleNote:
+    "Ağ geçitleri ve yerel sunucular hangi modellerin araç çağırmayı desteklediğini her zaman belirtmez; Modelleri test et düğmesiyle kontrol edin.",
+  fetchModelsNeedKey: "Önce API anahtarını aşağıya veya Tercihlerim altına girin, ardından modelleri getirin.",
+  fetchModelsAzure:
+    "Azure OpenAI anahtarları dağıtımları listeleyemez. Dağıtım adını Microsoft Foundry'de Dağıtımlar altında göründüğü şekilde yazın.",
   modelWorks: "Çalışıyor",
   shareKeyToggle: "Tüm projeyle tek bir anahtar paylaş",
   shareKeyOffHint: "Herkes bu bağlantı için kendi anahtarını Tercihleriniz bölümünde ekler.",

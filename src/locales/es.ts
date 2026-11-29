@@ -194,6 +194,16 @@ export const es: Messages = {
     "Los modelos rápidos responden preguntas sencillas con un coste menor. Los modelos avanzados se encargan de revisiones, planificación y cambios.",
   addModel: "Añadir modelo",
   removeModel: "Quitar {model}",
+  fetchModels: "Obtener modelos",
+  fetchingModels: "Obteniendo modelos…",
+  fetchedModels:
+    "Hay {count} modelos de chat disponibles con esta clave. Seleccione uno para añadirlo o escriba cualquier nombre en un campo de modelo.",
+  fetchedNone: "El proveedor no ha listado modelos de chat para esta clave. Escriba el nombre del modelo.",
+  fetchedCompatibleNote:
+    "Las pasarelas y los servidores locales no siempre indican qué modelos admiten llamadas a herramientas; compruébelo con Probar modelos.",
+  fetchModelsNeedKey: "Escriba primero la clave de API, abajo o en Mis preferencias, y luego obtenga los modelos.",
+  fetchModelsAzure:
+    "Las claves de Azure OpenAI no pueden listar implementaciones. Escriba el nombre de la implementación tal como aparece en Microsoft Foundry en Implementaciones.",
   modelWorks: "Funciona",
   shareKeyToggle: "Compartir una clave con todo el proyecto",
   shareKeyOffHint: "Cada persona añade su propia clave para esta conexión en Tus preferencias.",

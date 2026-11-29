@@ -194,6 +194,16 @@ export const fr: Messages = {
     "Les modèles rapides répondent aux questions simples à moindre coût. Les modèles avancés gèrent les revues, la planification et les modifications.",
   addModel: "Ajouter un modèle",
   removeModel: "Supprimer {model}",
+  fetchModels: "Récupérer les modèles",
+  fetchingModels: "Récupération des modèles…",
+  fetchedModels:
+    "{count} modèles de chat sont disponibles avec cette clé. Sélectionnez-en un pour l’ajouter, ou saisissez un nom dans un champ de modèle.",
+  fetchedNone: "Le fournisseur n’a listé aucun modèle de chat pour cette clé. Saisissez le nom du modèle.",
+  fetchedCompatibleNote:
+    "Les passerelles et serveurs locaux n’indiquent pas toujours quels modèles prennent en charge l’appel d’outils ; vérifiez avec Tester les modèles.",
+  fetchModelsNeedKey: "Saisissez d’abord la clé API, ci-dessous ou dans Mes préférences, puis récupérez les modèles.",
+  fetchModelsAzure:
+    "Les clés Azure OpenAI ne peuvent pas lister les déploiements. Saisissez le nom du déploiement tel que Microsoft Foundry l’affiche sous Déploiements.",
   modelWorks: "Fonctionne",
   shareKeyToggle: "Partager une clé avec tout le projet",
   shareKeyOffHint: "Chaque personne ajoute sa propre clé pour cette connexion dans Vos préférences.",
