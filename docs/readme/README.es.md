@@ -49,6 +49,20 @@ Funciona por completo en tu navegador con **tus propios modelos**: Azure OpenAI,
 
 La documentación para desarrolladores está en inglés: [README](../../README.md), [arquitectura](../architecture.md), [CONTRIBUTING](../../CONTRIBUTING.md).
 
+## Modelos compatibles
+
+Traiga su propio modelo y su propia clave; StrideAI no incluye ninguno de los dos. Funciona cualquier modelo con llamadas a herramientas (function calling):
+
+| Proveedor | Modelos de ejemplo | Dónde se ejecuta |
+| --- | --- | --- |
+| Azure OpenAI / Microsoft Foundry | `gpt-4.1`, `gpt-5`, `o4-mini`, model router, Claude in Foundry | Su suscripción de Azure |
+| OpenAI | `gpt-4.1`, `gpt-4.1-mini`, `gpt-5` | Nube de OpenAI |
+| Anthropic Claude | `claude-sonnet-4-5`, `claude-haiku-4-5` | Nube de Anthropic |
+| API compatible con OpenAI | OpenRouter (Gemini, Mistral, Llama…), LiteLLM, vLLM | La pasarela o el servidor que elija |
+| Ejecución local | Ollama, LM Studio (`llama3.1`, `qwen2.5`) | Su propio equipo |
+
+Todos funcionan con Azure DevOps Services y Azure DevOps Server. Endpoints, tareas de canalización y dónde se guardan las claves: [models.md](../models.md) (en inglés).
+
 ## Licencia
 
 StrideAI es gratuito y de código abierto bajo la [licencia MIT](../../LICENSE).

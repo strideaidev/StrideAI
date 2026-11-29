@@ -58,11 +58,26 @@ The full tour, with every feature and screenshot, is in the [Marketplace descrip
 
 The [documentation](https://aistride.dev/docs/) covers requirements, permissions, pipeline tasks, and administration.
 
+## Supported models
+
+Bring your own model and key; StrideAI ships with neither. Any model with tool (function) calling works:
+
+| Provider | Example models | Where it runs |
+| --- | --- | --- |
+| Azure OpenAI / Microsoft Foundry | `gpt-4.1`, `gpt-5`, `o4-mini`, model router, Claude in Foundry | Your Azure subscription |
+| OpenAI | `gpt-4.1`, `gpt-4.1-mini`, `gpt-5` | OpenAI's cloud |
+| Anthropic Claude | `claude-sonnet-4-5`, `claude-haiku-4-5` | Anthropic's cloud |
+| OpenAI-compatible API | OpenRouter (Gemini, Mistral, Llama…), LiteLLM, vLLM | The gateway or server you choose |
+| Local runtime | Ollama, LM Studio (`llama3.1`, `qwen2.5`) | Your own computer |
+
+All of them work on Azure DevOps Services and Azure DevOps Server. Endpoints, pipeline task support and where keys are kept: [docs/models.md](docs/models.md).
+
 ## Privacy and security
 
 - Your browser talks only to your Azure DevOps and to the model endpoints your administrator approved. Check it yourself in the browser's Network tab.
 - StrideAI sees only what the signed-in person can see, and every change waits for that person's approval.
 - Secrets such as access tokens, keys, and connection strings are replaced with a placeholder before anything is sent to a model.
+- Which providers and models work, and where keys are kept: [docs/models.md](docs/models.md).
 - Personal model keys are stored in each person's own extension data, never visible to others.
 
 ![StrideAI architecture: the StrideAI pages in each person's browser and the pipeline tasks on your agents talk only to Azure DevOps and to the model endpoints you approve](docs/images/architecture.png)
