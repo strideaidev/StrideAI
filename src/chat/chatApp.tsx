@@ -95,6 +95,7 @@ import { teammateTools } from "../features/teammates/tools";
 import { TeammateBar } from "../features/teammates/teammateBar";
 import { StudioPanel } from "../features/studio/studioPanel";
 import { WorkbenchPanel } from "../features/workbench/workbenchPanel";
+import { ZoomControl } from "./zoomControl";
 import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
@@ -1266,6 +1267,7 @@ export function ChatApp(): React.JSX.Element {
                         <span className="spacer" />
                         {quotaPill}
                         {modelPicker}
+                        <ZoomControl />
                         {saveMenu}
                         {view === "chat" && visibleConversations.length > 0 && (
                           <select
@@ -1333,6 +1335,7 @@ export function ChatApp(): React.JSX.Element {
                             <IconUsers size={17} />
                           </button>
                         ) : null}
+                        <ZoomControl />
                         {saveMenu}
                       </header>
                     )}

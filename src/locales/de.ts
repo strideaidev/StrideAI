@@ -190,6 +190,10 @@ export const de: Messages = {
   tierHint: "Schnelle Modelle beantworten kurze Fragen kostengünstiger. Erweiterte Modelle übernehmen Reviews, Planung und Änderungen.",
   addModel: "Modell hinzufügen",
   removeModel: "{model} entfernen",
+  zoomTitle: "Zoom",
+  zoomOut: "Verkleinern",
+  zoomIn: "Vergrößern",
+  zoomReset: "Zoom auf 100 % zurücksetzen",
   fetchModels: "Modelle abrufen",
   fetchingModels: "Modelle werden abgerufen…",
   fetchedModels:

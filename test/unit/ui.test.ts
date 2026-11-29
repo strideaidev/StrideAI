@@ -8,6 +8,8 @@ import { Card, Pill } from "../../src/chat/cards";
 import { Composer, ComposerProps } from "../../src/chat/composer";
 import { coreCards } from "../../src/chat/cardsCore";
 import { meter, positiveNumber } from "../../src/settings/limitWidgets";
+import { clampZoom, stepZoom, zoomKey } from "../../src/platform/zoom";
+import { ZoomControl } from "../../src/chat/zoomControl";
 import { cleanKeys, sameSettings } from "../../src/settings/sharedDraft";
 import type { SharedSettings } from "../../src/settings/settingsStore";
 
@@ -200,6 +202,33 @@ const keys = cleanKeys({ c1: "  sk-1 ", c2: "  ", gone: "sk-3" }, shared);
 check("keys: trimmed, empty ones and removed connections dropped", JSON.stringify(keys) === JSON.stringify({ c1: "sk-1" }), keys);
 check("same settings: key order doesn't matter", sameSettings({ a: 1, b: { c: 2, d: 3 } }, { b: { d: 3, c: 2 }, a: 1 }));
 check("same settings: array order does", !sameSettings({ list: [1, 2] }, { list: [2, 1] }));
+
+// Zoom for small screens: fixed steps from 80 to 150%, Ctrl/Cmd shortcuts, and a control in the header.
+check("zoom: unreadable values are 100%", clampZoom("abc") === 1 && clampZoom(null) === 1 && clampZoom(-2) === 1);
+check("zoom: values snap to the nearest step", clampZoom(1.27) === 1.25 && clampZoom("0.5") === 0.8 && clampZoom(3) === 1.5);
+check(
+  "zoom: steps up and down and stops at the ends",
+  stepZoom(1, 1) === 1.1 && stepZoom(1, -1) === 0.9 && stepZoom(1.5, 1) === 1.5 && stepZoom(0.8, -1) === 0.8,
+);
+const keyOf = (key: string, mods: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean }>) =>
+  zoomKey({ key, ctrlKey: false, metaKey: false, altKey: false, ...mods });
+check(
+  "zoom: Ctrl or Cmd with plus, minus and zero",
+  keyOf("=", { ctrlKey: true }) === 1 &&
+    keyOf("+", { metaKey: true }) === 1 &&
+    keyOf("-", { ctrlKey: true }) === -1 &&
+    keyOf("0", { metaKey: true }) === 0,
+);
+check(
+  "zoom: plain keys and Alt combinations are left alone",
+  keyOf("+", {}) === undefined && keyOf("-", { ctrlKey: true, altKey: true }) === undefined,
+);
+const zoomHtml = renderToStaticMarkup(React.createElement(ZoomControl));
+check(
+  "zoom: the control shows the level and both buttons",
+  zoomHtml.includes("100%") && (zoomHtml.match(/<button/g) || []).length === 3,
+  zoomHtml,
+);
 
 if (failures) {
   console.log(`\n${failures} failed`);

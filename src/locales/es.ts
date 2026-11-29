@@ -194,6 +194,10 @@ export const es: Messages = {
     "Los modelos rápidos responden preguntas sencillas con un coste menor. Los modelos avanzados se encargan de revisiones, planificación y cambios.",
   addModel: "Añadir modelo",
   removeModel: "Quitar {model}",
+  zoomTitle: "Zoom",
+  zoomOut: "Alejar",
+  zoomIn: "Acercar",
+  zoomReset: "Restablecer el zoom al 100 %",
   fetchModels: "Obtener modelos",
   fetchingModels: "Obteniendo modelos…",
   fetchedModels:

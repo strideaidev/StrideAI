@@ -191,6 +191,10 @@ export const tr: Messages = {
     "Hızlı modeller kısa soruları daha düşük maliyetle yanıtlar. Gelişmiş modeller incelemeleri, planlamayı ve değişiklikleri üstlenir.",
   addModel: "Model ekle",
   removeModel: "{model} modelini kaldır",
+  zoomTitle: "Yakınlaştırma",
+  zoomOut: "Uzaklaştır",
+  zoomIn: "Yakınlaştır",
+  zoomReset: "Yakınlaştırmayı %100'e sıfırla",
   fetchModels: "Modelleri getir",
   fetchingModels: "Modeller getiriliyor…",
   fetchedModels:
