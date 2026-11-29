@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "strideai",
   "publisher": "strideai",
-  "version": "0.80.1",
+  "version": "0.80.2",
   "name": "StrideAI",
   "description": "AI assistant for Azure DevOps: chat with work items, sprints, code, pull requests, pipelines, and test plans. Live charts, reports, security alerts, and SAFe. Your own models, no telemetry.",
   "public": true,
@@ -153,6 +153,31 @@
   "branding": {
     "color": "#124a40",
     "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "uri": "https://github.com/strideaidev/StrideAI"
+  },
+  "badges": [
+    {
+      "href": "https://github.com/strideaidev/StrideAI/actions/workflows/ci.yml",
+      "uri": "https://github.com/strideaidev/StrideAI/actions/workflows/ci.yml/badge.svg?branch=main",
+      "description": "CI"
+    },
+    {
+      "href": "https://github.com/strideaidev/StrideAI/releases/latest",
+      "uri": "https://img.shields.io/github/v/release/strideaidev/StrideAI",
+      "description": "Latest release"
+    },
+    {
+      "href": "https://github.com/strideaidev/StrideAI/blob/main/LICENSE",
+      "uri": "https://img.shields.io/badge/license-MIT-blue",
+      "description": "MIT licence"
+    }
+  ],
+  "CustomerQnASupport": {
+    "enableqna": true,
+    "url": "https://github.com/strideaidev/StrideAI/discussions"
   },
   "links": {
     "getstarted": { "uri": "https://aistride.dev/docs/get-started/install/" },

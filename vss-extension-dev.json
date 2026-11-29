@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "strideai-free-dev",
   "publisher": "strideai",
-  "version": "0.80.1",
+  "version": "0.80.2",
   "name": "StrideAI",
   "description": "AI assistant for Azure DevOps: chat with work items, sprints, code, pull requests, pipelines, and test plans. Live charts, reports, security alerts, and SAFe. Your own models, no telemetry.",
   "public": false,
