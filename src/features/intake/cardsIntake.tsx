@@ -92,8 +92,9 @@ function DraftBoard({ data }: { data: Dict }): React.JSX.Element {
   const source = (data.source || { kind: "conversation", label: "" }) as IntakeSource;
   const types = rows<string>(data.types);
   const issues = rows<DraftIssue>(data.issues);
+  const suspicious = rows<{ document: string; reason: string; excerpt: string }>(data.suspicious);
   const [items, setItems] = React.useState<Editable[]>(() =>
-    rows<DraftItem>(data.items).map((item) => ({ ...item, included: !item.unknownType })),
+    rows<DraftItem>(data.items).map((item) => ({ ...item, included: !item.unknownType && !item.unverified })),
   );
   const [open, setOpen] = React.useState<string>();
   const [proposed, setProposed] = React.useState(false);
@@ -132,6 +133,18 @@ function DraftBoard({ data }: { data: Dict }): React.JSX.Element {
           {t("intakeSelectNone")}
         </button>
       </div>
+      {suspicious.length > 0 && (
+        <div className="intake-warning" role="note">
+          <strong>{t("intakeSuspicious", { count: suspicious.length })}</strong>
+          <ul>
+            {suspicious.map((passage, index) => (
+              <li key={index}>
+                {passage.document}: “{passage.excerpt}”
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {issues.length > 0 && (
         <ul className="intake-issues">
           {issues.map((issue, index) => (
@@ -181,6 +194,11 @@ function DraftBoard({ data }: { data: Dict }): React.JSX.Element {
                   disabled={proposed}
                   onChange={(event) => update(item.ref, { title: event.target.value })}
                 />
+                {item.unverified && (
+                  <span className="draft-unverified" title={t("intakeUnverifiedHelp")}>
+                    {t("intakeUnverified")}
+                  </span>
+                )}
                 <span className={`fit-badge ${fitTone(item.fit)}`} title={item.evidence || t("intakeFitHelp")}>
                   {item.fit} %
                 </span>

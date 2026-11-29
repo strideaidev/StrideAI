@@ -37,6 +37,32 @@ export interface DraftItem {
   fields: Record<string, unknown>;
   /** Set when the type isn't one of the project's. */
   unknownType?: boolean;
+  /** Set when the evidence isn't found in the attached files: the model may have invented it, or been told to by the file. */
+  unverified?: boolean;
+}
+
+/** Highest fit an item keeps when its evidence isn't in the source. */
+export const UNVERIFIED_FIT = 30;
+
+/**
+ * Checks each item's evidence against the attached files' text. An item whose quote isn't there is marked unverified and
+ * its fit capped, so the board shows it and leaves it unselected.
+ */
+export function checkEvidence(
+  items: DraftItem[],
+  sources: readonly string[],
+  inSource: (evidence: string, source: string) => boolean,
+): number {
+  if (!sources.length) return 0;
+  const all = sources.join("\n\n");
+  let missing = 0;
+  for (const item of items) {
+    if (item.evidence && inSource(item.evidence, all)) continue;
+    item.unverified = true;
+    item.fit = Math.min(item.fit, UNVERIFIED_FIT);
+    missing++;
+  }
+  return missing;
 }
 
 export interface DraftIssue {

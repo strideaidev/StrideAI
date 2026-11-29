@@ -3,7 +3,15 @@ import { AdoProject, listProjectTeams, listPullRequests, listTeamMembers, person
 import { ChatImage } from "../assistant/chatClient";
 import { t } from "../i18n";
 import { IconClose, IconGrid, IconImage, IconSend, IconStop } from "./icons";
-import { ChatDocument, DOCUMENT_TYPES, isDocumentFile, MAX_DOCUMENTS, readDocument, toChatDocument } from "../features/intake/documents";
+import {
+  ChatDocument,
+  DOCUMENT_TYPES,
+  documentTitle,
+  isDocumentFile,
+  MAX_DOCUMENTS,
+  readDocument,
+  toChatDocument,
+} from "../features/intake/documents";
 
 export interface PromptChoice {
   title: string;
@@ -246,7 +254,7 @@ export function Composer({
     }
     try {
       const read = await Promise.all(files.slice(0, room).map(readDocument));
-      const added = read.filter((file) => file.text.trim()).map((file) => toChatDocument(file.name, file.text));
+      const added = read.filter((file) => file.text.trim()).map((file) => toChatDocument(file.name, file.text, undefined, file));
       if (added.length < read.length) onError(t("documentEmpty"));
       onDocuments([...documents, ...added]);
       if (files.length > room) onError(t("documentLimit", { count: MAX_DOCUMENTS }));
@@ -321,7 +329,8 @@ export function Composer({
       {documents.length > 0 && (
         <div className="composer-documents">
           {documents.map((document, position) => (
-            <span className="composer-document" key={position} title={t("documentChars", { count: document.chars.toLocaleString() })}>
+            <span className={`composer-document ${document.flags?.length ? "warning" : ""}`} key={position} title={documentTitle(document)}>
+              {document.flags?.length ? <span aria-hidden="true">⚠ </span> : null}
               {document.name}
               <button
                 type="button"

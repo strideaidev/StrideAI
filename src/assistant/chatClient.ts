@@ -1,3 +1,5 @@
+import type { SuspiciousPassage } from "../features/intake/documentSafety";
+
 export type Provider = "azure" | "openai" | "anthropic" | "compatible";
 
 export const PROVIDERS: Provider[] = ["azure", "openai", "anthropic", "compatible"];
@@ -93,6 +95,14 @@ export interface ChatDocument {
   name: string;
   text: string;
   chars: number;
+  /** Random marker around the text when it is sent, so the document can't fake its own end. */
+  fence?: string;
+  /** Passages that read like instructions to an AI. */
+  flags?: SuspiciousPassage[];
+  /** Invisible characters and hidden text that were removed before anyone saw the text. */
+  hidden?: number;
+  /** Set when only the first pages of a long PDF were read. */
+  pages?: { read: number; total: number };
 }
 
 export interface ChatImage {

@@ -8,6 +8,7 @@ import { PinTargetContext } from "./pinContext";
 import { AnswerMeta, ApiMessage, ChatImage, ChatDocument } from "../assistant/chatClient";
 import { splitChoices } from "../assistant/choices";
 import { copyText } from "../lib/clipboard";
+import { documentTitle } from "../features/intake/documents";
 import { Conversation } from "../assistant/conversations";
 import { followUps } from "../assistant/explore";
 import { IconCheck, IconClose, IconCopy, IconExternal, IconImage, IconInfo, IconRetry, IconSpark } from "./icons";
@@ -42,7 +43,8 @@ export function DocumentStrip({ documents }: { documents: ChatDocument[] }): Rea
   return (
     <div className="user-documents">
       {documents.map((document, index) => (
-        <span className="user-document" key={index} title={t("documentChars", { count: document.chars.toLocaleString() })}>
+        <span className={`user-document ${document.flags?.length ? "warning" : ""}`} key={index} title={documentTitle(document)}>
+          {document.flags?.length ? <span aria-hidden="true">⚠ </span> : null}
           {document.name}
         </span>
       ))}

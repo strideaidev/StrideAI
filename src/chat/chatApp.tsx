@@ -124,11 +124,14 @@ import {
   allowedTools,
   blockedBy,
   blockedOutput,
+  DOCUMENT_WRITE_BLOCKED,
   loadApprovals,
   overHourlyLimit,
   readsBefore,
   rememberApproval,
+  withoutWrites,
 } from "../assistant/guardrails";
+import { documentsInPlay } from "../features/intake/documents";
 import { applyUndo, captureUndo, snapshotBefore, UndoRecord } from "../assistant/undo";
 import { BUILT_IN_RULES, customRules, findSecrets, redactMessages, redactText } from "../assistant/redact";
 import { ChatSidebar } from "./chatSidebar";
@@ -505,7 +508,14 @@ export function ChatApp(): React.JSX.Element {
         const skills = chooseSkills(current.messages, ctx.focus?.kind, ctx.teammate?.skills);
         trace.rounds = round + 1;
         trace.skills = [...new Set([...trace.skills, ...skills])];
-        const tools = selectTools(teammateTools(allowedTools(TOOLS, settings.shared.safety, settings.canManage), ctx.teammate), skills);
+        // While an attached file is still in play, the model can read and draft but not change anything: its text may carry
+        // instructions from whoever wrote it, so changes go only through the draft board the person reviews.
+        ctx.documents = documentsInPlay(current.messages);
+        const reading = ctx.documents.length > 0;
+        const tools = withoutWrites(
+          selectTools(teammateTools(allowedTools(TOOLS, settings.shared.safety, settings.canManage), ctx.teammate), skills),
+          reading,
+        );
         const request = redactMessages(
           [
             { role: "system" as const, content: buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS }) },
@@ -586,6 +596,11 @@ export function ChatApp(): React.JSX.Element {
             current = commit({
               ...current,
               messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: blockedOutput(blocked) }],
+            });
+          else if (reading && WRITE_TOOLS.has(call.function.name))
+            current = commit({
+              ...current,
+              messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: DOCUMENT_WRITE_BLOCKED }],
             });
           else if (WRITE_TOOLS.has(call.function.name)) pending.push({ toolCallId: call.id, name: call.function.name, args });
           else reads.push({ id: call.id, name: call.function.name, args });

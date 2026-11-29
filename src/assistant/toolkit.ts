@@ -21,7 +21,7 @@ import { parseInert } from "../lib/inertHtml";
 import type { AgentFocus } from "../platform/host";
 import type { Language } from "../i18n";
 import type { ActionKind, FieldMap } from "../settings/settingsStore";
-import type { ChatImage, ModelTarget, ToolDefinition } from "./chatClient";
+import type { ChatDocument, ChatImage, ModelTarget, ToolDefinition } from "./chatClient";
 import type { Teammate } from "../features/teammates/spec";
 import type { Lens } from "../features/health/lenses";
 import type { GroundingSettings } from "../features/grounding/grounding";
@@ -46,6 +46,8 @@ export interface AgentContext {
   focus?: AgentFocus;
   /** Screenshots from the user's latest message, for attach_images_to_work_item. */
   images?: ChatImage[];
+  /** Files attached in the recent messages, which the model still reads in full; a draft's evidence is checked against them. */
+  documents?: ChatDocument[];
   /** The teammate the person is talking to, defined in a repository's .strideai folder. */
   teammate?: Teammate;
   /** The Backlog Health lenses the project uses; the built-in ones when not set. */

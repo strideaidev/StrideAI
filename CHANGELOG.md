@@ -2,6 +2,11 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.81
+
+- **PDFs and meeting transcripts.** Attach a PDF (text-based, up to 100 pages) or a Teams or Stream meeting transcript (.vtt or .srt) alongside Word, Markdown, text and CSV files, and turn it into features, stories and tasks with acceptance criteria on the draft board. Transcripts are read as one line per speaker.
+- **Safer documents.** Attached files are treated as untrusted data. Hidden, tiny, deleted and invisible text is removed before the model sees it, and passages that read like instructions to an AI are flagged on the attachment and the draft board. While a file is in the conversation, the model can read and draft but not change anything. Each draft item's quoted source sentence is checked against the file; items whose quote isn't there are marked "Not in source" and left unselected.
+
 ## 0.77
 
 - **Remembers your field values.** When you pick a value for a custom field from its list, StrideAI saves it on this browser for that work item type and uses it next time instead of asking again. You see the value on the approval card and can change it. The saved values are under Settings > Memory, where you can delete them.
