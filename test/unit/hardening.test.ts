@@ -4,6 +4,9 @@ import { mayCarryAdoToken } from "../../src/platform/ado/core";
 import { cleanUsageDocument, summarizeUsage } from "../../src/features/usage/usage";
 import { utf8, zip } from "../../src/lib/zip";
 import { readOnlyRunTool } from "../../src/assistant/agent";
+import { DecisionDeps, runDecision } from "../../src/assistant/approvals";
+import { DEFAULT_SAFETY } from "../../src/settings/settingsStore";
+import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 import { maskedPassage, setEmbeddingSecretRules } from "../../src/features/wikiSearch/semantic";
 import { BUILT_IN_RULES, customRules } from "../../src/assistant/redact";
 import * as fs from "fs";
@@ -199,6 +202,61 @@ const throws = (run: () => unknown, pattern: RegExp) => {
   );
 
   // ---------- A tool never changes Azure DevOps through another tool ----------
+  // ---------- Approvals ----------
+  // The guardrails for an approved change live in one module, so they can be checked without the chat page.
+  const pageSettings = (modes: Record<string, string> = {}) =>
+    ({ shared: { safety: { ...DEFAULT_SAFETY, modes }, features: DEFAULT_FEATURES }, canManage: false }) as never;
+  const project = { id: "p1", name: "Contoso", collectionUri: "https://dev.azure.com/contoso/" } as never;
+  const calls: string[] = [];
+  const deps = (fresh: unknown, output = '{"updated":true}'): DecisionDeps => ({
+    loadSettings: async () => {
+      if (fresh instanceof Error) throw fresh;
+      return fresh as never;
+    },
+    execute: async (ctx, name) => {
+      calls.push(name);
+      try {
+        await ctx.roleAuthorize?.("qa-quality" as never);
+      } catch (error) {
+        return JSON.stringify({ error: String(error) });
+      }
+      return output;
+    },
+    snapshot: async () => ({ kind: "workItems", ids: [1], before: [] }) as never,
+    capture: async () => ({ kind: "workItems" }) as never,
+    recordAction: async () => undefined as never,
+    recordActivity: async () => undefined,
+  });
+  const decision = (approve: boolean, settings = pageSettings()) => ({
+    ctx: { project } as never,
+    project,
+    user: { id: "u1", name: "Ana" },
+    settings,
+    action: { toolCallId: "c1", name: "update_work_item", args: { id: 1 } },
+    approve,
+    chatTitle: "Test",
+  });
+  const declined = await runDecision(decision(false), deps(pageSettings()));
+  check("approval: a declined change never runs", JSON.parse(declined.output).declined === true && !calls.length);
+  const turnedOff = await runDecision(decision(true), deps(pageSettings({ workItemsUpdated: "off" })));
+  check(
+    "approval: settings read again on approval win over the page's",
+    turnedOff.refused === "off" && !calls.length && turnedOff.settings !== decision(true).settings,
+  );
+  const unreadable = await runDecision(
+    decision(true, pageSettings({ workItemsUpdated: "managers" })),
+    deps({ ...(pageSettings() as object), problem: "offline" }),
+  );
+  check("approval: settings that can't be read never loosen the page's guardrails", unreadable.refused === "managers" && !calls.length);
+  const ran = await runDecision(decision(true), deps(pageSettings()));
+  check("approval: an allowed change runs once and can be undone", calls.length === 1 && !!ran.record && !ran.refused);
+  const unverified = await runDecision(decision(true), deps(new Error("offline")));
+  check(
+    "approval: role pack changes need settings read fresh",
+    /Cannot verify current project controls/.test(unverified.output) && !unverified.record,
+    unverified.output,
+  );
+
   const nested = JSON.parse(await readOnlyRunTool({} as never)("update_work_item", { id: 1, fields: { "System.State": "Closed" } }));
   check("tools: a tool can't run a change through another tool", /approval/.test(String(nested.error)), nested);
 
