@@ -17,6 +17,7 @@ import { breakdownCards } from "../features/breakdown/cardsBreakdown";
 import { estimateCards } from "../features/estimate/cardsEstimate";
 import { coverageCards } from "../features/coverage/cardsCoverage";
 import { improveCards } from "../features/improve/cardsImprove";
+import { inspectCards } from "../features/inspect/cardsInspect";
 import { findCards } from "../features/improve/cardsFind";
 import { analyzeCards } from "../features/analyze/cardsAnalyze";
 import { describeCards } from "../features/prDescribe/cardsDescribe";
@@ -52,6 +53,7 @@ const CARD_MODULES: readonly CardModule[] = [
   coverageCards,
   improveCards,
   findCards,
+  inspectCards,
   analyzeCards,
   describeCards,
   releaseNotesCards,

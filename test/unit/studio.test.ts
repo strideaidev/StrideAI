@@ -5,7 +5,10 @@ import {
   actionsForLevel,
   BOX_ACTIONS,
   boxActions,
+  boxKind,
   CONVERT_FORMATS,
+  isBugType,
+  moreBoxActions,
   STUDIO_ACTIONS,
   STUDIO_GROUPS,
   studioPrompt,
@@ -101,7 +104,7 @@ check(
     !html.includes(">MoSCoW fit<") &&
     html.includes(">Gherkin<") &&
     html.includes(">Deutsch<") &&
-    (html.match(/class="studio-run"/g) || []).length === STUDIO_ACTIONS.length,
+    (html.match(/class="studio-run"/g) || []).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly).length,
   html.slice(0, 300),
 );
 check(
@@ -110,7 +113,7 @@ check(
     renderToStaticMarkup(React.createElement(StudioPanel, { workItemId: 1, lenses, disabled: true, onRun: () => undefined })).match(
       /class="studio-run" disabled=""/g,
     ) || []
-  ).length === STUDIO_ACTIONS.length,
+  ).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly).length,
 );
 check(
   "tiles: every title and hint is short in every language, so no tile shows a paragraph",
@@ -216,12 +219,16 @@ check(
   !forTask.includes("breakdown") &&
     !forTask.includes("tests") &&
     forTask.includes("improve") &&
-    actionsForLevel(STUDIO_ACTIONS, undefined).length === STUDIO_ACTIONS.length &&
+    actionsForLevel(STUDIO_ACTIONS, undefined).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly).length &&
     actionsForLevel(STUDIO_ACTIONS, "portfolio")
       .map((action) => STUDIO_GROUPS.indexOf(action.group))
       .every((index, position, list) => position === 0 || list[position - 1] <= index),
   forTask,
 );
+const onBug = renderToStaticMarkup(
+  React.createElement(StudioPanel, { workItemId: 9, lenses, disabled: false, onRun: () => undefined, level: "requirement", bug: true }),
+);
+check("tiles: a bug shows Inspect bug, other items don't", onBug.includes("Inspect bug") && !html.includes("Inspect bug"));
 const onEpic = renderToStaticMarkup(
   React.createElement(StudioPanel, {
     workItemId: 7,
@@ -354,6 +361,28 @@ check(
     (["portfolio", "requirement", "task"] as const).every((level) =>
       BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
     ) && ids("portfolio") === "analyze,breakdown,codeImpact,health",
+  );
+  check(
+    "box: a bug gets its own set with Inspect bug first; Fix status shows once delivery exists",
+    boxKind("requirement", "Bug") === "bug" &&
+      boxKind("task", "Issue", "Issue") === "bug" &&
+      boxKind("requirement", "User Story", "Bug") === "requirement" &&
+      isBugType("bug") &&
+      !isBugType(undefined) &&
+      ids("bug").startsWith("inspectBug,") &&
+      ids("bug").includes("tests") &&
+      ids("bug").includes("improve") &&
+      BOX_ACTIONS.bug.every((id) => id === "delivery" || STUDIO_ACTIONS.some((action) => action.id === id)),
+    ids("bug"),
+  );
+  check(
+    "box: Inspect bug only on bugs; a bug's More has no story code search",
+    !actionsForLevel(STUDIO_ACTIONS, "requirement").some((action) => action.id === "inspectBug") &&
+      actionsForLevel(STUDIO_ACTIONS, "requirement", true).some((action) => action.id === "inspectBug") &&
+      !moreBoxActions("requirement", DEFAULT_FEATURES).some((action) => action.id === "inspectBug") &&
+      !moreBoxActions("bug", DEFAULT_FEATURES).some((action) => ["codeImpact", "find", "inspectBug", "tests"].includes(action.id)) &&
+      moreBoxActions("bug", DEFAULT_FEATURES).length > 0,
+    moreBoxActions("bug", DEFAULT_FEATURES).map((action) => action.id),
   );
   check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
   check(

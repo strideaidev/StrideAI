@@ -27,6 +27,7 @@ export function StudioPanel({
   onRun,
   features,
   level,
+  bug = false,
   childTypes = [],
 }: {
   workItemId: number;
@@ -36,6 +37,8 @@ export function StudioPanel({
   features?: FeatureSettings;
   /** The item's backlog level; tiles that don't fit it are hidden. Unknown shows every tile. */
   level?: LevelKind;
+  /** The item is a bug: bug-only tiles such as Inspect bug show. */
+  bug?: boolean;
   /** Work item types on the level below the item, for Break down; the first is the default. */
   childTypes?: string[];
 }): React.JSX.Element {
@@ -67,6 +70,7 @@ export function StudioPanel({
   const shown = actionsForLevel(
     STUDIO_ACTIONS.filter((action) => actionOn(features, action)),
     level,
+    bug,
   );
   const tile = (action: StudioAction) => {
     const options = optionsFor(action);

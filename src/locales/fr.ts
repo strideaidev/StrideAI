@@ -1115,6 +1115,19 @@ export const fr: Messages = {
   codeScopePast: "Classés en premier, car des commits et pull requests passés les ont touchés : {list}.",
   codeImpactChildren: "Inclut les éléments enfants ({count}).",
   codeImpactCapped: "Inclut les {count} premiers éléments enfants.",
+  studioInspectBug: "Inspecter le bogue",
+  studioInspectBugHint: "Cause probable, où corriger dans le code et comment vérifier",
+  studioInspectBugPrompt:
+    "Inspecte le bogue #{id} : où il se trouve le plus probablement dans le code, la cause probable, un plan de correction, comment vérifier la correction avec un test de non-régression et ce qui manque au rapport.",
+  toolInspectBug: "Inspection du bogue #{id}",
+  inspectCause: "Cause probable",
+  inspectWhere: "Où corriger",
+  inspectPlan: "Plan de correction",
+  inspectVerify: "Comment vérifier",
+  inspectMissing: "Manque dans le rapport",
+  inspectNoPlaces:
+    "Aucun code correspondant trouvé. Choisissez d'autres dépôts, ou ajoutez au bogue le message d'erreur ou la pile d'appels.",
+  inspectTests: "Écrire des tests de non-régression",
   toolFind: "Recherche de #{id} dans le code",
   findTitle: "Où c'est implémenté",
   findNothing:

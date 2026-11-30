@@ -1112,6 +1112,18 @@ export const es: Messages = {
   codeScopePast: "Primero en la lista, porque commits y pull requests anteriores los tocaron: {list}.",
   codeImpactChildren: "Incluye los elementos secundarios ({count}).",
   codeImpactCapped: "Incluye los primeros {count} elementos secundarios.",
+  studioInspectBug: "Inspeccionar error",
+  studioInspectBugHint: "Causa probable, dónde corregir en el código y cómo verificar",
+  studioInspectBugPrompt:
+    "Inspecciona el error #{id}: dónde está con más probabilidad en el código, la causa probable, un plan de corrección, cómo verificar la corrección con una prueba de regresión y qué le falta al informe.",
+  toolInspectBug: "Inspeccionando el error #{id}",
+  inspectCause: "Causa raíz probable",
+  inspectWhere: "Dónde corregir",
+  inspectPlan: "Plan de corrección",
+  inspectVerify: "Cómo verificar",
+  inspectMissing: "Falta en el informe",
+  inspectNoPlaces: "No se encontró código coincidente. Elige otros repositorios o añade al error el mensaje de error o la traza de pila.",
+  inspectTests: "Escribir pruebas de regresión",
   toolFind: "Buscando #{id} en el código",
   findTitle: "Dónde se implementa",
   findNothing:

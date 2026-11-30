@@ -39,6 +39,9 @@ import {
 } from "../../src/features/improve/findImplementation";
 import { findTools } from "../../src/features/improve/toolsFind";
 import { findCards } from "../../src/features/improve/cardsFind";
+import { inspectTools } from "../../src/features/inspect/toolsInspect";
+import { InspectCard } from "../../src/features/inspect/inspectView";
+import { inspectionComment, parseInspection } from "../../src/features/inspect/inspect";
 import { countFacts, parseAnalysis } from "../../src/features/analyze/analyze";
 import { analyzeTools } from "../../src/features/analyze/toolsAnalyze";
 import { analyzeCards } from "../../src/features/analyze/cardsAnalyze";
@@ -619,6 +622,18 @@ const items: Record<number, { fields: Record<string, unknown>; relations?: { rel
       "System.Tags": "tech; No-Release-Notes",
     },
   },
+  503: {
+    fields: {
+      "System.Title": "Export fails for an empty list",
+      "System.WorkItemType": "Bug",
+      "System.State": "Active",
+      "Microsoft.VSTS.Common.Severity": "2 - High",
+      "Microsoft.VSTS.TCM.ReproSteps":
+        "<ol><li>Open Export</li><li>Pick no customers</li></ol><p>TypeError: rows is undefined at csvExport</p>",
+      "Microsoft.VSTS.TCM.SystemInfo": "<p>Chrome 131, build 2026.11.3</p>",
+    },
+    relations: [wi("System.LinkTypes.Hierarchy-Reverse", 99), wi("Microsoft.VSTS.Common.TestedBy-Forward", 301)],
+  },
   601: { fields: { "System.Title": "Ops team capacity", "System.WorkItemType": "Risk", "System.State": "Active" } },
   301: {
     fields: {
@@ -938,6 +953,77 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       scoped.calls === 1,
     scoped,
   );
+  answers = [
+    JSON.stringify({ terms: ["csvExport", "customer"] }),
+    JSON.stringify({
+      summary: "An empty list breaks the CSV export.",
+      root_cause: "csvExport reads rows before checking the list is empty.",
+      confidence: "HIGH",
+      places: [
+        { repository: "web", path: "/src/export/csvExport.ts", kind: "file", reason: "Builds the rows.", confidence: "high" },
+        { repository: "web", path: "/src/invented.ts", kind: "file", reason: "Not in the list.", confidence: "high" },
+      ],
+      fix_plan: ["Return a header-only file for an empty list."],
+      verify: ["Export with no customers", "Add a unit test for an empty list"],
+      missing: ["Build number of the server"],
+    }),
+  ];
+  const inspected = (await inspectTools.run(toolCtx, "inspect_bug", { id: 503 })) as Record<string, any>;
+  const bugPrompt = prompts[prompts.length - 2].user;
+  check(
+    "inspect bug: reads repro, system info, comments, parent and test outcomes, then searches and keeps only real places",
+    bugPrompt.includes("TypeError: rows is undefined at csvExport") &&
+      bugPrompt.includes("Chrome 131") &&
+      bugPrompt.includes("Severity: 2 - High") &&
+      bugPrompt.includes("Do we need emails too?") &&
+      bugPrompt.includes("Parent User Story #99 (background only): Export customers to CSV") &&
+      bugPrompt.includes("#301 Export active customers (last: Failed)") &&
+      prompts[prompts.length - 1].user.includes("web: /src/export/csvExport.ts (terms: csvExport, customer)") &&
+      prompts[prompts.length - 1].system.includes("Turkish") &&
+      inspected.rootCause.startsWith("csvExport reads rows") &&
+      inspected.confidence === "high" &&
+      inspected.places.length === 1 &&
+      inspected.places[0].url.includes("/_git/web?path=") &&
+      inspected.places[0].terms.join() === "csvExport,customer" &&
+      inspected.fixPlan.length === 1 &&
+      inspected.verify.length === 2 &&
+      inspected.missing[0] === "Build number of the server" &&
+      inspected.repositories.all.join() === "web,api" &&
+      inspected.scopeKey === "p1" &&
+      inspected.calls === 2,
+    inspected,
+  );
+  answers = [JSON.stringify({ terms: ["nothingMatches"] }), JSON.stringify({ root_cause: "Somewhere in export.", places: [] })];
+  const blind = (await inspectTools.run(toolCtx, "inspect_bug", { id: 503, repositories: ["web"] })) as Record<string, any>;
+  check(
+    "inspect bug: no code found still gives a cause and no places; the chosen repository goes to Code Search",
+    blind.places.length === 0 &&
+      blind.rootCause === "Somewhere in export." &&
+      blind.confidence === "medium" &&
+      prompts[prompts.length - 1].system.includes('"places": []') &&
+      codeSearches[codeSearches.length - 1].filters.Repository.join() === "web",
+    blind,
+  );
+  let noCause = false;
+  try {
+    parseInspection({ summary: "x" }, []);
+  } catch {
+    noCause = true;
+  }
+  const comment = inspectionComment(
+    { heading: "Inspect bug", cause: "Cause", where: "Where", plan: "Plan", verify: "Verify", missing: "Missing" },
+    inspected as any,
+  );
+  check(
+    "inspect bug: an answer without a root cause is asked again; the comment has every section",
+    noCause &&
+      comment.includes("**Cause**") &&
+      comment.includes("[/src/export/csvExport.ts](") &&
+      comment.includes("1. Return a header-only file") &&
+      comment.includes("- Build number of the server"),
+    comment,
+  );
+  check("inspect bug: read-only and shown as a card", !WRITE_TOOLS.has("inspect_bug") && CARD_TOOLS.has("inspect_bug"));
   check(
     "find and improve: read-only and shown as cards",
     !WRITE_TOOLS.has("find_implementation") &&
@@ -1082,6 +1168,38 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   check(
     "find card: place link, confidence, save",
     findHtml.includes("csvExport.ts") && findHtml.includes("Likely") && findHtml.includes("Save as a comment"),
+  );
+  const ranTools: { tool: string; args: any }[] = [];
+  const inspectHtml: string = renderToStaticMarkup(
+    React.createElement(
+      CardActionsContext.Provider,
+      { value: { ...actions, run: (tool: string, args: any) => ranTools.push({ tool, args }) } },
+      React.createElement(InspectCard, { data: inspected }),
+    ),
+  );
+  check(
+    "inspect card: cause with confidence, where to fix with the repository picker, plan, verify, missing, save and tests",
+    [
+      "Likely root cause",
+      "Likely",
+      "Where to fix",
+      "All repositories (2)",
+      "csvExport.ts",
+      "Fix plan",
+      "How to verify",
+      "Missing from the report",
+      "Save as a comment",
+      "Write regression tests",
+    ].every((part) => inspectHtml.includes(part)),
+    [
+      "Likely root cause",
+      "Where to fix",
+      "All repositories (2)",
+      "Fix plan",
+      "How to verify",
+      "Missing from the report",
+      "Write regression tests",
+    ].filter((part) => !inspectHtml.includes(part)),
   );
   const impactHtml: string = renderToStaticMarkup(
     React.createElement(CardActionsContext.Provider, { value: actions }, findCards.render("find_implementation", impact, false)),

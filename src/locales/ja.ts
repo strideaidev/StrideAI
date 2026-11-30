@@ -1180,6 +1180,19 @@ export const ja: Messages = {
   codeScopePast: "過去のコミットとプル リクエストが触れたため上位に表示：{list}。",
   codeImpactChildren: "子項目を含みます（{count}）。",
   codeImpactCapped: "最初の {count} 件の子項目を含みます。",
+  studioInspectBug: "バグを調査",
+  studioInspectBugHint: "考えられる原因、コードの修正箇所、確認方法",
+  studioInspectBugPrompt:
+    "バグ #{id} を調査してください：コード内で最も可能性の高い場所、考えられる根本原因、修正計画、回帰テストでの修正の確認方法、報告に不足している情報。",
+  toolInspectBug: "バグ #{id} を調査中",
+  inspectCause: "考えられる根本原因",
+  inspectWhere: "修正する場所",
+  inspectPlan: "修正計画",
+  inspectVerify: "確認方法",
+  inspectMissing: "報告に不足している情報",
+  inspectNoPlaces:
+    "一致するコードが見つかりませんでした。別のリポジトリを選ぶか、バグにエラー メッセージやスタック トレースを追加してください。",
+  inspectTests: "回帰テストを書く",
   toolFind: "コードで #{id} を検索中",
   findTitle: "実装場所",
   findNothing:

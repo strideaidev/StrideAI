@@ -1,4 +1,5 @@
 import {
+  GitRepository,
   getWorkItem,
   getWorkItemsWithRelations,
   listBacklogLevels,
@@ -15,6 +16,7 @@ import { levelOf } from "../../lib/backlogLevels";
 import { FIND_IMPLEMENTATION, FIND_TOOLS } from "../oneClick/definitions";
 import { askJson, contentLanguageName } from "../oneClick/modelJson";
 import {
+  Candidate,
   Child,
   Hit,
   MAX_CHILDREN,
@@ -55,6 +57,73 @@ async function pathHits(ctx: ToolContext, terms: string[], repos: { id: string; 
   return hits;
 }
 
+/** The repositories a search covers: all, the chosen ones, how many were read and which were skipped, and past work. */
+export interface RepoScopeResult {
+  all: string[];
+  chosen: string[];
+  searched: number;
+  skipped: string[];
+  past: string[];
+}
+
+/**
+ * The ranked files for search terms: Code Search across the chosen repositories (all when none are chosen; the
+ * person's remembered choice when `repositories` is left out), or file paths in up to 10 repositories without Code
+ * Search. Repositories the items' past commits, pull requests and branches touched rank first.
+ */
+export async function searchCandidates(
+  ctx: ToolContext,
+  terms: string[],
+  allRepos: GitRepository[],
+  repositories: string[] | undefined,
+  items: WorkItem[],
+): Promise<{ candidates: Candidate[]; searched: "code" | "paths"; scope: RepoScopeResult }> {
+  const { project } = ctx;
+  const names = allRepos.map((repo) => repo.name);
+  const byLower = new Map(names.map((name) => [name.toLowerCase(), name]));
+  const chosen = (repositories ?? rememberedRepositories(project.id))
+    .map((name) => byLower.get(name.toLowerCase()))
+    .filter((name): name is string => !!name);
+  const repoName = new Map(allRepos.map((repo) => [repo.id.toLowerCase(), repo.name]));
+  const past = [
+    ...new Set(
+      pastWorkRepositoryIds(items.flatMap((entry) => entry.relations || []))
+        .map((repoId) => repoName.get(repoId))
+        .filter((name): name is string => !!name),
+    ),
+  ];
+  const wanted = new Set(chosen.map((name) => name.toLowerCase()));
+  let searched: "code" | "paths" = "code";
+  let hits: Hit[] = [];
+  let searchedRepos = chosen.length ? chosen : names;
+  let skipped: string[] = [];
+  try {
+    const results = await Promise.all(
+      terms.map((term) => searchCodeInProject(project, term, 50, chosen).then((found) => found.map((hit) => ({ ...hit, term })))),
+    );
+    hits = results.flat().filter((hit) => !wanted.size || wanted.has(hit.repository.toLowerCase()));
+  } catch {
+    searched = "paths";
+  }
+  if (!hits.length) {
+    searched = "paths";
+    const plan = pathRepositories(names, chosen, past);
+    searchedRepos = plan.search;
+    skipped = plan.skipped;
+    const pick = new Set(plan.search);
+    hits = await pathHits(
+      ctx,
+      terms,
+      allRepos.filter((repo) => pick.has(repo.name)),
+    );
+  }
+  return {
+    candidates: rankHits(hits, new Set(past.map((name) => name.toLowerCase()))),
+    searched,
+    scope: { all: names, chosen, searched: searchedRepos.length, skipped, past },
+  };
+}
+
 /**
  * Where one item's work belongs in the code. On a Story or Feature (or any level above tasks) it is Code impact: the
  * child items (up to 25) are read too, and each place says which of them lands there. `repositories` limits the
@@ -92,49 +161,9 @@ export async function findImplementation(
     criteria: htmlToText(child.fields["Microsoft.VSTS.Common.AcceptanceCriteria"], 300),
   }));
 
-  // Repositories: all of them, the chosen ones, and those the item's or its children's past work touched.
-  const names = allRepos.map((repo) => repo.name);
-  const byLower = new Map(names.map((name) => [name.toLowerCase(), name]));
-  const chosen = (repositories ?? rememberedRepositories(project.id))
-    .map((name) => byLower.get(name.toLowerCase()))
-    .filter((name): name is string => !!name);
-  const repoName = new Map(allRepos.map((repo) => [repo.id.toLowerCase(), repo.name]));
-  const past = [
-    ...new Set(
-      pastWorkRepositoryIds([item, ...childItems].flatMap((entry) => entry.relations || []))
-        .map((repoId) => repoName.get(repoId))
-        .filter((name): name is string => !!name),
-    ),
-  ];
-  const wanted = new Set(chosen.map((name) => name.toLowerCase()));
-
   const first = await askJson(ctx, termsSystemPrompt(), termsUserPrompt(source, children), parseTerms);
   const terms = first.value;
-  let searched: "code" | "paths" = "code";
-  let hits: Hit[] = [];
-  let searchedRepos = chosen.length ? chosen : names;
-  let skipped: string[] = [];
-  try {
-    const results = await Promise.all(
-      terms.map((term) => searchCodeInProject(project, term, 50, chosen).then((found) => found.map((hit) => ({ ...hit, term })))),
-    );
-    hits = results.flat().filter((hit) => !wanted.size || wanted.has(hit.repository.toLowerCase()));
-  } catch {
-    searched = "paths";
-  }
-  if (!hits.length) {
-    searched = "paths";
-    const plan = pathRepositories(names, chosen, past);
-    searchedRepos = plan.search;
-    skipped = plan.skipped;
-    const pick = new Set(plan.search);
-    hits = await pathHits(
-      ctx,
-      terms,
-      allRepos.filter((repo) => pick.has(repo.name)),
-    );
-  }
-  const candidates = rankHits(hits, new Set(past.map((name) => name.toLowerCase())));
+  const { candidates, searched, scope } = await searchCandidates(ctx, terms, allRepos, repositories, [item, ...childItems]);
   const base = {
     item: { id, type: source.type, title: source.title, url: workItemUrl(project, id) },
     scope: tree ? "tree" : "item",
@@ -142,7 +171,7 @@ export async function findImplementation(
     childrenCapped: ids.length > MAX_CHILDREN,
     terms,
     searched,
-    repositories: { all: names, chosen, searched: searchedRepos.length, skipped, past },
+    repositories: scope,
     scopeKey: project.id,
   };
   if (!candidates.length)
