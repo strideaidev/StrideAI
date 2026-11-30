@@ -95,7 +95,7 @@ export interface Requirement {
   type: string;
   parentId?: number;
   parentTitle?: string;
-  /** The test cases linked to it with Tested By. */
+  /** The test cases tied to it: Tested By, or a test case added as a child, linked with Related or as Tests. */
   testCaseIds: number[];
 }
 
