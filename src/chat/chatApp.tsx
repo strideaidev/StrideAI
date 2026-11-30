@@ -33,6 +33,8 @@ import {
   targetHost,
 } from "../assistant/chatClient";
 import { Composer, PromptChoice } from "./composer";
+import { ModelErrorBody } from "./modelErrorBody";
+import { ModelErrorNotice, modelErrorNotice } from "../assistant/modelErrors";
 import {
   chatSpace,
   compactForRequest,
@@ -265,7 +267,7 @@ export function ChatApp(): React.JSX.Element {
   const [runningId, setRunningId] = React.useState<string>();
   const [streaming, setStreaming] = React.useState("");
   const [activeToolId, setActiveToolId] = React.useState<string>();
-  const [error, setError] = React.useState("");
+  const [error, setError] = React.useState<string | ModelErrorNotice>("");
   const [sidebarOpen, setSidebarOpen] = React.useState(() => window.innerWidth > 760);
   const [detectedLanguage, setDetectedLanguage] = React.useState<Language>(() => detectLanguage());
   const [focus, setFocus] = React.useState<AgentFocus>();
@@ -663,7 +665,14 @@ export function ChatApp(): React.JSX.Element {
         if (partial)
           commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
       } else {
-        setError(errorText(reason));
+        setError(
+          modelErrorNotice(reason, {
+            connection: model.connection.name,
+            model: model.label,
+            ownKey: !!settings.personalKeys[model.connection.id],
+            canManage: settings.canManage !== false,
+          }) || errorText(reason),
+        );
       }
     } finally {
       abortRef.current = undefined;
@@ -1613,7 +1622,11 @@ export function ChatApp(): React.JSX.Element {
                             <div className="thread-inner error-wrap">
                               <div className="error-block" role="alert">
                                 <IconAlert size={18} />
-                                <span className="grow">{error}</span>
+                                {typeof error === "string" ? (
+                                  <span className="grow">{error}</span>
+                                ) : (
+                                  <ModelErrorBody notice={error} onOpen={openSettings} />
+                                )}
                                 {canRetry && (
                                   <button
                                     type="button"

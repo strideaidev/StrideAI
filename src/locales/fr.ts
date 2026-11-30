@@ -84,6 +84,23 @@ export const fr: Messages = {
   errNoModel:
     "Aucun modèle n'est encore prêt pour vous. Ajoutez votre propre clé de modèle dans Paramètres → Modèles, ou demandez à l'administrateur du projet d'ajouter une connexion de modèle.",
   modelChoiceFailed: "Impossible d'enregistrer votre choix de modèle : {error}",
+  modelErrKey: "{name} a refusé la clé d'API, le modèle n'a donc pas pu répondre.",
+  modelErrAccess: "{name} a refusé la demande : la clé n'est pas autorisée à utiliser {model}.",
+  modelErrNotFound:
+    "{name} n'a pas trouvé le modèle {model}. Le nom du modèle ou du déploiement, ou le point de terminaison, est peut-être incorrect.",
+  modelErrQuota: "Le compte {name} n'a plus de crédit ou de quota, le modèle n'a donc pas pu répondre.",
+  modelErrRateLimit: "{name} reçoit trop de demandes en ce moment. Attendez une minute, puis réessayez.",
+  modelErrBusy: "{name} est occupé ou rencontre un problème en ce moment. Réessayez dans un instant.",
+  modelErrTimeout: "{model} a mis trop de temps à répondre. Réessayez.",
+  modelErrUnreachable: "StrideAI n'a pas pu joindre {name}. Vérifiez votre connexion réseau, puis réessayez.",
+  modelErrTooLong:
+    "Cette conversation est trop longue pour {model}. Commencez une nouvelle conversation, ou joignez moins de fichiers ou des fichiers plus petits.",
+  modelErrRequest: "{name} n'a pas pu traiter cette demande. Réessayez ou reformulez-la.",
+  modelFixOwnKey: "Vérifiez votre propre clé pour {name} sous Paramètres → Mes préférences.",
+  modelFixAdmin: "Vérifiez la connexion {name} sous Paramètres → Modèles, puis utilisez Tester les modèles.",
+  modelFixAskAdmin: "Demandez à l'administrateur du projet de vérifier la connexion {name} sous Paramètres → Modèles.",
+  modelErrDetails: "Détails techniques",
+  openSettingsButton: "Ouvrir les paramètres",
   pasteYourKey: "Collez votre clé",
   apiKey: "Clé API",
   save: "Enregistrer",

@@ -10,6 +10,7 @@ import {
 } from "../platform/ado";
 import { invalidate } from "../platform/cache";
 import { completeChat } from "../assistant/chatClient";
+import { modelErrorLine } from "../assistant/modelErrors";
 import { copyText } from "../lib/clipboard";
 import { t } from "../i18n";
 import { IconAlert, IconCheck, IconClose, IconCopy } from "../chat/icons";
@@ -115,7 +116,13 @@ export function CheckSetupCard({
         continue;
       }
       await step(label, async () => {
-        await completeChat(option.target, [{ role: "user", content: "Reply with OK." }]);
+        try {
+          await completeChat(option.target, [{ role: "user", content: "Reply with OK." }]);
+        } catch (error) {
+          const line = modelErrorLine(error, option.connection.name, option.label);
+          if (line) return { state: "error", detail: line };
+          throw error;
+        }
         return { state: "ok", detail: t("checkModelOk", { name: option.connection.name }) };
       });
     }

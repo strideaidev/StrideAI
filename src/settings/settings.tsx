@@ -11,6 +11,7 @@ import {
   Provider,
   PROVIDERS,
 } from "../assistant/chatClient";
+import { modelErrorLine } from "../assistant/modelErrors";
 import { CheckSetupCard } from "./diagnostics";
 import { FieldMapping } from "./fieldMapping";
 import { ActivityTab, RequestsCard } from "../features/governance/governanceUi";
@@ -48,7 +49,7 @@ import { PromptsCard } from "./promptsCard";
 import { UsageCard } from "./usageCard";
 import { cleanKeys, cleanShared, sameSettings, sharingOf, withSection, SharedSection } from "./sharedDraft";
 
-export type SettingsStartTab = "check" | "usage" | "insights" | "activity" | "teammates" | "features";
+export type SettingsStartTab = "check" | "usage" | "insights" | "activity" | "teammates" | "features" | "models" | "preferences";
 
 interface SettingsPageProps {
   project: AdoProject;
@@ -455,7 +456,7 @@ export function SettingsPage({
           await completeChat(option.target, [{ role: "user", content: "Reply with OK." }]);
           return [option, "ok"];
         } catch (error) {
-          return [option, adminErrorText(error)];
+          return [option, modelErrorLine(error, option.connection.name, option.label) || adminErrorText(error)];
         }
       }),
     );
