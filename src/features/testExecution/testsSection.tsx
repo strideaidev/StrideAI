@@ -10,7 +10,17 @@ import { buildReport, ExecutionReport } from "./report";
 
 type Loaded = { id: number; report?: ExecutionReport; error?: string };
 
-export function TestsSection({ project, id, onOpen }: { project: AdoProject; id: number; onOpen: () => void }): React.JSX.Element | null {
+export function TestsSection({
+  project,
+  id,
+  onOpen,
+  onRun,
+}: {
+  project: AdoProject;
+  id: number;
+  onOpen: () => void;
+  onRun?: () => void;
+}): React.JSX.Element | null {
   const [loaded, setLoaded] = React.useState<Loaded>();
   React.useEffect(() => {
     let active = true;
@@ -26,7 +36,7 @@ export function TestsSection({ project, id, onOpen }: { project: AdoProject; id:
   const report = loaded.report!;
   // Nothing to say about a task or an item with no tests and no stories below it.
   if (!report.testCases && !report.untested.length) return null;
-  return <ExecutionStrip report={report} onOpen={onOpen} />;
+  return <ExecutionStrip report={report} onOpen={onOpen} onRun={onRun} />;
 }
 
 /** The error as one plain sentence for the box. */

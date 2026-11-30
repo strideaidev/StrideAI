@@ -57,6 +57,8 @@ const SUITES = {
   rolePacks: "sdkModels",
   execution: "sdkModels",
   oneclick: "sdkModels",
+  testRun: "sdkModels",
+  testReport: "sdkModels",
   stability: "sdkModels",
 };
 

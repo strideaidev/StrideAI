@@ -87,6 +87,8 @@ Open a Story and the box also shows its **Tests**: how many test points passed, 
 
 For a Feature, an Epic or a test suite it also tracks the work left against a target date, taken from the item's target date or iteration: what remains, the daily rate needed, the rate actually achieved over the last five working days (new test cases don't pull it down), a burndown with the ideal and projected lines, retest signals such as tests that passed after failing, and when testing finishes at the current pace. People without Test Plans access still see the linked test cases. Ask the chat *How is testing going on Feature 190?* for the same card, or add the **Test execution** widget to a dashboard. It only reads, and a switch in **Settings → Features** turns it off.
 
+**Run tests** marks each test point Pass, Fail, Blocked or Not applicable right on the Story, Feature or Epic, with the steps beside it, and saves the marks as a real test run after one approval. Each failure can become a bug with its repro steps and links to the test case and Story. **Test summary report** turns the same results into a Word document for audits: a Green, Amber or Red status with a Go or No-Go recommendation from fixed exit criteria, results by Story, defects, residual risks and a sign-off table. Attach it to the work item, and the attachment carries its SHA-256.
+
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 
 ### One click, no chat

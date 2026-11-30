@@ -2,6 +2,11 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.86
+
+- **Run tests from the work item.** On a Story, Feature or Epic, **Run tests** lists every test point of the linked test cases with their steps. Mark each one Pass, Fail, Blocked or Not applicable, note the step that failed and what happened, and save them as a real test run in Test Plans with one approval. Failures can then become bugs with the repro steps, the expected and actual result, and links to the test case and the Story. The Tests strip in the StrideAI box has a **Run tests** button too.
+- **Test summary report for audits.** On a Story, Feature, Epic or test suite, **Test summary report** writes a Word document from the real results: document control, key figures, a Green, Amber or Red status with a Go, Go with conditions or No-Go recommendation from fixed exit criteria (95% executed, 95% pass rate, no open critical or high bug), results by Story, Stories without tests, every test case result, defects, residual risks and a sign-off table. Download it as Word, PDF or Excel, use your own Word template, or attach the Word file to the work item: the attachment and a comment carry its SHA-256, so an auditor can check the copy.
+
 ## 0.85.1
 
 - **Box buttons open their result again.** Selecting a button in the StrideAI box on the Details tab left the side panel loading forever. It now opens and shows the result.

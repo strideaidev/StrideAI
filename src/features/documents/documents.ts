@@ -34,6 +34,8 @@ export interface DocumentData {
   author: string;
   date: string;
   sections: DocSection[];
+  /** The work item the Word file can be attached to, such as the Feature a test summary report is about. */
+  attachTo?: { id: number; title: string };
 }
 
 export type Inline = { text: string; bold?: boolean }[];

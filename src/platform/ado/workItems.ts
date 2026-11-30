@@ -539,3 +539,15 @@ export async function getWorkItemsMany(project: AdoProject, ids: number[], field
   const results = await Promise.all(batches.map((batch) => getWorkItemsBatch(project, batch, fields, asOf)));
   return results.flat();
 }
+
+/** The project's bug work item type (Bug in Agile, Scrum and CMMI; Issue in Basic), or undefined when it has none. */
+export async function getBugType(project: AdoProject): Promise<string | undefined> {
+  try {
+    const category = await request<{ defaultWorkItemType?: { name?: string } }>(
+      `${apiUrl(project, "workitemtypecategories/Microsoft.BugCategory")}?api-version=7.0`,
+    );
+    return category?.defaultWorkItemType?.name || undefined;
+  } catch {
+    return undefined;
+  }
+}

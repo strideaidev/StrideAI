@@ -8,7 +8,7 @@ import { detectLanguage, loadLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { levelOf } from "../../lib/backlogLevels";
 import { loadSettings } from "../../settings/settingsStore";
-import { FeatureSettings } from "../switchboard/features";
+import { FeatureSettings, featureOn } from "../switchboard/features";
 import { STUDIO_ACTIONS, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
@@ -112,6 +112,11 @@ export function DetailsBox(): React.JSX.Element {
             project={project}
             id={focus.id}
             onOpen={() => open(STUDIO_ACTIONS.find((action) => action.id === "testExecution")!)}
+            onRun={
+              features.studio && featureOn(features, "tests")
+                ? () => open(STUDIO_ACTIONS.find((action) => action.id === "runTests")!)
+                : undefined
+            }
           />
         )}
       </>
