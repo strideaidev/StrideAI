@@ -87,7 +87,9 @@ const web = {
 
 // The scripts a page needs before it can show anything; a production build that grows past this fails instead of slowing every page down.
 // The PDF reader is exempt: it loads only when someone attaches a PDF.
-const SIZE_BUDGET = 1_150_000;
+// Raised from 1 150 000 when Run tests and the test summary report arrived: their tool definitions and English text must
+// load first so the model and the tiles know them; their cards, report text and Azure DevOps calls load on use.
+const SIZE_BUDGET = 1_175_000;
 const budget = (mode) =>
   mode === "production"
     ? {

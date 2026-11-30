@@ -16,7 +16,7 @@ import { documentText, DocumentVersion } from "./documentStore";
 import { DiffPart, wordDiff } from "../rewrite/rewrite";
 
 export const docCards: CardModule = {
-  tools: ["create_document"],
+  tools: ["create_document", "create_test_report"],
   render: (_name, data) =>
     Array.isArray(data.sections) && typeof data.title === "string" ? <DocumentCard data={data as unknown as DocumentData} /> : null,
 };
@@ -328,30 +328,43 @@ function DocumentCard({
     }
   };
 
+  const wordBytes = async (): Promise<Uint8Array<ArrayBuffer>> => {
+    const charts = await images();
+    const template = templates.find((item) => item.id === templateId);
+    const { buildDocx, fillTemplate } = await office();
+    let bytes: Uint8Array<ArrayBuffer>;
+    if (template?.data) {
+      const kpis = new Map<string, string>();
+      data.sections.forEach((section) => section.kpis?.forEach((item) => kpis.set(item.label.toLowerCase(), item.value)));
+      const sections = data.sections.map((section, index) => ({ heading: section.heading || "", blocks: sectionBlocks(section, index) }));
+      // Templates without a {{title}} placeholder still get the title at the top of the content.
+      if (!template.placeholders.some((item) => item.trim().toLowerCase() === "title"))
+        sections.unshift({ heading: "", blocks: blocks.slice(0, 2) });
+      bytes = await fillTemplate(
+        fromBase64(template.data),
+        sections,
+        { title: data.title, subtitle: data.subtitle || "", date: dateLabel, project: data.project, author: data.author },
+        kpis,
+        charts,
+      );
+    } else {
+      bytes = buildDocx(blocks, charts, data.title);
+    }
+    return bytes;
+  };
+
   const word = () =>
     run("word", async () => {
-      const charts = await images();
-      const template = templates.find((item) => item.id === templateId);
-      const { buildDocx, fillTemplate } = await office();
-      let bytes: Uint8Array<ArrayBuffer>;
-      if (template?.data) {
-        const kpis = new Map<string, string>();
-        data.sections.forEach((section) => section.kpis?.forEach((item) => kpis.set(item.label.toLowerCase(), item.value)));
-        const sections = data.sections.map((section, index) => ({ heading: section.heading || "", blocks: sectionBlocks(section, index) }));
-        // Templates without a {{title}} placeholder still get the title at the top of the content.
-        if (!template.placeholders.some((item) => item.trim().toLowerCase() === "title"))
-          sections.unshift({ heading: "", blocks: blocks.slice(0, 2) });
-        bytes = await fillTemplate(
-          fromBase64(template.data),
-          sections,
-          { title: data.title, subtitle: data.subtitle || "", date: dateLabel, project: data.project, author: data.author },
-          kpis,
-          charts,
-        );
-      } else {
-        bytes = buildDocx(blocks, charts, data.title);
-      }
-      saveFile(new Blob([bytes], { type: DOCX }), `${fileSafe(data.title)}.docx`);
+      saveFile(new Blob([await wordBytes()], { type: DOCX }), `${fileSafe(data.title)}.docx`);
+    });
+
+  // The Word file goes onto the work item the document is about, with its SHA-256 for an audit trail.
+  const attachTo = shown ? undefined : original.attachTo;
+  const attach = () =>
+    run("attach", async () => {
+      if (!actions || !attachTo) return;
+      const { hash } = await actions.attach(attachTo.id, `${fileSafe(data.title)}.docx`, await wordBytes());
+      setStatus({ text: t("docAttached", { id: attachTo.id, hash }) });
     });
 
   const excel = () =>
@@ -412,6 +425,12 @@ function DocumentCard({
           <button type="button" className="btn btn-small" disabled={!!busy} onClick={() => void excel()}>
             <IconDownload size={14} />
             {t("docExcel")}
+          </button>
+        )}
+        {actions && attachTo && (
+          <button type="button" className="btn btn-small" disabled={!!busy} onClick={() => void attach()}>
+            <IconSave size={14} />
+            {busy === "attach" ? t("docPreparing") : t("docAttach", { id: attachTo.id })}
           </button>
         )}
         {actions && (original.version || 0) > 0 && (

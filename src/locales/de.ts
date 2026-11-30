@@ -1,5 +1,6 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
@@ -9,6 +10,7 @@ import { DELIVERY_MESSAGES } from "../features/delivery/messages";
 /** German. Keys and {placeholders} follow the English dictionary in i18n.ts. */
 export const de: Messages = {
   ...CAPACITY_MESSAGES.de,
+  ...TEST_REPORT_MESSAGES.de,
   ...TEST_RUN_MESSAGES.de,
   ...ROLE_MESSAGES.de,
   ...qualityToolMessages(QUALITY_MESSAGES.de),

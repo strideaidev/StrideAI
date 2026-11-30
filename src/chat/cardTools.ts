@@ -43,6 +43,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "get_team_plan",
   "get_test_execution",
   "run_tests",
+  "create_test_report",
   "get_test_points",
   "get_test_results",
   "get_timeline",

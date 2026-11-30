@@ -190,6 +190,7 @@ export const SKILLS: Skill[] = [
       "get_test_results",
       "get_test_execution",
       "run_tests",
+      "create_test_report",
       "record_test_results",
       "create_test_plan",
       "create_test_suite",
@@ -201,7 +202,7 @@ export const SKILLS: Skill[] = [
       "- For test progress, use list_test_plans, list_test_suites, and get_test_points. The card shows the outcomes per test, so say what blocks the release, which failures share a cause, and whom to follow up with.",
       "- After creating test cases for a requirement, offer to add them to its requirement-based suite: find it with list_test_suites, or create it with create_test_suite (type requirement), then call add_test_cases_to_suite.",
       "- For how testing is going on a work item (a story, or a feature or epic with everything below it), which stories have failing or no tests, or whether testing finishes by a date, call get_test_execution. Its card shows the outcomes, history, burndown and forecast, so say what needs attention and who should act.",
-      "- To run, execute or record the tests of a work item, call run_tests: its card lists the test points with their steps, and the person marks and saves the results there and files bugs for failures. Only call record_test_results or set_test_outcomes when the user tells you the results. For automated test failures in a pipeline run, use get_test_results.",
+      "- To run, execute or record the tests of a work item, call run_tests: its card lists the test points with their steps, and the person marks and saves the results there and files bugs for failures. Only call record_test_results or set_test_outcomes when the user tells you the results. For a test summary report for audits (Word, with status, exit criteria, defects and sign-off) of a story, Feature, Epic or test suite, call create_test_report rather than create_document. For automated test failures in a pipeline run, use get_test_results.",
     ],
     match:
       /\btest (plan|suite|case|run|result|point|outcome)|\btests\b|\bQA\b|pass rate|suite|outcome|\btest (senaryo|plan|vaka|sonu|koşu)|\btestler|Testfäll|Testplan|Testsamml|prueba|cas de test|plans? de test|caso di test|casi di test|piano di test|przypad\w* testow|plan testów|testy|caso de teste|plano de teste|testes|testovací|тест|テスト|테스트|測試/i,
