@@ -3,7 +3,9 @@ import { safeHref } from "../../src/lib/safeUrl";
 import { mayCarryAdoToken } from "../../src/platform/ado/core";
 import { cleanUsageDocument, summarizeUsage } from "../../src/features/usage/usage";
 import { utf8, zip } from "../../src/lib/zip";
-import { readOnlyRunTool } from "../../src/assistant/agent";
+import { executeTool, readOnlyRunTool } from "../../src/assistant/agent";
+import { DEFAULT_FEATURES, toolSwitchedOff } from "../../src/features/switchboard/features";
+import { BUILT_IN_SKILL_IDS, skillTurningOff } from "../../src/assistant/skills";
 import { maskedPassage, setEmbeddingSecretRules } from "../../src/features/wikiSearch/semantic";
 import { BUILT_IN_RULES, customRules } from "../../src/assistant/redact";
 import * as fs from "fs";
@@ -199,6 +201,21 @@ const throws = (run: () => unknown, pattern: RegExp) => {
   );
 
   // ---------- A tool never changes Azure DevOps through another tool ----------
+  // ---------- Features switches ----------
+  // Every way of running a tool goes through executeTool, so a pinned result or widget can't run a tool that is off.
+  const safeOff = JSON.parse(await executeTool({ features: { ...DEFAULT_FEATURES, off: ["safe"] } } as never, "get_wsjf", {}));
+  check("switch: a tool of a skill that is off is refused", /turned off/.test(String(safeOff.error)), safeOff);
+  check("switch: core tools stay on with every skill off", skillTurningOff("get_work_item", BUILT_IN_SKILL_IDS) === undefined);
+  check("switch: nothing is off by default", !skillTurningOff("get_wsjf", []) && !toolSwitchedOff(DEFAULT_FEATURES, "get_real_time"));
+  check(
+    "switch: Real time, Catch me up, Delivery and test execution follow their switches",
+    !!toolSwitchedOff({ ...DEFAULT_FEATURES, realTime: false }, "get_real_time") &&
+      !!toolSwitchedOff({ ...DEFAULT_FEATURES, deliveryTrack: false }, "get_delivery") &&
+      !!toolSwitchedOff({ ...DEFAULT_FEATURES, deliveryTrack: false }, "catch_me_up") &&
+      !!toolSwitchedOff({ ...DEFAULT_FEATURES, testTracker: false }, "get_test_execution") &&
+      !toolSwitchedOff({ ...DEFAULT_FEATURES, realTime: false }, "get_maturity"),
+  );
+
   const nested = JSON.parse(await readOnlyRunTool({} as never)("update_work_item", { id: 1, fields: { "System.State": "Closed" } }));
   check("tools: a tool can't run a change through another tool", /approval/.test(String(nested.error)), nested);
 
