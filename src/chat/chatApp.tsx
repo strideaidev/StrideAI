@@ -9,7 +9,8 @@ import {
   listBacklogLevels,
   workItemUrl,
 } from "../platform/ado";
-import { approvedAction, executeTool, parseToolArgs, toolLabel, TOOLS, WRITE_TOOLS } from "../assistant/agent";
+import { executeTool, parseToolArgs, toolLabel, TOOLS, WRITE_TOOLS } from "../assistant/agent";
+import { runDecision } from "../assistant/approvals";
 import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
 import { AgentContext, ToolArgs } from "../assistant/toolkit";
 import { sweepCache } from "../platform/cache";
@@ -35,7 +36,6 @@ import { Composer, PromptChoice } from "./composer";
 import { ModelErrorBody } from "./modelErrorBody";
 import { ModelErrorNotice, modelErrorNotice } from "../assistant/modelErrors";
 import {
-  chatSpace,
   compactForRequest,
   Conversation,
   deleteConversation,
@@ -61,7 +61,6 @@ import {
   watchWorkItemForm,
 } from "../platform/host";
 import { capabilities, EXPLORE_GROUPS, needsInput, teamPromptCard } from "../assistant/explore";
-import { activityEntry, recordActivity } from "../features/governance/governance";
 import { AdminNotices, RequestMore } from "../features/governance/governanceUi";
 import {
   IconAlert,
@@ -107,7 +106,7 @@ import { forModel } from "../features/sharedChats/shared";
 import { newId as newSharedId } from "../features/sharedChats/sharedCrypto";
 import { Contact } from "../features/sharedChats/sharedStore";
 import { SharedBar, ShareDialog } from "../features/sharedChats/sharedUi";
-import { recordAction, recordPromptUse, recordSecrets, recordUsage } from "../features/usage/usage";
+import { recordPromptUse, recordSecrets, recordUsage } from "../features/usage/usage";
 import { useUsageLimits } from "../features/usage/useUsageLimits";
 import { QuotaPill } from "../features/usage/quotaPill";
 import { useSharedChat } from "../features/sharedChats/useSharedChat";
@@ -135,31 +134,11 @@ import { TeamPage } from "../features/team/teamPage";
 import { availableLenses } from "../features/health/lenses";
 import { actionOn, isBugType, STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
 import { splitChoices } from "../assistant/choices";
-import {
-  AssistantTurn,
-  DocumentStrip,
-  ImageStrip,
-  latestImages,
-  parseResult,
-  ToolMessage,
-  toTurns,
-  UndoActions,
-  UndoContext,
-} from "./turns";
+import { AssistantTurn, DocumentStrip, ImageStrip, latestImages, ToolMessage, toTurns, UndoActions, UndoContext } from "./turns";
 import { ApprovalCard } from "./approvalCard";
-import {
-  allowedTools,
-  blockedBy,
-  blockedOutput,
-  DOCUMENT_WRITE_BLOCKED,
-  loadApprovals,
-  overHourlyLimit,
-  readsBefore,
-  rememberApproval,
-  withoutWrites,
-} from "../assistant/guardrails";
+import { allowedTools, blockedBy, blockedOutput, DOCUMENT_WRITE_BLOCKED, readsBefore, withoutWrites } from "../assistant/guardrails";
 import { documentsInPlay } from "../features/intake/documents";
-import { applyUndo, captureUndo, snapshotBefore, UndoRecord } from "../assistant/undo";
+import { applyUndo, UndoRecord } from "../assistant/undo";
 import { BUILT_IN_RULES, customRules, findSecrets, redactMessages, redactText } from "../assistant/redact";
 import { ChatSidebar } from "./chatSidebar";
 import { useWatch } from "../features/watch/watchFeed";
@@ -992,11 +971,8 @@ export function ChatApp(): React.JSX.Element {
     else applySuggestion(t("saveChatCommentPrompt", { id: "" }));
   };
 
-  /**
-   * Runs one waiting change after the person decided on it, with the guardrails read fresh, and returns the tool result
-   * plus the undo record. Shared by a single Approve and by Approve all.
-   */
-  const runDecision = async (
+  /** Runs one waiting change through the guardrails in assistant/approvals.ts and shows what they decided. */
+  const decideOne = async (
     ctx: NonNullable<ReturnType<typeof context>>,
     chat: Conversation,
     action: PendingAction,
@@ -1004,68 +980,29 @@ export function ChatApp(): React.JSX.Element {
     args?: ToolArgs,
   ): Promise<{ output: string; record?: UndoRecord }> => {
     setActiveToolId(action.toolCallId);
-    const used = args || action.args;
-    // An administrator may have changed the guardrails since this page opened, so they're read again on approval.
-    const fresh = approve && project ? await loadSettings(project).catch(() => undefined) : undefined;
-    // Settings that couldn't be read come back as defaults, which must never loosen the guardrails.
-    const current = fresh && !fresh.problem ? fresh : settings;
-    if (current !== settings) {
-      setDisabledSkills(current.shared.features.off);
-      setSettings(current);
+    const result = await runDecision({
+      ctx,
+      project: ctx.project,
+      user: { id: userId, name: userName },
+      settings,
+      action,
+      approve,
+      args,
+      chatTitle: chat.title,
+    });
+    if (result.settings !== settings) {
+      setDisabledSkills(result.settings.shared.features.off);
+      setSettings(result.settings);
     }
-    const safety = current.shared.safety;
-    const space = project ? chatSpace(project.id) : "";
-    const blocked = approve ? blockedBy(safety, action.name, current.canManage) : undefined;
-    const limited = approve && !blocked && overHourlyLimit(safety, loadApprovals(space));
-    let record: UndoRecord | undefined;
-    let output: string;
-    if (!approve) output = JSON.stringify({ declined: true, message: "The user declined this action." });
-    else if (blocked || limited) {
-      output = blockedOutput(blocked || "rate", safety.maxPerHour);
+    if (result.refused)
       setError(
-        blocked ? t(blocked === "off" ? "riskBlockedOff" : "riskBlockedManagers") : t("riskRateLimit", { count: safety.maxPerHour }),
+        result.refused === "rate"
+          ? t("riskRateLimit", { count: result.settings.shared.safety.maxPerHour })
+          : t(result.refused === "off" ? "riskBlockedOff" : "riskBlockedManagers"),
       );
-    } else {
-      rememberApproval(space);
-      // What the change is about to overwrite, so it can be undone from the chat.
-      const before = await snapshotBefore(ctx, action.name, used).catch(() => undefined);
-      output = await executeTool(
-        {
-          ...ctx,
-          features: current.shared.features,
-          roleReport: roleReportRunner(current),
-          roleAuthorize: async (feature) => {
-            if (!fresh || fresh.problem) throw new Error("Cannot verify current project controls. Refresh settings before approving.");
-            await requireRoleAccess(current, feature);
-          },
-        },
-        action.name,
-        used,
-      );
-      countSecrets(output);
-      if (before && (!parseResult(output).error || action.name === "review_test_cases" || action.name === "sign_off_feature"))
-        record = await captureUndo(ctx.project, before).catch(() => undefined);
-    }
-    const done = approve ? approvedAction(action.name, output) : undefined;
-    if (done && project) {
-      void recordAction(project.id, { id: userId, name: userName }, done.kind, done.count)
-        .then((doc) => setMyUsage({ ...doc, models: { ...doc.models } }))
-        .catch(() => undefined);
-    }
-    if (approve && project && !blocked && !limited) {
-      const entry = activityEntry({
-        tool: action.name,
-        args: used,
-        output,
-        label: toolLabel(action.name, used),
-        done,
-        chat: chat.title,
-        at: Date.now(),
-        workItemUrl: (id) => workItemUrl(project, id),
-      });
-      if (entry) void recordActivity(project.id, { id: userId, name: userName }, entry).catch(() => undefined);
-    }
-    return { output, record };
+    else if (approve) countSecrets(result.output);
+    void result.usage?.then((doc) => doc && setMyUsage({ ...doc, models: { ...doc.models } }));
+    return { output: result.output, record: result.record };
   };
 
   /** Decides the first waiting change; with `all`, every waiting change in turn, so a breakdown or a set of test cases needs one click. */
@@ -1079,7 +1016,7 @@ export function ChatApp(): React.JSX.Element {
     const queue = all ? active.pending : active.pending.slice(0, 1);
     try {
       for (const action of queue) {
-        const { output, record } = await runDecision(ctx, chat, action, approve, action === queue[0] ? args : undefined);
+        const { output, record } = await decideOne(ctx, chat, action, approve, action === queue[0] ? args : undefined);
         chat = commit({
           ...chat,
           messages: [...chat.messages, { role: "tool", tool_call_id: action.toolCallId, content: output }],
