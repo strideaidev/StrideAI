@@ -38,6 +38,8 @@ const en = {
   implHint: "Proposes the code change and opens a draft pull request after you approve.",
   implPrompt:
     "Implement #{id} as a draft pull request. Find where the change goes with find_implementation (inspect_bug for a bug) and ask me which repository to use if it isn't clear. Read the work item and every file you will change, keep the change small and in the repository's style, then call commit_changes on a new branch feature/{id}-short-name (fix/ for a bug) linked to #{id}, and create_pull_request from it with draft true, linked to #{id}, saying what changed, why and how to test it. Never commit to the default branch.",
+  tplDeliveryLead: "Delivery lead",
+  tplDeliveryLeadHint: "Says where each Story and Bug stands and proposes its one next step.",
   deliveryTrackFeatureTitle: "Delivery track and Catch me up",
   deliveryTrackFeatureHint:
     "In the StrideAI box: where a Story, Feature or Epic stands from shaped to done, with a button for the next step, and what changed since you last looked.",

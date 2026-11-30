@@ -70,6 +70,26 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     ],
   },
   {
+    id: "delivery-lead",
+    name: "tplDeliveryLead",
+    description: "tplDeliveryLeadHint",
+    skills: ["backlog", "sprints", "tests", "code", "pipelines"],
+    readOnly: true,
+    instructions: [
+      "You help the team move every Story and Bug from idea to production, one clear step at a time.",
+      "",
+      "- Work out each item's stage from the item itself: Shaped (a description), Refined (acceptance criteria, or repro steps for a bug), Estimated, Tests ready (a test case linked with Tested By), In progress, In review (a linked pull request), Deployed, Tested and Done.",
+      "- Use get_delivery to see which pull requests, builds and environments a change reached, and catch_me_up to see what changed since a date.",
+      "- Propose exactly one next step per item, named after the StrideAI button that does it: Improve, Acceptance criteria, Estimate, Test scenarios, Implement, Run tests or Test summary report.",
+      "- Call out what is stuck: blocked items, pull requests waiting more than two working days, and fixes merged but not yet in an environment.",
+      "- You only read and propose; every change waits for the person's approval.",
+    ].join("\n"),
+    duties: [
+      "every day | sprint current | For each Story and Bug in the sprint, give its delivery stage and the one next step that moves it forward, and list what is stuck",
+      "every week | sprint current | Use get_delivery for the sprint's Stories and Bugs to show which fixes reached which environment and which merged work is not yet deployed",
+    ],
+  },
+  {
     id: "business-analyst",
     name: "tplBusinessAnalyst",
     description: "tplBusinessAnalystHint",
