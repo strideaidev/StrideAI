@@ -2,20 +2,24 @@
 // that open the chat in a side panel. It only reads; every change still goes through the approval card in the panel.
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
-import { AdoProject, initializeAdo } from "../../platform/ado";
+import { AdoProject, initializeAdo, workItemUrl } from "../../platform/ado";
 import { AgentFocus, openWorkItemPanel, watchWorkItemForm } from "../../platform/host";
 import { detectLanguage, loadLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { levelOf } from "../../lib/backlogLevels";
 import { loadSettings } from "../../settings/settingsStore";
-import { FeatureSettings } from "../switchboard/features";
+import { featureOn, FeatureSettings } from "../switchboard/features";
 import { boxActions, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
 import { BoxButtons } from "./boxButtons";
+import { LinksContext } from "../../chat/cards";
+import { loadTestExecution, TestExecutionReport } from "../testExecution/loadTestExecution";
+import { TestExecutionView } from "../testExecution/cardsTestExecution";
 
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
+type Tests = { id: number; report?: TestExecutionReport; error?: string };
 
 export function DetailsBox(): React.JSX.Element {
   const [project, setProject] = React.useState<AdoProject>();
@@ -24,6 +28,7 @@ export function DetailsBox(): React.JSX.Element {
   const [ready, setReady] = React.useState(false);
   const [failed, setFailed] = React.useState("");
   const [loaded, setLoaded] = React.useState<Rollup>();
+  const [tests, setTests] = React.useState<Tests>();
   const rootRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -56,6 +61,20 @@ export function DetailsBox(): React.JSX.Element {
       active = false;
     };
   }, [project, focus, features?.detailsBox]);
+
+  // Loaded on its own, so the rollup bar doesn't wait for the test plans.
+  const testsOn = !!features?.detailsBox && featureOn(features, "tests");
+  React.useEffect(() => {
+    if (!project || !focus || !testsOn) return;
+    let active = true;
+    const id = focus.id;
+    loadTestExecution(project, id)
+      .then((report) => active && setTests({ id, report }))
+      .catch((reason: unknown) => active && setTests({ id, error: errorText(reason) }));
+    return () => {
+      active = false;
+    };
+  }, [project, focus, testsOn]);
 
   // The form gives the group the height it asks for; ask again whenever the content changes.
   React.useLayoutEffect(() => {
@@ -91,6 +110,7 @@ export function DetailsBox(): React.JSX.Element {
           ) : (
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
+        {testsOn && tests?.id === focus.id && <BoxTests tests={tests} project={project} />}
         <BoxButtons actions={actions} onOpen={open} />
       </>
     );
@@ -98,5 +118,20 @@ export function DetailsBox(): React.JSX.Element {
     <div className="details-box" ref={rootRef}>
       {body}
     </div>
+  );
+}
+
+/** The test execution section: shown only when tests are linked to the item or below it, so other items stay as they were. */
+function BoxTests({ tests, project }: { tests: Tests; project?: AdoProject }): React.JSX.Element | null {
+  const links = React.useMemo(() => (project ? { workItemUrl: (id: number) => workItemUrl(project, id) } : undefined), [project]);
+  if (tests.error) return <p className="box-note">{t("testExecFailed", { error: tests.error })}</p>;
+  if (!tests.report?.testCases) return null;
+  return (
+    <section className="box-tests" aria-label={t("testExecTitle")}>
+      <strong className="box-tests-title">{t("testExecTitle")}</strong>
+      <LinksContext.Provider value={links}>
+        <TestExecutionView report={tests.report} compact />
+      </LinksContext.Provider>
+    </section>
   );
 }

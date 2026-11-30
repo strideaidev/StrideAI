@@ -13,6 +13,7 @@ export const PINNABLE_TOOLS = [
   "get_risks",
   "get_pi_status",
   "get_security_overview",
+  "get_test_execution",
 ];
 export const MAX_BOARDS = 20;
 export const MAX_PINS = 24;

@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.86
+
+- **Test execution on the work item.** Open a Story, Bug, Feature or Epic and the StrideAI box on the Details tab shows how its testing is going, without opening Test Plans: the test cases linked to it (and, for a Feature or Epic, to everything below it) with their latest outcome in every test plan, the pass rate, how many runs remain, the runs needed per working day to finish by the target date or the end of the iteration, the pace of the last five working days, and when testing finishes at that pace. A Feature or Epic lists each child with its own outcome bar and names the children that have no test cases. Ask the chat "how is testing going on #123" for the same numbers plus the most recent runs and who ran them, and pin that card to a board. Each person sees what their own access allows: without access to test plans, the box still lists the linked test cases and says what's missing.
+
 ## 0.85
 
 - **One-click results on the Details tab.** The StrideAI box's buttons now show just their result in the side panel, such as the improved text, the new acceptance criteria, the break-down outline or the health scorecard, with its Apply or Create button. There's no conversation to read through; select **Continue in chat** to refine it.

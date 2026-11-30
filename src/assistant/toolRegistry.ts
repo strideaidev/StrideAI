@@ -26,6 +26,7 @@ import { wireframeTools } from "../features/wireframe/toolsWireframe";
 import { bulkTools } from "../features/bulk/toolsBulk";
 import { discoveryTools } from "../features/discovery/toolsDiscovery";
 import { impactTools } from "../features/impact/toolsImpact";
+import { testExecutionTools } from "../features/testExecution/toolsTestExecution";
 import { groundingTools } from "../features/grounding/toolsGrounding";
 import { rewriteTools } from "../features/rewrite/toolsRewrite";
 import { oneClickTools } from "../features/oneClick/lazyTools";
@@ -38,6 +39,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   codeTools,
   memoryTools,
   testTools,
+  testExecutionTools,
   pullRequestTools,
   pipelineTools,
   backlogTools,

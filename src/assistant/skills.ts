@@ -187,6 +187,7 @@ export const SKILLS: Skill[] = [
       "list_test_suites",
       "get_test_points",
       "get_test_results",
+      "get_test_execution",
       "create_test_plan",
       "create_test_suite",
       "add_test_cases_to_suite",
@@ -194,6 +195,7 @@ export const SKILLS: Skill[] = [
       "check_test_coverage",
     ],
     guide: [
+      "- For the test status of one story, bug, feature or epic (what ran, what failed, whether testing finishes in time), call get_test_execution with its ID; it reads the test cases linked to it and to the items below it across all test plans, so there's no plan or suite to pick.",
       "- For test progress, use list_test_plans, list_test_suites, and get_test_points. The card shows the outcomes per test, so say what blocks the release, which failures share a cause, and whom to follow up with.",
       "- After creating test cases for a requirement, offer to add them to its requirement-based suite: find it with list_test_suites, or create it with create_test_suite (type requirement), then call add_test_cases_to_suite.",
       "- Only call set_test_outcomes when the user tells you the results. For automated test failures in a pipeline run, use get_test_results.",

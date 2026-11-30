@@ -23,6 +23,7 @@ import { wireframeCards } from "../features/wireframe/cardsWireframe";
 import { bulkCards } from "../features/bulk/cardsBulk";
 import { discoveryCards } from "../features/discovery/cardsDiscovery";
 import { impactCards } from "../features/impact/cardsImpact";
+import { testExecutionCards } from "../features/testExecution/cardsTestExecution";
 import { groundingCards } from "../features/grounding/cardsGrounding";
 import { rewriteCards } from "../features/rewrite/cardsRewrite";
 import { rolePackCards } from "../features/rolePacks/cardsRolePacks";
@@ -52,6 +53,7 @@ const CARD_MODULES: readonly CardModule[] = [
   bulkCards,
   discoveryCards,
   impactCards,
+  testExecutionCards,
   groundingCards,
   rewriteCards,
   rolePackCards,

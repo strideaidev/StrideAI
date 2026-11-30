@@ -26,6 +26,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "get_burnup",
   "get_cumulative_flow",
   "get_dependencies",
+  "get_test_execution",
   "get_flow_metrics",
   "get_metric_tiles",
   "get_pi_objectives",

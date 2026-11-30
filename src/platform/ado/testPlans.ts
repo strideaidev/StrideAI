@@ -159,15 +159,51 @@ export async function listTestRunResults(project: AdoProject, runId: number, out
   return result.value || [];
 }
 
+/** A test point as the cross-plan points query returns it: one test case in one suite and configuration of a plan. */
+export interface CasePoint {
+  id: number;
+  outcome?: string;
+  state?: string;
+  lastUpdatedDate?: string;
+  lastResultDetails?: { dateCompleted?: string; runBy?: { displayName?: string } };
+  lastTestRun?: { id?: string | number };
+  testCase?: { id?: string | number; name?: string };
+  testPlan?: { id?: string | number; name?: string };
+  suite?: { id?: string | number; name?: string };
+  configuration?: { id?: string | number; name?: string };
+  assignedTo?: { displayName?: string };
+}
+
+const CASES_PER_QUERY = 200;
+const MAX_PAGES = 25;
+
+/** Every test point of the given test cases in every test plan of the project, read with the viewer's own permissions. */
+export async function testPointsOfCases(project: AdoProject, testCaseIds: number[]): Promise<CasePoint[]> {
+  const points = new Map<number, CasePoint>();
+  for (let start = 0; start < testCaseIds.length; start += CASES_PER_QUERY) {
+    const body = JSON.stringify({ PointsFilter: { TestcaseIds: testCaseIds.slice(start, start + CASES_PER_QUERY) } });
+    // Page until a page brings nothing new: a server page size smaller than the list can't cut it short, and a server that
+    // ignores $skip can't make it loop.
+    for (let page = 0, skip = 0; page < MAX_PAGES; page++) {
+      const result = await request<{ points?: CasePoint[] }>(projectApi(project, `test/points?$skip=${skip}&api-version=6.0-preview.2`), {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body,
+      });
+      const found = (result.points || []).filter((point) => point && !points.has(point.id));
+      if (!found.length) break;
+      for (const point of found) points.set(point.id, point);
+      skip += found.length;
+    }
+  }
+  return [...points.values()];
+}
+
 /** The latest outcome of each test case across all test plans (Passed, Failed, NotApplicable...), from its test points. */
 export async function lastTestOutcomes(project: AdoProject, testCaseIds: number[]): Promise<Map<number, string>> {
   const latest = new Map<number, { outcome: string; date: string }>();
   if (!testCaseIds.length) return new Map();
-  const result = await request<{ points?: { testCase?: { id?: string | number }; outcome?: string; lastUpdatedDate?: string }[] }>(
-    projectApi(project, "test/points?api-version=6.0-preview.2"),
-    { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ PointsFilter: { TestcaseIds: testCaseIds.slice(0, 200) } }) },
-  );
-  for (const point of result.points || []) {
+  for (const point of await testPointsOfCases(project, testCaseIds)) {
     const id = Number(point.testCase?.id);
     const outcome = String(point.outcome || "");
     if (!id || !outcome || /^(unspecified|none)$/i.test(outcome)) continue;

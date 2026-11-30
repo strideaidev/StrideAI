@@ -12,7 +12,8 @@ export interface LoadedRollup {
   capped: boolean;
 }
 
-export async function descendantIds(project: AdoProject, rootId: number): Promise<number[]> {
+/** Parent and child of every hierarchy link below a work item, in tree order, up to `limit` links. */
+export async function descendantLinks(project: AdoProject, rootId: number, limit: number): Promise<{ parent: number; child: number }[]> {
   const tree = await queryByWiql(
     project,
     [
@@ -22,11 +23,15 @@ export async function descendantIds(project: AdoProject, rootId: number): Promis
       "MODE (Recursive)",
     ].join(" "),
     undefined,
-    ROLLUP_LIMIT + 1,
+    limit,
   );
-  return [
-    ...new Set((tree.workItemRelations || []).map((relation) => relation.target?.id).filter((id): id is number => !!id && id !== rootId)),
-  ];
+  return (tree.workItemRelations || [])
+    .map((relation) => ({ parent: relation.source?.id || 0, child: relation.target?.id || 0 }))
+    .filter((link) => link.parent && link.child && link.child !== rootId);
+}
+
+export async function descendantIds(project: AdoProject, rootId: number): Promise<number[]> {
+  return [...new Set((await descendantLinks(project, rootId, ROLLUP_LIMIT + 1)).map((link) => link.child))];
 }
 
 export async function loadRollup(project: AdoProject, rootId: number, rootType: string): Promise<LoadedRollup> {

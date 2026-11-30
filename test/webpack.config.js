@@ -39,6 +39,7 @@ const SUITES = {
   wireframe: "sdkModels",
   bulk: "sdkModels",
   impact: "sdkModels",
+  testexec: "sdkModels",
   grounding: "sdkModels",
   wikisearch: "sdkModels",
   studio: "sdkModels",

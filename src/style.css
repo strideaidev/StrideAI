@@ -8074,6 +8074,47 @@ body[data-mode="box"] #root {
   color: var(--ai-muted);
 }
 
+/* Test execution inside the Details box: the form gives little width, so the card's side padding goes. */
+.box-tests {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.box-tests-title {
+  font-size: 12px;
+}
+
+.details-box .test-exec .stat-grid,
+.details-box .test-exec .card-pad,
+.details-box .test-exec .data-note,
+.details-box .test-exec .data-row {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.details-box .test-exec .data-note.warn {
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.details-box .test-exec .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  padding-top: 4px;
+}
+
+.test-exec-head {
+  padding: 10px 14px 4px;
+  color: var(--ai-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.test-exec-child .segbar {
+  height: 6px;
+  margin-top: 6px;
+}
+
 .widget-rollups {
   display: flex;
   flex-direction: column;

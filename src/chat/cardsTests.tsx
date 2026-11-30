@@ -29,7 +29,7 @@ const OUTCOMES: Record<string, [Tone, MessageKey]> = {
 
 const OUTCOME_ORDER = ["passed", "failed", "blocked", "notrun", "inprogress", "notapplicable"];
 
-function outcomeView(value?: string): { tone: Tone; label: string } {
+export function outcomeView(value?: string): { tone: Tone; label: string } {
   const entry = OUTCOMES[(value || "").toLowerCase()];
   return entry ? { tone: entry[0], label: t(entry[1]) } : { tone: toneOf(value), label: value || "" };
 }
@@ -44,7 +44,7 @@ interface TestPointRow {
   lastRun?: string;
 }
 
-function TestPointList({ points }: { points: TestPointRow[] }): React.JSX.Element {
+export function TestPointList({ points }: { points: TestPointRow[] }): React.JSX.Element {
   const links = React.useContext(LinksContext);
   const { visible, more } = useLimited(points);
   return (
