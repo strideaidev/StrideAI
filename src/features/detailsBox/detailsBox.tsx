@@ -9,7 +9,7 @@ import { errorText } from "../../lib/errors";
 import { levelOf } from "../../lib/backlogLevels";
 import { loadSettings } from "../../settings/settingsStore";
 import { FeatureSettings, featureOn } from "../switchboard/features";
-import { STUDIO_ACTIONS, StudioAction } from "../studio/actions";
+import { boxKind, STUDIO_ACTIONS, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
@@ -79,7 +79,10 @@ export function DetailsBox(): React.JSX.Element {
   }, []);
 
   const rollup = loaded && focus && loaded.id === focus.id ? loaded : undefined;
-  const level = rollup?.state === "ready" && focus ? levelOf(rollup.data.levels, focus.type)?.kind : undefined;
+  const level =
+    rollup?.state === "ready" && focus
+      ? boxKind(levelOf(rollup.data.levels, focus.type)?.kind, focus.type, rollup.data.bugType)
+      : undefined;
   const actions = shownBoxActions(features, level, !!focus && !!rollup);
   const more = shownMoreActions(features, level, !!focus && !!rollup);
   const open = (action: StudioAction) => {

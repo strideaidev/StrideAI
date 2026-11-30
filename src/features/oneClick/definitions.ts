@@ -9,6 +9,7 @@ export const DESCRIBE_PULL_REQUEST = "describe_pull_request";
 export const WRITE_RELEASE_NOTES = "write_release_notes";
 export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
+export const INSPECT_BUG = "inspect_bug";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -49,6 +50,22 @@ export const FIND_TOOLS: ToolDefinition[] = [
     "Find where one work item will be implemented in the project's code: repositories, folders and files, each with the reason, from a code search for the item's terms. On a Story, Feature or Epic it is the code impact: its child items are read too and each place says which child item lands there. Repositories the item's past commits and pull requests touched rank first. It reads code with the user's permissions and never changes it. The result is a card the person can save to the work item as a comment, and where they can choose the repositories. Use it when the user asks where something is or will be implemented, or what code a Story or Feature will touch.",
     {
       id: { type: "integer" },
+      repositories: {
+        type: "array",
+        items: { type: "string" },
+        description: "Only these repositories; leave out to use the person's last choice (all repositories when none).",
+      },
+    },
+    ["id"],
+  ),
+];
+
+export const INSPECT_TOOLS: ToolDefinition[] = [
+  defineTool(
+    INSPECT_BUG,
+    "Inspect one bug for the developer who fixes it: reads the repro steps, system info, comments, parent item and linked test cases, searches the project's code for the error messages and names in it (repositories its past commits and pull requests touched rank first), and gives the likely root cause with a confidence, the files and folders where the fix most likely goes, a fix plan, how to verify it and what the report lacks. It reads code with the user's permissions and never changes it. The result is a card the person can save to the bug as a comment, turn into regression tests, or run again on other repositories. Use it when the user asks where a bug is, why it happens or how to fix it. Don't repeat the card in text.",
+    {
+      id: { type: "integer", description: "The bug" },
       repositories: {
         type: "array",
         items: { type: "string" },

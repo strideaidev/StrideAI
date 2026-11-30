@@ -11,6 +11,8 @@ import {
   FIND_IMPLEMENTATION,
   FIND_TOOLS,
   IMPROVE_TOOLS,
+  INSPECT_BUG,
+  INSPECT_TOOLS,
   IMPROVE_WORK_ITEM,
   RELEASE_NOTES_TOOLS,
   SUGGEST_ESTIMATE,
@@ -24,6 +26,7 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [IMPROVE_WORK_ITEM]: async () => (await import("../improve/toolsImprove")).improveTools,
   [FIND_IMPLEMENTATION]: async () => (await import("../improve/toolsFind")).findTools,
   [ANALYZE_DELIVERY]: async () => (await import("../analyze/toolsAnalyze")).analyzeTools,
+  [INSPECT_BUG]: async () => (await import("../inspect/toolsInspect")).inspectTools,
   [DESCRIBE_PULL_REQUEST]: async () => (await import("../prDescribe/toolsDescribe")).describeTools,
   [WRITE_RELEASE_NOTES]: async () => (await import("../releaseNotes/toolsReleaseNotes")).releaseNotesTools,
 };
@@ -32,6 +35,7 @@ const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [CHECK_TEST_COVERAGE]: "toolCoverage",
   [IMPROVE_WORK_ITEM]: "toolImprove",
   [FIND_IMPLEMENTATION]: "toolFind",
+  [INSPECT_BUG]: "toolInspectBug",
   [ANALYZE_DELIVERY]: "toolAnalyze",
   [DESCRIBE_PULL_REQUEST]: "toolDescribe",
 };
@@ -42,6 +46,7 @@ export const oneClickTools: ToolModule = {
     ...COVERAGE_TOOLS,
     ...IMPROVE_TOOLS,
     ...FIND_TOOLS,
+    ...INSPECT_TOOLS,
     ...ANALYZE_TOOLS,
     ...DESCRIBE_TOOLS,
     ...RELEASE_NOTES_TOOLS,

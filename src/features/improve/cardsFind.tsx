@@ -11,24 +11,34 @@ export const findCards: CardModule = {
   render: (name, data) => (name === FIND_IMPLEMENTATION && Array.isArray(data.places) ? <FindCard data={data} /> : null),
 };
 
-const CONFIDENCE: Record<string, { label: MessageKey; tone: Tone }> = {
+export const CONFIDENCE: Record<string, { label: MessageKey; tone: Tone }> = {
   high: { label: "findHigh", tone: "done" },
   medium: { label: "findMedium", tone: "progress" },
   low: { label: "findLow", tone: "proposed" },
 };
 
-type Shown = Place & { url?: string; terms?: string[] };
-type Scope = { all?: string[]; chosen?: string[]; searched?: number; skipped?: string[]; past?: string[] };
+export type Shown = Place & { url?: string; terms?: string[] };
+export type Scope = { all?: string[]; chosen?: string[]; searched?: number; skipped?: string[]; past?: string[] };
 
 /** Names, the first few spelled out and the rest counted, so 50 repositories don't flood the card. */
-const someNames = (names: string[], shown = 5) =>
+export const someNames = (names: string[], shown = 5) =>
   names.length > shown ? `${names.slice(0, shown).join(", ")} +${names.length - shown}` : names.join(", ");
 
 /**
  * Which repositories were searched, and a picker to choose them: all (one click) or a searchable list. The choice
  * runs the search again and is remembered for the project in this browser.
  */
-function RepoScope({ scope, id, scopeKey }: { scope: Scope; id?: number; scopeKey: string }): React.JSX.Element | null {
+export function RepoScope({
+  scope,
+  id,
+  scopeKey,
+  tool = FIND_IMPLEMENTATION,
+}: {
+  scope: Scope;
+  id?: number;
+  scopeKey: string;
+  tool?: string;
+}): React.JSX.Element | null {
   const actions = React.useContext(CardActionsContext);
   const all = rows<string>(scope.all).filter((name) => typeof name === "string");
   const chosen = rows<string>(scope.chosen).filter((name) => typeof name === "string");
@@ -39,7 +49,7 @@ function RepoScope({ scope, id, scopeKey }: { scope: Scope; id?: number; scopeKe
   const rerun = (names: string[]) => {
     if (!actions?.run || !id) return;
     if (scopeKey) rememberRepositories(scopeKey, names);
-    actions.run(FIND_IMPLEMENTATION, { id, repositories: names });
+    actions.run(tool, { id, repositories: names });
   };
   const toggle = (name: string, on: boolean) =>
     setPicked((current) => {
@@ -93,6 +103,53 @@ function RepoScope({ scope, id, scopeKey }: { scope: Scope; id?: number; scopeKe
   );
 }
 
+/** The places, grouped by repository, each with its link, confidence, reason and the child items that land there. */
+export function PlacesByRepo({
+  places,
+  childUrl = new Map(),
+}: {
+  places: Shown[];
+  childUrl?: Map<number, { title?: string; url?: string }>;
+}): React.JSX.Element {
+  const byRepo = new Map<string, Shown[]>();
+  for (const place of places) byRepo.set(place.repository, [...(byRepo.get(place.repository) || []), place]);
+  return (
+    <>
+      {[...byRepo.entries()].map(([repository, entries]) => (
+        <div key={repository} className="find-repo">
+          <strong>{repository}</strong>
+          <ul className="find-places">
+            {entries.map((place) => {
+              const confidence = CONFIDENCE[place.confidence] || CONFIDENCE.medium;
+              return (
+                <li key={place.path}>
+                  <div className="find-path">
+                    <ExternalLink href={place.url}>{place.kind === "folder" ? `${place.path}/` : place.path}</ExternalLink>
+                    <Pill text={t(confidence.label)} tone={confidence.tone} />
+                  </div>
+                  {place.reason && <div className="hint">{place.reason}</div>}
+                  {place.items?.length ? (
+                    <div className="find-items">
+                      {place.items.map((child) => {
+                        const known = childUrl.get(child);
+                        return (
+                          <span key={child} title={known?.title}>
+                            <ExternalLink href={known?.url}>#{child}</ExternalLink>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function FindCard({ data }: { data: Dict }): React.JSX.Element {
   const actions = React.useContext(CardActionsContext);
   const item = (data.item || {}) as { id?: number; title?: string; url?: string };
@@ -106,8 +163,6 @@ function FindCard({ data }: { data: Dict }): React.JSX.Element {
   const places = rows<Shown>(data.places);
   const terms = rows<string>(data.terms).filter((term) => typeof term === "string");
   const [saved, setSaved] = React.useState(false);
-  const byRepo = new Map<string, Shown[]>();
-  for (const place of places) byRepo.set(place.repository, [...(byRepo.get(place.repository) || []), place]);
   const save = () => {
     if (!actions?.propose || !item.id || !places.length) return;
     actions.propose("add_work_item_comment", {
@@ -121,37 +176,7 @@ function FindCard({ data }: { data: Dict }): React.JSX.Element {
       <div className="oneclick-body">
         {data.summary ? <p>{String(data.summary)}</p> : null}
         <RepoScope scope={scope} id={item.id} scopeKey={String(data.scopeKey || "")} />
-        {[...byRepo.entries()].map(([repository, entries]) => (
-          <div key={repository} className="find-repo">
-            <strong>{repository}</strong>
-            <ul className="find-places">
-              {entries.map((place) => {
-                const confidence = CONFIDENCE[place.confidence] || CONFIDENCE.medium;
-                return (
-                  <li key={place.path}>
-                    <div className="find-path">
-                      <ExternalLink href={place.url}>{place.kind === "folder" ? `${place.path}/` : place.path}</ExternalLink>
-                      <Pill text={t(confidence.label)} tone={confidence.tone} />
-                    </div>
-                    {place.reason && <div className="hint">{place.reason}</div>}
-                    {place.items?.length ? (
-                      <div className="find-items">
-                        {place.items.map((child) => {
-                          const known = childUrl.get(child);
-                          return (
-                            <span key={child} title={known?.title}>
-                              <ExternalLink href={known?.url}>#{child}</ExternalLink>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        <PlacesByRepo places={places} childUrl={childUrl} />
         <p className="hint">
           {t(data.searched === "paths" ? "findSearchedPaths" : "findSearchedCode", { count: Number(data.candidates) || 0 })}
           {terms.length > 0 && ` · ${terms.join(", ")}`}

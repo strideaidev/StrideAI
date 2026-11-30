@@ -1174,6 +1174,18 @@ export const cs: Messages = {
   codeScopePast: "Řazeno jako první, protože se jich týkaly dřívější commity a pull requesty: {list}.",
   codeImpactChildren: "Včetně podřízených položek ({count}).",
   codeImpactCapped: "Včetně prvních {count} podřízených položek.",
+  studioInspectBug: "Prozkoumat chybu",
+  studioInspectBugHint: "Pravděpodobná příčina, kde v kódu opravit a jak ověřit",
+  studioInspectBugPrompt:
+    "Prozkoumej chybu #{id}: kde v kódu nejspíš je, pravděpodobná příčina, plán opravy, jak opravu ověřit regresním testem a co v hlášení chybí.",
+  toolInspectBug: "Zkoumám chybu #{id}",
+  inspectCause: "Pravděpodobná příčina",
+  inspectWhere: "Kde opravit",
+  inspectPlan: "Plán opravy",
+  inspectVerify: "Jak ověřit",
+  inspectMissing: "V hlášení chybí",
+  inspectNoPlaces: "Odpovídající kód nebyl nalezen. Vyberte jiné repozitáře nebo k chybě přidejte chybovou zprávu či výpis zásobníku.",
+  inspectTests: "Napsat regresní testy",
   toolFind: "Hledání #{id} v kódu",
   findTitle: "Kde se implementuje",
   findNothing:

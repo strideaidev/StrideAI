@@ -1187,6 +1187,18 @@ export const pl: Messages = {
   codeScopePast: "Na początku, bo dotykały ich wcześniejsze commity i pull requesty: {list}.",
   codeImpactChildren: "Obejmuje elementy podrzędne ({count}).",
   codeImpactCapped: "Obejmuje pierwsze {count} elementów podrzędnych.",
+  studioInspectBug: "Zbadaj błąd",
+  studioInspectBugHint: "Prawdopodobna przyczyna, gdzie poprawić w kodzie i jak sprawdzić",
+  studioInspectBugPrompt:
+    "Zbadaj błąd #{id}: gdzie najprawdopodobniej jest w kodzie, prawdopodobna przyczyna, plan poprawki, jak sprawdzić poprawkę testem regresji i czego brakuje w zgłoszeniu.",
+  toolInspectBug: "Badanie błędu #{id}",
+  inspectCause: "Prawdopodobna przyczyna",
+  inspectWhere: "Gdzie poprawić",
+  inspectPlan: "Plan poprawki",
+  inspectVerify: "Jak sprawdzić",
+  inspectMissing: "Brakuje w zgłoszeniu",
+  inspectNoPlaces: "Nie znaleziono pasującego kodu. Wybierz inne repozytoria albo dodaj do błędu komunikat o błędzie lub ślad stosu.",
+  inspectTests: "Napisz testy regresji",
   toolFind: "Szukanie #{id} w kodzie",
   findTitle: "Gdzie jest implementowane",
   findNothing:
