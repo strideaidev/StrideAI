@@ -15,6 +15,8 @@ export interface FeatureSettings {
   detailsBox: boolean;
   /** Test execution in the Details box, its side panel and the dashboard widget. Read-only, so on unless turned off. */
   testTracker: boolean;
+  /** The capacity overview: the Capacity page, the Capacity widget and the chat tool. Read-only, so on unless turned off. */
+  capacity: boolean;
 }
 
 export const DEFAULT_FEATURES: FeatureSettings = {
@@ -24,6 +26,7 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   desk: true,
   detailsBox: true,
   testTracker: true,
+  capacity: true,
 };
 
 export function normalizeFeatures(value: unknown): FeatureSettings {
@@ -38,6 +41,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     desk: source.desk !== false,
     detailsBox: source.detailsBox !== false,
     testTracker: source.testTracker !== false,
+    capacity: source.capacity !== false,
   };
 }
 

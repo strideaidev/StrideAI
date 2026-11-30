@@ -8,11 +8,17 @@ import {
   getWorkItemsBatch,
   initializeAdo,
   listProjectTeams,
+  listTeamIterations,
   listTestPlans,
   listTestSuites,
   queryIds,
+  TeamIteration,
   workItemUrl,
 } from "../../platform/ado";
+import { findTeam } from "../../assistant/toolkit";
+import { CapacityPanel } from "../capacity/capacityView";
+import { CAPACITY_VIEWS, CapacityView } from "../capacity/capacityExport";
+import type { CapacityOverview } from "../capacity/loadCapacity";
 import { loadRollup } from "../detailsBox/loadRollup";
 import { RollupBar } from "../detailsBox/rollupBar";
 import { RollupSummary } from "../../lib/rollup";
@@ -33,7 +39,7 @@ import { ExecutionBody } from "../testExecution/executionView";
 import { loadExecution } from "../testExecution/loadExecution";
 import { buildReport, ExecutionReport } from "../testExecution/report";
 
-export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "tests";
+export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "capacity" | "tests";
 
 interface WidgetSettings {
   name?: string;
@@ -52,6 +58,16 @@ export interface WidgetConfig {
   items?: string;
   /** Or a saved flat query that lists them, by path or ID. */
   query?: string;
+  /** Capacity widget: Azure DevOps team IDs; none means the dashboard's team. */
+  teams?: string[];
+  /** Capacity widget: "current", or a sprint path when one team is chosen. */
+  sprint?: string;
+  view?: CapacityView;
+  /** Capacity widget: comma-separated Activities or people to show; empty shows all. */
+  activities?: string;
+  people?: string;
+  /** Capacity widget: the title, sprint details and team total bar; on unless turned off. */
+  total?: boolean;
   /** The test execution widget: work items (items or query, above) or a test plan suite. */
   source?: "items" | "suite";
   planId?: number;
@@ -66,6 +82,15 @@ export interface WidgetConfig {
   weekdays?: number[];
   /** Days off, YYYY-MM-DD, separated by commas. */
   holidays?: string;
+}
+
+/** A comma-separated list from the widget settings, trimmed and without blanks. */
+export function listOf(text: string | undefined): string[] {
+  return (text || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, 50);
 }
 
 /** The rollup widget shows at most this many items, so a dashboard stays quick. */
@@ -99,9 +124,11 @@ export function widgetKind(contributionId: string): WidgetKind {
         ? "impact"
         : id.endsWith("-rollup")
           ? "rollup"
-          : id.endsWith("-tests")
-            ? "tests"
-            : "visual";
+          : id.endsWith("-capacity")
+            ? "capacity"
+            : id.endsWith("-tests")
+              ? "tests"
+              : "visual";
 }
 
 export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
@@ -128,6 +155,12 @@ export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
       team: pick("team"),
       items: pick("items", 200),
       query: pick("query", 400),
+      teams: Array.isArray(value.teams) ? value.teams.filter((id): id is string => typeof id === "string").slice(0, 30) : undefined,
+      sprint: pick("sprint", 400),
+      view: CAPACITY_VIEWS.find((option) => option === value.view),
+      activities: pick("activities", 400),
+      people: pick("people", 400),
+      total: value.total === false ? false : undefined,
       ...(value.source === "suite" || value.source === "items" ? { source: value.source } : {}),
       ...(id("planId") ? { planId: id("planId") } : {}),
       ...(id("suiteId") ? { suiteId: id("suiteId") } : {}),
@@ -177,6 +210,7 @@ function base(): Promise<Base> {
         uiLanguage: getLanguage(),
         contentLanguage: settings.shared.contentLanguage,
         fields: settings.shared.fields,
+        features: settings.shared.features,
       };
       return { project, settings, ctx };
     })();
@@ -216,6 +250,7 @@ type Loaded =
   | { kind: "sprint"; data: Record<string, unknown> }
   | { kind: "impact"; changes: number; hours: number; top: { kind: ActionKind; count: number }[]; scope: string }
   | { kind: "rollup"; rows: { id: number; title: string; summary?: RollupSummary; capped: boolean }[] }
+  | { kind: "capacity"; data: CapacityOverview }
   | { kind: "tests"; report: ExecutionReport };
 
 /** Holidays typed in the widget's settings: every YYYY-MM-DD in the text. */
@@ -252,6 +287,14 @@ async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loade
       }),
     );
     return { kind, rows };
+  }
+  if (kind === "capacity") {
+    if (!shared.features.capacity) return { message: t("capacityOff") };
+    const { loadCapacityOverview, parseSprintChoice } = await import(/* webpackChunkName: "capacity-data" */ "../capacity/loadCapacity");
+    const all = config.teams?.length ? await listProjectTeams(project) : [];
+    const teams = config.teams?.length ? all.filter((team) => config.teams?.includes(team.id)) : [await findTeam(project, undefined)];
+    if (!teams.length) return { message: t("widgetTeamGone") };
+    return { kind, data: await loadCapacityOverview(project, teams, parseSprintChoice(teams.length === 1 ? config.sprint : undefined)) };
   }
   if (kind === "tests") {
     if (!shared.features.testTracker) return { message: t("texOff") };
@@ -456,9 +499,11 @@ function WidgetView({
                   ? "widgetImpactName"
                   : kind === "rollup"
                     ? "widgetRollupName"
-                    : kind === "tests"
-                      ? "texTitle"
-                      : "widgetVisualName",
+                    : kind === "capacity"
+                      ? "capacityWidgetName"
+                      : kind === "tests"
+                        ? "texTitle"
+                        : "widgetVisualName",
           )}
       </h2>
       {state === "loading" ? (
@@ -476,6 +521,16 @@ function WidgetView({
             </li>
           ))}
         </ul>
+      ) : state.kind === "capacity" ? (
+        <CapacityPanel
+          data={state.data}
+          title={name || t("capacityWidgetName")}
+          view={config.view || (state.data.teams.length > 1 ? "team" : "person")}
+          filter={{ activities: listOf(config.activities), people: listOf(config.people) }}
+          showTotal={config.total !== false}
+          tools={false}
+          compact
+        />
       ) : state.kind === "tests" ? (
         <LinksContext.Provider value={links}>
           <ExecutionBody report={state.report} size={testsSize(size)} />
@@ -588,6 +643,8 @@ function WidgetConfiguration({
           return;
         }
         if (kind === "visual") setBoards(await listBoards(project.id));
+        else if (kind === "capacity")
+          setTeams((await listProjectTeams(project)).map((team: AdoTeam) => ({ id: team.id, name: team.name })));
         else if (kind === "sprint")
           setTeams((await listProjectTeams(project)).map((team: AdoTeam) => ({ id: team.name, name: team.name })));
         else setTeams(Object.entries(settings.shared.limits.teams).map(([id, team]) => ({ id, name: team.name })));
@@ -600,6 +657,14 @@ function WidgetConfiguration({
     onChange(next);
   };
   const board = boards?.find((item) => item.id === config.boardId);
+  if (kind === "capacity" && !error)
+    return teams === undefined ? (
+      <div className="widget-config">
+        <p className="hint">{t("loading")}</p>
+      </div>
+    ) : (
+      <CapacityConfiguration config={config} teams={teams} change={change} />
+    );
   if (error)
     return (
       <div className="widget-config">
@@ -706,6 +771,114 @@ function WidgetConfiguration({
             {kind !== "sprint" && !teams.length && <p className="hint">{t("widgetNoTeamLimits")}</p>}
           </>
         ))}
+    </div>
+  );
+}
+
+/** The capacity widget's settings: teams, sprint, view, filters and the team total. */
+function CapacityConfiguration({
+  config,
+  teams,
+  change,
+}: {
+  config: WidgetConfig;
+  teams: { id: string; name: string }[];
+  change: (patch: Partial<WidgetConfig>) => void;
+}): React.JSX.Element {
+  const chosen = config.teams || [];
+  const single = chosen.length === 1 ? chosen[0] : undefined;
+  const [loadedSprints, setSprints] = React.useState<{ team: string; list: TeamIteration[] }>();
+  const sprints = loadedSprints && loadedSprints.team === single ? loadedSprints.list : [];
+  React.useEffect(() => {
+    let active = true;
+    if (!single) return undefined;
+    void base()
+      .then(({ project }) => listTeamIterations(project, { id: single, name: teams.find((team) => team.id === single)?.name || single }))
+      .then((list) => active && setSprints({ team: single, list }))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [single, teams]);
+  const toggle = (id: string) => {
+    const next = chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id].slice(0, 30);
+    change({ teams: next.length ? next : undefined, sprint: next.length === 1 ? config.sprint : undefined });
+  };
+  return (
+    <div className="widget-config">
+      <span className="field-label">{t("widgetTeam")}</span>
+      <p className="hint">{t("capacityWidgetTeamsHint")}</p>
+      <div className="capacity-team-list compact">
+        {teams.map((team) => (
+          <label className="check inline" key={team.id}>
+            <input type="checkbox" checked={chosen.includes(team.id)} onChange={() => toggle(team.id)} />
+            <span>{team.name}</span>
+          </label>
+        ))}
+      </div>
+      <label className="field-label" htmlFor="widget-sprint">
+        {t("capacitySprintLabel")}
+      </label>
+      <select
+        id="widget-sprint"
+        className="input"
+        value={single ? config.sprint || "" : ""}
+        disabled={!single && chosen.length > 1}
+        onChange={(event) => change({ sprint: event.target.value || undefined })}
+      >
+        <option value="">{t("capacitySprintCurrent")}</option>
+        {sprints.map((sprint) => (
+          <option key={sprint.id} value={sprint.path}>
+            {sprint.path}
+          </option>
+        ))}
+      </select>
+      {chosen.length > 1 && <p className="hint">{t("capacityWidgetSprintHint")}</p>}
+      <label className="field-label" htmlFor="widget-view">
+        {t("capacityViewLabel")}
+      </label>
+      <select
+        id="widget-view"
+        className="input"
+        value={config.view || ""}
+        onChange={(event) => change({ view: CAPACITY_VIEWS.find((option) => option === event.target.value) })}
+      >
+        <option value="">{t("capacityViewAuto")}</option>
+        <option value="team">{t("capacityViewTeam")}</option>
+        <option value="person">{t("capacityViewPerson")}</option>
+        <option value="activity">{t("capacityViewActivity")}</option>
+      </select>
+      <label className="field-label" htmlFor="widget-activities">
+        {t("capacityWidgetActivities")}
+      </label>
+      <input
+        id="widget-activities"
+        className="input"
+        value={config.activities || ""}
+        placeholder="Development, Testing"
+        onChange={(event) => change({ activities: event.target.value || undefined })}
+      />
+      <label className="field-label" htmlFor="widget-people">
+        {t("capacityWidgetPeople")}
+      </label>
+      <input
+        id="widget-people"
+        className="input"
+        value={config.people || ""}
+        onChange={(event) => change({ people: event.target.value || undefined })}
+      />
+      <p className="hint">{t("capacityWidgetFilterHint")}</p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={config.total !== false}
+          onChange={(event) => change({ total: event.target.checked ? undefined : false })}
+        />
+        <span>
+          <strong>{t("capacityWidgetTotal")}</strong>
+          <small>{t("capacityWidgetTotalHint")}</small>
+        </span>
+      </label>
     </div>
   );
 }

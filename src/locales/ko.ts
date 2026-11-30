@@ -1,7 +1,9 @@
 import type { Messages } from "./en";
+import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 
 /** Korean. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ko: Messages = {
+  ...CAPACITY_MESSAGES.ko,
   rolesTitle: "품질 및 역할 작업 영역",
   rolesHint: "프로젝트의 근거를 시각적으로 보여 줍니다. AI가 위험을 설명하고, 모든 변경은 사용자가 승인합니다.",
   rolesQuality: "QA 품질",

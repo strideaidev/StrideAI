@@ -56,6 +56,7 @@ export function BoardsApp(): React.JSX.Element {
           uiLanguage: getLanguage(),
           contentLanguage: settings.shared.contentLanguage,
           fields: settings.shared.fields,
+          features: settings.shared.features,
         });
         const list = await listBoards(adoProject.id);
         setBoards(list);

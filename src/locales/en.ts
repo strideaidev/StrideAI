@@ -1,12 +1,14 @@
 import roleMessages from "../features/rolePacks/messages.en";
 import qualityMessages from "../features/quality/tools.en";
 import deliveryMessages from "../features/delivery/messages.en";
+import capacityMessages from "../features/capacity/messages.en";
 
 /** English, the source language and fallback for every other language. */
 export const en = {
   ...roleMessages,
   ...qualityMessages,
   ...deliveryMessages,
+  ...capacityMessages,
   quotaLimit: "{percent} % of limit",
   quotaTeamTitle: "Monthly limit · team {team}",
   quotaPersonalTitle: "Your monthly limit",

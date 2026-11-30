@@ -10,6 +10,7 @@ const SUITES = {
   limits: "sdkModels",
   insights: "sdkModels",
   timeline: "sdkModels",
+  capacity: "sdkModels",
   metrics: "sdkModels",
   boards: "sdkModels",
   docs: "sdkModels",

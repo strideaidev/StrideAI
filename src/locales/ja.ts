@@ -1,7 +1,9 @@
 import type { Messages } from "./en";
+import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 
 /** Japanese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ja: Messages = {
+  ...CAPACITY_MESSAGES.ja,
   rolesTitle: "品質とロールのワークスペース",
   rolesHint: "プロジェクトの根拠を視覚的に表示します。リスクは AI が説明し、すべての変更はあなたが承認します。",
   rolesQuality: "QA 品質",

@@ -18,6 +18,10 @@
   --ai-warning-text: #8a5a00;
   --ai-danger-text: #a4262c;
   --ai-success-text: #1e6b1e;
+  /* Capacity bars: work that fits, work over capacity, and the capacity marker. */
+  --ai-cap-fits: #2e7d32;
+  --ai-cap-over: #c62828;
+  --ai-cap-marker: #1f1f1f;
   --ai-info-text: #0f6cbd;
   --ai-purple-text: #773b93;
   --ai-orange-text: #b35900;
@@ -227,6 +231,9 @@
   --ai-warning-text: #f2c661;
   --ai-danger-text: #ff8a8f;
   --ai-success-text: #85d685;
+  --ai-cap-fits: #4caf50;
+  --ai-cap-over: #ef5350;
+  --ai-cap-marker: #f5f5f5;
   --ai-info-text: #6cb8f6;
   --ai-purple-text: #c79be0;
   --ai-orange-text: #f5a35c;
@@ -8380,6 +8387,256 @@ body[data-mode="box"] #root {
 
 .widget-tests .tex-body {
   font-size: 12.5px;
+}
+
+/* Capacity overview: the Capacity page, its chat card and the Sprint capacity widget. */
+.capacity-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+.capacity-team-names {
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capacity-select,
+.capacity-date {
+  width: auto;
+}
+
+.capacity-picker {
+  margin-bottom: 14px;
+}
+
+.capacity-team-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 16px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.capacity-team-list.compact {
+  grid-template-columns: 1fr;
+  max-height: 180px;
+  margin-bottom: 8px;
+}
+
+.capacity-card .capacity-how {
+  margin: 14px 0 0;
+  font-size: 12px;
+}
+
+.cap-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cap-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cap-tools .chips {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cap-search {
+  width: 180px;
+}
+
+.cap-select {
+  width: auto;
+  max-width: 200px;
+}
+
+.cap-export {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.cap-total,
+.cap-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 34%) 1fr;
+  gap: 4px 14px;
+  align-items: center;
+}
+
+.cap-total {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+.cap-total .cap-name {
+  font-size: 15px;
+}
+
+.cap-rows,
+.cap-children,
+.cap-problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cap-row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+.cap-row:last-child {
+  border-bottom: 0;
+}
+
+.cap-children {
+  grid-column: 1 / -1;
+}
+
+.cap-children .cap-row-main {
+  padding-left: 18px;
+}
+
+.cap-children .cap-row {
+  padding: 4px 0;
+  border-bottom: 0;
+}
+
+.cap-row-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.cap-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cap-detail {
+  overflow: hidden;
+  color: var(--ai-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cap-toggle {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cap-caret {
+  width: 12px;
+  color: var(--ai-muted);
+  font-size: 11px;
+}
+
+.cap-bar-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, auto);
+  gap: 10px;
+  align-items: center;
+}
+
+.cap-bar {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--ai-hover);
+}
+
+.cap-bar.none {
+  background: none;
+}
+
+.cap-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--ai-cap-fits);
+}
+
+.cap-bar.over i {
+  background: var(--ai-cap-over);
+}
+
+.cap-bar b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ai-cap-marker);
+}
+
+.cap-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cap-value.over {
+  color: var(--ai-danger-text);
+  font-weight: 600;
+}
+
+.cap-panel.compact {
+  gap: 6px;
+}
+
+.cap-panel.compact .cap-total,
+.cap-panel.compact .cap-row {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+
+.cap-panel.compact .cap-total {
+  padding-bottom: 6px;
+}
+
+.cap-panel.compact .cap-row {
+  padding: 4px 0;
+}
+
+.cap-panel.compact .cap-name {
+  font-size: 13px;
+}
+
+.cap-panel.compact .cap-bar {
+  height: 10px;
+}
+
+@media (max-width: 640px) {
+  .cap-total,
+  .cap-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cap-export {
+    margin-left: 0;
+  }
 }
 
 /* The side panel from the Details box: only the action's result and its Apply or Create button, until "Continue in chat". */

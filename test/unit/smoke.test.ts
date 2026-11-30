@@ -182,7 +182,7 @@ check("switchboard: security off hides its Explore entries", explorerAfter < exp
 check(
   "switchboard: unknown ids and missing flags normalise",
   JSON.stringify(normalizeFeatures({ off: ["security", "x", "security"], studio: false })) ===
-    JSON.stringify({ off: ["security"], studio: false, workbench: true, desk: true, detailsBox: true, testTracker: true }),
+    JSON.stringify({ off: ["security"], studio: false, workbench: true, desk: true, detailsBox: true, testTracker: true, capacity: true }),
 );
 
 console.log(failures ? `\n${failures} failing` : "\nall passed");

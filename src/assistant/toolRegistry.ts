@@ -18,6 +18,7 @@ import { pokerTools } from "../features/poker/toolsPoker";
 import { safeTools } from "../features/safe/toolsSafe";
 import { securityTools } from "../features/security/toolsSecurity";
 import { timelineTools } from "../features/timeline/toolsTimeline";
+import { capacityTools } from "../features/capacity/toolsCapacity";
 import { healthTools } from "../features/health/toolsHealth";
 import { intakeTools } from "../features/intake/toolsIntake";
 import { breakdownTools } from "../features/breakdown/toolsBreakdown";
@@ -47,6 +48,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   gitTools,
   pipelineInsightTools,
   timelineTools,
+  capacityTools,
   metricTools,
   docTools,
   pokerTools,
