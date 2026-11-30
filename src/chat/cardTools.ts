@@ -20,6 +20,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "find_similar_work_items",
   "generate_files",
   "get_burnup",
+  "get_capacity_overview",
   "get_cumulative_flow",
   "get_dependencies",
   "get_flow_metrics",

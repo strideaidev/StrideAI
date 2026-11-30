@@ -1,7 +1,9 @@
 import type { Messages } from "./en";
+import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 
 /** Polish. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const pl: Messages = {
+  ...CAPACITY_MESSAGES.pl,
   rolesTitle: "Obszar roboczy jakości i ról",
   rolesHint: "Wizualne dowody z Twojego projektu. AI wyjaśnia ryzyka, a Ty zatwierdzasz każdą zmianę.",
   rolesQuality: "Jakość QA",

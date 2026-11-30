@@ -2,7 +2,6 @@ import {
   AdoProject,
   AdoTeam,
   createTeamSprint,
-  DateRange,
   FieldDefinition,
   getFieldDefinitions,
   getTeamAreas,
@@ -22,6 +21,8 @@ import {
   WorkItem,
 } from "../../platform/ado";
 import { defineTool, ToolDefinition } from "../chatClient";
+import { daysIn, workingDaysBetween } from "../../features/capacity/capacity";
+import { teamSetup } from "../../features/capacity/teamSetup";
 import {
   AgentContext,
   brief,
@@ -206,10 +207,6 @@ function weekdays(start: string | undefined, end: string | undefined): string[] 
   return days;
 }
 
-function daysOffSet(ranges: DateRange[] | undefined): Set<string> {
-  return new Set((ranges || []).flatMap((range) => weekdays(range.start, range.end)));
-}
-
 function localDay(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -228,10 +225,14 @@ async function teamCapacity(ctx: AgentContext, args: ToolArgs) {
 }
 
 async function sprintCapacity(project: AdoProject, team: AdoTeam, sprint: TeamIteration) {
-  const { capacity, teamDaysOff } = await getTeamCapacity(project, team, sprint.id);
-  const sprintDays = weekdays(sprint.attributes?.startDate, sprint.attributes?.finishDate);
+  const [{ capacity, teamDaysOff }, setup] = await Promise.all([
+    getTeamCapacity(project, team, sprint.id),
+    teamSetup(project, team).catch(() => undefined),
+  ]);
+  // The team's own working days from its settings, so six-day weeks and other calendars count right.
+  const sprintDays = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays || [1, 2, 3, 4, 5]);
   const today = localDay();
-  const teamOff = daysOffSet(teamDaysOff);
+  const teamOff = daysIn(teamDaysOff);
   const workDays = sprintDays.filter((day) => !teamOff.has(day));
   const remainingDays = workDays.filter((day) => day >= today);
   const round = (value: number) => Math.round(value * 10) / 10;
@@ -239,7 +240,7 @@ async function sprintCapacity(project: AdoProject, team: AdoTeam, sprint: TeamIt
   let remainingHours = 0;
   const members = (capacity.teamMembers || []).map((member) => {
     const perDay = (member.activities || []).reduce((sum, activity) => sum + (activity.capacityPerDay || 0), 0);
-    const off = daysOffSet(member.daysOff);
+    const off = daysIn(member.daysOff);
     const available = workDays.filter((day) => !off.has(day));
     const memberTotal = perDay * available.length;
     const memberRemaining = perDay * available.filter((day) => day >= today).length;

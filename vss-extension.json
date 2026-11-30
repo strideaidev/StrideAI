@@ -338,6 +338,19 @@
       }
     },
     {
+      "id": "strideai-capacity-hub",
+      "type": "ms.vss-web.hub",
+      "targets": [
+        ".strideai-hub-group"
+      ],
+      "properties": {
+        "name": "Capacity",
+        "order": 4,
+        "iconName": "Group",
+        "uri": "dist/capacity.html"
+      }
+    },
+    {
       "id": "strideai-item-menu",
       "type": "ms.vss-web.action-provider",
       "description": "StrideAI in the context menu of work items on backlogs, boards, and query results.",
@@ -541,6 +554,87 @@
       "properties": {
         "name": "StrideAI rollup settings",
         "description": "Choose the work items by ID or with a shared query.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
+      "id": "strideai-widget-capacity",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-widget-capacity-config"
+      ],
+      "properties": {
+        "name": "Sprint capacity",
+        "description": "Remaining work against the capacity left for one team or several, by team, person or Activity, with green and red bars, from StrideAI.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/capacity.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 1,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 1,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 1,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 4
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-widget-capacity-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "Sprint capacity settings",
+        "description": "Choose the teams, sprint, view and filters.",
         "uri": "dist/widget-config.html"
       }
     },

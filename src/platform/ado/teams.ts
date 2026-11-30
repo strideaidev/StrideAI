@@ -94,7 +94,7 @@ export interface DateRange {
 
 export interface TeamCapacity {
   teamMembers?: {
-    teamMember?: { displayName?: string };
+    teamMember?: { displayName?: string; uniqueName?: string; id?: string };
     activities?: { name?: string; capacityPerDay?: number }[];
     daysOff?: DateRange[];
   }[];

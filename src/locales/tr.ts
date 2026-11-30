@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
 import { qualityToolMessages } from "../features/quality/toolMessages";
@@ -6,6 +7,7 @@ import { DELIVERY_MESSAGES } from "../features/delivery/messages";
 
 /** Turkish. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const tr: Messages = {
+  ...CAPACITY_MESSAGES.tr,
   ...ROLE_MESSAGES.tr,
   ...qualityToolMessages(QUALITY_MESSAGES.tr),
   ...DELIVERY_MESSAGES.tr,

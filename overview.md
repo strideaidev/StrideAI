@@ -45,6 +45,12 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 ![Stand-up report with progress, capacity per person, and items that need attention](images/overview/standup.png)
 
+### Capacity across teams and people
+
+**StrideAI > Capacity** shows several teams' sprints on one page: remaining work against the capacity left, as green and red bars with a marker where capacity ends, such as *34 of 30 h (113%)*. Read it by team, by person (one row per person across all their teams), or by Activity, filter to who is over, and download it as CSV, PNG, or PDF, or copy it as a table for an email. The numbers follow the Work details panel on the Sprints page and come from your capacity in Azure Boards, with no AI involved. Ask *"Who is over capacity across my teams?"* in the chat for the same view.
+
+![Capacity page with a team total, each team's sprint, and red bars for people over capacity](images/overview/capacity.png)
+
 ### Quality & roles: visual dashboards for every role
 
 Open **Quality & roles** in the project navigation or from the chat sidebar. Seven tabs build visual reports straight from your project's evidence, with no model needed; the AI explains them when you ask:
@@ -172,6 +178,7 @@ Add StrideAI widgets to your Azure DevOps dashboards:
 - **StrideAI Visual** shows any chart pinned to a board.
 - **AI budget** shows this month's StrideAI spend for the project or a team against its budget or limit, with a forecast to month end.
 - **Sprint health** shows the sprint's progress, remaining work against capacity, and what needs attention.
+- **Sprint capacity** shows remaining work against capacity for one team or several, by team, person, or Activity, with its own filters.
 - **StrideAI impact** shows the changes people approved with StrideAI this month and the hours saved.
 - **Rollup** shows a progress bar for up to eight Epics or Features: type their IDs or pick a saved query.
 

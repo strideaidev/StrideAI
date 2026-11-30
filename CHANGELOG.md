@@ -4,6 +4,7 @@ Release notes for StrideAI, newest first. The Marketplace page describes the fea
 
 ## 0.85
 
+- **Capacity across teams and people.** A new **Capacity** page in the StrideAI section shows several teams' sprints in one place: remaining work against the capacity left, with green bars when it fits and red when it doesn't. Read it by team, by person (one row per person across their teams) or by Activity, show only who is over, and download it as CSV, PNG or PDF or copy it as a table. The **Sprint capacity** dashboard widget shows the same for the teams, sprint, view and filters you pick, and the chat answers "who is over capacity across my teams?" with it. The numbers follow the Work details panel on the Sprints page, including each team's working days and days off. Turn it off in Settings > Features.
 - **Eight more languages.** StrideAI now speaks all 13 languages Azure DevOps offers: Italian, Polish, Portuguese (Brazil), Czech, Russian, Japanese, Korean and Chinese (Traditional) join English, German, Spanish, French and Turkish. It follows your Azure DevOps language, and you can pick another one in My preferences.
 
 ## 0.84
