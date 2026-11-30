@@ -2,6 +2,12 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.83
+
+- **Project brief.** In Settings > Instructions, a Project Administrator writes what the project is about: its goals, users, key terms, systems, and what Epic, Feature and Story mean here. StrideAI sends it as background with every request, so answers, drafts and reviews use your project's own words.
+- **Your own work item levels.** StrideAI reads the backlog levels of your process, including custom levels above Epic. Break down creates items on the next level down: an Initiative breaks into Epics, an Epic into Features, a Story into Tasks. When a level holds more than one type, you pick the type on the tile.
+- **Studio fits the item.** The tiles on a work item are grouped into Write, Check, Plan and Test, and show only what fits the item's level. A Task, for example, has no Break down or test tiles.
+
 ## 0.82.1
 
 - **Scrolling on the work item tab.** On a short StrideAI tab, the Studio tiles could push the chat and the message box out of sight, and nothing would scroll. The chat now keeps at least a third of the tab, the message box always stays visible, and the tiles scroll on their own. On a short tab the Studio starts folded until you open it. The same fix keeps the bottom of every StrideAI page visible when you zoom above 100%.

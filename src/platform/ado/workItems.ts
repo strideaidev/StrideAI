@@ -6,12 +6,14 @@ import {
   collectionUrl,
   escapeWiqlString,
   failedStatus,
+  projectApi,
   request,
   supportsApiVersion,
   WorkItem,
   WorkItemRelation,
 } from "./core";
 import { queryByWiql } from "./queries";
+import { BacklogLevel, backlogLevels, RawBacklogConfiguration } from "../../lib/backlogLevels";
 
 export async function getWorkItem(project: AdoProject, id: number): Promise<WorkItem> {
   const item = await request<Partial<WorkItem> | undefined>(`${apiUrl(project, `workitems/${id}`)}?$expand=relations&api-version=7.0`);
@@ -390,8 +392,23 @@ export async function getFieldDefinitions(project: AdoProject): Promise<Map<stri
 }
 
 /** Forgets cached process metadata (types, states, fields) so the next call reads it again. */
+/**
+ * The project's backlog levels from its process, top level first. Read with the default team's view, which only
+ * changes which levels are marked hidden. Empty when the configuration can't be read, so callers fall back to asking.
+ */
+export async function listBacklogLevels(project: AdoProject): Promise<BacklogLevel[]> {
+  return cached(`${project.id}|backlogs`, { ttl: 12 * HOUR }, async () =>
+    backlogLevels(await request<RawBacklogConfiguration>(projectApi(project, "work/backlogconfiguration?api-version=7.0"))),
+  );
+}
+
 export function invalidateProcessCache(project: AdoProject): Promise<void[]> {
-  return Promise.all([invalidate(`${project.id}|types`), invalidate(`${project.id}|typefields|`), invalidate(`${project.id}|fields`)]);
+  return Promise.all([
+    invalidate(`${project.id}|types`),
+    invalidate(`${project.id}|typefields|`),
+    invalidate(`${project.id}|fields`),
+    invalidate(`${project.id}|backlogs`),
+  ]);
 }
 
 const HTML_FIELDS = new Set([

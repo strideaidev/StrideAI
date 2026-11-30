@@ -234,6 +234,11 @@ export const fr: Messages = {
     "Le code, les noms de classe, les identifiants et les commentaires de code sont toujours rédigés en anglais et respectent vos normes de codage.",
   instructionsTitle: "Instructions de l'assistant",
   instructionsHint: "Ajoutées à chaque conversation, par exemple les conventions de l'équipe ou votre définition de terminé.",
+  briefLabel: "Fiche projet",
+  briefHint:
+    "Ce qu'est le projet : objectifs, utilisateurs, termes clés, systèmes, et ce que signifient ici Epic, Feature et Story. Envoyée comme contexte avec chaque demande. Encore {count} caractères.",
+  briefPlaceholder:
+    "Par exemple : Contoso Web Shop vend du mobilier de jardin en ligne dans 12 pays. Utilisateurs : clients et personnel des magasins. Un Epic est un objectif métier trimestriel ; une Feature tient dans une version. Les paiements passent par le service Checkout.",
   generalInstructions: "Instructions générales",
   generalPlaceholder: "Par exemple : Nous utilisons le développement basé sur le tronc. Chaque user story nécessite des tests unitaires.",
   perTypeTitle: "Instructions par type d'élément de travail",
@@ -995,7 +1000,7 @@ export const fr: Messages = {
   studioTestsPrompt:
     "À partir des critères d'acceptation de #{id}, écris des cas de test pour le chemin nominal, les échecs et les cas limites, avec des étapes concrètes et des résultats attendus, et propose de les créer liés à l'élément.",
   studioBreakdown: "Découper",
-  studioBreakdownHint: "Stories ou tâches enfants prêtes pour l'équipe",
+  studioBreakdownHint: "Éléments enfants au niveau inférieur",
   studioBreakdownPrompt:
     "Découpe #{id} en petits éléments enfants indépendants avec descriptions et critères d'acceptation, et propose de les créer en dessous.",
   studioDiagram: "Diagramme",
@@ -1008,6 +1013,11 @@ export const fr: Messages = {
   studioImpactHint: "Ce qu'un changement touche ici, et les risques",
   studioAcceptance: "Preuves d'acceptation",
   studioAcceptanceHint: "Critères vérifiés avec les PR liées et les résultats de test",
+  studioGroupWrite: "Rédiger",
+  studioGroupCheck: "Vérifier",
+  studioGroupPlan: "Planifier",
+  studioGroupTest: "Tester",
+  studioBreakdownType: "Crée-les comme éléments de type {type}, le niveau de backlog juste en dessous.",
   studioImpactPrompt:
     "Évalue l'impact d'un changement de #{id} : ce qui y est lié, qui d'autre est concerné, quoi retester et les risques.",
   studioTranslate: "Traduire",

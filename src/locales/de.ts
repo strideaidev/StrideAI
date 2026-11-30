@@ -231,6 +231,11 @@ export const de: Messages = {
     "Code, Klassennamen, Bezeichner und Codekommentare werden immer auf Englisch geschrieben und folgen Ihren Codierungsstandards.",
   instructionsTitle: "Anweisungen für den Assistenten",
   instructionsHint: "Wird jeder Unterhaltung hinzugefügt, z. B. Teamkonventionen oder Ihre Definition of Done.",
+  briefLabel: "Projektsteckbrief",
+  briefHint:
+    "Worum es im Projekt geht: Ziele, Nutzer, wichtige Begriffe, Systeme und was Epic, Feature und Story hier bedeuten. Wird bei jeder Anfrage als Hintergrund mitgeschickt. Noch {count} Zeichen.",
+  briefPlaceholder:
+    "Zum Beispiel: Der Contoso Web Shop verkauft Gartenmöbel online in 12 Ländern. Nutzer: Kunden und Filialpersonal. Ein Epic ist ein Geschäftsziel für ein Quartal; ein Feature passt in ein Release. Zahlungen laufen über den Checkout-Service.",
   generalInstructions: "Allgemeine Anweisungen",
   generalPlaceholder: "Beispiel: Wir nutzen Trunk-Based Development. Jede Story braucht Unit-Tests.",
   perTypeTitle: "Anweisungen pro Arbeitselementtyp",
@@ -988,7 +993,7 @@ export const de: Messages = {
   studioTestsPrompt:
     "Schreibe aus den Akzeptanzkriterien von #{id} Testfälle für den Normalfall, die Fehler und die Grenzfälle mit konkreten Schritten und erwarteten Ergebnissen, und schlage vor, sie verknüpft mit dem Element anzulegen.",
   studioBreakdown: "Aufteilen",
-  studioBreakdownHint: "Untergeordnete Storys oder Aufgaben für das Team",
+  studioBreakdownHint: "Untergeordnete Elemente eine Ebene tiefer",
   studioBreakdownPrompt:
     "Teile #{id} in kleine, unabhängige untergeordnete Elemente mit Beschreibungen und Akzeptanzkriterien auf und schlage vor, sie darunter anzulegen.",
   studioDiagram: "Diagramm",
@@ -1002,6 +1007,11 @@ export const de: Messages = {
   studioImpactHint: "Was eine Änderung hier berührt, und die Risiken",
   studioAcceptance: "Abnahmenachweis",
   studioAcceptanceHint: "Kriterien gegen verknüpfte PRs und Testergebnisse geprüft",
+  studioGroupWrite: "Schreiben",
+  studioGroupCheck: "Prüfen",
+  studioGroupPlan: "Planen",
+  studioGroupTest: "Testen",
+  studioBreakdownType: "Lege sie als Elemente vom Typ {type} an, die nächste Backlog-Ebene darunter.",
   studioImpactPrompt:
     "Bewerte die Auswirkung einer Änderung an #{id}: was damit verknüpft ist, wer sonst betroffen ist, was neu zu testen ist und die Risiken.",
   studioTranslate: "Übersetzen",

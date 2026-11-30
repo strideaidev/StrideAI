@@ -357,6 +357,7 @@ function testRouter() {
       allowModelChoice: true,
       defaultSystemPrompt: "",
       workItemTypePrompts: {},
+      brief: "",
       contentLanguage: "",
       currency: "$",
       teamPrompts: [],

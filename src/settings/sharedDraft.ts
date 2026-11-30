@@ -2,6 +2,7 @@ import {
   AUTO_MODEL,
   Connection,
   modelRef,
+  normalizeBrief,
   normalizeFields,
   normalizeInsights,
   normalizeSafety,
@@ -39,6 +40,7 @@ export function cleanShared(shared: SharedSettings, sharing: Record<string, bool
     connections,
     defaultModel: refs.has(shared.defaultModel) ? shared.defaultModel : AUTO_MODEL,
     defaultSystemPrompt: shared.defaultSystemPrompt.trim(),
+    brief: normalizeBrief(shared.brief.trim()),
     limits: normalizeLimits(shared.limits),
     currency: shared.currency.trim() || "$",
     teamPrompts: normalizeTeamPrompts(shared.teamPrompts),
@@ -86,6 +88,7 @@ export function withSection(section: SharedSection, base: SharedSettings, from: 
         contentLanguage: from.contentLanguage,
         defaultSystemPrompt: from.defaultSystemPrompt,
         workItemTypePrompts: from.workItemTypePrompts,
+        brief: from.brief,
       };
     case "insights":
       return { ...base, insights: from.insights };
