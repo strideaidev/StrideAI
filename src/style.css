@@ -8965,3 +8965,23 @@ body[data-mode="box"] #root {
 .improve-verdicts li:first-child {
   border-top: 0;
 }
+
+/* Links in the test execution views: the StrideAI accent, underlined on hover; case titles keep the text color. */
+.tex-body a,
+.tex-strip a {
+  color: var(--ai-accent);
+  text-decoration: none;
+}
+
+.tex-body a:hover,
+.tex-strip a:hover {
+  text-decoration: underline;
+}
+
+.tex-case-head a {
+  color: var(--ai-text);
+}
+
+.tex-point small a {
+  color: var(--ai-muted);
+}
