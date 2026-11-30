@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { executeTool, WRITE_TOOLS } from "../../src/assistant/agent";
 import { CARD_TOOLS } from "../../src/chat/cardTools";
 import { setLanguage } from "../../src/i18n";
-import { actionOn, BOX_ACTIONS, STUDIO_ACTIONS } from "../../src/features/studio/actions";
+import { actionOn, actionsForLevel, BOX_ACTIONS, STUDIO_ACTIONS } from "../../src/features/studio/actions";
+import { DELIVERY_TRACK_MESSAGES } from "../../src/features/deliveryTrack/messages";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { artifactIds, deliveryTrack, hasText, TrackItem } from "../../src/features/deliveryTrack/track";
 import {
@@ -68,8 +69,8 @@ const story = (over: Partial<TrackItem> = {}): TrackItem => ({
 {
   const track = deliveryTrack({ level: "requirement", root: { id: 1, category: "Proposed", hasDescription: true }, items: [story()] });
   check(
-    "track: a refined, sized, tested-by story is next started, with Code impact",
-    track.next === "inProgress" && track.action === "codeImpact" && track.stages.filter((stage) => stage.status === "done").length === 4,
+    "track: a refined, sized, tested-by story is next started, with Implement",
+    track.next === "inProgress" && track.action === "implement" && track.stages.filter((stage) => stage.status === "done").length === 4,
     track,
   );
   const bare = deliveryTrack({
@@ -305,6 +306,32 @@ check(
     ) &&
     normalizeFeatures({}).deliveryTrack,
 );
+{
+  const implement = STUDIO_ACTIONS.find((action) => action.id === "implement")!;
+  const on = (level: Parameters<typeof actionsForLevel>[1], bug = false) =>
+    actionsForLevel(STUDIO_ACTIONS, level, bug).some((action) => action.id === "implement");
+  check(
+    "implement: a chat action (no pipeline) for stories, bugs and tasks, not Features or Epics, off with the code area",
+    !implement.pipeline &&
+      on("requirement") &&
+      on("requirement", true) &&
+      on("task") &&
+      !on("portfolio") &&
+      !actionOn({ ...DEFAULT_FEATURES, off: ["code"] }, implement),
+  );
+  check(
+    "implement: every language asks for a draft pull request through the approval tools, with the item's id",
+    Object.values(DELIVERY_TRACK_MESSAGES).every(
+      (words) =>
+        /#\{id\}/.test(words.implPrompt) &&
+        /commit_changes/.test(words.implPrompt) &&
+        /create_pull_request/.test(words.implPrompt) &&
+        /draft true/.test(words.implPrompt) &&
+        words.implHint.length <= 80 &&
+        words.implTitle.length <= 32,
+    ),
+  );
+}
 check(
   "text: every language has every card word with the same placeholders",
   Object.entries(CATCH_TEXT).every(([, words]) =>

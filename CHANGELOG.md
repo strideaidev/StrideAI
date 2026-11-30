@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.88
+
+- **Implement as a draft pull request.** **Implement** on a Story, Bug or Task (under **More** in the StrideAI box, and as the delivery track's next step when work hasn't started) opens the chat, which finds where the change goes, reads the item and the files it will touch, and proposes the change as a diff on an approval card. Only after you approve does it create a branch named after the item, commit, and open a **draft** pull request linked to the item. It never commits to the default branch and never merges.
+
 ## 0.87
 
 - **Delivery on every work item.** **Delivery** in the StrideAI box on a Bug, Story, Task, Feature or Epic shows where the change went: the linked pull requests (open, merged or abandoned, with source and target branch), the builds that ran with it (or, when none is linked, the first run on the target branch after the merge), and the environments its pipeline stages and classic releases reached, such as Dev, Test and Production, with dates. One line says where it is, for example *Merged to main on 28 Nov · In Test since 29 Nov · Not yet in Production*. On a Feature or Epic it shows each Story and Bug below against the environments. Ask *"Is the fix for bug 123 deployed?"* in the chat for the same card. No AI is involved in what it shows.
