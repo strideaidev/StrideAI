@@ -9199,3 +9199,87 @@ body[data-mode="box"] #root {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Real time: working hours per phase. */
+.rtime h4 {
+  margin: 14px 0 6px;
+}
+
+.rtime-bar {
+  display: flex;
+  height: 10px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--ai-surface);
+}
+
+.rtime-legend,
+.rtime-markers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.rtime-markers {
+  display: block;
+  margin-top: 8px;
+  color: var(--ai-muted);
+}
+
+.rtime-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
+.rtime-working {
+  background: #2e7d32;
+}
+
+.rtime-review {
+  background: #0f6cbd;
+}
+
+.rtime-deploy {
+  background: #773b93;
+}
+
+.rtime-testing {
+  background: #b35900;
+}
+
+.rtime-waiting {
+  background: #8a8886;
+}
+
+.rtime-blocked {
+  background: #c4314b;
+}
+
+:root.theme-dark .rtime-working {
+  background: #5cb85c;
+}
+
+:root.theme-dark .rtime-review {
+  background: #3ca0e6;
+}
+
+:root.theme-dark .rtime-deploy {
+  background: #b77fd1;
+}
+
+:root.theme-dark .rtime-testing {
+  background: #e09440;
+}
+
+:root.theme-dark .rtime-blocked {
+  background: #e3687f;
+}

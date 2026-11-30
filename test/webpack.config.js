@@ -59,6 +59,7 @@ const SUITES = {
   oneclick: "sdkModels",
   testRun: "sdkModels",
   testReport: "sdkModels",
+  realTime: "sdkModels",
   stability: "sdkModels",
 };
 

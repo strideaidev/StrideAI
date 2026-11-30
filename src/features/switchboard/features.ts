@@ -17,6 +17,8 @@ export interface FeatureSettings {
   testTracker: boolean;
   /** The capacity overview: the Capacity page, the Capacity widget and the chat tool. Read-only, so on unless turned off. */
   capacity: boolean;
+  /** Real time: working hours per phase from state changes, pull requests and builds. Read-only, so on unless turned off. */
+  realTime: boolean;
 }
 
 export const DEFAULT_FEATURES: FeatureSettings = {
@@ -27,6 +29,7 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   detailsBox: true,
   testTracker: true,
   capacity: true,
+  realTime: true,
 };
 
 export function normalizeFeatures(value: unknown): FeatureSettings {
@@ -42,6 +45,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     detailsBox: source.detailsBox !== false,
     testTracker: source.testTracker !== false,
     capacity: source.capacity !== false,
+    realTime: source.realTime !== false,
   };
 }
 

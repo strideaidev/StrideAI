@@ -40,6 +40,13 @@ export interface StudioAction {
    * reads the data and asks the model once itself; the prompt is only what the chat shows if the person continues there.
    */
   pipeline?: string;
+  /** A Settings > Features switch that also hides the tile when it is off. */
+  toggle?: "realTime";
+}
+
+/** Whether a tile shows: its area is on and, when it has one, its own feature switch too. */
+export function actionOn(features: FeatureSettings | undefined, action: StudioAction): boolean {
+  return featureOn(features, action.skill) && (!action.toggle || !features || features[action.toggle] !== false);
 }
 
 export const STUDIO_ACTIONS: StudioAction[] = [
@@ -193,6 +200,17 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
   },
   {
+    id: "realTime",
+    label: "rtimeTitle",
+    description: "rtimeStudioHint",
+    prompt: "rtimeStudioPrompt",
+    pipeline: "get_real_time",
+    skill: "backlog",
+    toggle: "realTime",
+    group: "check",
+    levels: ABOVE_TASKS,
+  },
+  {
     id: "runTests",
     label: "trunTitle",
     description: "trunStudioHint",
@@ -309,7 +327,7 @@ export function boxActions(level: keyof typeof BOX_ACTIONS, features: FeatureSet
   if (!features.studio) return [];
   return BOX_ACTIONS[level]
     .map((id) => STUDIO_ACTIONS.find((action) => action.id === id))
-    .filter((action): action is StudioAction => !!action && featureOn(features, action.skill));
+    .filter((action): action is StudioAction => !!action && actionOn(features, action));
 }
 
 /** The other actions that fit an item on `level`, for the box's More list: every tile the Studio tab would show for it. */

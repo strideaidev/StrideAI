@@ -1,5 +1,6 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
@@ -7,6 +8,7 @@ import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 /** Italian. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const it: Messages = {
   ...CAPACITY_MESSAGES.it,
+  ...REAL_TIME_MESSAGES.it,
   ...COVERAGE_MESSAGES.it,
   ...TEST_REPORT_MESSAGES.it,
   ...TEST_RUN_MESSAGES.it,

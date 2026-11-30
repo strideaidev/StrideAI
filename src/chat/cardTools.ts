@@ -25,6 +25,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "generate_files",
   "get_burnup",
   "get_capacity_overview",
+  "get_real_time",
   "get_cumulative_flow",
   "get_dependencies",
   "get_flow_metrics",
