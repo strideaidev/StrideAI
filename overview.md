@@ -222,6 +222,8 @@ Add StrideAI widgets to your Azure DevOps dashboards:
 - **StrideAI impact** shows the changes people approved with StrideAI this month and the hours saved.
 - **Rollup** shows a progress bar for up to eight Epics or Features: type their IDs or pick a saved query.
 - **Test execution** tracks manual testing for work items or a test plan suite against a target date: remaining, needed and actual per day, a burndown, retest signals and a completion forecast, with your own working days and holidays.
+- **Maturity** shows the maturity score of the project, a team, an area path or a tag: each dimension's score, level and trend.
+- **Real time** shows where the hours of a team's current sprint, or of one Story, Bug, Feature or Epic, really went: working, review, waiting for deploy, testing and blocked.
 
 ![A dashboard with the AI budget, Sprint health, StrideAI impact, and StrideAI Visual widgets](images/overview/dashboard.png)
 
@@ -513,7 +515,7 @@ The person who shared the chat can add people, or select **End sharing** to end 
 | **Models** | Use Azure OpenAI, Microsoft Foundry, OpenAI, Claude, and OpenAI-compatible models side by side, route each question to a Fast or Advanced model automatically, or pick a model yourself; fall back to another approved model automatically, and track usage and cost with monthly limits per person and per team |
 | **Governance** | Let people ask for more when they reach a limit and approve it for this month only, warn StrideAI managers before a team or the project goes over budget, keep an activity log of every approved change with CSV export, and let a StrideAI managers group run StrideAI without Project Administrator rights |
 | **Insights** | See spend over time with a forecast, budget alerts, and your budget, teams against their limits, top users, adoption, the changes StrideAI made and the hours they saved, the model mix, and when people use it; download any chart as CSV or an image, and publish a monthly report to the wiki |
-| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, Rollup, and Test execution widgets to dashboards |
+| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, Rollup, Test execution, Maturity, and Real time widgets to dashboards |
 | **Reports and documents** | Write status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, and test reports with live tables and charts; download Word (also in your own template), PDF, or Excel, or save to the wiki |
 | **Chat** | Explore everything it can do with what each one gives back, start from quick starts for your role, continue with one click on the options and next steps under an answer, get another answer, edit your last question, paste screenshots, pick items with **#**, **!**, and **@**, use the team prompt library with **/**, share a chat with your team with end-to-end encryption, and save a chat as a work item comment or wiki page |
 
