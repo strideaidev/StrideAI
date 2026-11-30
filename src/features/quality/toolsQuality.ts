@@ -48,7 +48,7 @@ import { DEFAULT_LAYERS, POOL_TAG, REVIEW_TAG } from "../testpool/testpool";
 import type { RoleReport, RoleReportRunner } from "../rolePacks/report";
 import { runQualityAnalysis, stewardReportSnapshot } from "./analytics";
 import type { QualityCase, QualityFailure, QualityLayer, QualitySnapshot, StewardArtifactHistory } from "./analytics";
-import type { QualityLanguage } from "./messages";
+import { QUALITY_MESSAGES, type QualityLanguage } from "./messages";
 import { extractStewardJson } from "./stewardArtifact";
 export { extractStewardJson } from "./stewardArtifact";
 
@@ -122,7 +122,7 @@ interface AdoLink {
 }
 
 function langOf(ctx: AgentContext): QualityLanguage {
-  return ctx.uiLanguage === "de" || ctx.uiLanguage === "es" || ctx.uiLanguage === "fr" || ctx.uiLanguage === "tr" ? ctx.uiLanguage : "en";
+  return ctx.uiLanguage in QUALITY_MESSAGES ? (ctx.uiLanguage as QualityLanguage) : "en";
 }
 
 function uiMessage(key: keyof typeof qualityLabels, language: QualityLanguage, values?: Record<string, string | number>): string {

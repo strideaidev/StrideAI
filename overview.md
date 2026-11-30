@@ -133,7 +133,7 @@ It reads the run timeline, failed tasks, logs, and test results, looks into your
 
 ### Queries and reports in your language
 
-Ask for any list or report. StrideAI writes the work item query (WIQL), runs it, and summarizes the result. It can also save the query: under **Shared Queries**, so your team can open it and add it to a dashboard, or under **My Queries** for yourself. The interface is available in **English and Turkish**, with the chat basics also in **German, French, and Spanish**, and answers follow the language you write in.
+Ask for any list or report. StrideAI writes the work item query (WIQL), runs it, and summarizes the result. It can also save the query: under **Shared Queries**, so your team can open it and add it to a dashboard, or under **My Queries** for yourself. The interface is available in the 13 languages Azure DevOps offers, and answers follow the language you write in.
 
 ![Unfinished items from the previous sprint, asked and answered in Spanish](images/overview/query-es.png)
 
@@ -699,7 +699,7 @@ The pipeline tasks don't use these permissions: they run with the pipeline's own
 
 ## Good to know
 
-- **Languages:** the whole interface is in English, German, French, Spanish, and Turkish. Each person gets replies in the language they write in. Administrators can choose one language for all work item content. Code, identifiers, and code comments are always written in English.
+- **Languages:** the whole interface is in the 13 languages Azure DevOps offers: English, Czech, German, Spanish, French, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Turkish, and Chinese (Traditional). StrideAI follows each person's Azure DevOps language, and anyone can pick another one in My preferences. Each person gets replies in the language they write in. Administrators can choose one language for all work item content. Code, identifiers, and code comments are always written in English.
 - **Light and dark themes:** StrideAI follows the Azure DevOps theme each person chooses. Printed documents and downloaded chart images are always light.
 - **Azure DevOps Server over http://:** everything works except planning poker and shared chats, which need the encryption browsers only allow on https:// pages; StrideAI says so instead of failing.
 - **AI can make mistakes.** Check important answers. StrideAI shows which tools it used and links every item it mentions, so you can verify quickly.

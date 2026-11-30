@@ -1,5 +1,5 @@
 import type { ReportAction, RoleFeatureId, RoleReport } from "../rolePacks/report";
-import { qualityMessage, type QualityLanguage } from "./messagesData";
+import { QUALITY_MESSAGES, qualityMessage, type QualityLanguage } from "./messagesData";
 
 export type QualityAnalysisOperation =
   "test-pool" | "quality-insights" | "bug-triage" | "regression-selection" | "exploratory-charter" | "quality-digest";
@@ -120,7 +120,7 @@ function flag(value: unknown, name: string): boolean {
 
 function language(input: Input): QualityLanguage {
   const value = input.language;
-  return value === "de" || value === "es" || value === "fr" || value === "tr" ? value : "en";
+  return typeof value === "string" && value in QUALITY_MESSAGES ? (value as QualityLanguage) : "en";
 }
 
 function percent(numerator: number, denominator: number): number | null {

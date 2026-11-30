@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.85
+
+- **Eight more languages.** StrideAI now speaks all 13 languages Azure DevOps offers: Italian, Polish, Portuguese (Brazil), Czech, Russian, Japanese, Korean and Chinese (Traditional) join English, German, Spanish, French and Turkish. It follows your Azure DevOps language, and you can pick another one in My preferences.
+
 ## 0.84
 
 - **StrideAI on the Details tab.** A small box on the work item's Details tab shows how far the work below it has come, in story points or items, and three buttons that fit the item, such as Break down on an Epic or Acceptance criteria on a Story. Each opens its result in a side panel; changes still wait for your approval. Turn it off in Settings > Features.
