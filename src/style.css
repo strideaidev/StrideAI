@@ -9283,3 +9283,45 @@ body[data-mode="box"] #root {
 :root.theme-dark .rtime-blocked {
   background: #e3687f;
 }
+
+/* Maturity: a score bar per dimension, coloured by level. */
+.mat-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ai-surface);
+}
+
+.mat-fill {
+  display: block;
+  height: 100%;
+}
+
+.mat-l1 {
+  background: var(--ai-cap-over);
+}
+
+.mat-l2 {
+  background: #b35900;
+}
+
+.mat-l3 {
+  background: #a68a00;
+}
+
+.mat-l4 {
+  background: #5c9e31;
+}
+
+.mat-l5 {
+  background: var(--ai-cap-fits);
+}
+
+.mat-table .mat-dimension td {
+  padding-top: 10px;
+}
+
+.mat-table td.mat-metric {
+  padding-left: 16px;
+}

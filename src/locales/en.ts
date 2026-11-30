@@ -2,6 +2,7 @@ import roleMessages from "../features/rolePacks/messages.en";
 import qualityMessages from "../features/quality/tools.en";
 import deliveryMessages from "../features/delivery/messages.en";
 import capacityMessages from "../features/capacity/messages.en";
+import maturityMessages from "../features/maturity/messages.en";
 import realTimeMessages from "../features/realTime/messages.en";
 import coverageMessages from "../features/coverage/messages.en";
 import testReportMessages from "../features/testReport/messages.en";
@@ -13,6 +14,7 @@ export const en = {
   ...qualityMessages,
   ...deliveryMessages,
   ...capacityMessages,
+  ...maturityMessages,
   ...realTimeMessages,
   ...coverageMessages,
   ...testReportMessages,

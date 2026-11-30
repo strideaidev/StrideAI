@@ -60,6 +60,7 @@ const SUITES = {
   testRun: "sdkModels",
   testReport: "sdkModels",
   realTime: "sdkModels",
+  maturity: "sdkModels",
   stability: "sdkModels",
 };
 

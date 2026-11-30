@@ -19,6 +19,8 @@ export interface FeatureSettings {
   capacity: boolean;
   /** Real time: working hours per phase from state changes, pull requests and builds. Read-only, so on unless turned off. */
   realTime: boolean;
+  /** The maturity score: the Maturity page and the chat tool. Read-only, so on unless turned off. */
+  maturity: boolean;
 }
 
 export const DEFAULT_FEATURES: FeatureSettings = {
@@ -30,6 +32,7 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   testTracker: true,
   capacity: true,
   realTime: true,
+  maturity: true,
 };
 
 export function normalizeFeatures(value: unknown): FeatureSettings {
@@ -46,6 +49,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     testTracker: source.testTracker !== false,
     capacity: source.capacity !== false,
     realTime: source.realTime !== false,
+    maturity: source.maturity !== false,
   };
 }
 

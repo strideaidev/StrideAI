@@ -55,6 +55,10 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 **Real time** on a work item measures how long the work really took from what happened, not from typed estimates: state changes, who had the item, Blocked, linked pull requests and builds. It counts only working hours on the team's working days and splits them into Working, In review, Waiting for deploy, Testing, Waiting and Blocked, so you see where work waits longest. A Feature or Epic adds up the Stories and Bugs below it next to the original estimate, and the chat does the same for a sprint. Per-person totals are shown to project administrators only.
 
+### Maturity: how mature a team, area or product is
+
+**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag.
+
 ### Quality & roles: visual dashboards for every role
 
 Open **Quality & roles** in the project navigation or from the chat sidebar. Seven tabs build visual reports straight from your project's evidence, with no model needed; the AI explains them when you ask:
