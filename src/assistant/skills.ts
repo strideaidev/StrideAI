@@ -426,6 +426,16 @@ export function matchedSkills(text: string): BuiltInSkillId[] {
   return (explicit.length ? explicit : SKILLS.filter((skill) => skill.match?.test(text))).map((skill) => skill.id as BuiltInSkillId);
 }
 
+/**
+ * The built-in skill that turns a tool off in this project, or undefined while it can run: a tool is off only when every
+ * built-in skill that offers it is off. Core tools and tools no skill lists stay on.
+ */
+export function skillTurningOff(tool: string, off: readonly string[]): BuiltInSkillId | undefined {
+  if (!off.length || CORE_TOOLS.has(tool)) return undefined;
+  const offering = SKILLS.filter((skill) => skill.tools.includes(tool));
+  return offering.length && offering.every((skill) => off.includes(skill.id)) ? (offering[0].id as BuiltInSkillId) : undefined;
+}
+
 /** The one-line summary of a built-in skill, for the Features switchboard. */
 export function skillSummary(id: BuiltInSkillId): string {
   return SKILLS.find((skill) => skill.id === id)?.summary || id;

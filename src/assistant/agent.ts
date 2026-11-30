@@ -6,7 +6,7 @@ import { ActionKind } from "../settings/settingsStore";
 import { LOAD_SKILLS, loadSkills } from "./skills";
 import { ROLE_TOOL_FEATURES } from "../features/rolePacks/tools";
 import { roleFeature } from "../features/rolePacks/catalog";
-import { featureOn } from "../features/switchboard/features";
+import { featureOn, toolSwitchedOff } from "../features/switchboard/features";
 import { isRoleReport } from "../features/rolePacks/report";
 
 /** Tools that change Azure DevOps; they run only after the user approves them on a card. */
@@ -59,6 +59,8 @@ export async function executeTool(ctx: AgentContext, name: string, args: ToolArg
         throw new Error(`Role feature '${feature}' is disabled in this project.`);
       if (WRITE_TOOLS.has(name)) await ctx.roleAuthorize?.(feature);
     }
+    const off = toolSwitchedOff(ctx.features, name);
+    if (off) throw new Error(off);
     return fitOutput(await runTool(ctx, name, args));
   } catch (error) {
     return JSON.stringify({ error: error instanceof Error ? error.message : String(error) });
