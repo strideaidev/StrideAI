@@ -2,7 +2,7 @@
 // remembered in this browser, then measure. Measuring reads 90 days of data, so it runs when asked, not on every change.
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
-import { saveFile, toCsv } from "../../chat/charts";
+import { saveFile, toCsv } from "../../lib/files";
 import { ErrorNote } from "../../chat/errorNote";
 import { AdoProject, AdoTeam, initializeAdo, listBuildDefinitions, listProjectTeams } from "../../platform/ado";
 import { detectLanguage, loadLanguage, setLanguage, t } from "../../i18n";

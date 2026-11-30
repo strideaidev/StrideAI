@@ -89,11 +89,10 @@ const web = {
 
 // The scripts a page needs before it can show anything; a production build that grows past this fails instead of slowing every page down.
 // The PDF reader is exempt: it loads only when someone attaches a PDF.
-// Raised from 1 150 000 when Run tests and the test summary report arrived: their tool definitions and English text must
-// load first so the model and the tiles know them; their cards, report text and Azure DevOps calls load on use.
-// Raised from 1 175 000 when Delivery, the delivery track, Catch me up and Inspect bug arrived together, for the same
-// reason: their tool definitions, tiles and English labels load first; their cards and Azure DevOps calls load on use.
-const SIZE_BUDGET = 1_185_000;
+// Lowered from 1 185 000 on 2026-11-30: the code that runs the SAFe, metrics, security, timeline, document, estimation and
+// wireframe tools now loads the first time one of them runs (see assistant/lazyModule.ts), and widgets and boards load
+// their cards the same way. New features follow that pattern: definitions and labels first, everything else on use.
+const SIZE_BUDGET = 1_100_000;
 const budget = (mode) =>
   mode === "production"
     ? {
