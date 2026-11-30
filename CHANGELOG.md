@@ -2,6 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.84
+
+- **StrideAI on the Details tab.** A small box on the work item's Details tab shows how far the work below it has come, in story points or items, and three buttons that fit the item, such as Break down on an Epic or Acceptance criteria on a Story. Each opens its result in a side panel; changes still wait for your approval. Turn it off in Settings > Features.
+- **Break down as an outline.** Break down now shows the new child items as an outline you edit first. Tab and Shift+Tab move a line one backlog level down or up, including your levels above Epic, and Enter adds a line. Create makes the whole tree in one approval, in the item's area and iteration.
+- **Timeline tile.** On an Epic or Feature, Timeline draws everything below it as a Gantt chart grouped by person, sprint or parent, which you can download as an image.
+- **Rollup widget.** A dashboard widget with a progress bar for up to eight Epics or Features, from their IDs or a saved query.
+
 ## 0.83.1
 
 - **Clear messages when the model can't answer.** Instead of the provider's raw error, such as "invalid x-api-key (401)", StrideAI says what happened in plain words: the key was rejected, the key can't use this model, the model name is wrong, the account is out of credit, too many requests, the service is busy or slow, it can't be reached, or the chat is too long. It also says who can fix it: Project Administrators get an **Open settings** button to Settings > Models, people using their own key are sent to My preferences, and everyone else is asked to contact their administrator. The provider's own message stays under **Technical details**. Test models and Check setup show the same plain message.

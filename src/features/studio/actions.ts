@@ -27,7 +27,7 @@ export interface StudioAction {
   /** The prompt, with {option} replaced by the chosen option's value (when the action has options). */
   prompt: MessageKey;
   /** Which option list the tile shows: lenses, convert formats, diagram kinds, languages, or the child level's types. */
-  options?: "lens" | "format" | "diagram" | "language" | "children";
+  options?: "lens" | "format" | "diagram" | "language" | "children" | "timeline";
   /** Added after the prompt with {type} set to the chosen option, for options that aren't part of the sentence itself. */
   optionSuffix?: MessageKey;
   group: StudioGroup;
@@ -102,6 +102,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     group: "plan",
   },
   {
+    id: "timeline",
+    label: "studioTimeline",
+    description: "studioTimelineHint",
+    prompt: "studioTimelinePrompt",
+    options: "timeline",
+    skill: "charts",
+    group: "plan",
+    levels: ["portfolio"],
+  },
+  {
     id: "wireframe",
     label: "studioWireframe",
     description: "studioWireframeHint",
@@ -152,6 +162,13 @@ export const DIAGRAM_OPTIONS: StudioOption[] = [
   { value: "user journey", label: "User journey" },
 ];
 
+/** How the Timeline tile groups its rows: the get_timeline groupBy values a person picks from. */
+export const TIMELINE_GROUPS: { value: string; label: MessageKey }[] = [
+  { value: "assignee", label: "studioTimelineByPerson" },
+  { value: "iteration", label: "studioTimelineBySprint" },
+  { value: "hierarchy", label: "studioTimelineByParent" },
+];
+
 /** Fills {option} and {id} into a prompt. */
 export function studioPrompt(template: string, id: number, option?: string): string {
   return template.replace(/\{id\}/g, String(id)).replace(/\{option\}/g, option || "");
@@ -175,6 +192,8 @@ export function actionOptions(action: StudioAction, choices: StudioChoices): Stu
       return LANGUAGES.map((language) => ({ value: language.englishName, label: language.name }));
     case "children":
       return choices.childTypes.map((type) => ({ value: type, label: type }));
+    case "timeline":
+      return TIMELINE_GROUPS.map((group) => ({ value: group.value, label: t(group.label) }));
     default:
       return [];
   }

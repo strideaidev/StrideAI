@@ -1006,6 +1006,13 @@ export const en = {
   studioDiagram: "Diagram",
   studioDiagramHint: "Draw it and save it to the wiki",
   studioDiagramPrompt: "Draw a {option} for #{id} from its description and acceptance criteria.",
+  studioTimeline: "Timeline",
+  studioTimelineHint: "Gantt chart of everything below it, as an image too",
+  studioTimelinePrompt:
+    "Show the timeline (Gantt chart) of #{id} with everything below it: call get_timeline with rootId {id} and groupBy {option}, then say when it will finish, what is late and why.",
+  studioTimelineByPerson: "By person",
+  studioTimelineBySprint: "By sprint",
+  studioTimelineByParent: "By parent",
   studioWireframe: "Wireframe",
   studioWireframeHint: "Low-fidelity screens from the story",
   studioWireframePrompt: "Sketch the screens #{id} describes as a low-fidelity wireframe, one screen per page or state.",

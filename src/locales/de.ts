@@ -1028,6 +1028,13 @@ export const de: Messages = {
   studioDiagram: "Diagramm",
   studioDiagramHint: "Zeichnen und im Wiki speichern",
   studioDiagramPrompt: "Zeichne ein {option} für #{id} aus Beschreibung und Akzeptanzkriterien.",
+  studioTimeline: "Zeitleiste",
+  studioTimelineHint: "Gantt-Diagramm von allem darunter, auch als Bild",
+  studioTimelinePrompt:
+    "Zeige die Zeitleiste (Gantt-Diagramm) von #{id} mit allem darunter: rufe get_timeline mit rootId {id} und groupBy {option} auf und sage dann, wann es fertig wird, was verspätet ist und warum.",
+  studioTimelineByPerson: "Nach Person",
+  studioTimelineBySprint: "Nach Sprint",
+  studioTimelineByParent: "Nach übergeordnetem Element",
   studioWireframe: "Wireframe",
   studioWireframeHint: "Low-Fidelity-Bildschirme aus der Story",
   studioWireframePrompt:

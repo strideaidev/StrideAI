@@ -69,6 +69,12 @@ Missing evidence stays **unknown** instead of becoming a guess, and every write 
 
 Open any work item and the **StrideAI** tab starts with **Studio**: tiles for the things people do most, one click each. *Health check* with the lens you pick, *Improve*, *Acceptance criteria*, *Convert* (user story, use case, Gherkin, stakeholder summary), *Test scenarios*, *Break down*, *Diagram*, *Wireframe*, *Change impact*, *Translate*. Tiles are grouped into Write, Check, Plan and Test, and show only what fits the item: a Task gets no Break down. **Break down** reads your process's own backlog levels, so an Initiative or any custom level above Epic breaks into Epics, an Epic into Features, and so on. Each tile opens its own result with the same cards as the chat, and any change to the item still waits for your approval. No prompt to write, and the chat is right there when you want to refine.
 
+**Break down** opens an outline you edit before anything is created. The AI fills it with child items on the next level down, and the indent is your real backlog level: **Tab** moves a line one level down (a Story under a Feature, a Task under a Story) and **Shift+Tab** one level up, taking its own lines along; **Enter** adds a line. Your custom levels above Epic count too. **Create** makes the whole tree under the item in one approval, in its area and iteration. **Timeline** on an Epic or Feature draws everything below it as a Gantt chart, grouped by person, sprint, or parent, and downloads as an image.
+
+### The StrideAI box on the Details tab
+
+You don't have to leave the Details tab. A small **StrideAI** box shows how far the work below the item has come: a bar of done, in progress and not started, counted on one backlog level (an Epic counts its Stories, a Story its Tasks) in story points when most items have them, otherwise in items. Under it are three buttons that fit the item, such as *Break down*, *Change impact* and *Health check* on an Epic, or *Acceptance criteria*, *Test scenarios* and *Health check* on a Story. Each opens the result in a side panel, and changes still wait for your approval. A switch in **Settings → Features** turns the box off. On Azure DevOps Server collections with the on-premises XML process, add the box to a form's layout with `witadmin`; inherited processes show it automatically.
+
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 
 ### Right-click, done
@@ -167,6 +173,7 @@ Add StrideAI widgets to your Azure DevOps dashboards:
 - **AI budget** shows this month's StrideAI spend for the project or a team against its budget or limit, with a forecast to month end.
 - **Sprint health** shows the sprint's progress, remaining work against capacity, and what needs attention.
 - **StrideAI impact** shows the changes people approved with StrideAI this month and the hours saved.
+- **Rollup** shows a progress bar for up to eight Epics or Features: type their IDs or pick a saved query.
 
 ![A dashboard with the AI budget, Sprint health, StrideAI impact, and StrideAI Visual widgets](images/overview/dashboard.png)
 
@@ -458,7 +465,7 @@ The person who shared the chat can add people, or select **End sharing** to end 
 | **Models** | Use Azure OpenAI, Microsoft Foundry, OpenAI, Claude, and OpenAI-compatible models side by side, route each question to a Fast or Advanced model automatically, or pick a model yourself; fall back to another approved model automatically, and track usage and cost with monthly limits per person and per team |
 | **Governance** | Let people ask for more when they reach a limit and approve it for this month only, warn StrideAI managers before a team or the project goes over budget, keep an activity log of every approved change with CSV export, and let a StrideAI managers group run StrideAI without Project Administrator rights |
 | **Insights** | See spend over time with a forecast, budget alerts, and your budget, teams against their limits, top users, adoption, the changes StrideAI made and the hours they saved, the model mix, and when people use it; download any chart as CSV or an image, and publish a monthly report to the wiki |
-| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, and StrideAI impact widgets to dashboards |
+| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, and Rollup widgets to dashboards |
 | **Reports and documents** | Write status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, and test reports with live tables and charts; download Word (also in your own template), PDF, or Excel, or save to the wiki |
 | **Chat** | Explore everything it can do with what each one gives back, start from quick starts for your role, continue with one click on the options and next steps under an answer, get another answer, edit your last question, paste screenshots, pick items with **#**, **!**, and **@**, use the team prompt library with **/**, share a chat with your team with end-to-end encryption, and save a chat as a work item comment or wiki page |
 
@@ -615,7 +622,7 @@ Open **Settings** in StrideAI, go to the **Check setup** tab, and select **Run c
 
 - **Azure DevOps Services**, or **Azure DevOps Server 2020, 2022, or later**. StrideAI detects the server version and adapts automatically. YAML pipeline approvals and stage retry need a server version that supports them, and code search uses the Search extension when it is installed.
 - At least one model with tool (function) calling from **Azure OpenAI**, **Microsoft Foundry**, **OpenAI**, **Anthropic**, or an **OpenAI-compatible** API, reachable from your users' browsers. The service must accept browser requests (CORS); Azure OpenAI, Foundry, OpenAI, and Anthropic do.
-- On Azure DevOps Server collections that use the **on-premises XML process**, add the StrideAI page to each work item type's form with `witadmin`. Inherited processes show it automatically.
+- On Azure DevOps Server collections that use the **on-premises XML process**, add the StrideAI page and the StrideAI box on the Details tab to each work item type's form with `witadmin`. Inherited processes show both automatically.
 - The **pipeline tasks** need an Azure Pipelines agent 2.206.1 or later. They use the pipeline's identity: give the build service **Contribute to pull requests** for reviews, **Contribute** on the wiki to save pages, and **View alerts** in Advanced Security to read alerts. Pass model keys as secret variables.
 
 ---

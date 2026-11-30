@@ -1035,6 +1035,13 @@ export const fr: Messages = {
   studioDiagram: "Diagramme",
   studioDiagramHint: "Le dessiner et l'enregistrer dans le wiki",
   studioDiagramPrompt: "Dessine un {option} pour #{id} à partir de sa description et de ses critères d'acceptation.",
+  studioTimeline: "Chronologie",
+  studioTimelineHint: "Diagramme de Gantt de tout ce qui est en dessous, aussi en image",
+  studioTimelinePrompt:
+    "Affiche la chronologie (diagramme de Gantt) de #{id} avec tout ce qui est en dessous : appelle get_timeline avec rootId {id} et groupBy {option}, puis dis quand ce sera fini, ce qui est en retard et pourquoi.",
+  studioTimelineByPerson: "Par personne",
+  studioTimelineBySprint: "Par sprint",
+  studioTimelineByParent: "Par parent",
   studioWireframe: "Wireframe",
   studioWireframeHint: "Écrans basse fidélité à partir de la story",
   studioWireframePrompt: "Esquisse les écrans décrits par #{id} en wireframe basse fidélité, un écran par page ou état.",

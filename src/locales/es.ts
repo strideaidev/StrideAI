@@ -1029,6 +1029,13 @@ export const es: Messages = {
   studioDiagram: "Diagrama",
   studioDiagramHint: "Dibujarlo y guardarlo en el wiki",
   studioDiagramPrompt: "Dibuja un {option} para #{id} a partir de su descripción y criterios de aceptación.",
+  studioTimeline: "Cronograma",
+  studioTimelineHint: "Diagrama de Gantt de todo lo que hay debajo, también como imagen",
+  studioTimelinePrompt:
+    "Muestra el cronograma (diagrama de Gantt) de #{id} con todo lo que hay debajo: llama a get_timeline con rootId {id} y groupBy {option}, y luego di cuándo terminará, qué va con retraso y por qué.",
+  studioTimelineByPerson: "Por persona",
+  studioTimelineBySprint: "Por sprint",
+  studioTimelineByParent: "Por elemento padre",
   studioWireframe: "Wireframe",
   studioWireframeHint: "Pantallas de baja fidelidad a partir de la historia",
   studioWireframePrompt: "Esboza las pantallas que describe #{id} como wireframe de baja fidelidad, una pantalla por página o estado.",

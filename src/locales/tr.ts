@@ -1014,6 +1014,13 @@ export const tr: Messages = {
   studioDiagram: "Diyagram",
   studioDiagramHint: "Çiz ve wiki'ye kaydet",
   studioDiagramPrompt: "#{id} için açıklamasından ve kabul ölçütlerinden bir {option} çiz.",
+  studioTimeline: "Zaman çizelgesi",
+  studioTimelineHint: "Altındaki her şeyin Gantt şeması, resim olarak da",
+  studioTimelinePrompt:
+    "#{id} ve altındaki her şeyin zaman çizelgesini (Gantt şeması) göster: get_timeline aracını rootId {id} ve groupBy {option} ile çağır, sonra ne zaman biteceğini, neyin geciktiğini ve nedenini söyle.",
+  studioTimelineByPerson: "Kişiye göre",
+  studioTimelineBySprint: "Sprinte göre",
+  studioTimelineByParent: "Üst öğeye göre",
   studioWireframe: "Taslak ekran",
   studioWireframeHint: "Hikâyeden düşük ayrıntılı ekranlar",
   studioWireframePrompt:

@@ -482,6 +482,23 @@ check(
   );
 }
 
+// Timeline tile: Epics and Features only, grouped the way the person picks, through the charts skill.
+{
+  const timeline = STUDIO_ACTIONS.find((action) => action.id === "timeline")!;
+  const request = studioRequest(timeline, 189, { lenses: [], childTypes: [] }, "iteration");
+  check(
+    "timeline tile: portfolio only, groups by person first, prompt carries the root and the grouping and loads charts",
+    actionsForLevel(STUDIO_ACTIONS, "portfolio").includes(timeline) &&
+      !actionsForLevel(STUDIO_ACTIONS, "requirement").includes(timeline) &&
+      studioRequest(timeline, 189, { lenses: [], childTypes: [] }).prompt.includes("groupBy assignee") &&
+      request.prompt.includes("rootId 189") &&
+      request.prompt.includes("groupBy iteration") &&
+      chooseSkills([{ role: "user", content: request.prompt }]).has("charts") &&
+      !boxActions("portfolio", normalizeFeatures({ off: ["charts"] })).some((action) => action.id === "timeline"),
+    request,
+  );
+}
+
 if (failures) {
   console.log(`\n${failures} failed`);
   process.exit(1);
