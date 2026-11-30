@@ -161,8 +161,9 @@ export const SKILLS: Skill[] = [
     id: "documents",
     summary:
       "documents and reports as Word, PDF, Excel, or wiki pages: status reports, sprint reviews, retrospectives, release notes, requirements, traceability, test reports",
-    tools: ["create_document"],
+    tools: ["write_release_notes", "create_document"],
     guide: [
+      "- For release notes of a sprint ('what did we ship'), call write_release_notes with the sprint (or none for the current one): its card writes each completed item for users and lets the person copy the notes or save them to the wiki. Use create_document only when they want release notes as a Word or PDF file.",
       "- For reports and documents (status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, test reports) or anything the user wants as Word, PDF, Excel, or a wiki page, call create_document with the matching template. Write each section's text yourself, and give sections a source for tables, key figures, and charts; never type numbers or item lists into the text. For a retrospective, use what the team said in this chat for what went well, what to improve, and actions. The user downloads or saves the document from its card, so don't call save_wiki_page for it.",
     ],
     match:

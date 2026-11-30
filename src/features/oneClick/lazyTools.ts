@@ -12,7 +12,9 @@ import {
   FIND_TOOLS,
   IMPROVE_TOOLS,
   IMPROVE_WORK_ITEM,
+  RELEASE_NOTES_TOOLS,
   SUGGEST_ESTIMATE,
+  WRITE_RELEASE_NOTES,
 } from "./definitions";
 
 /** Each action's pipeline, loaded on first use so its prompts stay out of the page's first download. */
@@ -23,6 +25,7 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [FIND_IMPLEMENTATION]: async () => (await import("../improve/toolsFind")).findTools,
   [ANALYZE_DELIVERY]: async () => (await import("../analyze/toolsAnalyze")).analyzeTools,
   [DESCRIBE_PULL_REQUEST]: async () => (await import("../prDescribe/toolsDescribe")).describeTools,
+  [WRITE_RELEASE_NOTES]: async () => (await import("../releaseNotes/toolsReleaseNotes")).releaseNotesTools,
 };
 const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [SUGGEST_ESTIMATE]: "toolEstimate",
@@ -34,7 +37,20 @@ const LABELS: Record<string, Parameters<typeof t>[0]> = {
 };
 
 export const oneClickTools: ToolModule = {
-  tools: [...ESTIMATE_TOOLS, ...COVERAGE_TOOLS, ...IMPROVE_TOOLS, ...FIND_TOOLS, ...ANALYZE_TOOLS, ...DESCRIBE_TOOLS],
-  label: (name, args) => (LABELS[name] ? t(LABELS[name], { id: String(args.id ?? "") }) : undefined),
+  tools: [
+    ...ESTIMATE_TOOLS,
+    ...COVERAGE_TOOLS,
+    ...IMPROVE_TOOLS,
+    ...FIND_TOOLS,
+    ...ANALYZE_TOOLS,
+    ...DESCRIBE_TOOLS,
+    ...RELEASE_NOTES_TOOLS,
+  ],
+  label: (name, args) =>
+    name === WRITE_RELEASE_NOTES
+      ? t("toolReleaseNotes", { sprint: String(args.sprint ?? "") })
+      : LABELS[name]
+        ? t(LABELS[name], { id: String(args.id ?? "") })
+        : undefined,
   run: async (ctx, name, args) => (LOADERS[name] ? (await LOADERS[name]()).run(ctx, name, args) : undefined),
 };

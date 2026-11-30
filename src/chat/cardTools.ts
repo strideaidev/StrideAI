@@ -63,4 +63,5 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "start_planning_poker",
   "suggest_estimate",
   "update_work_items",
+  "write_release_notes",
 ]);

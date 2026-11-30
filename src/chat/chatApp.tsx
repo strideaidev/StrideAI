@@ -1242,6 +1242,11 @@ export function ChatApp(): React.JSX.Element {
   };
 
   const applySuggestion = (prompt: string, edit = false) => {
+    // Release notes run as a one-click action: the sprint's notes, without a chat round.
+    if (!edit && prompt === t("suggestReleasePrompt")) {
+      void runOneClick("write_release_notes", {}, { title: t("suggestReleaseTitle"), studio: "releaseNotes", prompt });
+      return;
+    }
     if (edit || needsInput(prompt)) {
       setInput(prompt);
       // A date placeholder is selected so typing replaces it.

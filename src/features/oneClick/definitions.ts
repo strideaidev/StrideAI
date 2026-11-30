@@ -6,6 +6,7 @@ export const SUGGEST_ESTIMATE = "suggest_estimate";
 export const CHECK_TEST_COVERAGE = "check_test_coverage";
 export const IMPROVE_WORK_ITEM = "improve_work_item";
 export const DESCRIBE_PULL_REQUEST = "describe_pull_request";
+export const WRITE_RELEASE_NOTES = "write_release_notes";
 export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
 
@@ -66,5 +67,17 @@ export const DESCRIBE_TOOLS: ToolDefinition[] = [
     "Write the description of one pull request from its code changes and linked work items: what changed, the expected impact, whether it meets the acceptance criteria, what reviewers should check, and how to test it. Text people already wrote is kept and an earlier generated block is replaced. The result is a card the person applies with approval, so don't call update_pull_request_description yourself and don't repeat the description in text.",
     { id: { type: "integer", description: "Pull request ID" } },
     ["id"],
+  ),
+];
+
+export const RELEASE_NOTES_TOOLS: ToolDefinition[] = [
+  defineTool(
+    WRITE_RELEASE_NOTES,
+    "Write release notes for one sprint of a team: the features, stories and bugs completed in it, each in plain language for users, grouped by parent, with highlights; items tagged no-release-notes are left out. The result is a card where the person picks the entries and another sprint, copies the notes, or saves them to the wiki with approval. Use it for release notes or 'what did we ship'. Don't repeat the notes in text.",
+    {
+      sprint: { type: "string", description: "Sprint name or path, or current or previous; leave out for the current sprint" },
+      team: { type: "string", description: "Team name; leave out for the default team" },
+    },
+    [],
   ),
 ];

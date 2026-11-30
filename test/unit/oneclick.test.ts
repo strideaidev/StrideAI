@@ -46,6 +46,9 @@ import {
 } from "../../src/features/prDescribe/describe";
 import { describeTools } from "../../src/features/prDescribe/toolsDescribe";
 import { describeCards } from "../../src/features/prDescribe/cardsDescribe";
+import { notesMarkdown, parseNotes } from "../../src/features/releaseNotes/releaseNotes";
+import { releaseNotesTools } from "../../src/features/releaseNotes/toolsReleaseNotes";
+import { releaseNotesCards } from "../../src/features/releaseNotes/cardsReleaseNotes";
 import { STUDIO_ACTIONS, boxActions } from "../../src/features/studio/actions";
 import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 
@@ -440,6 +443,52 @@ check(
     .join() === "/src/export.ts",
 );
 
+// ---- Release notes ----
+const noteItems = [
+  { id: 1, type: "Feature", title: "Reports", kind: "feature" as const, description: "", criteria: "", group: "Reports" },
+  { id: 2, type: "User Story", title: "csv export endpoint", kind: "story" as const, description: "", criteria: "", group: "Reports" },
+  { id: 3, type: "Bug", title: "Export crash", kind: "bug" as const, description: "", criteria: "", group: "" },
+];
+const parsedNotes = parseNotes(
+  {
+    intro: "This sprint brings exports.",
+    highlights: ["Export customers to CSV"],
+    entries: [
+      { id: 2, title: "Customer export", text: "Export customers to CSV.", benefit: "" },
+      { id: 3, title: "Export no longer crashes", text: "Large exports work." },
+      { id: 9, title: "Invented", text: "Not sent." },
+    ],
+  },
+  noteItems,
+);
+check(
+  "notes: unknown ids dropped, a skipped item keeps its title",
+  parsedNotes.entries.length === 3 &&
+    parsedNotes.entries[0].title === "Reports" &&
+    !parsedNotes.entries.some((entry) => entry.title === "Invented"),
+  parsedNotes,
+);
+let noEntries = false;
+try {
+  parseNotes({ entries: [{ id: 9, title: "x", text: "y" }] }, noteItems);
+} catch {
+  noEntries = true;
+}
+check("notes: an answer with none of the items sent is refused", noEntries);
+const noteText = notesMarkdown(
+  { title: "Release notes", highlights: "Highlights", fixed: "Fixed", other: "Other" },
+  parsedNotes,
+  noteItems,
+  new Set([1, 2, 3]),
+);
+check(
+  "notes: grouped by parent, fixed bugs last, unticked entries left out",
+  noteText.indexOf("## Reports") < noteText.indexOf("## Fixed") &&
+    noteText.includes("**Customer export**: Export customers to CSV. (#2)") &&
+    !notesMarkdown({ title: "R", highlights: "H", fixed: "F", other: "O" }, parsedNotes, noteItems, new Set([1, 2])).includes("Fixed"),
+  noteText,
+);
+
 // ---- Both pipelines against a stand-in ----
 const project: AdoProject = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
 const wi = (rel: string, id: number) => ({ rel, url: `https://dev.azure.com/contoso/_apis/wit/workItems/${id}` });
@@ -477,6 +526,14 @@ const items: Record<number, { fields: Record<string, unknown>; relations?: { rel
       "System.CreatedDate": "2026-11-20T00:00:00Z",
     },
   },
+  502: {
+    fields: {
+      "System.Title": "Internal cleanup",
+      "System.WorkItemType": "Bug",
+      "System.State": "Closed",
+      "System.Tags": "tech; No-Release-Notes",
+    },
+  },
   601: { fields: { "System.Title": "Ops team capacity", "System.WorkItemType": "Risk", "System.State": "Active" } },
   301: {
     fields: {
@@ -511,9 +568,31 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     });
   if (/workitemtypes\/User Story\/fields$/.test(path))
     return json({ value: [{ referenceName: "Microsoft.VSTS.Scheduling.StoryPoints", name: "Story Points" }] });
+  if (path.endsWith("/_apis/wit/workitemtypes"))
+    return json({
+      value: ["User Story", "Bug", "Feature", "Risk", "Test Case"].map((name) => ({
+        name,
+        states: [
+          { name: "New", category: "Proposed" },
+          { name: "Active", category: "InProgress" },
+          { name: "Closed", category: "Completed" },
+        ],
+      })),
+    });
+  if (path.endsWith("/_apis/projects/p1/teams")) return json({ value: [{ id: "t1", name: "Shop Team" }] });
+  if (path.endsWith("/t1/_apis/work/teamsettings/iterations"))
+    return json({
+      value: [
+        { id: "i2", name: "Sprint 2", path: "Shop\\Sprint 2", attributes: { timeFrame: "past" } },
+        { id: "i3", name: "Sprint 3", path: "Shop\\Sprint 3", attributes: { timeFrame: "current" } },
+      ],
+    });
+  if (path.endsWith("/t1/_apis/work/teamsettings/teamfieldvalues"))
+    return json({ values: [{ value: "Shop\\Web", includeChildren: true }] });
   if (path.endsWith("/_apis/wit/wiql")) {
     const query = JSON.parse(String(init?.body)).query as string;
     wiqls.push(query);
+    if (query.includes("UNDER 'Shop\\Sprint 3'")) return json({ workItems: [{ id: 99 }, { id: 501 }, { id: 502 }] });
     const ids = query.includes("[System.Parent] = 7") ? [11] : pool.map((past) => past.id);
     return json({ workItems: ids.map((id) => ({ id })) });
   }
@@ -762,6 +841,30 @@ const toolCtx = { ...ctx, runTool: async () => "" };
     WRITE_TOOLS.has("update_pull_request_description") && !WRITE_TOOLS.has("describe_pull_request"),
   );
 
+  answers = [
+    JSON.stringify({
+      intro: "Exports arrive.",
+      highlights: ["Customers export to CSV"],
+      entries: [
+        { id: 99, title: "Customer export", text: "Export active customers to CSV.", benefit: "" },
+        { id: 501, title: "Export no longer crashes", text: "Exports finish.", benefit: "" },
+      ],
+    }),
+  ];
+  const released = (await releaseNotesTools.run(toolCtx, "write_release_notes", {})) as Record<string, any>;
+  const notesQuery = wiqls[wiqls.length - 1];
+  check(
+    "notes: the team's current sprint and areas, completed states only, tagged items left out",
+    released.sprint?.name === "Sprint 3" &&
+      notesQuery.includes("UNDER 'Shop\\Sprint 3'") &&
+      notesQuery.includes("UNDER 'Shop\\Web'") &&
+      notesQuery.includes("'Closed'") &&
+      !notesQuery.includes("'Active'") &&
+      released.items.map((item: any) => item.id).join() === "99,501" &&
+      released.skipped[0]?.id === 502,
+    released,
+  );
+
   // ---- Cards ----
   const proposals: { tool: string; args: any }[] = [];
   const actions = { ask: () => undefined, propose: (tool: string, args: any) => proposals.push({ tool, args }), run: () => undefined };
@@ -833,6 +936,17 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       describeHtml.includes("Adds the CSV export.") &&
       describeHtml.includes("Apply to the pull request") &&
       !describeHtml.includes("&lt;!--"),
+  );
+
+  const notesHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, releaseNotesCards.render("write_release_notes", released, false)),
+  );
+  check(
+    "notes card: sprint picker, note, copy and wiki",
+    notesHtml.includes("Release notes: Sprint 3") &&
+      notesHtml.includes("Customer export") &&
+      notesHtml.includes("Save to the wiki") &&
+      notesHtml.includes("Sprint 2"),
   );
 
   if (failures) {
