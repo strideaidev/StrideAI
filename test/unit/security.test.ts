@@ -1,4 +1,5 @@
 import { executeTool } from "../../src/assistant/agent";
+import { initializeAdo } from "../../src/platform/ado";
 import { plannedSecurityBugs } from "../../src/features/security/definitions";
 import { followUps } from "../../src/assistant/explore";
 import {
@@ -710,6 +711,15 @@ const AWS_KEY = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
   );
 
   artifactLink = "https://tfs.contoso.local/DefaultCollection/_apis/resources/Containers/9?itemPath=CodeAnalysisLogs";
+  requests.length = 0;
+  const early = await run(onprem, "get_security_overview", {});
+  check(
+    "server: before the page knows its server, the sign-in only goes to Azure DevOps Services",
+    !requests.some((url) => url.includes("tfs.contoso.local")) && !!early.error,
+    early,
+  );
+  (globalThis as any).SERVICE_LOCATION = "https://tfs.contoso.local/DefaultCollection/";
+  await initializeAdo();
   requests.length = 0;
   const server = await run(onprem, "get_security_overview", {});
   check(

@@ -925,6 +925,9 @@ export const ko: Messages = {
   deskRunning: "실행 중…",
   deskNote:
     "업무는 StrideAI 페이지가 열려 있는 동안 사용자의 모델과 권한으로 브라우저에서 실행되며, 모든 변경은 여전히 승인을 기다립니다. 아무도 없는 동안 작업하려면 StrideAI Watch 및 Checks 파이프라인 작업을 예약하세요.",
+  deskAuto: "기한이 된 업무를 내 브라우저에서 자동 실행(내 AI 모델과 키 사용)",
+  deskNoteManual:
+    "업무는 지금 실행을 선택할 때만 실행됩니다. 저장소를 변경할 수 있는 사람은 누구나 업무를 변경할 수 있기 때문입니다. StrideAI 페이지가 열려 있는 동안 기한이 된 업무가 자동으로 시작되게 하려면 위 상자를 켜세요. 모든 변경은 여전히 승인을 기다립니다.",
   deskChatTitle: "데스크 · {teammate} · {task}",
   renderFailed: "이 {what}을(를) 표시할 수 없습니다.",
   renderFailedPart: "페이지 일부",

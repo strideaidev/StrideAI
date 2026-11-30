@@ -946,6 +946,9 @@ export const pl: Messages = {
   deskRunning: "Uruchamianie…",
   deskNote:
     "Obowiązki są wykonywane w Twojej przeglądarce, gdy strona StrideAI jest otwarta, z Twoim modelem i Twoimi uprawnieniami; każda zmiana nadal czeka na zatwierdzenie. Aby praca była wykonywana, gdy nikogo nie ma, zaplanuj zadania potoku StrideAI Watch i Checks.",
+  deskAuto: "Uruchamiaj należne zadania same w mojej przeglądarce, z moim modelem i kluczem AI",
+  deskNoteManual:
+    "Zadania uruchamiają się tylko po wybraniu Uruchom teraz, bo każdy, kto może zmienić repozytorium, może je zmienić. Zaznacz pole powyżej, aby należne zadania startowały same, gdy strona StrideAI jest otwarta; każda zmiana nadal czeka na zatwierdzenie.",
   deskChatTitle: "Biurko · {teammate} · {task}",
   renderFailed: "Nie można wyświetlić tego elementu: {what}.",
   renderFailedPart: "część strony",

@@ -869,6 +869,9 @@ export const de: Messages = {
   deskRunning: "Läuft…",
   deskNote:
     "Aufgaben laufen in deinem Browser, solange eine StrideAI-Seite offen ist, mit deinem Modell und deinen Berechtigungen; jede Änderung wartet weiterhin auf Freigabe. Für Arbeit, wenn niemand da ist, plane die Pipeline-Aufgaben StrideAI Watch und Checks.",
+  deskAuto: "Fällige Aufgaben in meinem Browser selbst ausführen, mit meinem KI-Modell und Schlüssel",
+  deskNoteManual:
+    "Aufgaben laufen nur, wenn Sie Jetzt ausführen wählen, denn jeder, der das Repository ändern kann, kann sie ändern. Aktivieren Sie das Kästchen oben, damit fällige Aufgaben von selbst starten, solange eine StrideAI-Seite offen ist; jede Änderung wartet weiterhin auf Freigabe.",
   deskChatTitle: "Schreibtisch · {teammate} · {task}",
   renderFailed: "Dieses Element ({what}) konnte nicht angezeigt werden.",
   renderFailedPart: "Teil der Seite",

@@ -57,6 +57,9 @@ const en = {
   areaPlaceholder: "For example Shop\\Payments",
   tagPlaceholder: "For example Product A",
   how: "Each number is from the last {days} days and scored 0 to 100 between a weak and a strong value. A dimension is the average of its numbers, and the overall score is the average of the measured dimensions. Level 1 is a score under 20 and level 5 is 80 or more. Numbers that can't be measured are left out rather than counted as zero. Pull requests are measured across the project, and deployments are the runs of the chosen pipeline. Each run is kept as that month's snapshot for the trend.",
+  savedUnits: "Saved:",
+  saveUnit: "Save for the team",
+  removeUnit: "Remove {unit} from the saved units",
 };
 
 export type MaturityTextKey = keyof typeof en;

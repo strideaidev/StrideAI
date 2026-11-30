@@ -301,6 +301,59 @@ async function saveSnapshots(projectId: string, key: string, snapshots: Snapshot
   await (await extensionData()).setDocument(COLLECTION, { id: `${projectId}-${key}`, snapshots, __etag: -1 }, SCOPE);
 }
 
+/** A unit someone saved on the Maturity page for everyone in the project, with its deployment pipeline. */
+export interface SavedUnit {
+  kind: "project" | "team" | "area" | "tag";
+  value: string;
+  pipeline: string;
+}
+
+const MAX_SAVED = 20;
+const savedId = (projectId: string) => `${projectId}--saved-units`;
+const sameUnit = (a: SavedUnit, b: SavedUnit) => a.kind === b.kind && a.value.toLowerCase() === b.value.toLowerCase();
+
+/** Only well-formed units, at most 20, without duplicates; anything else in the shared document is dropped. */
+export function cleanSavedUnits(value: unknown): SavedUnit[] {
+  const units: SavedUnit[] = [];
+  for (const entry of Array.isArray(value) ? value : []) {
+    const raw = (entry && typeof entry === "object" ? entry : {}) as Partial<SavedUnit>;
+    if (!["project", "team", "area", "tag"].includes(String(raw.kind))) continue;
+    const unit: SavedUnit = {
+      kind: raw.kind as SavedUnit["kind"],
+      value:
+        raw.kind === "project"
+          ? ""
+          : String(raw.value || "")
+              .trim()
+              .slice(0, 200),
+      pipeline: String(raw.pipeline || "")
+        .trim()
+        .slice(0, 200),
+    };
+    if ((unit.kind === "project" || unit.value) && !units.some((other) => sameUnit(other, unit))) units.push(unit);
+  }
+  return units.slice(0, MAX_SAVED);
+}
+
+/** The units saved for the project; none when they can't be read. */
+export async function loadSavedUnits(projectId: string): Promise<SavedUnit[]> {
+  try {
+    const doc = (await (await extensionData()).getDocument(COLLECTION, savedId(projectId), SCOPE)) as { units?: unknown };
+    return cleanSavedUnits(doc?.units);
+  } catch {
+    return [];
+  }
+}
+
+/** Adds or removes one unit and returns the list as saved; read again first, so two people saving at once both count. */
+export async function changeSavedUnits(projectId: string, unit: SavedUnit, add: boolean): Promise<SavedUnit[]> {
+  const current = await loadSavedUnits(projectId);
+  const rest = current.filter((other) => !sameUnit(other, unit));
+  const units = cleanSavedUnits(add ? [...rest, unit] : rest);
+  await (await extensionData()).setDocument(COLLECTION, { id: savedId(projectId), units, __etag: -1 }, SCOPE);
+  return units;
+}
+
 /** Runs one part; a part that can't be read marks its numbers as no access instead of failing the whole score. */
 async function part(run: () => Promise<unknown>, ids: (keyof Measured)[], measured: Measured): Promise<void> {
   try {

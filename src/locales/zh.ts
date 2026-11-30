@@ -904,6 +904,9 @@ export const zh: Messages = {
   deskRunning: "執行中…",
   deskNote:
     "職責會在 StrideAI 頁面開啟時於您的瀏覽器中執行，使用您的模型與權限；每項變更仍需等候核准。若要在無人在場時進行工作，請排程 StrideAI Watch 與 Checks 管線工作。",
+  deskAuto: "在我的浏览器中自动运行到期任务，使用我的 AI 模型和密钥",
+  deskNoteManual:
+    "任务仅在你选择“立即运行”时运行，因为任何能更改仓库的人都能更改它们。勾选上方的复选框，即可在 StrideAI 页面打开时让到期任务自动开始；每项更改仍需等待批准。",
   deskChatTitle: "任務台 · {teammate} · {task}",
   renderFailed: "無法顯示此{what}。",
   renderFailedPart: "頁面的部分內容",

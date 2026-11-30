@@ -876,6 +876,9 @@ export const fr: Messages = {
   deskRunning: "En cours…",
   deskNote:
     "Les tâches s'exécutent dans votre navigateur tant qu'une page StrideAI est ouverte, avec votre modèle et vos droits ; chaque changement attend toujours une approbation. Pour travailler quand personne n'est là, planifiez les tâches de pipeline StrideAI Watch et Checks.",
+  deskAuto: "Exécuter seules les tâches dues dans mon navigateur, avec mon modèle et ma clé d'IA",
+  deskNoteManual:
+    "Les tâches ne s'exécutent que lorsque vous choisissez Exécuter maintenant, car toute personne qui peut modifier le dépôt peut les modifier. Cochez la case ci-dessus pour que les tâches dues démarrent seules tant qu'une page StrideAI est ouverte ; chaque modification attend toujours une approbation.",
   deskChatTitle: "Bureau · {teammate} · {task}",
   renderFailed: "Cet élément ({what}) n'a pas pu être affiché.",
   renderFailedPart: "partie de la page",

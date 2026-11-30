@@ -53,11 +53,11 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 ### Real time: where the hours really went
 
-**Real time** on a work item measures how long the work really took from what happened, not from typed estimates: state changes, who had the item, Blocked, linked pull requests and builds. It counts only working hours on the team's working days and splits them into Working, In review, Waiting for deploy, Testing, Waiting and Blocked, so you see where work waits longest. A Feature or Epic adds up the Stories and Bugs below it next to the original estimate, and the chat does the same for a sprint. Everyone sees their own row; every person's totals are shown to project administrators only.
+**Real time** on a work item measures how long the work really took from what happened, not from typed estimates: state changes, who had the item, Blocked, linked pull requests and builds. It counts only working hours (9:00 to 17:00 unless an administrator sets another working day) on the team's working days, leaves out team days off, and splits them into Working, In review, Waiting for deploy, Testing, Waiting and Blocked, so you see where work waits longest. A Feature or Epic adds up the Stories and Bugs below it next to the original estimate, and the chat does the same for a sprint. Everyone sees their own row; every person's totals are shown to project administrators only.
 
 ### Maturity: how mature a team, area or product is
 
-**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag.
+**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag. **Save for the team** keeps a unit on the page for everyone, so the next person measures it in one click.
 
 ### Delivery: where a change went, on every work item
 
@@ -103,7 +103,7 @@ For a Feature, an Epic or a test suite it also tracks the work left against a ta
 
 **Run tests** marks each test point Pass, Fail, Blocked or Not applicable right on the Story, Feature or Epic, with the steps beside it, and saves the marks as a real test run after one approval. Each failure can become a bug with its repro steps and links to the test case and Story. **Test summary report** turns the same results into a Word document for audits: a Green, Amber or Red status with a Go or No-Go recommendation from fixed exit criteria, results by Story, defects, residual risks and a sign-off table. Attach it to the work item, and the attachment carries its SHA-256.
 
-**Test cases** gives every proposed case a priority and test data, says which gap each one covers, and offers **More tests** for Smoke, Negative and edge, Security, Accessibility or Performance cases. On a bug it writes regression tests from the repro steps.
+**Test cases** gives every proposed case a priority and test data, says which gap each one covers, and offers **More tests** for Smoke, Negative and edge, Security, Accessibility or Performance cases. On a bug it writes regression tests from the repro steps. A journey that only changes its values, such as a Gherkin Scenario Outline, becomes one test case with `@parameters` and a row per run, and the project's Shared Steps are reused when one fits a step exactly.
 
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 
@@ -483,7 +483,7 @@ The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, 
 
 ### Teammates that do jobs for you
 
-Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Duties run in the browser of whoever has StrideAI open, with that person's model and permissions.
+Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Due duties start by themselves only for people who turn on **Run due duties by themselves in my browser** in the Desk panel; they then run in that person's browser, with their model and permissions.
 
 ![Desk panel: three duties of the Product Owner and QA Lead teammates with schedule, scope, last run, Open result, and Run now](images/overview/desk-panel.png)
 

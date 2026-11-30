@@ -22,7 +22,12 @@ export function DeskPanel({
   onRun,
   onOpen,
   initialOpen,
+  auto = false,
+  onAuto,
 }: {
+  /** Whether due duties start by themselves in this browser; off until the person turns it on. */
+  auto?: boolean;
+  onAuto?: (on: boolean) => void;
   entries: DeskEntry[];
   /** For previews and tests. */
   initialOpen?: boolean;
@@ -92,7 +97,14 @@ export function DeskPanel({
               </li>
             );
           })}
-          <li className="desk-note hint">{t("deskNote")}</li>
+          {onAuto && (
+            <li className="desk-note">
+              <label>
+                <input type="checkbox" checked={auto} onChange={(event) => onAuto(event.target.checked)} /> {t("deskAuto")}
+              </label>
+            </li>
+          )}
+          <li className="desk-note hint">{t(auto ? "deskNote" : "deskNoteManual")}</li>
         </ul>
       )}
     </section>

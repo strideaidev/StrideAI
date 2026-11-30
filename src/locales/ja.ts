@@ -938,6 +938,9 @@ export const ja: Messages = {
   deskRunning: "実行しています…",
   deskNote:
     "担当業務は、StrideAI のページが開いている間、あなたのモデルとアクセス許可を使ってブラウザー内で実行されます。変更はすべて引き続き承認待ちになります。誰もいない間に作業させるには、StrideAI Watch と Checks のパイプライン タスクをスケジュールしてください。",
+  deskAuto: "期限の来た職務をブラウザーで自動実行する（自分の AI モデルとキーを使用）",
+  deskNoteManual:
+    "職務は「今すぐ実行」を選んだときだけ実行されます。リポジトリを変更できる人なら誰でも職務を変更できるためです。StrideAI のページを開いている間に期限の来た職務を自動で始めるには、上のボックスをオンにしてください。変更はすべて引き続き承認を待ちます。",
   deskChatTitle: "デスク · {teammate} · {task}",
   renderFailed: "この{what}を表示できませんでした。",
   renderFailedPart: "ページの一部",

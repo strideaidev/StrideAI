@@ -9000,6 +9000,25 @@ body[data-mode="box"] #root {
   flex: 1;
   min-width: 0;
 }
+.coverage-steps li.coverage-shared {
+  display: block;
+  padding: 4px 0;
+}
+.coverage-parameters {
+  margin: 6px 0 8px 24px;
+  overflow-x: auto;
+}
+.coverage-parameters table {
+  margin-top: 4px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.coverage-parameters th,
+.coverage-parameters td {
+  padding: 3px 8px;
+  border: 1px solid var(--ai-border);
+  text-align: left;
+}
 .coverage-more {
   display: flex;
   flex-wrap: wrap;
@@ -9481,4 +9500,34 @@ body[data-mode="box"] #root {
 }
 .catchup-table td {
   overflow-wrap: anywhere;
+}
+
+/* Settings > Features: the working day Real time counts, under its switch. */
+.feature-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: -4px 0 8px 28px;
+}
+.feature-hours select {
+  width: auto;
+}
+.feature-hours .hint {
+  flex-basis: 100%;
+}
+
+/* Maturity page: units saved for everyone, one click to measure. */
+.maturity-saved {
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.maturity-chip {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--ai-border);
+  border-radius: 999px;
 }

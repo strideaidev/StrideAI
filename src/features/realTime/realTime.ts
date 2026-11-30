@@ -19,6 +19,8 @@ export interface WorkingCalendar {
   workingDays: number[];
   startHour: number;
   endHour: number;
+  /** The team's days off (YYYY-MM-DD), not counted. */
+  daysOff?: string[];
 }
 
 export const DEFAULT_CALENDAR: WorkingCalendar = { workingDays: [...WEEKDAYS], startHour: 9, endHour: 17 };
@@ -27,15 +29,20 @@ export const hoursPerDay = (calendar: WorkingCalendar) => Math.max(1, calendar.e
 export const round1 = (value: number) => Math.round(value * 10) / 10;
 export const emptyPhases = (): PhaseHours => ({ working: 0, review: 0, deploy: 0, testing: 0, waiting: 0, blocked: 0 });
 
+const pad = (value: number) => String(value).padStart(2, "0");
+/** A local calendar day as YYYY-MM-DD, the way team days off are written. */
+const localDay = (day: Date) => `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+
 /** Working hours between two moments: only the team's working days, between the opening and closing hour. */
 export function workingHours(from: number, to: number, calendar: WorkingCalendar): number {
   if (!(to > from)) return 0;
   let total = 0;
   const day = new Date(from);
   day.setHours(0, 0, 0, 0);
+  const off = new Set(calendar.daysOff || []);
   // Ten years of days at most, so a broken date can't loop for long.
   for (let guard = 0; day.getTime() < to && guard < 3700; guard++) {
-    if (calendar.workingDays.includes(day.getDay())) {
+    if (calendar.workingDays.includes(day.getDay()) && !off.has(localDay(day))) {
       const open = new Date(day);
       open.setHours(calendar.startHour, 0, 0, 0);
       const close = new Date(day);

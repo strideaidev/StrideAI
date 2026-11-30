@@ -2,8 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
-## 0.88.1
+## 0.89
 
+- **Test case outlines with parameters, and Shared Steps reused.** When the same journey runs with different values, or the story has a Gherkin Scenario Outline with Examples, **Test cases** writes one test case with `@parameters` and a row of values per run, saved the way Azure Test Plans reads them. New test cases also reuse the project's Shared Steps, such as signing in, when one does exactly what a step needs; the card and the approval show which.
+- **Saved units on the Maturity page.** **Save for the team** keeps the unit you measure (the project, a team, an area path or a tag, with its deployment pipeline) for everyone in the project. Saved units appear above the controls; one click measures one, and × removes it.
+- **Real time follows your working day and team days off.** In **Settings > Features**, under Real time, an administrator sets the working day (9:00 to 17:00 until changed). Team days off entered in the sprints' capacity are no longer counted as working or waiting time, and the card says how many were left out.
+- **Desk duties start by themselves only when you turn it on.** Due Desk duties no longer run on their own in everyone's browser. Each person turns on **Run due duties by themselves in my browser** in the Desk panel, because duties come from repository files and run with that person's AI model and key. **Run now** works as before.
+- **Your Azure DevOps sign-in stays with Azure DevOps from the first moment.** Before a StrideAI page has learned its server's address, requests carry the sign-in only to Azure DevOps Services hosts; anything else waits until the page knows its server.
 - **Commits to existing files work.** Approving a commit that changed a file already in the repository, such as **Implement** fixing a bug, failed with "Unexpected token ... is not valid JSON" and nothing was committed. Changes to existing files are now committed and the draft pull request opens.
 - **Code in Inspect bug reads as code.** File names and code in Inspect bug and Code impact results, and the repository folders on the Team page, were shown with their backticks. They now show as code, as in the chat.
 - **Easier to find the new widgets.** The Maturity and Real time widgets now show up when you search the widget catalog for StrideAI.

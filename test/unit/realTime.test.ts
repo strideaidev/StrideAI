@@ -6,7 +6,7 @@ import { executeTool, WRITE_TOOLS } from "../../src/assistant/agent";
 import { CARD_TOOLS } from "../../src/chat/cardTools";
 import { setLanguage } from "../../src/i18n";
 import { actionOn, STUDIO_ACTIONS } from "../../src/features/studio/actions";
-import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
+import { DEFAULT_FEATURES, normalizeFeatures, workHours } from "../../src/features/switchboard/features";
 import { artifactLinks, linkIds } from "../../src/features/realTime/loadRealTime";
 import {
   DEFAULT_CALENDAR,
@@ -18,6 +18,7 @@ import {
   summarize,
   workingHours,
 } from "../../src/features/realTime/realTime";
+import { FeaturesTab } from "../../src/features/switchboard/featuresTab";
 import { RealTimeCard } from "../../src/features/realTime/realTimeView";
 import { realTimeCards } from "../../src/features/realTime/cardsRealTime";
 import { TIME_TEXT } from "../../src/features/realTime/text";
@@ -230,6 +231,7 @@ check(
 
 // ---- The tool against a stand-in Azure DevOps ----
 let admin = false;
+let daysOffOn = false;
 const updatesOf: Record<number, unknown[]> = {
   101: storyUpdates,
   102: [
@@ -266,6 +268,25 @@ const fields = (id: number) =>
   const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
   if (url.includes("permissionevaluationbatch")) return json({ evaluations: [{ value: admin }] });
   if (url.includes("/teams?")) return json({ value: [{ id: "t1", name: "Shop Team" }] });
+  if (url.includes("/teamdaysoff"))
+    return json({ daysOff: daysOffOn ? [{ start: "2026-11-02T00:00:00Z", end: "2026-11-02T00:00:00Z" }] : [] });
+  if (url.includes("teamsettings/iterations?"))
+    return json({
+      value: [
+        {
+          id: "s0",
+          name: "Sprint 0",
+          path: "Shop\\Sprint 0",
+          attributes: { startDate: "2026-10-01T00:00:00Z", finishDate: "2026-10-14T00:00:00Z" },
+        },
+        {
+          id: "s1",
+          name: "Sprint 1",
+          path: "Shop\\Sprint 1",
+          attributes: { startDate: "2026-11-02T00:00:00Z", finishDate: "2026-11-13T00:00:00Z" },
+        },
+      ],
+    });
   if (url.includes("teamsettings")) return json({ workingDays: ["monday", "tuesday", "wednesday", "thursday", "friday"] });
   if (url.includes("backlogconfiguration")) return json({});
   if (url.includes("workitemtypes"))
@@ -330,6 +351,36 @@ const fields = (id: number) =>
     feature.items,
   );
   check("tool: one-day story", feature.items?.[1]?.phases.working === 8);
+  const longer = JSON.parse(
+    await executeTool({ ...ctx, features: { ...DEFAULT_FEATURES, workStart: 8, workEnd: 18 } }, "get_real_time", { id: 102 }),
+  );
+  check(
+    "tool: the working day an administrator set counts (8:00 to 18:00)",
+    longer.items?.[0]?.phases.working === 10 && longer.calendar.startHour === 8 && longer.calendar.endHour === 18,
+    longer.items?.[0],
+  );
+  daysOffOn = true;
+  const holiday = JSON.parse(await executeTool(ctx, "get_real_time", { id: 102 }));
+  daysOffOn = false;
+  check(
+    "tool: a team day off in the sprint is not counted",
+    holiday.calendar.daysOff?.join() === "2026-11-02" && !holiday.items?.[0]?.phases.working,
+    holiday,
+  );
+  const tab = renderToStaticMarkup(React.createElement(FeaturesTab, { features: DEFAULT_FEATURES, onChange: () => undefined }));
+  check(
+    "settings: the working day sits under the Real time switch, end after start",
+    tab.includes("Working day") &&
+      tab.includes('aria-label="Working day starts"') &&
+      !/Working day ends[^]*?value="9"/.test(tab.split("Working day ends")[1]?.split("</select>")[0] || ""),
+  );
+  check(
+    "hours: settings keep a working day that makes sense",
+    workHours({ workStart: 7, workEnd: 15 }).workEnd === 15 &&
+      workHours({ workStart: 17, workEnd: 9 }).workStart === 9 &&
+      workHours({ workStart: "x" }).workEnd === 17 &&
+      normalizeFeatures({ workStart: 6, workEnd: 14 }).workStart === 6,
+  );
 
   const own = JSON.parse(await executeTool({ ...ctx, userName: "Ana Lima" }, "get_real_time", { id: 100 }));
   check(

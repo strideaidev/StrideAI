@@ -193,6 +193,8 @@ check(
       realTime: true,
       maturity: true,
       deliveryTrack: true,
+      workStart: 9,
+      workEnd: 17,
     }),
 );
 
