@@ -93,6 +93,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     group: "check",
     levels: ABOVE_TASKS,
   },
+  {
+    id: "analyze",
+    label: "studioAnalyze",
+    description: "studioAnalyzeHint",
+    prompt: "studioAnalyzePrompt",
+    skill: "backlog",
+    group: "check",
+    levels: ABOVE_TASKS,
+    pipeline: "analyze_delivery",
+  },
   { id: "impact", label: "studioImpact", description: "studioImpactHint", prompt: "studioImpactPrompt", skill: "backlog", group: "check" },
   {
     id: "breakdown",
@@ -247,7 +257,7 @@ export function studioRequest(
 
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "unknown", string[]> = {
-  portfolio: ["breakdown", "impact", "health"],
+  portfolio: ["analyze", "breakdown", "impact", "health"],
   requirement: ["estimate", "tests", "criteria", "health"],
   task: ["improve", "find", "impact", "health"],
   unknown: ["improve", "criteria", "health"],

@@ -5,6 +5,7 @@ import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 export const SUGGEST_ESTIMATE = "suggest_estimate";
 export const CHECK_TEST_COVERAGE = "check_test_coverage";
 export const IMPROVE_WORK_ITEM = "improve_work_item";
+export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
@@ -45,6 +46,15 @@ export const FIND_TOOLS: ToolDefinition[] = [
       id: { type: "integer" },
       repositories: { type: "array", items: { type: "string" }, description: "Only these repositories; leave out to search all." },
     },
+    ["id"],
+  ),
+];
+
+export const ANALYZE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    ANALYZE_DELIVERY,
+    "Analyze how the delivery of one Feature (its stories, bugs, test cases and risks) or one backlog item (description against acceptance criteria, tasks, pull requests, test results and bugs) is going. Code counts the facts and the result is a card with an overall status, one verdict per area with the reasons, and next steps, which the person can save as a comment or into a rich-text field. Use it when the user asks how an item is going, for a delivery or status report of one item, or what is at risk. Don't repeat the card in text.",
+    { id: { type: "integer", description: "The Feature or backlog item" } },
     ["id"],
   ),
 ];

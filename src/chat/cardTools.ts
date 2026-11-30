@@ -5,6 +5,7 @@ import { ROLE_TOOL_FEATURES } from "../features/rolePacks/tools";
 
 export const CARD_TOOLS: ReadonlySet<string> = new Set([
   ...Object.keys(ROLE_TOOL_FEATURES).filter((name) => name !== "review_test_cases" && name !== "sign_off_feature"),
+  "analyze_delivery",
   "apply_bulk_changes",
   "ask_intake_questions",
   "assess_change_impact",

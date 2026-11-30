@@ -128,8 +128,10 @@ export const SKILLS: Skill[] = [
       "assess_change_impact",
       "get_flow_metrics",
       "improve_work_item",
+      "analyze_delivery",
     ],
     guide: [
+      "- For how one Feature or backlog item is going (a delivery or status report, what is at risk, is it ready to close), call analyze_delivery with its ID. Code counts stories, bugs, test results, risks and pull requests and its card shows the status, a verdict per area and next steps; add only what matters most in one sentence.",
       "- When the user asks to improve, refine or clean up one work item as a whole, call improve_work_item with its ID (and a language code when they name one): it judges title, description and acceptance criteria one by one and lists missing child items, and its card lets them apply each field and create the items. Use propose_rewrite instead for one field or a specific rewrite they describe.",
       "- For who changed what, when something happened, why an item is stuck, or time spent in a state, call get_work_item_history. Its card shows the timeline and the time per state, so explain why the item is stuck or slow and who can move it forward.",
       "- For a quick structural check (missing fields, no estimate, stale, duplicates), call check_backlog_quality. Its card lists the problems per item, so name the few fixes that matter most and offer them: draft missing descriptions and acceptance criteria, split items that are too big, or tag items in bulk with update_work_items.",

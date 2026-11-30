@@ -342,7 +342,7 @@ check(
   );
 }
 
-// Details box: three buttons that fit the level, and the panel runs the same request as the tile.
+// Details box: up to four buttons that fit the level, and the panel runs the same request as the tile.
 {
   const ids = (level: keyof typeof BOX_ACTIONS, features = DEFAULT_FEATURES) =>
     boxActions(level, features)
@@ -352,7 +352,7 @@ check(
     "box: every button is a real action that fits its level",
     (["portfolio", "requirement", "task"] as const).every((level) =>
       BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
-    ) && ids("portfolio") === "breakdown,impact,health",
+    ) && ids("portfolio") === "analyze,breakdown,impact,health",
   );
   check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
   check(
@@ -507,8 +507,8 @@ check(
   );
   check(
     "box buttons: one accent button with an icon per action, none without actions",
-    (html.match(/class="btn box-action"/g) || []).length === 3 &&
-      (html.match(/<svg/g) || []).length === 3 &&
+    (html.match(/class="btn box-action"/g) || []).length === 4 &&
+      (html.match(/<svg/g) || []).length === 4 &&
       html.includes("Break down") &&
       renderToStaticMarkup(React.createElement(BoxButtons, { actions: [], onOpen: () => undefined })) === "",
     html,

@@ -1,6 +1,8 @@
 import type { ToolModule } from "../../assistant/toolkit";
 import { t } from "../../i18n";
 import {
+  ANALYZE_DELIVERY,
+  ANALYZE_TOOLS,
   CHECK_TEST_COVERAGE,
   COVERAGE_TOOLS,
   ESTIMATE_TOOLS,
@@ -17,16 +19,18 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [CHECK_TEST_COVERAGE]: async () => (await import("../coverage/toolsCoverage")).coverageTools,
   [IMPROVE_WORK_ITEM]: async () => (await import("../improve/toolsImprove")).improveTools,
   [FIND_IMPLEMENTATION]: async () => (await import("../improve/toolsFind")).findTools,
+  [ANALYZE_DELIVERY]: async () => (await import("../analyze/toolsAnalyze")).analyzeTools,
 };
 const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [SUGGEST_ESTIMATE]: "toolEstimate",
   [CHECK_TEST_COVERAGE]: "toolCoverage",
   [IMPROVE_WORK_ITEM]: "toolImprove",
   [FIND_IMPLEMENTATION]: "toolFind",
+  [ANALYZE_DELIVERY]: "toolAnalyze",
 };
 
 export const oneClickTools: ToolModule = {
-  tools: [...ESTIMATE_TOOLS, ...COVERAGE_TOOLS, ...IMPROVE_TOOLS, ...FIND_TOOLS],
+  tools: [...ESTIMATE_TOOLS, ...COVERAGE_TOOLS, ...IMPROVE_TOOLS, ...FIND_TOOLS, ...ANALYZE_TOOLS],
   label: (name, args) => (LABELS[name] ? t(LABELS[name], { id: String(args.id ?? "") }) : undefined),
   run: async (ctx, name, args) => (LOADERS[name] ? (await LOADERS[name]()).run(ctx, name, args) : undefined),
 };

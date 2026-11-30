@@ -13,6 +13,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   improve: IconEdit,
   estimate: IconChart,
   find: IconBranch,
+  analyze: IconChart,
 };
 
 /** The box's one-click buttons, in the accent color so they stand out among the form's fields in light and dark themes. */

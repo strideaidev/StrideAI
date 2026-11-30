@@ -32,6 +32,9 @@ import { improveCards } from "../../src/features/improve/cardsImprove";
 import { parsePlaces, parseTerms, placesComment, rankHits } from "../../src/features/improve/findImplementation";
 import { findTools } from "../../src/features/improve/toolsFind";
 import { findCards } from "../../src/features/improve/cardsFind";
+import { countFacts, parseAnalysis } from "../../src/features/analyze/analyze";
+import { analyzeTools } from "../../src/features/analyze/toolsAnalyze";
+import { analyzeCards } from "../../src/features/analyze/cardsAnalyze";
 import { STUDIO_ACTIONS, boxActions } from "../../src/features/studio/actions";
 import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 
@@ -346,6 +349,34 @@ check(
   placesComment("Where", "Sum.", [{ ...found1.places[0], url: "https://x/y" }]).includes("[/src/export/csvExport.ts](https://x/y)"),
 );
 
+// ---- Analyze ----
+let noStatus = false;
+try {
+  parseAnalysis({ status: "fine", sections: [{ key: "tests", verdict: "good", points: ["x"] }] }, "story");
+} catch {
+  noStatus = true;
+}
+check("analyze: an answer without a valid status is refused", noStatus);
+const analysis = parseAnalysis(
+  {
+    status: "at_risk",
+    summary: "Tests fail.",
+    sections: [
+      { key: "tests", verdict: "problem", points: ["One test fails."] },
+      { key: "scope", verdict: "good", points: ["Not a story section."] },
+      { key: "consistency", verdict: "odd", points: ["Criteria match."] },
+      { key: "tests", verdict: "good", points: ["Repeated."] },
+    ],
+    actions: ["Fix #301"],
+  },
+  "story",
+);
+check(
+  "analyze: sections in the fixed order, unknown and repeated ones dropped, odd verdicts watched",
+  analysis.sections.map((section) => `${section.key}:${section.verdict}`).join() === "consistency:watch,tests:problem",
+  analysis,
+);
+
 // ---- Both pipelines against a stand-in ----
 const project: AdoProject = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
 const wi = (rel: string, id: number) => ({ rel, url: `https://dev.azure.com/contoso/_apis/wit/workItems/${id}` });
@@ -362,7 +393,28 @@ const items: Record<number, { fields: Record<string, unknown>; relations?: { rel
     },
     relations: [wi("System.LinkTypes.Hierarchy-Reverse", 7), wi("Microsoft.VSTS.Common.TestedBy-Forward", 301)],
   },
-  7: { fields: { "System.Title": "Reporting", "System.WorkItemType": "Feature", "System.Description": "Reports for ops" } },
+  7: {
+    fields: {
+      "System.Title": "Reporting",
+      "System.WorkItemType": "Feature",
+      "System.Description": "Reports for ops",
+      "System.State": "Active",
+    },
+    relations: [
+      wi("System.LinkTypes.Hierarchy-Forward", 99),
+      wi("System.LinkTypes.Hierarchy-Forward", 501),
+      wi("System.LinkTypes.Hierarchy-Forward", 601),
+    ],
+  },
+  501: {
+    fields: {
+      "System.Title": "Export crashes",
+      "System.WorkItemType": "Bug",
+      "System.State": "Active",
+      "System.CreatedDate": "2026-11-20T00:00:00Z",
+    },
+  },
+  601: { fields: { "System.Title": "Ops team capacity", "System.WorkItemType": "Risk", "System.State": "Active" } },
   301: {
     fields: {
       "System.Title": "Export active customers",
@@ -410,6 +462,13 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     const wanted = (url.searchParams.get("ids") || "").split(",").map(Number);
     return json({ value: wanted.filter((id) => items[id]).map((id) => ({ id, rev: 1, url: "", ...items[id] })) });
   }
+  if (path.endsWith("/_apis/test/points"))
+    return json({
+      points: [
+        { testCase: { id: "301" }, outcome: "Passed", lastUpdatedDate: "2026-11-01" },
+        { testCase: { id: "301" }, outcome: "Failed", lastUpdatedDate: "2026-11-02" },
+      ],
+    });
   if (path.endsWith("/_apis/search/codesearchresults")) {
     const term = JSON.parse(String(init?.body)).searchText as string;
     const files: Record<string, string[]> = {
@@ -552,6 +611,39 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       CARD_TOOLS.has("improve_work_item"),
   );
 
+  answers = [
+    JSON.stringify({
+      status: "at_risk",
+      summary: "One bug and a failing test.",
+      sections: [
+        { key: "scope", verdict: "watch", points: ["#99 is open."] },
+        { key: "quality", verdict: "problem", points: ["#501 is open."] },
+        { key: "tests", verdict: "problem", points: ["#301 failed."] },
+        { key: "risks", verdict: "watch", points: ["Risk #601 is open."] },
+      ],
+      actions: ["Fix #501"],
+    }),
+  ];
+  const analyzed = (await analyzeTools.run(toolCtx, "analyze_delivery", { id: 7 })) as Record<string, any>;
+  const analyzeCall = prompts[prompts.length - 1];
+  check(
+    "analyze: a Feature counts its stories, bugs, risks and the latest test outcome",
+    analyzed.mode === "feature" &&
+      analyzed.counts.stories === 1 &&
+      analyzed.counts.bugsOpen === 1 &&
+      analyzed.counts.risksOpen === 1 &&
+      analyzed.counts.tests === 1 &&
+      analyzed.counts.failed === 1 &&
+      analyzed.sections.length === 4,
+    analyzed,
+  );
+  check(
+    "analyze: the facts are in the prompt, in the content language",
+    analyzeCall.user.includes("#99 Export customers to CSV") &&
+      analyzeCall.user.includes("Risk #601") &&
+      analyzeCall.system.includes("in Turkish"),
+  );
+
   // ---- Cards ----
   const proposals: { tool: string; args: any }[] = [];
   const actions = { ask: () => undefined, propose: (tool: string, args: any) => proposals.push({ tool, args }), run: () => undefined };
@@ -587,6 +679,31 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   check(
     "find card: place link, confidence, save",
     findHtml.includes("csvExport.ts") && findHtml.includes("Likely") && findHtml.includes("Save as a comment"),
+  );
+
+  const analyzeHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, analyzeCards.render("analyze_delivery", analyzed, false)),
+  );
+  check(
+    "analyze card: status, tiles, sections and save",
+    analyzeHtml.includes("At risk") &&
+      analyzeHtml.includes("Stories done") &&
+      analyzeHtml.includes("Act now") &&
+      analyzeHtml.includes("Save as a comment"),
+  );
+  check(
+    "analyze: count of an empty item is zero",
+    countFacts({
+      mode: "story",
+      item: { id: 1, type: "", title: "", state: "", description: "", criteria: "" },
+      stories: [],
+      tasks: { total: 0, done: 0, remainingHours: 0 },
+      bugs: [],
+      tests: [],
+      risks: [],
+      pullRequests: [],
+      gaps: [],
+    }).tests === 0,
   );
 
   if (failures) {

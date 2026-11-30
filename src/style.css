@@ -8401,3 +8401,44 @@ body[data-mode="box"] #root {
     grid-column: 1 / -1;
   }
 }
+
+/* Analyze */
+.analyze-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.analyze-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.analyze-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+}
+.analyze-tile strong {
+  font-size: 1.15em;
+}
+.analyze-tile span {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.analyze-section {
+  margin: 8px 0;
+}
+.analyze-section-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.analyze-section ul,
+.analyze-section ol {
+  margin: 4px 0 6px;
+  padding-left: 20px;
+}
