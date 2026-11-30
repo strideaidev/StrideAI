@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
 import { AdoProject, createWorkItem, workItemUrl } from "../../platform/ado";
-import { saveFile, toCsv } from "../../chat/charts";
+import { saveFile, toCsv } from "../../lib/files";
 import {
   ActivityRow,
   loadActivity,

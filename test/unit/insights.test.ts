@@ -15,7 +15,7 @@ import {
   weekHourMatrix,
   weeklyActive,
 } from "../../src/features/usage/usageInsights";
-import { toCsv } from "../../src/chat/charts";
+import { toCsv } from "../../src/lib/files";
 const { documents } = require("../stubs/sdkModels.js");
 
 (globalThis as any).window = globalThis;

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Card, CardActionsContext, CardModule, Dict, ExternalLink, rows } from "../../chat/cards";
 import { IconCheck, IconCopy, IconDownload, IconEdit, IconPullRequest } from "../../chat/icons";
-import { saveFile } from "../../chat/charts";
+import { saveFile } from "../../lib/files";
 import { copyText } from "../../lib/clipboard";
 import { t } from "../../i18n";
 import type { DiffPart, FieldRewrite } from "./rewrite";

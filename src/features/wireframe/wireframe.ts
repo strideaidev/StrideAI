@@ -1,35 +1,11 @@
+import { COMPONENT_TYPES, ComponentType, MAX_SCREENS, REGION_TYPES, RegionType } from "./definitions";
+
+export { COMPONENT_TYPES, MAX_SCREENS, REGION_TYPES, type ComponentType, type RegionType };
 // Wireframe: a screen spec the model writes (regions and components) becomes a low-fidelity drawing.
 // The layout is a list of primitives, so the chat renders it as SVG elements and the same list becomes an SVG file.
 
 export const SCREEN_SIZES = { phone: 360, tablet: 768, desktop: 1100 } as const;
 export type ScreenSize = keyof typeof SCREEN_SIZES;
-
-export const COMPONENT_TYPES = [
-  "heading",
-  "text",
-  "button",
-  "input",
-  "textarea",
-  "select",
-  "checkbox",
-  "radio",
-  "toggle",
-  "search",
-  "table",
-  "list",
-  "card",
-  "image",
-  "tabs",
-  "badge",
-  "link",
-  "divider",
-  "avatar",
-  "chart",
-] as const;
-export type ComponentType = (typeof COMPONENT_TYPES)[number];
-
-export const REGION_TYPES = ["header", "nav", "sidebar", "content", "footer"] as const;
-export type RegionType = (typeof REGION_TYPES)[number];
 
 export interface Component {
   type: ComponentType;
@@ -66,7 +42,6 @@ export interface Wireframe {
   screens: Screen[];
 }
 
-export const MAX_SCREENS = 6;
 export const MAX_COMPONENTS = 40;
 
 const ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
