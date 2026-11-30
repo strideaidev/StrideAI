@@ -159,6 +159,17 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     prompt: "studioFindPrompt",
     skill: "code",
     group: "plan",
+    levels: ["task"],
+    pipeline: "find_implementation",
+  },
+  {
+    id: "codeImpact",
+    label: "studioCodeImpact",
+    description: "studioCodeImpactHint",
+    prompt: "studioCodeImpactPrompt",
+    skill: "code",
+    group: "plan",
+    levels: ABOVE_TASKS,
     pipeline: "find_implementation",
   },
   {
@@ -287,8 +298,8 @@ export function studioRequest(
 
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "unknown", string[]> = {
-  portfolio: ["analyze", "breakdown", "impact", "health"],
-  requirement: ["estimate", "tests", "criteria", "health"],
+  portfolio: ["analyze", "breakdown", "codeImpact", "health"],
+  requirement: ["codeImpact", "estimate", "tests", "criteria"],
   task: ["improve", "find", "impact", "health"],
   unknown: ["improve", "criteria", "health"],
 };
@@ -299,4 +310,13 @@ export function boxActions(level: keyof typeof BOX_ACTIONS, features: FeatureSet
   return BOX_ACTIONS[level]
     .map((id) => STUDIO_ACTIONS.find((action) => action.id === id))
     .filter((action): action is StudioAction => !!action && featureOn(features, action.skill));
+}
+
+/** The other actions that fit an item on `level`, for the box's More list: every tile the Studio tab would show for it. */
+export function moreBoxActions(level: keyof typeof BOX_ACTIONS, features: FeatureSettings): StudioAction[] {
+  if (!features.studio) return [];
+  const shown = new Set(BOX_ACTIONS[level]);
+  return actionsForLevel(STUDIO_ACTIONS, level === "unknown" ? undefined : level).filter(
+    (action) => !shown.has(action.id) && featureOn(features, action.skill),
+  );
 }

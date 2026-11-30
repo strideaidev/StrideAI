@@ -1166,6 +1166,21 @@ export const pl: Messages = {
   studioFind: "Znajdź w kodzie",
   studioFindHint: "Gdzie ta praca trafi w Twoich repozytoriach",
   studioFindPrompt: "Znajdź, gdzie #{id} jest lub będzie zaimplementowany w naszym kodzie: repozytoria, foldery i pliki, z uzasadnieniem.",
+  studioCodeImpact: "Wpływ na kod",
+  studioCodeImpactHint: "Gdzie ten element i jego elementy podrzędne trafiają w repozytoriach",
+  studioCodeImpactPrompt:
+    "Pokaż wpływ #{id} i jego elementów podrzędnych na kod: repozytoria, foldery i pliki, który element trafia gdzie i dlaczego.",
+  boxMore: "Więcej",
+  codeScopeAll: "Wszystkie repozytoria ({count})",
+  codeScopeSome: "Repozytoria: {count} z {total}",
+  codeScopeChoose: "Wybierz repozytoria",
+  codeScopeFilter: "Filtruj repozytoria",
+  codeScopeApply: "Szukaj w tych ({count})",
+  codeScopeSkipped:
+    "Code Search nie jest zainstalowany, więc odczytano nazwy plików w {count} repozytoriach. Nieodczytane: {list}. Wybierz repozytoria, aby odczytać inne.",
+  codeScopePast: "Na początku, bo dotykały ich wcześniejsze commity i pull requesty: {list}.",
+  codeImpactChildren: "Obejmuje elementy podrzędne ({count}).",
+  codeImpactCapped: "Obejmuje pierwsze {count} elementów podrzędnych.",
   toolFind: "Szukanie #{id} w kodzie",
   findTitle: "Gdzie jest implementowane",
   findNothing:

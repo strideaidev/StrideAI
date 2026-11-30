@@ -29,7 +29,14 @@ import { coverageCards } from "../../src/features/coverage/cardsCoverage";
 import { parseImprovement } from "../../src/features/improve/improve";
 import { improveTools } from "../../src/features/improve/toolsImprove";
 import { improveCards } from "../../src/features/improve/cardsImprove";
-import { parsePlaces, parseTerms, placesComment, rankHits } from "../../src/features/improve/findImplementation";
+import {
+  parsePlaces,
+  parseTerms,
+  pastWorkRepositoryIds,
+  pathRepositories,
+  placesComment,
+  rankHits,
+} from "../../src/features/improve/findImplementation";
 import { findTools } from "../../src/features/improve/toolsFind";
 import { findCards } from "../../src/features/improve/cardsFind";
 import { countFacts, parseAnalysis } from "../../src/features/analyze/analyze";
@@ -274,7 +281,7 @@ check(
     STUDIO_ACTIONS.find((action) => action.id === "tests")?.pipeline === "check_test_coverage" &&
     boxActions("requirement", DEFAULT_FEATURES)
       .map((action) => action.id)
-      .join() === "estimate,tests,criteria,health",
+      .join() === "codeImpact,estimate,tests,criteria",
 );
 
 // ---- Improve ----
@@ -362,6 +369,55 @@ check(
   "find: comment lists the places as links",
   placesComment("Where", "Sum.", [{ ...found1.places[0], url: "https://x/y" }]).includes("[/src/export/csvExport.ts](https://x/y)"),
 );
+
+check(
+  "code impact: past work's repository ranks a file higher, tie broken by it",
+  rankHits(
+    [
+      { repository: "api", path: "/src/export.ts", term: "csvExport", matches: 2 },
+      { repository: "web", path: "/src/export.ts", term: "csvExport", matches: 2 },
+    ],
+    new Set(["web"]),
+  )[0].repository === "web",
+);
+const treePlaces = parsePlaces(
+  { summary: "S", places: [{ repository: "web", path: "/src/export/csvExport.ts", items: [99, "#7", 12345], reason: "r" }] },
+  hitsRanked,
+  [99, 7],
+);
+check(
+  "code impact: a place keeps only child ids that were sent; the comment names them",
+  treePlaces.places[0].items?.join() === "99,7" &&
+    placesComment("Code impact", "S", treePlaces.places).includes("(#99, #7)") &&
+    parsePlaces({ places: [{ repository: "web", path: "/src/export/csvExport.ts", items: [99] }] }, hitsRanked).places[0].items ===
+      undefined,
+  treePlaces,
+);
+check(
+  "code impact: repositories of linked commits, pull requests and branches, other links ignored",
+  pastWorkRepositoryIds([
+    { rel: "ArtifactLink", url: "vstfs:///Git/Commit/p1%2FR1%2Fabc" },
+    { rel: "ArtifactLink", url: "vstfs:///Git/PullRequestId/p1%2Fr2%2F42" },
+    { rel: "ArtifactLink", url: "vstfs:///Git/Ref/p1%2Fr3%2FGBmain" },
+    { rel: "ArtifactLink", url: "vstfs:///Build/Build/7" },
+    { rel: "System.LinkTypes.Related", url: "vstfs:///Git/Commit/p1%2Fr9%2Fabc" },
+  ]).join() === "r1,r2,r3",
+);
+{
+  const all = Array.from({ length: 50 }, (_, index) => `repo${index + 1}`);
+  const plan = pathRepositories(all, [], ["repo40", "REPO45"]);
+  const picked = pathRepositories(all, ["REPO3", "repo7", "gone"], []);
+  check(
+    "code impact: without Code Search, 10 of 50 repositories read, past work first, the rest reported",
+    plan.search.length === 10 &&
+      plan.search[0] === "repo40" &&
+      plan.search[1] === "repo45" &&
+      plan.skipped.length === 40 &&
+      picked.search.join() === "repo3,repo7" &&
+      picked.skipped.length === 0,
+    plan,
+  );
+}
 
 // ---- Analyze ----
 let noStatus = false;
@@ -516,6 +572,7 @@ const items: Record<number, { fields: Record<string, unknown>; relations?: { rel
       wi("System.LinkTypes.Hierarchy-Forward", 99),
       wi("System.LinkTypes.Hierarchy-Forward", 501),
       wi("System.LinkTypes.Hierarchy-Forward", 601),
+      { rel: "ArtifactLink", url: "vstfs:///Git/Commit/p1%2Fr1%2Fabc" },
     ],
   },
   501: {
@@ -557,6 +614,7 @@ pool.forEach((past) => {
 });
 const wiqls: string[] = [];
 const pointBatches: number[][] = [];
+const codeSearches: { searchText: string; filters: Record<string, string[]> }[] = [];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 (globalThis as any).fetch = async (input: string, init?: RequestInit) => {
   const url = new URL(input);
@@ -634,8 +692,17 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
         { testCase: { id: "301" }, outcome: "Failed", lastUpdatedDate: "2026-11-02" },
       ],
     });
+  if (path.endsWith("/_apis/git/repositories"))
+    return json({
+      value: [
+        { id: "r1", name: "web", defaultBranch: "refs/heads/main" },
+        { id: "r2", name: "api", defaultBranch: "refs/heads/main" },
+      ],
+    });
   if (path.endsWith("/_apis/search/codesearchresults")) {
-    const term = JSON.parse(String(init?.body)).searchText as string;
+    const body = JSON.parse(String(init?.body));
+    codeSearches.push(body);
+    const term = body.searchText as string;
     const files: Record<string, string[]> = {
       csvExport: ["/src/export/csvExport.ts"],
       customer: ["/src/export/csvExport.ts", "/src/customers/list.ts"],
@@ -767,6 +834,42 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       found.places[0].url.includes("/_git/web?path=") &&
       found.calls === 2,
     found,
+  );
+  answers = [
+    JSON.stringify({ terms: ["csvExport", "customer"] }),
+    JSON.stringify({
+      summary: "Stories land in the export module.",
+      places: [
+        { repository: "web", path: "/src/export/csvExport.ts", kind: "file", reason: "Export.", confidence: "high", items: [99, 4242] },
+      ],
+    }),
+  ];
+  const impact = (await findTools.run(toolCtx, "find_implementation", { id: 7 })) as Record<string, any>;
+  check(
+    "code impact: a Feature reads its child items and maps them to places",
+    impact.scope === "tree" &&
+      impact.children.length === 3 &&
+      prompts[prompts.length - 2].user.includes("#99 User Story: Export customers to CSV") &&
+      prompts[prompts.length - 1].system.includes('"items"') &&
+      impact.places[0].items.join() === "99" &&
+      impact.repositories.all.join() === "web,api" &&
+      impact.repositories.past.join() === "web" &&
+      impact.repositories.chosen.length === 0 &&
+      impact.scopeKey === "p1" &&
+      codeSearches[codeSearches.length - 1].filters.Repository === undefined,
+    impact,
+  );
+  answers = [JSON.stringify({ terms: ["csvExport"] })];
+  const scoped = (await findTools.run(toolCtx, "find_implementation", { id: 7, repositories: ["API", "gone"] })) as Record<string, any>;
+  check(
+    "code impact: chosen repositories go to Code Search, a fallback reads only those",
+    codeSearches[codeSearches.length - 1].filters.Repository.join() === "api" &&
+      scoped.repositories.chosen.join() === "api" &&
+      scoped.searched === "paths" &&
+      scoped.repositories.searched === 1 &&
+      scoped.places.length === 0 &&
+      scoped.calls === 1,
+    scoped,
   );
   check(
     "find and improve: read-only and shown as cards",
@@ -901,6 +1004,19 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   check(
     "find card: place link, confidence, save",
     findHtml.includes("csvExport.ts") && findHtml.includes("Likely") && findHtml.includes("Save as a comment"),
+  );
+  const impactHtml: string = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, findCards.render("find_implementation", impact, false)),
+  );
+  check(
+    "code impact card: titled Code impact, repository scope with a picker, child chips, past work named",
+    impactHtml.includes("Code impact") &&
+      !impactHtml.includes("Find in code") &&
+      impactHtml.includes("All repositories (2)") &&
+      impactHtml.includes("Choose repositories") &&
+      impactHtml.includes("#99") &&
+      impactHtml.includes("past commits and pull requests touched them: web"),
+    impactHtml,
   );
 
   const analyzeHtml = renderToStaticMarkup(

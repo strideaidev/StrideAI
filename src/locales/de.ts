@@ -1089,6 +1089,21 @@ export const de: Messages = {
   studioFind: "Im Code finden",
   studioFindHint: "Wo diese Arbeit in Ihren Repositorys hingehört",
   studioFindPrompt: "Finde, wo #{id} in unserem Code umgesetzt ist oder wird: Repositorys, Ordner und Dateien, mit Begründung.",
+  studioCodeImpact: "Code-Auswirkung",
+  studioCodeImpactHint: "Wo dieses Element und seine untergeordneten Elemente in Ihren Repositorys landen",
+  studioCodeImpactPrompt:
+    "Zeige die Code-Auswirkung von #{id} und seinen untergeordneten Elementen: Repositorys, Ordner und Dateien, welches Element wo landet und warum.",
+  boxMore: "Mehr",
+  codeScopeAll: "Alle Repositorys ({count})",
+  codeScopeSome: "Repositorys: {count} von {total}",
+  codeScopeChoose: "Repositorys auswählen",
+  codeScopeFilter: "Repositorys filtern",
+  codeScopeApply: "Diese durchsuchen ({count})",
+  codeScopeSkipped:
+    "Code Search ist nicht installiert, daher wurden Dateinamen in {count} Repositorys gelesen. Nicht gelesen: {list}. Wählen Sie Repositorys, um andere zu lesen.",
+  codeScopePast: "Zuerst gereiht, weil frühere Commits und Pull Requests sie betrafen: {list}.",
+  codeImpactChildren: "Mit den untergeordneten Elementen ({count}).",
+  codeImpactCapped: "Mit den ersten {count} untergeordneten Elementen.",
   toolFind: "#{id} wird im Code gesucht",
   findTitle: "Wo es umgesetzt wird",
   findNothing:

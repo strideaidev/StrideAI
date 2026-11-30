@@ -43,10 +43,14 @@ export const IMPROVE_TOOLS: ToolDefinition[] = [
 export const FIND_TOOLS: ToolDefinition[] = [
   defineTool(
     FIND_IMPLEMENTATION,
-    "Find where one work item will be implemented in the project's code: repositories, folders and files, each with the reason, from a code search for the item's terms. It reads code with the user's permissions and never changes it. The result is a card the person can save to the work item as a comment. Use it when the user asks where something is or will be implemented.",
+    "Find where one work item will be implemented in the project's code: repositories, folders and files, each with the reason, from a code search for the item's terms. On a Story, Feature or Epic it is the code impact: its child items are read too and each place says which child item lands there. Repositories the item's past commits and pull requests touched rank first. It reads code with the user's permissions and never changes it. The result is a card the person can save to the work item as a comment, and where they can choose the repositories. Use it when the user asks where something is or will be implemented, or what code a Story or Feature will touch.",
     {
       id: { type: "integer" },
-      repositories: { type: "array", items: { type: "string" }, description: "Only these repositories; leave out to search all." },
+      repositories: {
+        type: "array",
+        items: { type: "string" },
+        description: "Only these repositories; leave out to use the person's last choice (all repositories when none).",
+      },
     },
     ["id"],
   ),

@@ -1094,6 +1094,21 @@ export const fr: Messages = {
   studioFind: "Trouver dans le code",
   studioFindHint: "Où ce travail se situe dans vos dépôts",
   studioFindPrompt: "Trouve où #{id} est ou sera implémenté dans notre code : dépôts, dossiers et fichiers, avec les raisons.",
+  studioCodeImpact: "Impact sur le code",
+  studioCodeImpactHint: "Où cet élément et ses éléments enfants se situent dans vos dépôts",
+  studioCodeImpactPrompt:
+    "Montre l'impact sur le code de #{id} et de ses éléments enfants : dépôts, dossiers et fichiers, quel élément tombe où, et pourquoi.",
+  boxMore: "Plus",
+  codeScopeAll: "Tous les dépôts ({count})",
+  codeScopeSome: "Dépôts : {count} sur {total}",
+  codeScopeChoose: "Choisir les dépôts",
+  codeScopeFilter: "Filtrer les dépôts",
+  codeScopeApply: "Rechercher dans ceux-ci ({count})",
+  codeScopeSkipped:
+    "Code Search n'est pas installé, les noms de fichiers ont donc été lus dans {count} dépôts. Non lus : {list}. Choisissez des dépôts pour en lire d'autres.",
+  codeScopePast: "Classés en premier, car des commits et pull requests passés les ont touchés : {list}.",
+  codeImpactChildren: "Inclut les éléments enfants ({count}).",
+  codeImpactCapped: "Inclut les {count} premiers éléments enfants.",
   toolFind: "Recherche de #{id} dans le code",
   findTitle: "Où c'est implémenté",
   findNothing:

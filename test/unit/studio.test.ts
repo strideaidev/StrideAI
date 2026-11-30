@@ -13,7 +13,7 @@ import {
 } from "../../src/features/studio/actions";
 import { rollup, RollupItem } from "../../src/lib/rollup";
 import { RollupBar } from "../../src/features/detailsBox/rollupBar";
-import { BoxButtons, shownBoxActions } from "../../src/features/detailsBox/boxButtons";
+import { BoxButtons, shownBoxActions, shownMoreActions } from "../../src/features/detailsBox/boxButtons";
 import {
   canIndent,
   cleanOutline,
@@ -353,12 +353,12 @@ check(
     "box: every button is a real action that fits its level",
     (["portfolio", "requirement", "task"] as const).every((level) =>
       BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
-    ) && ids("portfolio") === "analyze,breakdown,impact,health",
+    ) && ids("portfolio") === "analyze,breakdown,codeImpact,health",
   );
   check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
   check(
     "box: an area that is off drops its button",
-    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "breakdown",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "breakdown,codeImpact",
     ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }),
   );
   check(
@@ -501,6 +501,41 @@ check(
   );
 }
 
+// More: every other action that fits the level, none of the four already shown, nothing while the level loads.
+{
+  const more = (level: keyof typeof BOX_ACTIONS) => shownMoreActions(DEFAULT_FEATURES, level, true).map((action) => action.id);
+  const story = more("requirement");
+  const task = more("task");
+  const feature = more("portfolio");
+  check(
+    "box more: the level's other actions, without the shown ones, Code impact only above tasks, Find in code only on tasks",
+    story.length > 3 &&
+      !story.some((id) => BOX_ACTIONS.requirement.includes(id)) &&
+      !story.includes("find") &&
+      story.includes("analyze") &&
+      task.includes("convert") &&
+      !task.includes("codeImpact") &&
+      !task.includes("breakdown") &&
+      feature.includes("timeline") &&
+      !feature.includes("find") &&
+      shownMoreActions(DEFAULT_FEATURES, "portfolio", false).length === 0 &&
+      shownMoreActions({ ...DEFAULT_FEATURES, studio: false }, "portfolio", true).length === 0,
+    { story, task, feature },
+  );
+  const html = renderToStaticMarkup(
+    React.createElement(BoxButtons, {
+      actions: boxActions("requirement", DEFAULT_FEATURES),
+      more: shownMoreActions(DEFAULT_FEATURES, "requirement", true),
+      onOpen: () => undefined,
+    }),
+  );
+  check(
+    "box more: a closed More button after the four, the list hidden until it opens",
+    html.includes("Code impact") && html.includes('aria-expanded="false"') && html.includes(">More<svg") && !html.includes("box-more-list"),
+    html,
+  );
+}
+
 // The box's buttons: accent-colored with an icon each, nothing when there are no actions.
 {
   const html = renderToStaticMarkup(
@@ -543,7 +578,7 @@ check(
     "box buttons: none while the level loads, the level's set once loaded, the general set when unknown",
     ids("portfolio", false) === "" &&
       ids(undefined, false) === "" &&
-      ids("portfolio", true) === "analyze,breakdown,impact,health" &&
+      ids("portfolio", true) === "analyze,breakdown,codeImpact,health" &&
       ids(undefined, true) === "improve,criteria,health" &&
       shownBoxActions(undefined, "portfolio", true).length === 0,
     [ids("portfolio", true), ids(undefined, true)],

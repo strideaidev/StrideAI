@@ -1159,6 +1159,21 @@ export const ja: Messages = {
   studioFindHint: "この作業がリポジトリのどこに当たるか",
   studioFindPrompt:
     "#{id} がコードのどこに実装されている、または実装されるかを、リポジトリ・フォルダー・ファイルと理由付きで探してください。",
+  studioCodeImpact: "コードへの影響",
+  studioCodeImpactHint: "この項目と子項目がリポジトリのどこに影響するか",
+  studioCodeImpactPrompt:
+    "#{id} とその子項目のコードへの影響を示してください：リポジトリ、フォルダー、ファイル、どの子項目がどこに当たるか、その理由。",
+  boxMore: "その他",
+  codeScopeAll: "すべてのリポジトリ（{count}）",
+  codeScopeSome: "リポジトリ：{total} 件中 {count} 件",
+  codeScopeChoose: "リポジトリを選ぶ",
+  codeScopeFilter: "リポジトリを絞り込む",
+  codeScopeApply: "これらを検索（{count}）",
+  codeScopeSkipped:
+    "Code Search がインストールされていないため、{count} 件のリポジトリでファイル名を読みました。未読：{list}。他を読むにはリポジトリを選んでください。",
+  codeScopePast: "過去のコミットとプル リクエストが触れたため上位に表示：{list}。",
+  codeImpactChildren: "子項目を含みます（{count}）。",
+  codeImpactCapped: "最初の {count} 件の子項目を含みます。",
   toolFind: "コードで #{id} を検索中",
   findTitle: "実装場所",
   findNothing:
