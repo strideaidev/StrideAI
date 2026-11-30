@@ -35,6 +35,7 @@ import { StudioPanel } from "../../src/features/studio/studioPanel";
 import { availableLenses, BUILT_IN_LENSES } from "../../src/features/health/lenses";
 import { chooseSkills } from "../../src/assistant/skills";
 import { ApiMessage } from "../../src/assistant/chatClient";
+import { configurationOrNothing } from "../../src/platform/sdkConfiguration";
 import { en } from "../../src/locales/en";
 import { LANGUAGES, setLanguage, t } from "../../src/i18n";
 
@@ -512,6 +513,23 @@ check(
       html.includes("Break down") &&
       renderToStaticMarkup(React.createElement(BoxButtons, { actions: [], onOpen: () => undefined })) === "",
     html,
+  );
+}
+
+// The side panel's chat asks for its start while rendering, before the SDK handshake: that must not throw, or the panel
+// never finishes loading. The real SDK throws there; the helper answers undefined instead.
+{
+  let threw = false;
+  let start: unknown = "unset";
+  try {
+    start = configurationOrNothing();
+  } catch {
+    threw = true;
+  }
+  check(
+    "panel start: no answer and no error before the SDK is ready",
+    !threw && start === undefined && (configurationOrNothing(() => ({ workItemId: 7 })) as { workItemId: number }).workItemId === 7,
+    { threw, start },
   );
 }
 

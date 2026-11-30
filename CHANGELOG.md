@@ -4,6 +4,8 @@ Release notes for StrideAI, newest first. The Marketplace page describes the fea
 
 ## 0.85.1
 
+- **Box buttons open their result again.** Selecting a button in the StrideAI box on the Details tab left the side panel loading forever. It now opens and shows the result.
+- **The whole box shows.** The box grows when its Tests strip loads, so its buttons are no longer cut off at the bottom, and the buttons stay in place above the strip instead of moving down as it loads.
 - **Steady buttons in the StrideAI box.** The box on the Details tab no longer shows a first set of buttons that disappears a moment later. It waits until it knows the item's backlog level, then shows that level's buttons.
 - **QA reports run again.** QA Quality's coverage report and the bug triage in QA insights failed with "TF51006: The query statement is missing a FROM clause". They now run.
 - **The role workspace asks for what each report needs.** Each report shows only the fields it uses, marks the required ones, and says what is missing before it runs instead of showing an error such as "'pipeline' is required". The pipeline field suggests your project's pipelines as you type.
