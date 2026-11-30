@@ -8448,3 +8448,16 @@ body[data-mode="box"] #root {
   max-height: 420px;
   overflow: auto;
 }
+
+/* The body of the one-click cards: their content keeps clear of the card's edge. */
+.oneclick-body {
+  padding: 8px 12px 12px;
+}
+.oneclick-body > :first-child {
+  margin-top: 0;
+}
+.improve-missing li:first-child,
+.find-places li:first-child,
+.improve-verdicts li:first-child {
+  border-top: 0;
+}

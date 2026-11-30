@@ -116,162 +116,166 @@ function EstimateCard({ data }: { data: Dict }): React.JSX.Element {
       meta={item.id ? `#${item.id}${item.title ? ` ${item.title}` : ""}` : undefined}
       url={item.url}
     >
-      <div className="estimate-head">
-        <div className="estimate-value">
-          <strong>{suggestion.points ?? "?"}</strong>
-          <span>{field.name || t("estimatePoints")}</span>
+      <div className="oneclick-body">
+        <div className="estimate-head">
+          <div className="estimate-value">
+            <strong>{suggestion.points ?? "?"}</strong>
+            <span>{field.name || t("estimatePoints")}</span>
+          </div>
+          <div className="estimate-headline">
+            {suggestion.points === undefined ? (
+              <p>{t("estimateNone")}</p>
+            ) : (
+              groups.map((group) => (
+                <p key={group.relation}>
+                  {t(RELATION[group.relation])} {group.ids.map((id) => `#${id}`).join(", ")}
+                </p>
+              ))
+            )}
+            <Pill text={`${t("estimateConfidence")}: ${t(LEVEL[suggestion.confidence] || "estimateLow")}`} tone="neutral" />
+            {current !== undefined && <span className="hint">{t("estimateCurrent", { value: current })}</span>}
+          </div>
         </div>
-        <div className="estimate-headline">
-          {suggestion.points === undefined ? (
-            <p>{t("estimateNone")}</p>
-          ) : (
-            groups.map((group) => (
-              <p key={group.relation}>
-                {t(RELATION[group.relation])} {group.ids.map((id) => `#${id}`).join(", ")}
-              </p>
-            ))
-          )}
-          <Pill text={`${t("estimateConfidence")}: ${t(LEVEL[suggestion.confidence] || "estimateLow")}`} tone="neutral" />
-          {current !== undefined && <span className="hint">{t("estimateCurrent", { value: current })}</span>}
-        </div>
-      </div>
-      {suggestion.summary && <p className="estimate-summary">{suggestion.summary}</p>}
-      {suggestion.adjusted && <p className="hint">{t("estimateAdjusted")}</p>}
+        {suggestion.summary && <p className="estimate-summary">{suggestion.summary}</p>}
+        {suggestion.adjusted && <p className="hint">{t("estimateAdjusted")}</p>}
 
-      <div className="estimate-scale" role="radiogroup" aria-label={t("estimatePick")}>
-        {scale.map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={picked === value}
-            className={`estimate-chip ${picked === value ? "on" : ""} ${suggestion.runnerUp === value ? "runner" : ""} ${current === value ? "current" : ""}`}
-            title={suggestion.runnerUp === value ? t("estimateRunnerUp") : current === value ? t("estimateCurrent", { value }) : undefined}
-            disabled={!!done.apply}
-            onClick={() => setPicked(value)}
-          >
-            {value}
-          </button>
-        ))}
-      </div>
-
-      <ul className="estimate-dimensions">
-        <DimensionRow label="estimateComplexity" dimension={suggestion.complexity} />
-        <DimensionRow label="estimateEffort" dimension={suggestion.effort} />
-        <DimensionRow label="estimateUncertainty" dimension={suggestion.uncertainty} />
-      </ul>
-
-      {comparisons.length > 0 && (
-        <details className="estimate-section" open>
-          <summary>{t("estimateCompared")}</summary>
-          <table className="estimate-table">
-            <tbody>
-              {comparisons.map((comparison: Comparison) => {
-                const example = byId.get(comparison.id);
-                return (
-                  <tr key={comparison.id} className={comparison.contradicts ? "contradicts" : ""}>
-                    <td>
-                      {example?.url ? <ExternalLink href={example.url}>#{comparison.id}</ExternalLink> : `#${comparison.id}`}
-                      {example && <div className="hint">{t(SOURCE[example.source] || "estimateSourceTeam")}</div>}
-                    </td>
-                    <td>
-                      <strong>{example?.title}</strong>
-                      <div>{comparison.reason}</div>
-                    </td>
-                    <td className="estimate-points">{example?.points}</td>
-                    <td>{t(RELATION[comparison.relation])}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </details>
-      )}
-
-      {suggestion.questions.length > 0 && (
-        <div className="estimate-section">
-          <strong>{suggestion.points === undefined ? t("estimateAnswerFirst") : t("estimateQuestionsTitle")}</strong>
-          <ul>
-            {suggestion.questions.map((question, index) => (
-              <li key={index}>{question}</li>
-            ))}
-          </ul>
-          {can && (
-            <button type="button" className="btn btn-ghost small" disabled={!!done.questions} onClick={askQuestions}>
-              <IconComment size={14} />
-              {t("estimateAskQuestions")}
+        <div className="estimate-scale" role="radiogroup" aria-label={t("estimatePick")}>
+          {scale.map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={picked === value}
+              className={`estimate-chip ${picked === value ? "on" : ""} ${suggestion.runnerUp === value ? "runner" : ""} ${current === value ? "current" : ""}`}
+              title={
+                suggestion.runnerUp === value ? t("estimateRunnerUp") : current === value ? t("estimateCurrent", { value }) : undefined
+              }
+              disabled={!!done.apply}
+              onClick={() => setPicked(value)}
+            >
+              {value}
             </button>
-          )}
+          ))}
         </div>
-      )}
 
-      {(split.length > 0 || suggestion.splitNote) && (
-        <div className="estimate-section">
-          <strong>{t("estimateSplitTitle")}</strong>
-          {split.length ? (
+        <ul className="estimate-dimensions">
+          <DimensionRow label="estimateComplexity" dimension={suggestion.complexity} />
+          <DimensionRow label="estimateEffort" dimension={suggestion.effort} />
+          <DimensionRow label="estimateUncertainty" dimension={suggestion.uncertainty} />
+        </ul>
+
+        {comparisons.length > 0 && (
+          <details className="estimate-section" open>
+            <summary>{t("estimateCompared")}</summary>
+            <table className="estimate-table">
+              <tbody>
+                {comparisons.map((comparison: Comparison) => {
+                  const example = byId.get(comparison.id);
+                  return (
+                    <tr key={comparison.id} className={comparison.contradicts ? "contradicts" : ""}>
+                      <td>
+                        {example?.url ? <ExternalLink href={example.url}>#{comparison.id}</ExternalLink> : `#${comparison.id}`}
+                        {example && <div className="hint">{t(SOURCE[example.source] || "estimateSourceTeam")}</div>}
+                      </td>
+                      <td>
+                        <strong>{example?.title}</strong>
+                        <div>{comparison.reason}</div>
+                      </td>
+                      <td className="estimate-points">{example?.points}</td>
+                      <td>{t(RELATION[comparison.relation])}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </details>
+        )}
+
+        {suggestion.questions.length > 0 && (
+          <div className="estimate-section">
+            <strong>{suggestion.points === undefined ? t("estimateAnswerFirst") : t("estimateQuestionsTitle")}</strong>
             <ul>
-              {split.map((part, index) => (
-                <li key={index}>
-                  {part.title}
-                  {part.points ? ` · ${part.points}` : ""}
-                </li>
+              {suggestion.questions.map((question, index) => (
+                <li key={index}>{question}</li>
               ))}
             </ul>
-          ) : (
-            <p className="hint">{t("estimateSplitNote")}</p>
-          )}
-          {can && split.length > 0 && (
-            <button type="button" className="btn btn-ghost small" disabled={!!done.split} onClick={createSplit}>
-              <IconPlus size={14} />
-              {t("estimateCreateSplit", { count: split.length })}
-            </button>
-          )}
-        </div>
-      )}
+            {can && (
+              <button type="button" className="btn btn-ghost small" disabled={!!done.questions} onClick={askQuestions}>
+                <IconComment size={14} />
+                {t("estimateAskQuestions")}
+              </button>
+            )}
+          </div>
+        )}
 
-      <p className="hint estimate-context">
-        {[
-          context.parent && typeof context.parent === "object"
-            ? `${(context.parent as { type?: string }).type || ""} #${(context.parent as { id?: number }).id}`
-            : t("estimateNoParent"),
-          t("estimateContextLine", {
-            siblings: Number(context.siblings) || 0,
-            criteria: Number(context.criteria) || 0,
-            pool: Number(context.pool) || 0,
-          }),
-        ].join(" · ")}
-      </p>
-      {data.fewHistory === true && <p className="hint">{t("estimateFewHistory")}</p>}
-      {notes.map((note, index) => (
-        <p key={index} className="hint">
-          {note}
+        {(split.length > 0 || suggestion.splitNote) && (
+          <div className="estimate-section">
+            <strong>{t("estimateSplitTitle")}</strong>
+            {split.length ? (
+              <ul>
+                {split.map((part, index) => (
+                  <li key={index}>
+                    {part.title}
+                    {part.points ? ` · ${part.points}` : ""}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="hint">{t("estimateSplitNote")}</p>
+            )}
+            {can && split.length > 0 && (
+              <button type="button" className="btn btn-ghost small" disabled={!!done.split} onClick={createSplit}>
+                <IconPlus size={14} />
+                {t("estimateCreateSplit", { count: split.length })}
+              </button>
+            )}
+          </div>
+        )}
+
+        <p className="hint estimate-context">
+          {[
+            context.parent && typeof context.parent === "object"
+              ? `${(context.parent as { type?: string }).type || ""} #${(context.parent as { id?: number }).id}`
+              : t("estimateNoParent"),
+            t("estimateContextLine", {
+              siblings: Number(context.siblings) || 0,
+              criteria: Number(context.criteria) || 0,
+              pool: Number(context.pool) || 0,
+            }),
+          ].join(" · ")}
         </p>
-      ))}
+        {data.fewHistory === true && <p className="hint">{t("estimateFewHistory")}</p>}
+        {notes.map((note, index) => (
+          <p key={index} className="hint">
+            {note}
+          </p>
+        ))}
 
-      {can && (
-        <div className="intake-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={picked === undefined || same || !!done.apply || !field.ref}
-            onClick={apply}
-          >
-            <IconCheck size={14} />
-            {picked === undefined
-              ? t("estimatePick")
-              : same
-                ? t("estimateAlready", { value: picked })
-                : t("estimateApply", { value: picked })}
-          </button>
-          {actions?.run && (
-            <button type="button" className="btn btn-ghost" disabled={!!done.poker} onClick={poker}>
-              <IconUsers size={14} />
-              {t("estimatePoker")}
+        {can && (
+          <div className="intake-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={picked === undefined || same || !!done.apply || !field.ref}
+              onClick={apply}
+            >
+              <IconCheck size={14} />
+              {picked === undefined
+                ? t("estimatePick")
+                : same
+                  ? t("estimateAlready", { value: picked })
+                  : t("estimateApply", { value: picked })}
             </button>
-          )}
-        </div>
-      )}
-      {done.apply && <p className="hint">{t("intakeProposed")}</p>}
+            {actions?.run && (
+              <button type="button" className="btn btn-ghost" disabled={!!done.poker} onClick={poker}>
+                <IconUsers size={14} />
+                {t("estimatePoker")}
+              </button>
+            )}
+          </div>
+        )}
+        {done.apply && <p className="hint">{t("intakeProposed")}</p>}
+      </div>
     </Card>
   );
 }

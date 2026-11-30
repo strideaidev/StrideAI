@@ -52,62 +52,64 @@ function ReleaseNotesCard({ data }: { data: Dict }): React.JSX.Element {
   };
   return (
     <Card icon={<IconStar size={16} />} title={title} meta={String(data.team || "")}>
-      {actions?.run && sprints.length > 1 && (
-        <label className="improve-language">
-          <span>{t("notesSprint")}</span>
-          <select
-            className="studio-option"
-            value={sprint.path || ""}
-            onChange={(event) => actions.run?.(WRITE_RELEASE_NOTES, { sprint: event.target.value, team: data.team })}
-          >
-            {sprints.map((entry) => (
-              <option key={entry.path} value={entry.path}>
-                {entry.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {items.length === 0 ? (
-        <p className="hint">{String(data.brief || "")}</p>
-      ) : (
-        <>
-          <details className="estimate-section">
-            <summary>{t("notesPick", { chosen: chosen.size, total: items.length })}</summary>
-            <ul className="improve-missing">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <label>
-                    <input type="checkbox" checked={chosen.has(item.id)} onChange={(event) => toggle(item.id, event.target.checked)} />
-                    <span>
-                      #{item.id} {entries.find((entry) => entry.id === item.id)?.title || item.title}
-                    </span>
-                  </label>
-                </li>
+      <div className="oneclick-body">
+        {actions?.run && sprints.length > 1 && (
+          <label className="improve-language">
+            <span>{t("notesSprint")}</span>
+            <select
+              className="studio-option"
+              value={sprint.path || ""}
+              onChange={(event) => actions.run?.(WRITE_RELEASE_NOTES, { sprint: event.target.value, team: data.team })}
+            >
+              {sprints.map((entry) => (
+                <option key={entry.path} value={entry.path}>
+                  {entry.name}
+                </option>
               ))}
-            </ul>
-          </details>
-          <div className="approval-preview describe-preview">
-            <Markdown text={markdown} />
-          </div>
-        </>
-      )}
-      {skipped.length > 0 && <p className="hint">{t("notesSkipped", { list: skipped.map((item) => `#${item.id}`).join(", ") })}</p>}
-      {items.length > 0 && (
-        <div className="intake-actions">
-          <button type="button" className="btn" onClick={copy} disabled={!chosen.size}>
-            <IconCopy size={14} />
-            {copied ? t("notesCopied") : t("notesCopy")}
-          </button>
-          {actions?.propose && !saved && (
-            <button type="button" className="btn" onClick={save} disabled={!chosen.size}>
-              <IconSave size={14} />
-              {t("notesSaveWiki")}
+            </select>
+          </label>
+        )}
+        {items.length === 0 ? (
+          <p className="hint">{String(data.brief || "")}</p>
+        ) : (
+          <>
+            <details className="estimate-section">
+              <summary>{t("notesPick", { chosen: chosen.size, total: items.length })}</summary>
+              <ul className="improve-missing">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <label>
+                      <input type="checkbox" checked={chosen.has(item.id)} onChange={(event) => toggle(item.id, event.target.checked)} />
+                      <span>
+                        #{item.id} {entries.find((entry) => entry.id === item.id)?.title || item.title}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <div className="approval-preview describe-preview">
+              <Markdown text={markdown} />
+            </div>
+          </>
+        )}
+        {skipped.length > 0 && <p className="hint">{t("notesSkipped", { list: skipped.map((item) => `#${item.id}`).join(", ") })}</p>}
+        {items.length > 0 && (
+          <div className="intake-actions">
+            <button type="button" className="btn" onClick={copy} disabled={!chosen.size}>
+              <IconCopy size={14} />
+              {copied ? t("notesCopied") : t("notesCopy")}
             </button>
-          )}
-        </div>
-      )}
-      {saved && <p className="hint">{t("intakeProposed")}</p>}
+            {actions?.propose && !saved && (
+              <button type="button" className="btn" onClick={save} disabled={!chosen.size}>
+                <IconSave size={14} />
+                {t("notesSaveWiki")}
+              </button>
+            )}
+          </div>
+        )}
+        {saved && <p className="hint">{t("intakeProposed")}</p>}
+      </div>
     </Card>
   );
 }

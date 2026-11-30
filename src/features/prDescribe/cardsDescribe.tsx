@@ -33,30 +33,32 @@ function DescribeCard({ data }: { data: Dict }): React.JSX.Element {
   };
   return (
     <Card icon={<IconPullRequest size={16} />} title={t("describeTitle")} meta={`!${pr.id ?? ""} ${pr.title || ""}`} url={pr.url}>
-      <div className="analyze-head">
-        <Pill text={`${t("describeCriteria")}: ${t(verdict.label)}`} tone={verdict.tone} />
-        <span className="hint">
-          {t("describeFiles", { total: files.total ?? 0, diffed: files.diffed ?? 0 })}
-          {workItems.length > 0 && ` · ${workItems.map((item) => `#${item.id}`).join(" ")}`}
-        </span>
+      <div className="oneclick-body">
+        <div className="analyze-head">
+          <Pill text={`${t("describeCriteria")}: ${t(verdict.label)}`} tone={verdict.tone} />
+          <span className="hint">
+            {t("describeFiles", { total: files.total ?? 0, diffed: files.diffed ?? 0 })}
+            {workItems.length > 0 && ` · ${workItems.map((item) => `#${item.id}`).join(" ")}`}
+          </span>
+        </div>
+        {data.tooLong === true ? (
+          <p className="hint">{t("describeTooLong")}</p>
+        ) : (
+          <div className="approval-preview describe-preview">
+            <Markdown text={proposed.replace(/<!--[\s\S]*?-->/g, "")} />
+          </div>
+        )}
+        {data.keptText === true && <p className="hint">{t("describeKept")}</p>}
+        {actions?.propose && proposed && !applied && (
+          <div className="intake-actions">
+            <button type="button" className="btn btn-primary" onClick={apply}>
+              <IconSave size={14} />
+              {t("describeApply")}
+            </button>
+          </div>
+        )}
+        {applied && <p className="hint">{t("intakeProposed")}</p>}
       </div>
-      {data.tooLong === true ? (
-        <p className="hint">{t("describeTooLong")}</p>
-      ) : (
-        <div className="approval-preview describe-preview">
-          <Markdown text={proposed.replace(/<!--[\s\S]*?-->/g, "")} />
-        </div>
-      )}
-      {data.keptText === true && <p className="hint">{t("describeKept")}</p>}
-      {actions?.propose && proposed && !applied && (
-        <div className="intake-actions">
-          <button type="button" className="btn btn-primary" onClick={apply}>
-            <IconSave size={14} />
-            {t("describeApply")}
-          </button>
-        </div>
-      )}
-      {applied && <p className="hint">{t("intakeProposed")}</p>}
     </Card>
   );
 }

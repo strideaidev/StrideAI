@@ -78,76 +78,78 @@ function AnalyzeCard({ data }: { data: Dict }): React.JSX.Element {
   };
   return (
     <Card icon={<IconChart size={16} />} title={t("analyzeTitle")} meta={`#${item.id ?? ""} ${item.title || ""}`} url={item.url}>
-      <div className="analyze-head">
-        <Pill text={t(status.label)} tone={status.tone} />
-        {data.summary ? <span>{String(data.summary)}</span> : null}
-      </div>
-      <div className="analyze-tiles">
-        {tiles(String(data.mode), counts, (data.tasks || { total: 0, done: 0 }) as { total: number; done: number }).map(
-          ([label, value]) => (
-            <div key={label} className="analyze-tile">
-              <strong>{value}</strong>
-              <span>{t(label)}</span>
-            </div>
-          ),
-        )}
-      </div>
-      {sections.map((section) => {
-        const verdict = VERDICT[section.verdict] || VERDICT.watch;
-        return (
-          <div key={section.key} className="analyze-section">
-            <div className="analyze-section-head">
-              <strong>{t(SECTION_LABELS[section.key] || "analyzeTitle")}</strong>
-              <Pill text={t(verdict.label)} tone={verdict.tone} />
-            </div>
-            <ul>
-              {section.points.map((point, index) => (
-                <li key={index}>{point}</li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-      {next.length > 0 && (
-        <div className="analyze-section">
-          <strong>{t("analyzeActions")}</strong>
-          <ol>
-            {next.map((entry, index) => (
-              <li key={index}>{entry}</li>
-            ))}
-          </ol>
+      <div className="oneclick-body">
+        <div className="analyze-head">
+          <Pill text={t(status.label)} tone={status.tone} />
+          {data.summary ? <span>{String(data.summary)}</span> : null}
         </div>
-      )}
-      {unread.length > 0 && <p className="hint">{t("analyzeUnread", { list: unread.join(", ") })}</p>}
-      {actions?.propose && item.id && !saved && (
-        <div className="intake-actions">
-          <button type="button" className="btn" onClick={saveComment}>
-            <IconComment size={14} />
-            {t("analyzeSaveComment")}
-          </button>
-          {fields.length > 0 && (
-            <>
-              <select
-                className="studio-option"
-                aria-label={t("analyzeField")}
-                value={target}
-                onChange={(event) => setTarget(event.target.value)}
-              >
-                {fields.map((entry) => (
-                  <option key={entry.ref} value={entry.ref}>
-                    {entry.name}
-                  </option>
-                ))}
-              </select>
-              <button type="button" className="btn" onClick={writeField}>
-                <IconSave size={14} />
-                {t("analyzeWriteField")}
-              </button>
-            </>
+        <div className="analyze-tiles">
+          {tiles(String(data.mode), counts, (data.tasks || { total: 0, done: 0 }) as { total: number; done: number }).map(
+            ([label, value]) => (
+              <div key={label} className="analyze-tile">
+                <strong>{value}</strong>
+                <span>{t(label)}</span>
+              </div>
+            ),
           )}
         </div>
-      )}
-      {saved && <p className="hint">{t("intakeProposed")}</p>}
+        {sections.map((section) => {
+          const verdict = VERDICT[section.verdict] || VERDICT.watch;
+          return (
+            <div key={section.key} className="analyze-section">
+              <div className="analyze-section-head">
+                <strong>{t(SECTION_LABELS[section.key] || "analyzeTitle")}</strong>
+                <Pill text={t(verdict.label)} tone={verdict.tone} />
+              </div>
+              <ul>
+                {section.points.map((point, index) => (
+                  <li key={index}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        {next.length > 0 && (
+          <div className="analyze-section">
+            <strong>{t("analyzeActions")}</strong>
+            <ol>
+              {next.map((entry, index) => (
+                <li key={index}>{entry}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {unread.length > 0 && <p className="hint">{t("analyzeUnread", { list: unread.join(", ") })}</p>}
+        {actions?.propose && item.id && !saved && (
+          <div className="intake-actions">
+            <button type="button" className="btn" onClick={saveComment}>
+              <IconComment size={14} />
+              {t("analyzeSaveComment")}
+            </button>
+            {fields.length > 0 && (
+              <>
+                <select
+                  className="studio-option"
+                  aria-label={t("analyzeField")}
+                  value={target}
+                  onChange={(event) => setTarget(event.target.value)}
+                >
+                  {fields.map((entry) => (
+                    <option key={entry.ref} value={entry.ref}>
+                      {entry.name}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="btn" onClick={writeField}>
+                  <IconSave size={14} />
+                  {t("analyzeWriteField")}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {saved && <p className="hint">{t("intakeProposed")}</p>}
+      </div>
     </Card>
   );
 }
