@@ -57,7 +57,7 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 ### Maturity: how mature a team, area or product is
 
-**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag.
+**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag. **Save for the team** keeps a unit on the page for everyone, so the next person measures it in one click.
 
 ### Delivery: where a change went, on every work item
 
