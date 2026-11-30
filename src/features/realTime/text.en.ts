@@ -30,7 +30,7 @@ const en = {
   now: "now",
   people: "By person",
   person: "Person",
-  peopleHidden: "Per-person totals are shown to project administrators only.",
+  peopleHidden: "You see your own row; other people's totals are shown to project administrators only.",
   notStarted: "{count} items have not started yet.",
   truncated: "{count} more items are not measured.",
   partial: "Some linked pull requests or builds could not be read with your access.",

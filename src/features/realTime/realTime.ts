@@ -281,12 +281,18 @@ const iso = (value: number) => new Date(value).toISOString();
 const add = (target: PhaseHours, phase: Phase, hours: number) => (target[phase] = round1(target[phase] + hours));
 const sum = (phases: PhaseHours) => round1(PHASES.reduce((total, phase) => total + phases[phase], 0));
 
-/** Real time for one item or many: per item, totals, per person (only when asked) and, for one item, its timeline. */
+/**
+ * Real time for one item or many: per item, totals, per person and, for one item, its timeline. `people` is true for
+ * everyone's rows (project administrators), a name for that person's own row only, or false for none.
+ */
 export function summarize(
   inputs: readonly RealTimeItemInput[],
-  options: { now: number; calendar: WorkingCalendar; people: boolean },
+  options: { now: number; calendar: WorkingCalendar; people: boolean | string },
 ): RealTimeSummary {
   const { now, calendar } = options;
+  const me = typeof options.people === "string" ? options.people.trim().toLowerCase() : "";
+  // Names are compared as Azure DevOps shows them; two people with the same display name would share a row.
+  const shown = (name: string | undefined) => !!name && (options.people === true || (!!me && name.trim().toLowerCase() === me));
   const lists = inputs.map((input) => segmentsOf(input.timeline, now, calendar));
   const adjusted = focusAdjusted(lists, calendar);
   const totals = emptyPhases();
@@ -301,7 +307,7 @@ export function summarize(
       add(totals, segment.phase, segment.hours);
       const share = adjusted.get(segment) || 0;
       focus += share;
-      if (options.people && segment.who) {
+      if (shown(segment.who) && segment.who) {
         const person = people.get(segment.who) || { name: segment.who, phases: emptyPhases(), focus: 0, items: 0, ids: new Set<number>() };
         add(person.phases, segment.phase, segment.hours);
         person.focus = round1(person.focus + share);
@@ -317,8 +323,9 @@ export function summarize(
       title: input.title,
       type: input.type,
       state: input.state,
-      // Each item's assignee next to its hours adds up to the per-person totals, so it goes with them.
-      ...(input.assignee && (options.people || inputs.length === 1) ? { assignee: input.assignee } : {}),
+      // Each item's assignee next to its hours adds up to the per-person totals, so it goes with them: everyone's for
+      // administrators, the person's own otherwise.
+      ...(input.assignee && (shown(input.assignee) || inputs.length === 1) ? { assignee: input.assignee } : {}),
       ...(started !== undefined ? { started: iso(started), days: round1(((finished ?? now) - started) / DAY) } : {}),
       ...(finished !== undefined ? { finished: iso(finished) } : {}),
       phases,
@@ -334,7 +341,7 @@ export function summarize(
     focus: round1(items.reduce((total, item) => total + item.focus, 0)),
     total: sum(totals),
     ...(waits.length ? { longestWait: waits[0] } : {}),
-    ...(options.people
+    ...(options.people === true || people.size
       ? {
           people: [...people.values()]
             .map(({ ids, ...person }) => ({ ...person, items: ids.size }))

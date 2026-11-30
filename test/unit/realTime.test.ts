@@ -331,6 +331,19 @@ const fields = (id: number) =>
   );
   check("tool: one-day story", feature.items?.[1]?.phases.working === 8);
 
+  const own = JSON.parse(await executeTool({ ...ctx, userName: "Ana Lima" }, "get_real_time", { id: 100 }));
+  check(
+    "tool: a person sees only their own row",
+    own.people?.map((person: any) => person.name).join() === "Ana Lima" && own.peopleHidden === true,
+    own.people,
+  );
+  check(
+    "tool: a person sees their own name on items, nobody else's",
+    own.items?.some((item: any) => item.assignee === "Ana Lima") &&
+      own.items.every((item: any) => item.assignee === undefined || item.assignee === "Ana Lima"),
+    own.items,
+  );
+
   admin = true;
   const asAdmin = JSON.parse(await executeTool(ctx, "get_real_time", { id: 100 }));
   check(
