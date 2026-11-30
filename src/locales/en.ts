@@ -979,6 +979,8 @@ export const en = {
   studioWireframePrompt: "Sketch the screens #{id} describes as a low-fidelity wireframe, one screen per page or state.",
   studioImpact: "Change impact",
   studioImpactHint: "What a change here touches, and the risks",
+  studioAcceptance: "Acceptance evidence",
+  studioAcceptanceHint: "Criteria checked against linked PRs and test results",
   studioImpactPrompt: "Assess the change impact of #{id}: what is linked to it, who else is affected, what to re-test, and the risks.",
   studioTranslate: "Translate",
   studioTranslateHint: "Title, description, and criteria in another language",

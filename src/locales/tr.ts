@@ -988,6 +988,8 @@ export const tr: Messages = {
     "#{id} öğesinin anlattığı ekranları düşük ayrıntılı taslak ekran olarak çiz; her sayfa ya da durum için bir ekran.",
   studioImpact: "Değişiklik etkisi",
   studioImpactHint: "Buradaki bir değişikliğin neyi etkilediği ve riskler",
+  studioAcceptance: "Kabul kanıtı",
+  studioAcceptanceHint: "Kriterler bağlı PR'lar ve test sonuçlarıyla kontrol edilir",
   studioImpactPrompt: "#{id} değişikliğinin etkisini değerlendir: neye bağlı, başka kim etkileniyor, ne yeniden test edilmeli ve riskler.",
   studioTranslate: "Çevir",
   studioTranslateHint: "Başlık, açıklama ve ölçütler başka bir dilde",

@@ -1000,6 +1000,8 @@ export const es: Messages = {
   studioWireframePrompt: "Esboza las pantallas que describe #{id} como wireframe de baja fidelidad, una pantalla por página o estado.",
   studioImpact: "Impacto del cambio",
   studioImpactHint: "Qué toca un cambio aquí, y los riesgos",
+  studioAcceptance: "Evidencia de aceptación",
+  studioAcceptanceHint: "Criterios comprobados con PR vinculadas y resultados de pruebas",
   studioImpactPrompt: "Evalúa el impacto de cambiar #{id}: qué está vinculado, a quién más afecta, qué volver a probar y los riesgos.",
   studioTranslate: "Traducir",
   studioTranslateHint: "Título, descripción y criterios en otro idioma",

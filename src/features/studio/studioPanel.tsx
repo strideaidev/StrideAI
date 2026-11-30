@@ -5,6 +5,9 @@ import type { Lens } from "../health/lenses";
 import { FeatureSettings, featureOn } from "../switchboard/features";
 import { CONVERT_FORMATS, DIAGRAM_OPTIONS, STUDIO_ACTIONS, StudioAction, StudioOption, studioPrompt } from "./actions";
 
+/** Below this height (CSS pixels) the tiles start folded until the person opens them. */
+const SHORT_TAB = 620;
+
 /** Tiles above the message box of a work item: one click runs an action on the item and opens its result. */
 export function StudioPanel({
   workItemId,
@@ -21,10 +24,13 @@ export function StudioPanel({
 }): React.JSX.Element {
   const [open, setOpen] = React.useState(() => {
     try {
-      return localStorage.getItem("strideai:studio:open") !== "0";
+      const saved = localStorage.getItem("strideai:studio:open");
+      if (saved !== null) return saved !== "0";
     } catch {
-      return true;
+      // Storage may be blocked; fall back to the size of the tab.
     }
+    // A short work item tab starts with the tiles folded, so the chat and the message box keep their room.
+    return typeof window === "undefined" || window.innerHeight >= SHORT_TAB;
   });
   const [choices, setChoices] = React.useState<Record<string, string>>({});
   const toggle = () => {

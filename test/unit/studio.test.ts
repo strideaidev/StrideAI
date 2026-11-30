@@ -7,7 +7,7 @@ import { availableLenses, BUILT_IN_LENSES } from "../../src/features/health/lens
 import { chooseSkills } from "../../src/assistant/skills";
 import { ApiMessage } from "../../src/assistant/chatClient";
 import { en } from "../../src/locales/en";
-import { setLanguage, t } from "../../src/i18n";
+import { LANGUAGES, setLanguage, t } from "../../src/i18n";
 
 (globalThis as any).document = { documentElement: { lang: "en" } };
 setLanguage("en");
@@ -79,6 +79,34 @@ check(
       /class="studio-run" disabled=""/g,
     ) || []
   ).length === STUDIO_ACTIONS.length,
+);
+check(
+  "tiles: every title and hint is short in every language, so no tile shows a paragraph",
+  LANGUAGES.every(({ code }) =>
+    STUDIO_ACTIONS.every((action) => t(action.label, undefined, code).length <= 32 && t(action.description, undefined, code).length <= 80),
+  ),
+  LANGUAGES.flatMap(({ code }) =>
+    STUDIO_ACTIONS.filter((action) => t(action.label, undefined, code).length > 32).map((action) => `${code}:${action.id}`),
+  ),
+);
+// A short work item tab starts with the tiles folded, unless the person opened them before.
+const storage = new Map<string, string>();
+(globalThis as any).localStorage = {
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => storage.set(key, value),
+};
+(globalThis as any).window = { innerHeight: 460 };
+const folded = renderToStaticMarkup(React.createElement(StudioPanel, { workItemId: 1, lenses, disabled: false, onRun: () => undefined }));
+storage.set("strideai:studio:open", "1");
+const reopened = renderToStaticMarkup(React.createElement(StudioPanel, { workItemId: 1, lenses, disabled: false, onRun: () => undefined }));
+(globalThis as any).window = { innerHeight: 900 };
+storage.clear();
+const tall = renderToStaticMarkup(React.createElement(StudioPanel, { workItemId: 1, lenses, disabled: false, onRun: () => undefined }));
+delete (globalThis as any).window;
+delete (globalThis as any).localStorage;
+check(
+  "panel: folded on a short tab, open when the person opened it, open on a tall tab",
+  !folded.includes("studio-grid") && reopened.includes("studio-grid") && tall.includes("studio-grid"),
 );
 check(
   "convert formats are self-describing for the model",

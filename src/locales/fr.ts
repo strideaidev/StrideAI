@@ -1006,6 +1006,8 @@ export const fr: Messages = {
   studioWireframePrompt: "Esquisse les écrans décrits par #{id} en wireframe basse fidélité, un écran par page ou état.",
   studioImpact: "Impact du changement",
   studioImpactHint: "Ce qu'un changement touche ici, et les risques",
+  studioAcceptance: "Preuves d'acceptation",
+  studioAcceptanceHint: "Critères vérifiés avec les PR liées et les résultats de test",
   studioImpactPrompt:
     "Évalue l'impact d'un changement de #{id} : ce qui y est lié, qui d'autre est concerné, quoi retester et les risques.",
   studioTranslate: "Traduire",
