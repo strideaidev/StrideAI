@@ -151,6 +151,7 @@ const action = STUDIO_ACTIONS.find((entry) => entry.id === "runTests");
 check("wiring: the studio action runs the pipeline", action?.pipeline === "run_tests" && action.skill === "tests", action);
 
 // ---- Both tools against a stand-in Azure DevOps ----
+let failResults = false;
 const calls: { method: string; url: string; body?: any }[] = [];
 (globalThis as any).fetch = async (url: string, init: RequestInit = {}) => {
   const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
@@ -184,7 +185,8 @@ const calls: { method: string; url: string; body?: any }[] = [];
           : [{ id: 100000, testPoint: { id: "3" } }],
     });
   }
-  if (/\/_apis\/test\/Runs\/(70|71)\/results/.test(url) && method === "PATCH") return json({ value: JSON.parse(String(init.body)) });
+  if (/\/_apis\/test\/Runs\/(70|71)\/results/.test(url) && method === "PATCH")
+    return failResults && url.includes("/71/") ? json({ message: "Server busy" }, 500) : json({ value: JSON.parse(String(init.body)) });
   if (/\/_apis\/test\/runs\/(70|71)\?/.test(url) && method === "PATCH") return json({ id: 70, state: "Completed" });
   if (url.includes("/_apis/test/runs?")) return json({ value: [] });
   if (url.includes("/_apis/wit/workitems")) {
@@ -307,6 +309,24 @@ const calls: { method: string; url: string; body?: any }[] = [];
     "save: each run is completed",
     calls.filter((call) => call.method === "PATCH" && /\/test\/runs\/(70|71)\?/.test(call.url) && call.body?.state === "Completed")
       .length === 2,
+  );
+
+  calls.length = 0;
+  failResults = true;
+  const halfway = JSON.parse(
+    await executeTool(ctx, "record_test_results", {
+      results: [
+        { pointId: 1, planId: 5, outcome: "passed" },
+        { pointId: 3, planId: 6, outcome: "blocked" },
+      ],
+    }),
+  );
+  check(
+    "save: a plan whose results fail is reported, and its run is closed as aborted, not left in progress",
+    /Saved 1 of 2 results, then test plan 6 failed/.test(halfway.error || "") &&
+      calls.some((call) => call.method === "PATCH" && /\/test\/runs\/71\?/.test(call.url) && call.body?.state === "Aborted") &&
+      !calls.some((call) => call.method === "PATCH" && /\/test\/runs\/71\?/.test(call.url) && call.body?.state === "Completed"),
+    halfway,
   );
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
