@@ -1,9 +1,17 @@
-import { LANGUAGES, loadLanguage, MessageKey, t } from "../../src/i18n";
+import { LANGUAGES, loadLanguage, MessageKey, t, toLanguage } from "../../src/i18n";
 import { de } from "../../src/locales/de";
 import { en } from "../../src/locales/en";
 import { es } from "../../src/locales/es";
 import { fr } from "../../src/locales/fr";
 import { tr } from "../../src/locales/tr";
+import { cs } from "../../src/locales/cs";
+import { it } from "../../src/locales/it";
+import { ja } from "../../src/locales/ja";
+import { ko } from "../../src/locales/ko";
+import { pl } from "../../src/locales/pl";
+import { pt } from "../../src/locales/pt";
+import { ru } from "../../src/locales/ru";
+import { zh } from "../../src/locales/zh";
 
 (globalThis as any).document = { documentElement: { lang: "en" } };
 
@@ -25,7 +33,7 @@ const placeholders = (text: string) =>
     .join(",");
 check("English has its keys", keys.length > 1000, keys.length);
 
-const OWN: Record<string, Record<string, string>> = { de, es, fr, tr };
+const OWN: Record<string, Record<string, string>> = { cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };
 for (const { code } of LANGUAGES.filter((language) => language.code !== "en")) {
   const own = OWN[code];
   const text = (key: MessageKey) => own[key];
@@ -37,6 +45,14 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== "en")) {
   check(`${code}: no unknown keys`, !extra.length, extra);
 }
 
+check(
+  "Azure DevOps cultures map to StrideAI languages",
+  toLanguage("zh-HK") === "zh" &&
+    toLanguage("pt-BR") === "pt" &&
+    toLanguage("cs-CZ") === "cs" &&
+    toLanguage("ja-JP") === "ja" &&
+    toLanguage("nl-NL") === undefined,
+);
 check("variables are filled in", t("toolReadItem", { id: 42 }, "de").includes("42"));
 
 void (async () => {

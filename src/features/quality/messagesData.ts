@@ -1,4 +1,12 @@
 import en from "./messages.en";
+import cs from "./messages.cs";
+import it from "./messages.it";
+import ja from "./messages.ja";
+import ko from "./messages.ko";
+import pl from "./messages.pl";
+import pt from "./messages.pt";
+import ru from "./messages.ru";
+import zh from "./messages.zh";
 export const QUALITY_MESSAGES = {
   en,
   de: {
@@ -246,6 +254,14 @@ export const QUALITY_MESSAGES = {
     featureCount: "Özellikler",
     caseCount: "Durumlar",
   },
+  cs,
+  it,
+  ja,
+  ko,
+  pl,
+  pt,
+  ru,
+  zh,
 };
 
 export type QualityLanguage = keyof typeof QUALITY_MESSAGES;

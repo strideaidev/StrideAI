@@ -2,10 +2,14 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
-## 0.85
+## 0.86
 
 - **One-click results on the Details tab.** The StrideAI box's buttons now show just their result in the side panel, such as the improved text, the new acceptance criteria, the break-down outline or the health scorecard, with its Apply or Create button. There's no conversation to read through; select **Continue in chat** to refine it.
 - **Easier to spot.** The box's buttons carry the StrideAI color and an icon, and the box and its progress bar are tuned for both light and dark themes.
+
+## 0.85
+
+- **Eight more languages.** StrideAI now speaks all 13 languages Azure DevOps offers: Italian, Polish, Portuguese (Brazil), Czech, Russian, Japanese, Korean and Chinese (Traditional) join English, German, Spanish, French and Turkish. It follows your Azure DevOps language, and you can pick another one in My preferences.
 
 ## 0.84
 

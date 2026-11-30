@@ -23,7 +23,15 @@
   <a href="README.de.md">Deutsch</a> |
   <b>Français</b> |
   <a href="README.es.md">Español</a> |
-  <a href="README.tr.md">Türkçe</a>
+  <a href="README.it.md">Italiano</a> |
+  <a href="README.pt.md">Português (Brasil)</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.cs.md">Čeština</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.zh.md">中文（繁體）</a>
 </p>
 
 StrideAI est un coéquipier IA intégré à Azure DevOps. Posez vos questions en langage courant : il lit vos éléments de travail, sprints, code, pull requests, pipelines, plans de test et wiki, répond avec des tableaux et des graphiques, et fait le travail pour vous. Rien ne change tant que vous ne l'avez pas approuvé sur une carte.
