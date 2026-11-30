@@ -42,6 +42,7 @@ const cs: Text = {
   open: "otevřený",
   build: "Build dokončen {date}",
   empty: "Práce na tomto ještě nezačala, takže není co ukázat.",
+  daysOff: "{count} volných dnů týmu se nepočítá.",
 };
 
 const de: Text = {
@@ -84,6 +85,7 @@ const de: Text = {
   open: "offen",
   build: "Build fertig {date}",
   empty: "Die Arbeit hieran hat noch nicht begonnen, daher gibt es noch keine Echtzeit.",
+  daysOff: "{count} freie Tage des Teams werden nicht gezählt.",
 };
 
 const es: Text = {
@@ -126,6 +128,7 @@ const es: Text = {
   open: "abierto",
   build: "Build terminado {date}",
   empty: "El trabajo aún no ha empezado, así que no hay tiempo real que mostrar.",
+  daysOff: "No se cuentan {count} días libres del equipo.",
 };
 
 const fr: Text = {
@@ -168,6 +171,7 @@ const fr: Text = {
   open: "ouverte",
   build: "Build terminé le {date}",
   empty: "Le travail n'a pas encore commencé, il n'y a donc pas de temps réel à afficher.",
+  daysOff: "{count} jours de congé de l'équipe ne sont pas comptés.",
 };
 
 const it: Text = {
@@ -210,6 +214,7 @@ const it: Text = {
   open: "aperta",
   build: "Build terminata il {date}",
   empty: "Il lavoro non è ancora iniziato, quindi non c'è tempo reale da mostrare.",
+  daysOff: "{count} giorni liberi del team non sono contati.",
 };
 
 const ja: Text = {
@@ -252,6 +257,7 @@ const ja: Text = {
   open: "オープン",
   build: "ビルド完了 {date}",
   empty: "まだ作業が開始されていないため、表示する実時間はありません。",
+  daysOff: "チームの休日 {count} 日は数えていません。",
 };
 
 const ko: Text = {
@@ -294,6 +300,7 @@ const ko: Text = {
   open: "열림",
   build: "빌드 완료 {date}",
   empty: "아직 작업이 시작되지 않아 표시할 실제 시간이 없습니다.",
+  daysOff: "팀 휴무일 {count}일은 계산하지 않았습니다.",
 };
 
 const pl: Text = {
@@ -336,6 +343,7 @@ const pl: Text = {
   open: "otwarty",
   build: "Build ukończony {date}",
   empty: "Praca jeszcze się nie rozpoczęła, więc nie ma rzeczywistego czasu do pokazania.",
+  daysOff: "Nie liczono {count} dni wolnych zespołu.",
 };
 
 const pt: Text = {
@@ -378,6 +386,7 @@ const pt: Text = {
   open: "aberto",
   build: "Build concluído em {date}",
   empty: "O trabalho ainda não começou, então não há tempo real para mostrar.",
+  daysOff: "Não são contados {count} dias de folga da equipa.",
 };
 
 const ru: Text = {
@@ -420,6 +429,7 @@ const ru: Text = {
   open: "открыт",
   build: "Сборка завершена {date}",
   empty: "Работа еще не начата, поэтому реального времени пока нет.",
+  daysOff: "{count} выходных дней команды не учтены.",
 };
 
 const tr: Text = {
@@ -462,6 +472,7 @@ const tr: Text = {
   open: "açık",
   build: "Build bitti {date}",
   empty: "Bu işe henüz başlanmadı, gösterilecek gerçek süre yok.",
+  daysOff: "{count} ekip izin günü sayılmadı.",
 };
 
 const zh: Text = {
@@ -504,6 +515,7 @@ const zh: Text = {
   open: "打开",
   build: "生成完成 {date}",
   empty: "这项工作尚未开始，因此没有可显示的实际时间。",
+  daysOff: "未计入 {count} 个团队休息日。",
 };
 
 export const TIME_TEXT_TRANSLATIONS = { cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };

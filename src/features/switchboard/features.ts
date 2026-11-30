@@ -23,6 +23,9 @@ export interface FeatureSettings {
   maturity: boolean;
   /** The delivery track in the StrideAI box and Catch me up. Read-only, so on unless turned off. */
   deliveryTrack: boolean;
+  /** The hour the working day starts and ends for Real time, in each person's own time zone (0 to 24). */
+  workStart: number;
+  workEnd: number;
 }
 
 export const DEFAULT_FEATURES: FeatureSettings = {
@@ -36,7 +39,18 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   realTime: true,
   maturity: true,
   deliveryTrack: true,
+  workStart: 9,
+  workEnd: 17,
 };
+
+/** Working hours an administrator set, or 9 to 17 when they are missing or don't make a day. */
+export function workHours(value: { workStart?: unknown; workEnd?: unknown }): { workStart: number; workEnd: number } {
+  const start = Number(value.workStart);
+  const end = Number(value.workEnd);
+  return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= 24 && end > start
+    ? { workStart: start, workEnd: end }
+    : { workStart: DEFAULT_FEATURES.workStart, workEnd: DEFAULT_FEATURES.workEnd };
+}
 
 export function normalizeFeatures(value: unknown): FeatureSettings {
   const source = (value && typeof value === "object" ? value : {}) as Partial<FeatureSettings>;
@@ -54,6 +68,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     realTime: source.realTime !== false,
     maturity: source.maturity !== false,
     deliveryTrack: source.deliveryTrack !== false,
+    ...workHours(source),
   };
 }
 
@@ -61,7 +76,7 @@ export function featureOn(features: FeatureSettings | undefined, skill: BuiltInS
   return !skill || !features || !features.off.includes(skill);
 }
 
-type Switch = Exclude<keyof FeatureSettings, "off">;
+type Switch = { [K in keyof FeatureSettings]: FeatureSettings[K] extends boolean ? K : never }[keyof FeatureSettings];
 
 /** Chat tools that a Features switch turns off as well as their skill. A new switchable feature adds its tools here. */
 export const TOOL_SWITCHES: Readonly<Record<string, Switch>> = {

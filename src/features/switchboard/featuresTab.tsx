@@ -3,6 +3,9 @@ import { BuiltInSkillId, SKILL_IDS, skillSummary } from "../../assistant/skills"
 import { MessageKey, t } from "../../i18n";
 import { FeatureSettings } from "./features";
 
+/** 0:00 to 24:00, the choices for the start and end of the working day. */
+const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
+
 const SKILL_LABEL: Record<BuiltInSkillId, MessageKey> = {
   sprints: "featSprints",
   estimation: "featEstimation",
@@ -129,6 +132,33 @@ export function FeaturesTab({
             <small>{t("realTimeFeatureHint")}</small>
           </span>
         </label>
+        {features.realTime && (
+          <div className="feature-hours">
+            <span>{t("realTimeHours")}</span>
+            <select
+              className="input"
+              aria-label={t("realTimeHoursStart")}
+              value={features.workStart}
+              onChange={(event) => onChange({ ...features, workStart: Number(event.target.value) })}
+            >
+              {HOURS.filter((hour) => hour < features.workEnd).map((hour) => (
+                <option key={hour} value={hour}>{`${String(hour).padStart(2, "0")}:00`}</option>
+              ))}
+            </select>
+            <span aria-hidden="true">–</span>
+            <select
+              className="input"
+              aria-label={t("realTimeHoursEnd")}
+              value={features.workEnd}
+              onChange={(event) => onChange({ ...features, workEnd: Number(event.target.value) })}
+            >
+              {HOURS.filter((hour) => hour > features.workStart).map((hour) => (
+                <option key={hour} value={hour}>{`${String(hour).padStart(2, "0")}:00`}</option>
+              ))}
+            </select>
+            <small className="hint">{t("realTimeHoursHint")}</small>
+          </div>
+        )}
         <label className="check">
           <input
             type="checkbox"

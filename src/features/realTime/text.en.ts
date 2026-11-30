@@ -39,6 +39,7 @@ const en = {
   open: "open",
   build: "Build finished {date}",
   empty: "Work on this has not started yet, so there is no real time to show.",
+  daysOff: "{count} team days off are not counted.",
 };
 
 export type TimeTextKey = keyof typeof en;
