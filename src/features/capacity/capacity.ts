@@ -1,10 +1,10 @@
 // Capacity overview: remaining work against the capacity left in a sprint, for one team or many, by team, person and
 // Activity. The rules follow the Work details panel on the Sprints page. Pure functions, so they are easy to test.
+import { DAY_NAMES, DayRange, daysIn, weekdayNumbers, workingDaysBetween } from "../../lib/calendar";
 
-export interface DayRange {
-  start?: string;
-  end?: string;
-}
+export { DAY_NAMES, daysIn, weekdayNumbers, workingDaysBetween, type DayRange };
+
+export const round1 = (value: number) => Math.round(value * 10) / 10;
 
 export interface CapacityPerson {
   /** Identity id, unique name or display name: whatever matches the Assigned To field best. */
@@ -66,39 +66,6 @@ export interface TeamCapacityResult extends Load {
 
 /** The key of rows without a person or an Activity. */
 export const UNASSIGNED = "";
-
-const DAY_MS = 24 * 3600 * 1000;
-export const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-
-export const round1 = (value: number) => Math.round(value * 10) / 10;
-
-/** Working days of a team from start to end inclusive, as YYYY-MM-DD (UTC calendar days, as Azure DevOps stores them). */
-export function workingDaysBetween(start: string | undefined, end: string | undefined, workingDays: number[]): string[] {
-  if (!start || !end) return [];
-  const days: string[] = [];
-  const allowed = new Set(workingDays.length ? workingDays : [1, 2, 3, 4, 5]);
-  const day = new Date(`${start.slice(0, 10)}T00:00:00Z`);
-  const last = new Date(`${end.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(day.getTime()) || Number.isNaN(last.getTime())) return [];
-  for (let guard = 0; day <= last && guard < 800; guard++) {
-    if (allowed.has(day.getUTCDay())) days.push(day.toISOString().slice(0, 10));
-    day.setTime(day.getTime() + DAY_MS);
-  }
-  return days;
-}
-
-/** Every calendar day covered by the ranges, as YYYY-MM-DD. */
-export function daysIn(ranges: DayRange[] | undefined): Set<string> {
-  return new Set((ranges || []).flatMap((range) => workingDaysBetween(range.start, range.end, [0, 1, 2, 3, 4, 5, 6])));
-}
-
-/** Weekday numbers from the team settings' names, such as ["monday", "tuesday"]; Monday to Friday when unknown. */
-export function weekdayNumbers(names: unknown): number[] {
-  const numbers = (Array.isArray(names) ? names : [])
-    .map((name) => (typeof name === "number" ? name : DAY_NAMES.indexOf(String(name).toLowerCase())))
-    .filter((value) => Number.isInteger(value) && value >= 0 && value <= 6);
-  return numbers.length ? [...new Set(numbers)] : [1, 2, 3, 4, 5];
-}
 
 const lower = (value: string | undefined) => (value || "").trim().toLowerCase();
 
