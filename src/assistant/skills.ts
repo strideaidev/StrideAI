@@ -303,14 +303,15 @@ export const SKILLS: Skill[] = [
     id: "intake",
     summary:
       "turning meeting notes, transcripts, attached documents, wiki pages, or a long request into a reviewed hierarchy of work items, with clarifying questions first",
-    tools: ["ask_intake_questions", "draft_work_items"],
+    tools: ["ask_intake_questions", "draft_work_items", "draft_breakdown"],
     guide: [
       "- When the user brings raw material (notes, a transcript, an attached document, a wiki page, an email, a long description) and wants work items from it, use Intake instead of creating items directly. First read everything (read_wiki_page or get_work_item when the source is in Azure DevOps). If something that changes the draft is open (scope, users, what to leave out, priorities), call ask_intake_questions with up to six questions, each with what you will assume if skipped; the answers come back as the next message. Skip the questions when the source is clear or the user asked for no questions.",
       "- Then call get_work_item_type_fields for the types you will use and call draft_work_items with the whole hierarchy: a goal level (Epic or Feature) when there are several themes, stories or bugs under it, tasks only when the source lists concrete steps. Put non-functional needs (performance, security, accessibility, compliance) in their own items. Each item gets a fit (how directly the source supports it) and the evidence sentence; an item you inferred rather than read gets a fit below 40.",
       "- The draft shows as a board the user edits and creates from, so don't repeat the items in text and don't call create_work_items yourself. When the user asks for changes, call draft_work_items again with the full updated draft.",
+      "- To break an existing work item down into children, read it with get_work_item, then call draft_breakdown with the new child items in outline order (each parent before its own children, the type deciding the level). It shows as an outline the user edits and creates with one approval, so don't repeat the items in text and don't call create_work_items yourself.",
     ],
     match:
-      /meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento/i,
+      /draft_breakdown|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento/i,
   },
   {
     id: "visualize",

@@ -7971,3 +7971,140 @@ a.btn {
     display: none;
   }
 }
+
+/* Details box: the StrideAI group on the Details tab of a work item */
+
+html:has(body[data-mode="box"]),
+body[data-mode="box"],
+body[data-mode="box"] #root {
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.details-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 4px;
+  font-size: 13px;
+}
+
+.box-note {
+  margin: 0;
+  color: var(--ai-muted);
+}
+
+.box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.box-actions .btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.rollup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rollup-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rollup-head strong {
+  font-size: 16px;
+}
+
+.rollup-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ai-surface);
+}
+
+.rollup-done {
+  background: #339933;
+}
+
+.rollup-active {
+  background: #007acc;
+}
+
+.rollup-new {
+  background: #b2b2b2;
+}
+
+.rollup-legend {
+  color: var(--ai-muted);
+}
+
+.widget-rollups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 13px;
+}
+
+.widget-rollup-title {
+  display: block;
+  overflow: hidden;
+  color: var(--ai-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Break down outline: the indent is the backlog level */
+.outline-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.outline-type {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.draft-tree.outline-tree {
+  margin: 0 12px;
+}
+
+.outline-moves {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.outline-moves .icon-button:disabled {
+  opacity: 0.35;
+}
+
+@media (max-width: 760px) {
+  .outline-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .outline-row .draft-type {
+    display: inline-flex;
+    max-width: 120px;
+  }
+
+  .outline-tree .draft-item {
+    margin-left: calc(var(--depth, 0) * 18px);
+  }
+}

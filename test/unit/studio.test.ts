@@ -1,7 +1,31 @@
 // Studio: one-click actions on a work item, and the two lenses they add (Six Cs, MoSCoW fit).
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { actionsForLevel, CONVERT_FORMATS, STUDIO_ACTIONS, STUDIO_GROUPS, studioPrompt } from "../../src/features/studio/actions";
+import {
+  actionsForLevel,
+  BOX_ACTIONS,
+  boxActions,
+  CONVERT_FORMATS,
+  STUDIO_ACTIONS,
+  STUDIO_GROUPS,
+  studioPrompt,
+  studioRequest,
+} from "../../src/features/studio/actions";
+import { rollup, RollupItem } from "../../src/lib/rollup";
+import { RollupBar } from "../../src/features/detailsBox/rollupBar";
+import {
+  canIndent,
+  cleanOutline,
+  indent,
+  insertAfter,
+  OutlineLine,
+  outdent,
+  outlineLevels,
+  outlineToCreateItems,
+  removeLine,
+} from "../../src/features/breakdown/outline";
+import { breakdownCards } from "../../src/features/breakdown/cardsBreakdown";
+import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { backlogLevels, childLevel, describeLevels, levelOf } from "../../src/lib/backlogLevels";
 import { buildSystemPrompt } from "../../src/assistant/prompt";
 import { BRIEF_LIMIT, normalizeBrief, normalizeShared } from "../../src/settings/settingsStore";
@@ -251,6 +275,229 @@ check(
     normalizeShared({ brief: "Saved" } as never).brief === "Saved" &&
     savedShared.brief === "",
 );
+
+// Rollup: progress of the items below, counted on one level.
+{
+  const item = (id: number, type: string, category: string, size?: number): RollupItem => ({
+    id,
+    type,
+    category,
+    ...(size === undefined ? {} : { size }),
+  });
+  const epicTree = [
+    item(1, "Feature", "InProgress"),
+    item(2, "User Story", "Completed", 5),
+    item(3, "User Story", "InProgress", 3),
+    item(4, "Bug", "Proposed", 2),
+    item(5, "User Story", "Removed", 8),
+    item(6, "Task", "Completed"),
+  ];
+  const epic = rollup(levels, "Epic", epicTree);
+  check(
+    "rollup: an Epic counts its stories and bugs by points, leaving out removed items, features and tasks",
+    epic?.level === "Stories" &&
+      epic.unit === "points" &&
+      epic.total === 10 &&
+      epic.done === 5 &&
+      epic.inProgress === 3 &&
+      epic.notStarted === 2 &&
+      epic.percent === 50 &&
+      epic.items === 3 &&
+      epic.doneItems === 1,
+    epic,
+  );
+  const unsized = rollup(levels, "Feature", [
+    item(2, "User Story", "Completed"),
+    item(3, "User Story", "Proposed"),
+    item(4, "User Story", "Proposed", 3),
+  ]);
+  check(
+    "rollup: with few sized items it counts items instead",
+    unsized?.unit === "items" && unsized.total === 3 && unsized.percent === 33,
+    unsized,
+  );
+  const story = rollup(levels, "User Story", [item(7, "Task", "Completed", 8), item(8, "Task", "InProgress")]);
+  check("rollup: a story counts its tasks, by count", story?.level === "Tasks" && story.unit === "items" && story.percent === 50, story);
+  const featuresOnly = rollup(levels, "Initiative", [item(1, "Feature", "Completed"), item(9, "Epic", "InProgress")]);
+  check(
+    "rollup: without stories below, it counts the next level that has items",
+    featuresOnly?.level === "Epics" && featuresOnly.items === 1,
+    featuresOnly,
+  );
+  check(
+    "rollup: nothing below gives no bar",
+    rollup(levels, "Epic", []) === undefined && rollup(levels, "Epic", [item(5, "User Story", "Removed")]) === undefined,
+  );
+  const bar = renderToStaticMarkup(React.createElement(RollupBar, { summary: epic!, capped: true }));
+  check(
+    "rollup bar: percent, headline in points and the three widths",
+    bar.includes("50%") &&
+      bar.includes("5 of 10 points done (1 of 3 Stories)") &&
+      bar.includes("width:50%") &&
+      bar.includes("width:30%") &&
+      bar.includes("width:20%") &&
+      bar.includes("counted the first 2000"),
+    bar,
+  );
+}
+
+// Details box: three buttons that fit the level, and the panel runs the same request as the tile.
+{
+  const ids = (level: keyof typeof BOX_ACTIONS, features = DEFAULT_FEATURES) =>
+    boxActions(level, features)
+      .map((action) => action.id)
+      .join(",");
+  check(
+    "box: every button is a real action that fits its level",
+    (["portfolio", "requirement", "task"] as const).every((level) =>
+      BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
+    ) && ids("portfolio") === "breakdown,impact,health",
+  );
+  check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
+  check(
+    "box: an area that is off drops its button",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "breakdown",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }),
+  );
+  check(
+    "box: on by default and for settings saved before it existed, off when an admin turns it off",
+    DEFAULT_FEATURES.detailsBox && normalizeFeatures({ off: [] }).detailsBox && !normalizeFeatures({ detailsBox: false }).detailsBox,
+  );
+  const breakdown = STUDIO_ACTIONS.find((action) => action.id === "breakdown")!;
+  const request = studioRequest(breakdown, 189, { lenses: [], childTypes: ["Feature"] });
+  check(
+    "panel: Break down on an Epic asks for Features and names the item",
+    request.title.includes("#189") && request.prompt.includes("189") && request.prompt.includes("Feature"),
+    request,
+  );
+}
+
+// Break down: an outline where the indent is a real backlog level.
+{
+  const below = outlineLevels(levels, "Initiative");
+  check(
+    "outline: levels below an item, none for tasks or types off the backlog",
+    below?.map((level) => level.name).join(">") === "Epics>Features>Stories>Tasks" &&
+      outlineLevels(levels, "Task") === undefined &&
+      outlineLevels(levels, "Test Case") === undefined,
+    below,
+  );
+  const epic = outlineLevels(levels, "epic")!;
+  const { lines, issues } = cleanOutline(
+    [
+      { type: "Feature", title: "Checkout" },
+      { type: "User Story", title: "Pay by card", acceptanceCriteria: "Visa works" },
+      { type: "Task", title: "Card form" },
+      { type: "Gizmo", title: "Odd one" },
+      { type: "Task", title: "Orphan task" },
+      { type: "Feature", title: "" },
+      "junk",
+    ],
+    epic,
+  );
+  const shape = (list: OutlineLine[]) => list.map((line) => `${line.level}:${line.type}:${line.title}`).join("|");
+  check(
+    "outline: the model's draft keeps its levels; unknown types go to the top and orphans move up, both reported",
+    shape(lines) === "0:Feature:Checkout|1:User Story:Pay by card|2:Task:Card form|0:Feature:Odd one|1:User Story:Orphan task" &&
+      issues.length === 2,
+    { lines: shape(lines), issues },
+  );
+  check("outline: Tab can't go past the line above or below the bottom level", !canIndent(lines, 0, epic) && !canIndent(lines, 2, epic));
+  const tabbed = indent(lines, 3, epic);
+  check(
+    "outline: Tab moves a line and its own lines one level down, with the level's type",
+    shape(tabbed) === "0:Feature:Checkout|1:User Story:Pay by card|2:Task:Card form|1:User Story:Odd one|2:Task:Orphan task",
+    shape(tabbed),
+  );
+  const back = outdent(tabbed, 1, epic);
+  check(
+    "outline: Shift+Tab moves a line up a level; its own lines come along",
+    shape(back) === "0:Feature:Checkout|0:Feature:Pay by card|1:User Story:Card form|1:User Story:Odd one|2:Task:Orphan task",
+    shape(back),
+  );
+  const added = insertAfter(lines, 0, "n1", epic);
+  const appended = insertAfter(lines, 4, "n2", epic);
+  check(
+    "outline: Enter on a parent adds its first child, otherwise a sibling",
+    added.index === 1 && added.lines[1].level === 1 && added.lines[1].type === "User Story" && appended.lines[5].level === 1,
+    shape(added.lines),
+  );
+  const removed = removeLine(lines, 1, epic);
+  check(
+    "outline: removing a line keeps the lines under it in the tree",
+    shape(removed) === "0:Feature:Checkout|1:User Story:Card form|0:Feature:Odd one|1:User Story:Orphan task",
+    shape(removed),
+  );
+  const items = outlineToCreateItems(
+    [...lines.slice(0, 2), { key: "x", level: 2, type: "Task", title: "  " }, ...lines.slice(2)],
+    {
+      id: 42,
+      area: "Shop\\Web",
+      iteration: "Shop\\S1",
+    },
+    epic,
+  );
+  check(
+    "outline: creates the tree on screen under the item, in its area and iteration, skipping empty lines",
+    items.length === 5 &&
+      items[0].parentId === 42 &&
+      items[1].parentRef === items[0].ref &&
+      items[2].parentRef === items[1].ref &&
+      items[3].parentId === 42 &&
+      items[1].fields["Microsoft.VSTS.Common.AcceptanceCriteria"] === "Visa works" &&
+      items.every((item) => item.fields["System.AreaPath"] === "Shop\\Web" && item.title.trim()),
+    items,
+  );
+  const card = (data: unknown) => {
+    try {
+      return renderToStaticMarkup(
+        breakdownCards.render("draft_breakdown", data as Record<string, unknown>, false) || React.createElement("i"),
+      );
+    } catch (error) {
+      return `THREW ${error instanceof Error ? error.message : String(error)}`;
+    }
+  };
+  const html = card({ root: { id: 42, title: "Shop" }, levels: epic, lines, issues: [] });
+  check(
+    "outline card: lines at their level, read-only without chat actions, junk survives",
+    html.includes("Pay by card") &&
+      html.includes('aria-level="3"') &&
+      !html.includes("outline-moves") &&
+      !card({ root: 5, levels: [{}], lines: [1, null, { level: "x" }] }).startsWith("THREW") &&
+      !card({ levels: [], lines: [] }).startsWith("THREW"),
+    html.slice(0, 300),
+  );
+  check(
+    "outline: the Break down tile's prompt loads the outline tool",
+    chooseSkills([
+      {
+        role: "user",
+        content: studioRequest(
+          STUDIO_ACTIONS.find((a) => a.id === "breakdown")!,
+          7,
+          { lenses: [], childTypes: [] },
+        ).prompt,
+      },
+    ]).has("intake"),
+  );
+}
+
+// Timeline tile: Epics and Features only, grouped the way the person picks, through the charts skill.
+{
+  const timeline = STUDIO_ACTIONS.find((action) => action.id === "timeline")!;
+  const request = studioRequest(timeline, 189, { lenses: [], childTypes: [] }, "iteration");
+  check(
+    "timeline tile: portfolio only, groups by person first, prompt carries the root and the grouping and loads charts",
+    actionsForLevel(STUDIO_ACTIONS, "portfolio").includes(timeline) &&
+      !actionsForLevel(STUDIO_ACTIONS, "requirement").includes(timeline) &&
+      studioRequest(timeline, 189, { lenses: [], childTypes: [] }).prompt.includes("groupBy assignee") &&
+      request.prompt.includes("rootId 189") &&
+      request.prompt.includes("groupBy iteration") &&
+      chooseSkills([{ role: "user", content: request.prompt }]).has("charts") &&
+      !boxActions("portfolio", normalizeFeatures({ off: ["charts"] })).some((action) => action.id === "timeline"),
+    request,
+  );
+}
 
 if (failures) {
   console.log(`\n${failures} failed`);

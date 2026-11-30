@@ -11,17 +11,21 @@ export interface AgentFocus {
   type?: string;
 }
 
-export type HostMode = "hub" | "team" | "quality" | "settings" | "workitem" | "pullrequest" | "boards" | "widget" | "widget-config";
+export type HostMode =
+  "hub" | "team" | "quality" | "settings" | "workitem" | "panel" | "box" | "pullrequest" | "boards" | "widget" | "widget-config";
 
-const MODES: HostMode[] = ["team", "quality", "settings", "workitem", "pullrequest", "boards", "widget", "widget-config"];
+const MODES: HostMode[] = ["team", "quality", "settings", "workitem", "panel", "box", "pullrequest", "boards", "widget", "widget-config"];
 
 export const HOST_MODE: HostMode = (() => {
   const mode = document.body.dataset.mode as HostMode | undefined;
   return mode && MODES.includes(mode) ? mode : "hub";
 })();
 
-/** The chat runs inside a work item form page or a pull request tab. */
-export const EMBEDDED = HOST_MODE === "workitem" || HOST_MODE === "pullrequest";
+/** The chat runs inside a work item form page, the side panel opened from the Details box, or a pull request tab. */
+export const EMBEDDED = HOST_MODE === "workitem" || HOST_MODE === "panel" || HOST_MODE === "pullrequest";
+
+/** The chat is about one work item: its StrideAI tab, or the side panel opened from its Details box. */
+export const ON_WORK_ITEM = HOST_MODE === "workitem" || HOST_MODE === "panel";
 
 /** The full StrideAI page (Chat or Team hub): sidebar, Workbench, Desk. */
 export const IS_HUB = HOST_MODE === "hub" || HOST_MODE === "team" || HOST_MODE === "quality";
@@ -92,4 +96,47 @@ export async function currentPullRequestId(): Promise<number | undefined> {
     }
   }
   return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
+
+/** What the Details box hands the side panel: the item, and the action to run on it at once. */
+export interface PanelStart {
+  workItemId: number;
+  type?: string;
+  title?: string;
+  action?: string;
+}
+
+/** The side panel's work item and action, from the configuration the Details box opened it with. */
+export function panelStart(): PanelStart | undefined {
+  const config = (SDK.getConfiguration() || {}) as Partial<Record<keyof PanelStart, unknown>>;
+  const id = Number(config.workItemId);
+  if (!Number.isSafeInteger(id) || id < 1) return undefined;
+  const text = (value: unknown, max: number) => (typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined);
+  const type = text(config.type, 120);
+  const title = text(config.title, 300);
+  const action = text(config.action, 60);
+  return {
+    workItemId: id,
+    ...(type ? { type } : {}),
+    ...(title ? { title } : {}),
+    ...(action && /^[a-zA-Z]+$/.test(action) ? { action } : {}),
+  };
+}
+
+interface PageLayoutService {
+  openPanel(contributionId: string, options: { title?: string; size?: number; configuration?: unknown; lightDismiss?: boolean }): void;
+}
+
+/** Opens the StrideAI chat in a large side panel over the work item form, running `start.action` on it. */
+export async function openWorkItemPanel(start: PanelStart, title: string): Promise<void> {
+  const layout = await SDK.getService<PageLayoutService>(CommonServiceIds.HostPageLayoutService);
+  // Contribution IDs start with the extension ID: strideai, or strideai-free-dev for the test listing.
+  const context = SDK.getExtensionContext() as { id: string; extensionId?: string };
+  const extension = context.extensionId || context.id.split(".").pop() || "strideai";
+  layout.openPanel(`${context.id}.${extension}-work-item-panel`, {
+    title,
+    size: 2,
+    configuration: start,
+    lightDismiss: false,
+  });
 }
