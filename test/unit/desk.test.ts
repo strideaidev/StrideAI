@@ -187,6 +187,38 @@ check(
       html.includes("Run now"),
     html.slice(0, 400),
   );
+  const manual = renderToStaticMarkup(
+    React.createElement(DeskPanel, {
+      entries,
+      waiting: 0,
+      disabled: false,
+      initialOpen: true,
+      onRun: () => undefined,
+      onOpen: () => undefined,
+      onAuto: () => undefined,
+    }),
+  );
+  const auto = renderToStaticMarkup(
+    React.createElement(DeskPanel, {
+      entries,
+      waiting: 0,
+      disabled: false,
+      initialOpen: true,
+      auto: true,
+      onRun: () => undefined,
+      onOpen: () => undefined,
+      onAuto: () => undefined,
+    }),
+  );
+  check(
+    "panel: duties start by themselves only after the person turns it on",
+    manual.includes("Run due duties by themselves") &&
+      !manual.includes('checked=""') &&
+      manual.includes("only run when you select Run now") &&
+      auto.includes('checked=""') &&
+      auto.includes("Duties run in your browser while"),
+    manual.slice(-600),
+  );
   check(
     "panel: nothing without duties",
     renderToStaticMarkup(

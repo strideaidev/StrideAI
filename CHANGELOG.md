@@ -2,6 +2,11 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.89
+
+- **Desk duties start by themselves only when you turn it on.** Due Desk duties no longer run on their own in everyone's browser. Each person turns on **Run due duties by themselves in my browser** in the Desk panel, because duties come from repository files and run with that person's AI model and key. **Run now** works as before.
+- **Your Azure DevOps sign-in stays with Azure DevOps from the first moment.** Before a StrideAI page has learned its server's address, requests carry the sign-in only to Azure DevOps Services hosts; anything else waits until the page knows its server.
+
 ## 0.88
 
 - **Implement as a draft pull request.** **Implement** on a Story, Bug or Task (under **More** in the StrideAI box, and as the delivery track's next step when work hasn't started) opens the chat, which finds where the change goes, reads the item and the files it will touch, and proposes the change as a diff on an approval card. Only after you approve does it create a branch named after the item, commit, and open a **draft** pull request linked to the item. It never commits to the default branch and never merges.

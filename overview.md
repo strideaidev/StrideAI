@@ -483,7 +483,7 @@ The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, 
 
 ### Teammates that do jobs for you
 
-Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Duties run in the browser of whoever has StrideAI open, with that person's model and permissions.
+Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Due duties start by themselves only for people who turn on **Run due duties by themselves in my browser** in the Desk panel; they then run in that person's browser, with their model and permissions.
 
 ![Desk panel: three duties of the Product Owner and QA Lead teammates with schedule, scope, last run, Open result, and Run now](images/overview/desk-panel.png)
 

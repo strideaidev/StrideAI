@@ -857,6 +857,9 @@ export const tr: Messages = {
   deskRunning: "Çalışıyor…",
   deskNote:
     "Görevler bir StrideAI sayfası açıkken tarayıcınızda, sizin modeliniz ve izinlerinizle çalışır; her değişiklik yine onay bekler. Kimse yokken çalışması için StrideAI Watch ve Checks pipeline görevlerini zamanlayın.",
+  deskAuto: "Zamanı gelen görevleri tarayıcımda kendiliğinden çalıştır, benim yapay zekâ modelim ve anahtarımla",
+  deskNoteManual:
+    "Görevler yalnızca Şimdi çalıştır'ı seçtiğinizde çalışır, çünkü depoyu değiştirebilen herkes onları değiştirebilir. Bir StrideAI sayfası açıkken zamanı gelen görevlerin kendiliğinden başlaması için yukarıdaki kutuyu açın; her değişiklik yine onay bekler.",
   deskChatTitle: "Masa · {teammate} · {task}",
   renderFailed: "Bu öğe ({what}) gösterilemedi.",
   renderFailedPart: "sayfa bölümü",

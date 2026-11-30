@@ -934,6 +934,9 @@ export const cs: Messages = {
   deskRunning: "Běží…",
   deskNote:
     "Povinnosti běží ve vašem prohlížeči, dokud je otevřená stránka StrideAI, s vaším modelem a vašimi oprávněními; každá změna i tak čeká na schválení. Pro práci, když nikdo není přítomen, naplánujte úlohy kanálu StrideAI Watch a Checks.",
+  deskAuto: "Spouštět splatné úkoly samy v mém prohlížeči, s mým modelem a klíčem AI",
+  deskNoteManual:
+    "Úkoly se spouštějí jen po volbě Spustit nyní, protože je může změnit každý, kdo může měnit repozitář. Zapněte políčko výše, aby splatné úkoly začínaly samy, dokud je otevřená stránka StrideAI; každá změna stále čeká na schválení.",
   deskChatTitle: "Pracovní stůl · {teammate} · {task}",
   renderFailed: "Tento prvek ({what}) nelze zobrazit.",
   renderFailedPart: "část stránky",
