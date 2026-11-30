@@ -15,17 +15,29 @@ export function TestsSection({
   id,
   onOpen,
   onRun,
+  onReport,
 }: {
   project: AdoProject;
   id: number;
   onOpen: () => void;
   onRun?: () => void;
+  /** Hands the report to the rest of the box, so the delivery track doesn't read the same test points again. */
+  onReport?: (id: number, report: ExecutionReport) => void;
 }): React.JSX.Element | null {
   const [loaded, setLoaded] = React.useState<Loaded>();
+  const reported = React.useRef(onReport);
+  React.useEffect(() => {
+    reported.current = onReport;
+  });
   React.useEffect(() => {
     let active = true;
     loadExecution(project, { kind: "items", ids: [id] })
-      .then((data) => active && setLoaded({ id, report: buildReport(data) }))
+      .then((data) => {
+        if (!active) return;
+        const report = buildReport(data);
+        setLoaded({ id, report });
+        reported.current?.(id, report);
+      })
       .catch((reason: unknown) => active && setLoaded({ id, error: plainError(reason) }));
     return () => {
       active = false;

@@ -91,7 +91,9 @@ const web = {
 // The PDF reader is exempt: it loads only when someone attaches a PDF.
 // Raised from 1 150 000 when Run tests and the test summary report arrived: their tool definitions and English text must
 // load first so the model and the tiles know them; their cards, report text and Azure DevOps calls load on use.
-const SIZE_BUDGET = 1_175_000;
+// Raised from 1 175 000 when Delivery, the delivery track, Catch me up and Inspect bug arrived together, for the same
+// reason: their tool definitions, tiles and English labels load first; their cards and Azure DevOps calls load on use.
+const SIZE_BUDGET = 1_185_000;
 const budget = (mode) =>
   mode === "production"
     ? {

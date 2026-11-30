@@ -311,7 +311,7 @@ check(
     STUDIO_ACTIONS.find((action) => action.id === "tests")?.pipeline === "check_test_coverage" &&
     boxActions("requirement", DEFAULT_FEATURES)
       .map((action) => action.id)
-      .join() === "codeImpact,estimate,tests,criteria",
+      .join() === "delivery,codeImpact,estimate,tests",
 );
 
 // ---- Improve ----

@@ -41,7 +41,7 @@ export interface StudioAction {
    */
   pipeline?: string;
   /** A Settings > Features switch that also hides the tile when it is off. */
-  toggle?: "realTime";
+  toggle?: "realTime" | "deliveryTrack";
   /** Only for bugs (the project's bug type): hidden on every other item. */
   bugOnly?: boolean;
 }
@@ -223,6 +223,23 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
   },
   {
+    id: "delivery",
+    label: "dlvTitle",
+    description: "dlvHint",
+    prompt: "dlvPrompt",
+    pipeline: "get_delivery",
+    group: "check",
+  },
+  {
+    id: "catchUp",
+    label: "catchTitle",
+    description: "catchHint",
+    prompt: "catchPrompt",
+    pipeline: "catch_me_up",
+    toggle: "deliveryTrack",
+    group: "check",
+  },
+  {
     id: "runTests",
     label: "trunTitle",
     description: "trunStudioHint",
@@ -341,12 +358,12 @@ export function studioRequest(
 
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "bug" | "unknown", string[]> = {
-  portfolio: ["analyze", "breakdown", "codeImpact", "health"],
-  requirement: ["codeImpact", "estimate", "tests", "criteria"],
-  task: ["improve", "find", "impact", "health"],
-  /** "delivery" (Fix status) comes with Delivery track; until it exists the button is simply left out. */
+  portfolio: ["analyze", "delivery", "breakdown", "codeImpact"],
+  requirement: ["delivery", "codeImpact", "estimate", "tests"],
+  task: ["improve", "find", "delivery", "impact"],
+  /** Delivery shows the fix status: where the fix's pull requests, builds and environments went. */
   bug: ["inspectBug", "delivery", "tests", "improve"],
-  unknown: ["improve", "criteria", "health"],
+  unknown: ["delivery", "improve", "criteria", "health"],
 };
 
 /** The buttons for an item on `level`, leaving out actions whose area an admin turned off. */

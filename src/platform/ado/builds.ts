@@ -26,6 +26,10 @@ export interface BuildFilter {
   /** Only runs with all of these tags. */
   tags?: string[];
   top?: number;
+  /** Only runs of this Git repository. */
+  repositoryId?: string;
+  /** Only runs that finished at or after this time (ISO). */
+  minTime?: string;
 }
 
 export function buildUrl(project: AdoProject, build: Build): string {
@@ -57,6 +61,11 @@ export async function listBuilds(project: AdoProject, filter: BuildFilter): Prom
   if (filter.inProgress) url.searchParams.set("statusFilter", "inProgress");
   else if (filter.completed) url.searchParams.set("statusFilter", "completed");
   if (filter.tags?.length) url.searchParams.set("tagFilters", filter.tags.join(","));
+  if (filter.repositoryId) {
+    url.searchParams.set("repositoryId", filter.repositoryId);
+    url.searchParams.set("repositoryType", "TfsGit");
+  }
+  if (filter.minTime) url.searchParams.set("minTime", filter.minTime);
   url.searchParams.set("api-version", "7.1");
   const result = await request<{ value?: Build[] }>(url.toString());
   return result.value || [];
@@ -75,6 +84,8 @@ export interface TimelineRecord {
   state?: string;
   result?: string;
   order?: number;
+  startTime?: string;
+  finishTime?: string;
   issues?: { type?: string; message?: string }[];
   log?: { id: number };
 }

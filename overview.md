@@ -59,6 +59,10 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 **StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag.
 
+### Delivery: where a change went, on every work item
+
+**Delivery** in the StrideAI box on a Bug, Story, Task, Feature or Epic shows the linked pull requests (open, merged or abandoned), the builds that ran with the change and the environments it reached, such as Dev, Test and Production, with dates, ending in one line such as *Merged to main on 28 Nov · In Test since 29 Nov · Not yet in Production*. On a Feature or Epic it shows every Story and Bug below against the environments. The box also shows a **delivery track** from Shaped to Done with a button for the next step, and **Catch me up** lists what changed on the item since you last opened it.
+
 ### Quality & roles: visual dashboards for every role
 
 Open **Quality & roles** in the project navigation or from the chat sidebar. Seven tabs build visual reports straight from your project's evidence, with no model needed; the AI explains them when you ask:

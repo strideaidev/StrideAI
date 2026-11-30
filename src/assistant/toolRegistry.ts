@@ -20,6 +20,7 @@ import { securityTools } from "../features/security/toolsSecurity";
 import { timelineTools } from "../features/timeline/toolsTimeline";
 import { capacityTools } from "../features/capacity/toolsCapacity";
 import { realTimeTools } from "../features/realTime/definitions";
+import { catchUpTools } from "../features/deliveryTrack/definitions";
 import { maturityTools } from "../features/maturity/definitions";
 import { healthTools } from "../features/health/toolsHealth";
 import { intakeTools } from "../features/intake/toolsIntake";
@@ -56,6 +57,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   timelineTools,
   capacityTools,
   realTimeTools,
+  catchUpTools,
   maturityTools,
   metricTools,
   docTools,

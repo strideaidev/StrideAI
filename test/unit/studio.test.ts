@@ -360,7 +360,7 @@ check(
     "box: every button is a real action that fits its level",
     (["portfolio", "requirement", "task"] as const).every((level) =>
       BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
-    ) && ids("portfolio") === "analyze,breakdown,codeImpact,health",
+    ) && ids("portfolio") === "analyze,delivery,breakdown,codeImpact",
   );
   check(
     "box: a bug gets its own set with Inspect bug first; Fix status shows once delivery exists",
@@ -387,7 +387,7 @@ check(
   check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
   check(
     "box: an area that is off drops its button",
-    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "breakdown,codeImpact",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "delivery,breakdown,codeImpact",
     ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }),
   );
   check(
@@ -607,8 +607,8 @@ check(
     "box buttons: none while the level loads, the level's set once loaded, the general set when unknown",
     ids("portfolio", false) === "" &&
       ids(undefined, false) === "" &&
-      ids("portfolio", true) === "analyze,breakdown,codeImpact,health" &&
-      ids(undefined, true) === "improve,criteria,health" &&
+      ids("portfolio", true) === "analyze,delivery,breakdown,codeImpact" &&
+      ids(undefined, true) === "delivery,improve,criteria,health" &&
       shownBoxActions(undefined, "portfolio", true).length === 0,
     [ids("portfolio", true), ids(undefined, true)],
   );

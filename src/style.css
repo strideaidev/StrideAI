@@ -9325,3 +9325,160 @@ body[data-mode="box"] #root {
 .mat-table td.mat-metric {
   padding-left: 16px;
 }
+
+/* Delivery track in the StrideAI box: one line of stages, the next one outlined in the accent color. */
+.box-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ai-accent);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.box-link:hover,
+.box-link:focus-visible {
+  text-decoration: underline;
+}
+.dtrack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dtrack-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dtrack-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--ai-border);
+  border-radius: 999px;
+  color: var(--ai-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.dtrack-stage small {
+  font-size: 10.5px;
+}
+.dtrack-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.dtrack-done {
+  border-color: var(--ai-cap-fits);
+  color: var(--ai-success-text);
+}
+.dtrack-partial {
+  border-color: var(--ai-warning-text);
+  color: var(--ai-warning-text);
+}
+.dtrack-partial .dtrack-dot {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.dtrack-unknown {
+  border-style: dashed;
+}
+.dtrack-next {
+  border-color: var(--ai-accent);
+  color: var(--ai-accent);
+  font-weight: 600;
+}
+.dtrack-missing a {
+  color: var(--ai-accent);
+}
+
+/* Delivery and Catch me up cards. */
+.dlv,
+.catchup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.dlv h4,
+.catchup h4 {
+  margin: 6px 0 0;
+}
+.dlv-verdict {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--ai-accent);
+  border-radius: 4px;
+  background: var(--ai-accent-soft);
+}
+.dlv-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dlv-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+  padding: 6px 10px;
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+}
+.dlv-step.dlv-succeeded {
+  border-color: var(--ai-cap-fits);
+}
+.dlv-step.dlv-failed {
+  border-color: var(--ai-cap-over);
+}
+.dlv-result {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ai-muted);
+  background: var(--ai-surface);
+}
+.dlv-result.dlv-succeeded,
+.dlv-cell.dlv-succeeded {
+  color: var(--ai-success-text);
+}
+.dlv-result.dlv-failed,
+.dlv-cell.dlv-failed {
+  color: var(--ai-danger-text);
+}
+.dlv-result.dlv-inProgress,
+.dlv-cell.dlv-inProgress {
+  color: var(--ai-info-text);
+}
+.dlv-grid td,
+.dlv-grid th {
+  white-space: normal;
+}
+.dlv-cell {
+  white-space: nowrap;
+}
+.catchup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.catchup-list p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.catchup-table td {
+  overflow-wrap: anywhere;
+}
