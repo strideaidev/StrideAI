@@ -24,25 +24,26 @@ export function lastLook(visit: Visit | undefined, now: number): number | undefi
   return now - visit.last < SAME_VISIT ? visit.previous : visit.last;
 }
 
-const visitsKey = (projectId: string) => `strideai:visits:${projectId}`;
+// Kept per person, like chats, so people sharing a browser profile don't see which items each other opened.
+const visitsKey = (projectId: string, userId: string) => `strideai:visits:${userId}/${projectId}`;
 
-function readVisits(projectId: string): Record<string, Visit> {
+function readVisits(projectId: string, userId: string): Record<string, Visit> {
   try {
-    const value = JSON.parse(localStorage.getItem(visitsKey(projectId)) || "{}") as unknown;
+    const value = JSON.parse(localStorage.getItem(visitsKey(projectId, userId)) || "{}") as unknown;
     return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, Visit>) : {};
   } catch {
     return {};
   }
 }
 
-export function visitOf(projectId: string, id: number): Visit | undefined {
-  const visit = readVisits(projectId)[String(id)];
+export function visitOf(projectId: string, userId: string, id: number): Visit | undefined {
+  const visit = readVisits(projectId, userId)[String(id)];
   return visit && Number.isFinite(visit.last) ? visit : undefined;
 }
 
 /** Records that the item was opened now and returns the visit; storage that is blocked only forgets. */
-export function noteVisit(projectId: string, id: number, now = Date.now()): Visit {
-  const visits = readVisits(projectId);
+export function noteVisit(projectId: string, userId: string, id: number, now = Date.now()): Visit {
+  const visits = readVisits(projectId, userId);
   const visit = recordVisit(visits[String(id)], now);
   visits[String(id)] = visit;
   const kept = Object.entries(visits)
@@ -50,7 +51,7 @@ export function noteVisit(projectId: string, id: number, now = Date.now()): Visi
     .sort((a, b) => b[1].last - a[1].last)
     .slice(0, MAX_VISITS);
   try {
-    localStorage.setItem(visitsKey(projectId), JSON.stringify(Object.fromEntries(kept)));
+    localStorage.setItem(visitsKey(projectId, userId), JSON.stringify(Object.fromEntries(kept)));
   } catch {
     // A private window may block storage; Catch me up then shows the last week.
   }

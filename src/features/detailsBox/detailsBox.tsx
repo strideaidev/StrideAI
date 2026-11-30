@@ -68,7 +68,7 @@ export function DetailsBox(): React.JSX.Element {
   React.useEffect(() => {
     if (!project || !focus || !features?.detailsBox) return;
     const now = Date.now();
-    const visit = { id: focus.id, since: lastLook(noteVisit(project.id, focus.id, now), now) };
+    const visit = { id: focus.id, since: lastLook(noteVisit(project.id, SDK.getUser().id, focus.id, now), now) };
     let active = true;
     void Promise.resolve().then(() => active && setVisit(visit));
     return () => {

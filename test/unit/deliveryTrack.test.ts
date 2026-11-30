@@ -145,9 +145,12 @@ const story = (over: Partial<TrackItem> = {}): TrackItem => ({
     later,
   );
   check("visits: after a while, the last visit is the last look", lastLook(later, later.last + SAME_VISIT + 1) === later.last);
-  noteVisit("p1", 5, 10_000);
-  noteVisit("p1", 5, 10_000 + SAME_VISIT + 1);
-  check("visits: stored per project and item", visitOf("p1", 5)?.previous === 10_000 && visitOf("p2", 5) === undefined);
+  noteVisit("p1", "u1", 5, 10_000);
+  noteVisit("p1", "u1", 5, 10_000 + SAME_VISIT + 1);
+  check(
+    "visits: stored per person, project and item",
+    visitOf("p1", "u1", 5)?.previous === 10_000 && visitOf("p2", "u1", 5) === undefined && visitOf("p1", "u2", 5) === undefined,
+  );
   check(
     "fields: bookkeeping is quiet",
     quietField("System.ChangedDate") && quietField("System.AttachedFileCount") && !quietField("System.State"),

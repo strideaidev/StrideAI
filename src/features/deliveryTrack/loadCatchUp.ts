@@ -57,7 +57,7 @@ export async function catchUp(ctx: AgentContext, args: ToolArgs): Promise<CatchU
   const id = requireId(args.id ?? args.workItemId);
   const now = Date.now();
   const asked = askedSince(args.since, now);
-  const seen = asked === undefined ? lastLook(visitOf(project.id, id), now) : undefined;
+  const seen = asked === undefined ? lastLook(visitOf(project.id, ctx.userId, id), now) : undefined;
   const since = asked ?? seen ?? now - DEFAULT_WINDOW;
   const from: CatchUpResult["from"] = asked !== undefined ? "asked" : seen !== undefined ? "visit" : "week";
 
