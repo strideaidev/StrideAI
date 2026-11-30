@@ -200,6 +200,11 @@ function renderList(block: Extract<Block, { kind: "list" }>, key: string, links?
   );
 }
 
+/** One line of model text with inline code, bold, italics and links, for card fields that aren't full Markdown. */
+export function InlineText({ text }: { text: string }): React.JSX.Element {
+  return <>{renderInline(text)}</>;
+}
+
 export function Markdown({ text }: { text: string }): React.JSX.Element {
   const blocks = React.useMemo(() => parseBlocks(text), [text]);
   const links = React.useContext(LinksContext);

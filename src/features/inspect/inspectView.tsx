@@ -2,6 +2,7 @@ import * as React from "react";
 import { Card, CardActionsContext, Dict, Pill, rows } from "../../chat/cards";
 import { IconBeaker, IconComment, IconSearch } from "../../chat/icons";
 import { t } from "../../i18n";
+import { InlineText } from "../../chat/markdown";
 import { CONFIDENCE, PlacesByRepo, RepoScope, Scope, Shown, someNames } from "../improve/cardsFind";
 import { INSPECT_BUG } from "../oneClick/definitions";
 import { inspectionComment } from "./inspect";
@@ -61,10 +62,16 @@ export function InspectCard({ data }: { data: Dict }): React.JSX.Element {
   return (
     <Card icon={<IconSearch size={16} />} title={t("studioInspectBug")} meta={`#${item.id ?? ""} ${item.title || ""}`} url={item.url}>
       <div className="oneclick-body">
-        {data.summary ? <p>{String(data.summary)}</p> : null}
+        {data.summary ? (
+          <p>
+            <InlineText text={String(data.summary)} />
+          </p>
+        ) : null}
         <Section title={t("inspectCause")}>
           <div className="analyze-head">
-            <span>{String(data.rootCause)}</span>
+            <span>
+              <InlineText text={String(data.rootCause)} />
+            </span>
             <Pill text={t(confidence.label)} tone={confidence.tone} />
           </div>
         </Section>
@@ -76,7 +83,9 @@ export function InspectCard({ data }: { data: Dict }): React.JSX.Element {
           <Section title={t("inspectPlan")}>
             <ol>
               {fixPlan.map((step, index) => (
-                <li key={index}>{step}</li>
+                <li key={index}>
+                  <InlineText text={step} />
+                </li>
               ))}
             </ol>
           </Section>
@@ -85,7 +94,9 @@ export function InspectCard({ data }: { data: Dict }): React.JSX.Element {
           <Section title={t("inspectVerify")}>
             <ul>
               {verify.map((step, index) => (
-                <li key={index}>{step}</li>
+                <li key={index}>
+                  <InlineText text={step} />
+                </li>
               ))}
             </ul>
           </Section>
@@ -94,7 +105,9 @@ export function InspectCard({ data }: { data: Dict }): React.JSX.Element {
           <Section title={t("inspectMissing")}>
             <ul className="improve-missing">
               {missing.map((step, index) => (
-                <li key={index}>{step}</li>
+                <li key={index}>
+                  <InlineText text={step} />
+                </li>
               ))}
             </ul>
           </Section>

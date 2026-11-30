@@ -47,7 +47,10 @@ O StrideAI é executado inteiramente no seu navegador com **seus próprios model
 - **Revisões de pull requests**: problemas por gravidade, com arquivo e linha, verificados em relação ao item de trabalho vinculado.
 - **Pipelines e segurança**: descubra por que uma execução falhou, veja vulnerabilidades em aberto e segredos expostos e execute tarefas de revisão, notas de versão e segurança nos pipelines com o seu próprio modelo.
 - **Gráficos, linhas do tempo e documentos**: burnup, fluxo cumulativo, previsões, roteiros, diagramas e wireframes.
-- **Azure DevOps Services e Azure DevOps Server 2020 e posteriores**, em inglês, alemão, francês, espanhol e turco.
+- **Entrega à vista**: em cada item de trabalho, os pull requests, builds e ambientes que uma mudança alcançou, uma trilha de entrega de Shaped a Done, o que mudou desde sua última visita, e *Implement*, que abre um pull request em rascunho após sua aprovação.
+- **Testes no item de trabalho**: progresso e histórico de testes, executar testes e registrar resultados, e um relatório de resumo de testes como documento Word para auditorias.
+- **Saúde da equipe sem palpites da IA**: pontuação de maturidade de uma equipe, área ou produto, e para onde as horas realmente foram, em páginas e widgets de painel.
+- **Azure DevOps Services e Azure DevOps Server 2020 e posteriores**, nos 13 idiomas do Azure DevOps.
 
 ## Introdução
 
