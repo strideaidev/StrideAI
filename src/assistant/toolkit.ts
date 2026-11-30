@@ -1,4 +1,7 @@
 import * as SDK from "azure-devops-extension-sdk";
+import { guessCategory, POINT_FIELDS, STATE_CATEGORIES, StateCategory } from "../lib/rollup";
+export { guessCategory, POINT_FIELDS, STATE_CATEGORIES };
+export type { StateCategory };
 import {
   AdoProject,
   AdoTeam,
@@ -107,7 +110,6 @@ export function htmlToText(value: unknown, limit = 4000): string {
   return compact.length > limit ? `${compact.slice(0, limit)}…` : compact;
 }
 
-export const POINT_FIELDS = ["Microsoft.VSTS.Scheduling.StoryPoints", "Microsoft.VSTS.Scheduling.Effort", "Microsoft.VSTS.Scheduling.Size"];
 export const NON_PLANNING_TYPES = new Set([
   "test case",
   "test plan",
@@ -120,17 +122,6 @@ export const NON_PLANNING_TYPES = new Set([
   "feedback response",
 ]);
 export const REQUIREMENT_TYPES = new Set(["user story", "product backlog item", "requirement", "bug"]);
-export const STATE_CATEGORIES = ["Proposed", "InProgress", "Resolved", "Completed", "Removed"] as const;
-export type StateCategory = (typeof STATE_CATEGORIES)[number];
-
-export function guessCategory(state: string): StateCategory {
-  const value = state.toLowerCase();
-  if (["closed", "done", "completed"].includes(value)) return "Completed";
-  if (["removed", "cut"].includes(value)) return "Removed";
-  if (value === "resolved") return "Resolved";
-  if (["new", "proposed", "to do", "approved", "design"].includes(value)) return "Proposed";
-  return "InProgress";
-}
 
 export async function stateCategories(project: AdoProject) {
   const types = await listWorkItemTypes(project).catch(() => []);

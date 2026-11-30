@@ -1,7 +1,19 @@
 // Studio: one-click actions on a work item, and the two lenses they add (Six Cs, MoSCoW fit).
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { actionsForLevel, CONVERT_FORMATS, STUDIO_ACTIONS, STUDIO_GROUPS, studioPrompt } from "../../src/features/studio/actions";
+import {
+  actionsForLevel,
+  BOX_ACTIONS,
+  boxActions,
+  CONVERT_FORMATS,
+  STUDIO_ACTIONS,
+  STUDIO_GROUPS,
+  studioPrompt,
+  studioRequest,
+} from "../../src/features/studio/actions";
+import { rollup, RollupItem } from "../../src/lib/rollup";
+import { RollupBar } from "../../src/features/detailsBox/rollupBar";
+import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { backlogLevels, childLevel, describeLevels, levelOf } from "../../src/lib/backlogLevels";
 import { buildSystemPrompt } from "../../src/assistant/prompt";
 import { BRIEF_LIMIT, normalizeBrief, normalizeShared } from "../../src/settings/settingsStore";
@@ -251,6 +263,102 @@ check(
     normalizeShared({ brief: "Saved" } as never).brief === "Saved" &&
     savedShared.brief === "",
 );
+
+// Rollup: progress of the items below, counted on one level.
+{
+  const item = (id: number, type: string, category: string, size?: number): RollupItem => ({
+    id,
+    type,
+    category,
+    ...(size === undefined ? {} : { size }),
+  });
+  const epicTree = [
+    item(1, "Feature", "InProgress"),
+    item(2, "User Story", "Completed", 5),
+    item(3, "User Story", "InProgress", 3),
+    item(4, "Bug", "Proposed", 2),
+    item(5, "User Story", "Removed", 8),
+    item(6, "Task", "Completed"),
+  ];
+  const epic = rollup(levels, "Epic", epicTree);
+  check(
+    "rollup: an Epic counts its stories and bugs by points, leaving out removed items, features and tasks",
+    epic?.level === "Stories" &&
+      epic.unit === "points" &&
+      epic.total === 10 &&
+      epic.done === 5 &&
+      epic.inProgress === 3 &&
+      epic.notStarted === 2 &&
+      epic.percent === 50 &&
+      epic.items === 3 &&
+      epic.doneItems === 1,
+    epic,
+  );
+  const unsized = rollup(levels, "Feature", [
+    item(2, "User Story", "Completed"),
+    item(3, "User Story", "Proposed"),
+    item(4, "User Story", "Proposed", 3),
+  ]);
+  check(
+    "rollup: with few sized items it counts items instead",
+    unsized?.unit === "items" && unsized.total === 3 && unsized.percent === 33,
+    unsized,
+  );
+  const story = rollup(levels, "User Story", [item(7, "Task", "Completed", 8), item(8, "Task", "InProgress")]);
+  check("rollup: a story counts its tasks, by count", story?.level === "Tasks" && story.unit === "items" && story.percent === 50, story);
+  const featuresOnly = rollup(levels, "Initiative", [item(1, "Feature", "Completed"), item(9, "Epic", "InProgress")]);
+  check(
+    "rollup: without stories below, it counts the next level that has items",
+    featuresOnly?.level === "Epics" && featuresOnly.items === 1,
+    featuresOnly,
+  );
+  check(
+    "rollup: nothing below gives no bar",
+    rollup(levels, "Epic", []) === undefined && rollup(levels, "Epic", [item(5, "User Story", "Removed")]) === undefined,
+  );
+  const bar = renderToStaticMarkup(React.createElement(RollupBar, { summary: epic!, capped: true }));
+  check(
+    "rollup bar: percent, headline in points and the three widths",
+    bar.includes("50%") &&
+      bar.includes("5 of 10 points done (1 of 3 Stories)") &&
+      bar.includes("width:50%") &&
+      bar.includes("width:30%") &&
+      bar.includes("width:20%") &&
+      bar.includes("counted the first 2000"),
+    bar,
+  );
+}
+
+// Details box: three buttons that fit the level, and the panel runs the same request as the tile.
+{
+  const ids = (level: keyof typeof BOX_ACTIONS, features = DEFAULT_FEATURES) =>
+    boxActions(level, features)
+      .map((action) => action.id)
+      .join(",");
+  check(
+    "box: every button is a real action that fits its level",
+    (["portfolio", "requirement", "task"] as const).every((level) =>
+      BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
+    ) && ids("portfolio") === "breakdown,impact,health",
+  );
+  check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
+  check(
+    "box: an area that is off drops its button",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "breakdown",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }),
+  );
+  check(
+    "box: on by default and for settings saved before it existed, off when an admin turns it off",
+    DEFAULT_FEATURES.detailsBox && normalizeFeatures({ off: [] }).detailsBox && !normalizeFeatures({ detailsBox: false }).detailsBox,
+  );
+  const breakdown = STUDIO_ACTIONS.find((action) => action.id === "breakdown")!;
+  const request = studioRequest(breakdown, 189, { lenses: [], childTypes: ["Feature"] });
+  check(
+    "panel: Break down on an Epic asks for Features and names the item",
+    request.title.includes("#189") && request.prompt.includes("189") && request.prompt.includes("Feature"),
+    request,
+  );
+}
 
 if (failures) {
   console.log(`\n${failures} failed`);

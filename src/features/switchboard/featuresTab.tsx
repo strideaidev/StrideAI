@@ -86,6 +86,17 @@ export function FeaturesTab({
           </span>
         </label>
         <label className="check">
+          <input
+            type="checkbox"
+            checked={features.detailsBox}
+            onChange={(event) => onChange({ ...features, detailsBox: event.target.checked })}
+          />
+          <span>
+            <strong>{t("detailsBoxTitle")}</strong>
+            <small>{t("detailsBoxHint")}</small>
+          </span>
+        </label>
+        <label className="check">
           <input type="checkbox" checked={features.desk} onChange={(event) => onChange({ ...features, desk: event.target.checked })} />
           <span>
             <strong>{t("deskTitle")}</strong>

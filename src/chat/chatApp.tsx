@@ -50,7 +50,17 @@ import {
   settleToolCalls,
   titleFrom,
 } from "../assistant/conversations";
-import { AgentFocus, currentPullRequestId, EMBEDDED, focusLabel, HOST_MODE, IS_HUB, watchWorkItemForm } from "../platform/host";
+import {
+  AgentFocus,
+  currentPullRequestId,
+  EMBEDDED,
+  focusLabel,
+  HOST_MODE,
+  IS_HUB,
+  ON_WORK_ITEM,
+  panelStart,
+  watchWorkItemForm,
+} from "../platform/host";
 import { capabilities, EXPLORE_GROUPS, needsInput, teamPromptCard } from "../assistant/explore";
 import { activityEntry, recordActivity } from "../features/governance/governance";
 import { AdminNotices, RequestMore } from "../features/governance/governanceUi";
@@ -120,6 +130,8 @@ import { DeskEntry, deskEntries, DeskPanel } from "../features/desk/deskPanel";
 import { useDeskRuns } from "../features/desk/useDeskRuns";
 import { TeamPage } from "../features/team/teamPage";
 import { availableLenses } from "../features/health/lenses";
+import { STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
+import { featureOn } from "../features/switchboard/features";
 import { splitChoices } from "../assistant/choices";
 import {
   AssistantTurn,
@@ -308,6 +320,16 @@ export function ChatApp(): React.JSX.Element {
         // Warm the cached project knowledge so the first question does not wait for it.
         void buildProjectKnowledge(adoProject).catch(() => "");
         if (HOST_MODE === "workitem") watchWorkItemForm(setFocus);
+        if (HOST_MODE === "panel") {
+          const start = panelStart();
+          if (start)
+            setFocus({
+              kind: "workitem",
+              id: start.workItemId,
+              label: focusLabel(`${start.type || ""} ${start.workItemId}: ${start.title || ""}`),
+              ...(start.type ? { type: start.type } : {}),
+            });
+        }
         if (HOST_MODE === "pullrequest") {
           void currentPullRequestId().then(async (id) => {
             if (!id) return;
@@ -391,12 +413,17 @@ export function ChatApp(): React.JSX.Element {
 
   /** The project's backlog levels, so the Studio on a work item shows the tiles that fit its level. */
   const [backlogLevels, setBacklogLevels] = React.useState<BacklogLevel[]>([]);
+  const [levelsLoaded, setLevelsLoaded] = React.useState(false);
   React.useEffect(() => {
-    if (HOST_MODE !== "workitem" || !project) return;
+    if (!ON_WORK_ITEM || !project) return;
     let active = true;
     listBacklogLevels(project)
-      .then((levels) => active && setBacklogLevels(levels))
-      .catch(() => active && setBacklogLevels([]));
+      .catch(() => [])
+      .then((levels) => {
+        if (!active) return;
+        setBacklogLevels(levels);
+        setLevelsLoaded(true);
+      });
     return () => {
       active = false;
     };
@@ -764,6 +791,20 @@ export function ChatApp(): React.JSX.Element {
   };
   const sendRef = React.useRef(send);
   sendRef.current = send;
+
+  // The side panel opened from the Details box runs its action as soon as the model, the item and its levels are known.
+  const panelStarted = React.useRef(false);
+  React.useEffect(() => {
+    if (HOST_MODE !== "panel" || panelStarted.current || !focus || !configured || !levelsLoaded || limitStopped || !online) return;
+    panelStarted.current = true;
+    const action = STUDIO_ACTIONS.find((candidate) => candidate.id === panelStart()?.action);
+    if (!action || !settings.shared.features.studio || !featureOn(settings.shared.features, action.skill)) return;
+    const { prompt, title } = studioRequest(action, focus.id, {
+      lenses: availableLenses(settings.shared.health),
+      childTypes: childLevel(backlogLevels, focus.type)?.types || [],
+    });
+    sendRef.current(prompt, [], [], { title, studio: action.id });
+  }, [focus, configured, levelsLoaded, limitStopped, online, settings.shared, backlogLevels]);
   // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle.
   const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
   const deskBusy = !!runningId || !!runningRef.current || !online || limitStopped;
@@ -1180,7 +1221,7 @@ export function ChatApp(): React.JSX.Element {
   const lastRole = active?.messages[active.messages.length - 1]?.role;
   const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool");
   const firstName = userName.split(" ")[0];
-  const suggestions = SUGGESTIONS[HOST_MODE === "workitem" || HOST_MODE === "pullrequest" ? HOST_MODE : "hub"];
+  const suggestions = SUGGESTIONS[ON_WORK_ITEM ? "workitem" : HOST_MODE === "pullrequest" ? "pullrequest" : "hub"];
   const teamPrompts = settings.shared.teamPrompts
     .filter((prompt) => prompt.title.trim() && prompt.prompt.trim())
     .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
@@ -1726,7 +1767,7 @@ export function ChatApp(): React.JSX.Element {
                               </button>
                             </div>
                           )}
-                          {HOST_MODE === "workitem" && focus && configured && !limitStopped && settings.shared.features.studio && (
+                          {ON_WORK_ITEM && focus && configured && !limitStopped && settings.shared.features.studio && (
                             <ErrorBoundary>
                               <StudioPanel
                                 features={settings.shared.features}

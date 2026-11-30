@@ -266,6 +266,28 @@
       }
     },
     {
+      "id": "strideai-work-item-box",
+      "type": "ms.vss-work-web.work-item-form-group",
+      "description": "How far the items below have come, and one-click StrideAI actions, on the Details tab.",
+      "targets": [
+        "ms.vss-work-web.work-item-form"
+      ],
+      "properties": {
+        "name": "StrideAI",
+        "uri": "dist/box.html",
+        "height": 110
+      }
+    },
+    {
+      "id": "strideai-work-item-panel",
+      "type": "ms.vss-web.external-content",
+      "description": "The StrideAI chat in a side panel, opened from the box on the Details tab.",
+      "targets": [],
+      "properties": {
+        "uri": "dist/panel.html"
+      }
+    },
+    {
       "id": "strideai-free-dev-pull-request-tab",
       "type": "ms.vss-web.tab",
       "targets": [

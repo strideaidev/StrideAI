@@ -1,8 +1,9 @@
 // Studio: one-click actions on the open work item. Each starts a fresh chat with a prompt the tools understand,
 // so the result arrives as the same cards the chat shows, and any change still waits for approval.
-import type { MessageKey } from "../../i18n";
+import { LANGUAGES, MessageKey, t } from "../../i18n";
 import type { BuiltInSkillId } from "../../assistant/skills";
 import type { LevelKind } from "../../lib/backlogLevels";
+import { FeatureSettings, featureOn } from "../switchboard/features";
 
 export type StudioOption = { value: string; label: string };
 
@@ -154,4 +155,57 @@ export const DIAGRAM_OPTIONS: StudioOption[] = [
 /** Fills {option} and {id} into a prompt. */
 export function studioPrompt(template: string, id: number, option?: string): string {
   return template.replace(/\{id\}/g, String(id)).replace(/\{option\}/g, option || "");
+}
+
+/** What the option lists are built from; lenses and child types depend on the project. */
+export interface StudioChoices {
+  lenses: { id: string; name: string }[];
+  childTypes: string[];
+}
+
+export function actionOptions(action: StudioAction, choices: StudioChoices): StudioOption[] {
+  switch (action.options) {
+    case "lens":
+      return choices.lenses.map((lens) => ({ value: lens.id, label: lens.name }));
+    case "format":
+      return CONVERT_FORMATS;
+    case "diagram":
+      return DIAGRAM_OPTIONS;
+    case "language":
+      return LANGUAGES.map((language) => ({ value: language.englishName, label: language.name }));
+    case "children":
+      return choices.childTypes.map((type) => ({ value: type, label: type }));
+    default:
+      return [];
+  }
+}
+
+/** The prompt and chat title of an action on item `id`, with the picked option or the first one. */
+export function studioRequest(
+  action: StudioAction,
+  id: number,
+  choices: StudioChoices,
+  picked?: string,
+): { prompt: string; title: string } {
+  const options = actionOptions(action, choices);
+  const chosen = options.find((option) => option.value === picked) || options[0];
+  const title = `${t(action.label)}${chosen ? ` · ${chosen.label}` : ""} · #${id}`;
+  const prompt = studioPrompt(t(action.prompt), id, chosen?.value);
+  return { prompt: action.optionSuffix && chosen ? `${prompt} ${t(action.optionSuffix, { type: chosen.value })}` : prompt, title };
+}
+
+/** The three one-click buttons of the Details box for each level, most useful first. */
+export const BOX_ACTIONS: Record<LevelKind | "unknown", string[]> = {
+  portfolio: ["breakdown", "impact", "health"],
+  requirement: ["criteria", "tests", "health"],
+  task: ["improve", "impact", "health"],
+  unknown: ["improve", "criteria", "health"],
+};
+
+/** The buttons for an item on `level`, leaving out actions whose area an admin turned off. */
+export function boxActions(level: keyof typeof BOX_ACTIONS, features: FeatureSettings): StudioAction[] {
+  if (!features.studio) return [];
+  return BOX_ACTIONS[level]
+    .map((id) => STUDIO_ACTIONS.find((action) => action.id === id))
+    .filter((action): action is StudioAction => !!action && featureOn(features, action.skill));
 }

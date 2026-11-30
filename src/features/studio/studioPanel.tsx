@@ -1,19 +1,18 @@
 import * as React from "react";
 import { IconChevron } from "../../chat/icons";
-import { LANGUAGES, t } from "../../i18n";
+import { t } from "../../i18n";
 import type { Lens } from "../health/lenses";
 import { FeatureSettings, featureOn } from "../switchboard/features";
 import type { LevelKind } from "../../lib/backlogLevels";
 import {
+  actionOptions,
   actionsForLevel,
-  CONVERT_FORMATS,
-  DIAGRAM_OPTIONS,
   STUDIO_ACTIONS,
   STUDIO_GROUP_LABELS,
   STUDIO_GROUPS,
   StudioAction,
   StudioOption,
-  studioPrompt,
+  studioRequest,
 } from "./actions";
 
 /** Below this height (CSS pixels) the tiles start folded until the person opens them. */
@@ -58,28 +57,11 @@ export function StudioPanel({
       // Storage may be blocked; the panel still toggles for this page.
     }
   };
-  const optionsFor = (action: StudioAction): StudioOption[] => {
-    switch (action.options) {
-      case "lens":
-        return lenses.map((lens) => ({ value: lens.id, label: lens.name }));
-      case "format":
-        return CONVERT_FORMATS;
-      case "diagram":
-        return DIAGRAM_OPTIONS;
-      case "language":
-        return LANGUAGES.map((language) => ({ value: language.englishName, label: language.name }));
-      case "children":
-        return childTypes.map((type) => ({ value: type, label: type }));
-      default:
-        return [];
-    }
-  };
+  const choiceLists = { lenses, childTypes };
+  const optionsFor = (action: StudioAction): StudioOption[] => actionOptions(action, choiceLists);
   const run = (action: StudioAction) => {
-    const options = optionsFor(action);
-    const chosen = options.find((option) => option.value === choices[action.id]) || options[0];
-    const title = `${t(action.label)}${chosen ? ` · ${chosen.label}` : ""} · #${workItemId}`;
-    const prompt = studioPrompt(t(action.prompt), workItemId, chosen?.value);
-    onRun(action.optionSuffix && chosen ? `${prompt} ${t(action.optionSuffix, { type: chosen.value })}` : prompt, title, action.id);
+    const { prompt, title } = studioRequest(action, workItemId, choiceLists, choices[action.id]);
+    onRun(prompt, title, action.id);
   };
   const shown = actionsForLevel(
     STUDIO_ACTIONS.filter((action) => featureOn(features, action.skill)),

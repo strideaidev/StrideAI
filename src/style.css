@@ -7971,3 +7971,79 @@ a.btn {
     display: none;
   }
 }
+
+/* Details box: the StrideAI group on the Details tab of a work item */
+
+html:has(body[data-mode="box"]),
+body[data-mode="box"],
+body[data-mode="box"] #root {
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.details-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 4px;
+  font-size: 13px;
+}
+
+.box-note {
+  margin: 0;
+  color: var(--ai-muted);
+}
+
+.box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.box-actions .btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.rollup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rollup-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rollup-head strong {
+  font-size: 16px;
+}
+
+.rollup-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ai-surface);
+}
+
+.rollup-done {
+  background: #339933;
+}
+
+.rollup-active {
+  background: #007acc;
+}
+
+.rollup-new {
+  background: #b2b2b2;
+}
+
+.rollup-legend {
+  color: var(--ai-muted);
+}
