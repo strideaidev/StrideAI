@@ -1,7 +1,19 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import * as SDK from "azure-devops-extension-sdk";
-import { AdoProject, AdoTeam, initializeAdo, listProjectTeams, workItemUrl } from "../../platform/ado";
+import {
+  AdoProject,
+  AdoTeam,
+  findSavedQuery,
+  getWorkItemsBatch,
+  initializeAdo,
+  listProjectTeams,
+  queryIds,
+  workItemUrl,
+} from "../../platform/ado";
+import { loadRollup } from "../detailsBox/loadRollup";
+import { RollupBar } from "../detailsBox/rollupBar";
+import { RollupSummary } from "../../lib/rollup";
 import { AgentContext } from "../../assistant/toolkit";
 import { Board, listBoards } from "./boards";
 import { runPin } from "./boardsApp";
@@ -14,7 +26,7 @@ import { ACTION_KINDS, ActionKind, LoadedSettings, loadSettings, teamKey, withEx
 import { formatMoney, formatTokens, loadUsage, monthKey, priceLookup } from "../usage/usage";
 import { actionTotals, dailyTotals, forecastLine, hoursSaved } from "../usage/usageInsights";
 
-export type WidgetKind = "visual" | "budget" | "sprint" | "impact";
+export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup";
 
 interface WidgetSettings {
   name?: string;
@@ -29,6 +41,21 @@ export interface WidgetConfig {
   teamId?: string;
   /** An Azure DevOps team, for the sprint widget; empty means the dashboard's team. */
   team?: string;
+  /** Work item IDs whose rollup the rollup widget shows, such as "189, 193". */
+  items?: string;
+  /** Or a saved flat query that lists them, by path or ID. */
+  query?: string;
+}
+
+/** The rollup widget shows at most this many items, so a dashboard stays quick. */
+export const ROLLUP_WIDGET_ITEMS = 8;
+
+/** The IDs typed in the rollup widget's settings: positive whole numbers, no repeats, at most ROLLUP_WIDGET_ITEMS. */
+export function rollupIds(text: string | undefined): number[] {
+  return [...new Set((text || "").match(/\d+/g) || [])]
+    .map(Number)
+    .filter((id) => id > 0 && Number.isSafeInteger(id))
+    .slice(0, ROLLUP_WIDGET_ITEMS);
 }
 
 interface ConfigurationContext {
@@ -43,15 +70,30 @@ const success = () => Promise.resolve({ statusType: SUCCESS });
 /** The widget's kind from its contribution ID, such as strideai.strideai.strideai-widget-budget(-config). */
 export function widgetKind(contributionId: string): WidgetKind {
   const id = contributionId.replace(/-config$/, "");
-  return id.endsWith("-budget") ? "budget" : id.endsWith("-sprint") ? "sprint" : id.endsWith("-impact") ? "impact" : "visual";
+  return id.endsWith("-budget")
+    ? "budget"
+    : id.endsWith("-sprint")
+      ? "sprint"
+      : id.endsWith("-impact")
+        ? "impact"
+        : id.endsWith("-rollup")
+          ? "rollup"
+          : "visual";
 }
 
 export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
   try {
     const value = JSON.parse(settings?.customSettings?.data || "{}") as Record<string, unknown>;
     if (!value || typeof value !== "object") return {};
-    const pick = (key: string) => (typeof value[key] === "string" ? String(value[key]).slice(0, 120) : undefined);
-    return { boardId: pick("boardId"), pinId: pick("pinId"), teamId: pick("teamId"), team: pick("team") };
+    const pick = (key: string, max = 120) => (typeof value[key] === "string" ? String(value[key]).slice(0, max) : undefined);
+    return {
+      boardId: pick("boardId"),
+      pinId: pick("pinId"),
+      teamId: pick("teamId"),
+      team: pick("team"),
+      items: pick("items", 200),
+      query: pick("query", 400),
+    };
   } catch {
     return {};
   }
@@ -127,7 +169,8 @@ type Loaded =
       scope: string;
     }
   | { kind: "sprint"; data: Record<string, unknown> }
-  | { kind: "impact"; changes: number; hours: number; top: { kind: ActionKind; count: number }[]; scope: string };
+  | { kind: "impact"; changes: number; hours: number; top: { kind: ActionKind; count: number }[]; scope: string }
+  | { kind: "rollup"; rows: { id: number; title: string; summary?: RollupSummary; capped: boolean }[] };
 
 async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loaded | { message: string }> {
   const { project, settings, ctx } = await base();
@@ -141,6 +184,23 @@ async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loade
     const result = await runPin(ctx, pin);
     if (result.error || !result.content) return { message: result.error || t("boardsBroken") };
     return { kind, content: result.content, tool: pin.tool };
+  }
+  if (kind === "rollup") {
+    let ids = rollupIds(config.items);
+    if (!ids.length && config.query?.trim()) {
+      const saved = await findSavedQuery(project, config.query);
+      if (!saved?.wiql) return { message: t("widgetRollupQueryGone") };
+      ids = (await queryIds(project, saved.wiql, ROLLUP_WIDGET_ITEMS)).slice(0, ROLLUP_WIDGET_ITEMS);
+    }
+    if (!ids.length) return { message: t("widgetRollupChoose") };
+    const items = await getWorkItemsBatch(project, ids, ["System.Id", "System.Title", "System.WorkItemType"]);
+    const rows = await Promise.all(
+      items.map(async (item) => {
+        const loaded = await loadRollup(project, item.id, String(item.fields["System.WorkItemType"] || ""));
+        return { id: item.id, title: String(item.fields["System.Title"] || ""), summary: loaded.summary, capped: loaded.capped };
+      }),
+    );
+    return { kind, rows };
   }
   if (kind === "sprint") {
     const run = await runReadTool(ctx, "get_sprint_report", config.team ? { team: config.team } : {});
@@ -299,13 +359,26 @@ function WidgetView({ kind, config, name }: { kind: WidgetKind; config: WidgetCo
                 ? "widgetSprintName"
                 : kind === "impact"
                   ? "widgetImpactName"
-                  : "widgetVisualName",
+                  : kind === "rollup"
+                    ? "widgetRollupName"
+                    : "widgetVisualName",
           )}
       </h2>
       {state === "loading" ? (
         <p className="hint">{t("loading")}</p>
       ) : "message" in state ? (
         <p className="widget-message">{state.message}</p>
+      ) : state.kind === "rollup" ? (
+        <ul className="widget-rollups">
+          {state.rows.map((row) => (
+            <li key={row.id}>
+              <a href={links?.workItemUrl(row.id)} target="_blank" rel="noreferrer" className="widget-rollup-title">
+                #{row.id} {row.title}
+              </a>
+              {row.summary ? <RollupBar summary={row.summary} capped={row.capped} /> : <p className="box-note">{t("boxNoChildren")}</p>}
+            </li>
+          ))}
+        </ul>
       ) : state.kind === "sprint" ? (
         <SprintSummary data={state.data} />
       ) : state.kind === "budget" ? (
@@ -390,6 +463,7 @@ function WidgetConfiguration({
   React.useEffect(() => {
     base()
       .then(async ({ project, settings }) => {
+        if (kind === "rollup") return;
         if (kind === "visual") setBoards(await listBoards(project.id));
         else if (kind === "sprint")
           setTeams((await listProjectTeams(project)).map((team: AdoTeam) => ({ id: team.name, name: team.name })));
@@ -455,7 +529,33 @@ function WidgetConfiguration({
             </select>
           </>
         ))}
+      {kind === "rollup" && (
+        <>
+          <label className="field-label" htmlFor="widget-items">
+            {t("widgetRollupItems")}
+          </label>
+          <input
+            id="widget-items"
+            className="input"
+            value={config.items || ""}
+            placeholder="189, 193"
+            onChange={(event) => change({ items: event.target.value || undefined })}
+          />
+          <label className="field-label" htmlFor="widget-query">
+            {t("widgetRollupQuery")}
+          </label>
+          <input
+            id="widget-query"
+            className="input"
+            value={config.query || ""}
+            placeholder="Shared Queries/Open epics"
+            onChange={(event) => change({ query: event.target.value || undefined })}
+          />
+          <p className="hint">{t("widgetRollupHint", { count: ROLLUP_WIDGET_ITEMS })}</p>
+        </>
+      )}
       {kind !== "visual" &&
+        kind !== "rollup" &&
         (teams === undefined ? (
           <p className="hint">{t("loading")}</p>
         ) : (

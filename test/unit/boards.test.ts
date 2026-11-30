@@ -1,7 +1,7 @@
 import { cleanBoard, cleanPin, MAX_PINS, PINNABLE_TOOLS, withoutPin, withPin, Pin } from "../../src/features/boards/boards";
 import { cell, monthlyReport, reportPath } from "../../src/features/boards/report";
 import { runReadTool } from "../../src/features/boards/pinRunner";
-import { parseWidgetConfig, widgetKind } from "../../src/features/boards/widgets";
+import { parseWidgetConfig, rollupIds, ROLLUP_WIDGET_ITEMS, widgetKind } from "../../src/features/boards/widgets";
 import { DEFAULT_MINUTES } from "../../src/settings/settingsStore";
 
 (globalThis as any).window = globalThis;
@@ -77,7 +77,21 @@ function check(name: string, condition: unknown, detail?: unknown) {
     widgetKind("strideai.strideai.strideai-widget-budget") === "budget" &&
       widgetKind("strideai.strideai-free-dev.strideai-free-dev-widget-sprint-config") === "sprint" &&
       widgetKind("strideai.strideai.strideai-widget-impact") === "impact" &&
-      widgetKind("strideai.strideai.strideai-widget-visual") === "visual",
+      widgetKind("strideai.strideai.strideai-widget-visual") === "visual" &&
+      widgetKind("strideai.strideai.strideai-widget-rollup-config") === "rollup",
+  );
+  check(
+    "rollup widget: ids are whole, unique and capped",
+    JSON.stringify(rollupIds("12, #34 12; 0 x 56")) === "[12,34,56]" &&
+      rollupIds(Array.from({ length: 20 }, (_, i) => i + 1).join(" ")).length === ROLLUP_WIDGET_ITEMS &&
+      rollupIds(undefined).length === 0 &&
+      rollupIds("99999999999999999999").length === 0,
+  );
+  check(
+    "rollup widget: items and query are kept and trimmed to size",
+    JSON.stringify(parseWidgetConfig({ customSettings: { data: JSON.stringify({ items: "1 2", query: "Shared Queries/Epics" }) } })) ===
+      '{"items":"1 2","query":"Shared Queries/Epics"}' &&
+      (parseWidgetConfig({ customSettings: { data: JSON.stringify({ query: "q".repeat(900) }) } }).query || "").length === 400,
   );
   check(
     "widget settings are read safely",

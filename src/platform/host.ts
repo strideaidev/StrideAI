@@ -130,7 +130,10 @@ interface PageLayoutService {
 /** Opens the StrideAI chat in a large side panel over the work item form, running `start.action` on it. */
 export async function openWorkItemPanel(start: PanelStart, title: string): Promise<void> {
   const layout = await SDK.getService<PageLayoutService>(CommonServiceIds.HostPageLayoutService);
-  layout.openPanel(`${SDK.getExtensionContext().id}.strideai-work-item-panel`, {
+  // Contribution IDs start with the extension ID: strideai, or strideai-free-dev for the test listing.
+  const context = SDK.getExtensionContext() as { id: string; extensionId?: string };
+  const extension = context.extensionId || context.id.split(".").pop() || "strideai";
+  layout.openPanel(`${context.id}.${extension}-work-item-panel`, {
     title,
     size: 2,
     configuration: start,

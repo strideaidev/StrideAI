@@ -500,6 +500,51 @@
       }
     },
     {
+      "id": "strideai-widget-rollup",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-widget-rollup-config"
+      ],
+      "properties": {
+        "name": "StrideAI rollup",
+        "description": "How far the items below your Epics or Features have come, by points or count.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/rollup.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 2,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 3
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-widget-rollup-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "StrideAI rollup settings",
+        "description": "Choose the work items by ID or with a shared query.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
       "id": "strideai-widget-impact",
       "type": "ms.vss-dashboards-web.widget",
       "targets": [

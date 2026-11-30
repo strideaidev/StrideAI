@@ -8047,3 +8047,23 @@ body[data-mode="box"] #root {
 .rollup-legend {
   color: var(--ai-muted);
 }
+
+.widget-rollups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 13px;
+}
+
+.widget-rollup-title {
+  display: block;
+  overflow: hidden;
+  color: var(--ai-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

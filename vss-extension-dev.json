@@ -266,7 +266,7 @@
       }
     },
     {
-      "id": "strideai-work-item-box",
+      "id": "strideai-free-dev-work-item-box",
       "type": "ms.vss-work-web.work-item-form-group",
       "description": "How far the items below have come, and one-click StrideAI actions, on the Details tab.",
       "targets": [
@@ -279,7 +279,7 @@
       }
     },
     {
-      "id": "strideai-work-item-panel",
+      "id": "strideai-free-dev-work-item-panel",
       "type": "ms.vss-web.external-content",
       "description": "The StrideAI chat in a side panel, opened from the box on the Details tab.",
       "targets": [],
@@ -471,6 +471,51 @@
       "properties": {
         "name": "Sprint health settings",
         "description": "Choose the team.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
+      "id": "strideai-free-dev-widget-rollup",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-free-dev-widget-rollup-config"
+      ],
+      "properties": {
+        "name": "StrideAI rollup",
+        "description": "How far the items below your Epics or Features have come, by points or count.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/rollup.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 2,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 3
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-free-dev-widget-rollup-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "StrideAI rollup settings",
+        "description": "Choose the work items by ID or with a shared query.",
         "uri": "dist/widget-config.html"
       }
     },
