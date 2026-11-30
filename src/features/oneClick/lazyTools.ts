@@ -5,6 +5,8 @@ import {
   ANALYZE_TOOLS,
   CHECK_TEST_COVERAGE,
   COVERAGE_TOOLS,
+  DESCRIBE_PULL_REQUEST,
+  DESCRIBE_TOOLS,
   ESTIMATE_TOOLS,
   FIND_IMPLEMENTATION,
   FIND_TOOLS,
@@ -20,6 +22,7 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [IMPROVE_WORK_ITEM]: async () => (await import("../improve/toolsImprove")).improveTools,
   [FIND_IMPLEMENTATION]: async () => (await import("../improve/toolsFind")).findTools,
   [ANALYZE_DELIVERY]: async () => (await import("../analyze/toolsAnalyze")).analyzeTools,
+  [DESCRIBE_PULL_REQUEST]: async () => (await import("../prDescribe/toolsDescribe")).describeTools,
 };
 const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [SUGGEST_ESTIMATE]: "toolEstimate",
@@ -27,10 +30,11 @@ const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [IMPROVE_WORK_ITEM]: "toolImprove",
   [FIND_IMPLEMENTATION]: "toolFind",
   [ANALYZE_DELIVERY]: "toolAnalyze",
+  [DESCRIBE_PULL_REQUEST]: "toolDescribe",
 };
 
 export const oneClickTools: ToolModule = {
-  tools: [...ESTIMATE_TOOLS, ...COVERAGE_TOOLS, ...IMPROVE_TOOLS, ...FIND_TOOLS, ...ANALYZE_TOOLS],
+  tools: [...ESTIMATE_TOOLS, ...COVERAGE_TOOLS, ...IMPROVE_TOOLS, ...FIND_TOOLS, ...ANALYZE_TOOLS, ...DESCRIBE_TOOLS],
   label: (name, args) => (LABELS[name] ? t(LABELS[name], { id: String(args.id ?? "") }) : undefined),
   run: async (ctx, name, args) => (LOADERS[name] ? (await LOADERS[name]()).run(ctx, name, args) : undefined),
 };

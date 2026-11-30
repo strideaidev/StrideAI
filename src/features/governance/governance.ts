@@ -189,6 +189,7 @@ function targetsOf(
       break;
     case "add_pull_request_comment":
     case "vote_pull_request":
+    case "update_pull_request_description":
       if (isId(result.pullRequestId)) add(`!${result.pullRequestId}`, result.url);
       break;
     case "create_pull_request":

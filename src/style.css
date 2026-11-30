@@ -8442,3 +8442,9 @@ body[data-mode="box"] #root {
   margin: 4px 0 6px;
   padding-left: 20px;
 }
+
+.describe-preview {
+  margin: 8px 0;
+  max-height: 420px;
+  overflow: auto;
+}

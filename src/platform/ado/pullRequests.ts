@@ -56,6 +56,14 @@ function pullRequestApi(project: AdoProject, pr: PullRequest, path: string): str
   return projectApi(project, `git/repositories/${encodeURIComponent(pr.repository.id)}/pullRequests/${pr.pullRequestId}/${path}`);
 }
 
+/** Replaces a pull request's description; Azure DevOps keeps at most 4,000 characters. */
+export async function updatePullRequestDescription(project: AdoProject, pr: PullRequest, description: string): Promise<PullRequest> {
+  return request<PullRequest>(
+    projectApi(project, `git/repositories/${encodeURIComponent(pr.repository.id)}/pullRequests/${pr.pullRequestId}?api-version=7.1`),
+    { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ description }) },
+  );
+}
+
 export async function getPullRequestWorkItemIds(project: AdoProject, pr: PullRequest): Promise<number[]> {
   const result = await request<{ value?: { id: string }[] }>(pullRequestApi(project, pr, "workitems?api-version=7.1"));
   return (result.value || []).map((item) => Number(item.id)).filter((id) => Number.isSafeInteger(id));

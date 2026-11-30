@@ -202,12 +202,21 @@ export const SKILLS: Skill[] = [
   },
   {
     id: "pullrequests",
-    summary: "pull requests: list, read, review diffs, comment, and vote",
-    tools: ["list_pull_requests", "get_pull_request", "get_pull_request_changes", "add_pull_request_comment", "vote_pull_request"],
+    summary: "pull requests: list, read, review diffs, comment, vote, and write descriptions",
+    tools: [
+      "list_pull_requests",
+      "get_pull_request",
+      "get_pull_request_changes",
+      "add_pull_request_comment",
+      "vote_pull_request",
+      "describe_pull_request",
+      "update_pull_request_description",
+    ],
     guide: [
       "- To review, call get_pull_request, then get_pull_request_changes for the file list, then the diff of each file that matters (skip generated and lock files). Check linked work items and their acceptance criteria.",
       "- Report findings grouped by severity (blocking, should fix, suggestion) with file and line. Offer to post them as pull request comments, inline with path and line when they are about specific code, and to vote.",
       "- Never vote approve when you found blocking issues; suggest wait_for_author or reject and explain why.",
+      "- To write or rewrite a pull request's description, call describe_pull_request with its ID: it reads the changes and linked work items and its card lets the person apply the description with approval.",
       "- When asked to explain a pull request's risk, use the risk reasons the user gives, check the changed files and diffs that caused them, and say what to test or check before merging.",
     ],
     match:

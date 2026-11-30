@@ -5,6 +5,7 @@ import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 export const SUGGEST_ESTIMATE = "suggest_estimate";
 export const CHECK_TEST_COVERAGE = "check_test_coverage";
 export const IMPROVE_WORK_ITEM = "improve_work_item";
+export const DESCRIBE_PULL_REQUEST = "describe_pull_request";
 export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
 
@@ -55,6 +56,15 @@ export const ANALYZE_TOOLS: ToolDefinition[] = [
     ANALYZE_DELIVERY,
     "Analyze how the delivery of one Feature (its stories, bugs, test cases and risks) or one backlog item (description against acceptance criteria, tasks, pull requests, test results and bugs) is going. Code counts the facts and the result is a card with an overall status, one verdict per area with the reasons, and next steps, which the person can save as a comment or into a rich-text field. Use it when the user asks how an item is going, for a delivery or status report of one item, or what is at risk. Don't repeat the card in text.",
     { id: { type: "integer", description: "The Feature or backlog item" } },
+    ["id"],
+  ),
+];
+
+export const DESCRIBE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    DESCRIBE_PULL_REQUEST,
+    "Write the description of one pull request from its code changes and linked work items: what changed, the expected impact, whether it meets the acceptance criteria, what reviewers should check, and how to test it. Text people already wrote is kept and an earlier generated block is replaced. The result is a card the person applies with approval, so don't call update_pull_request_description yourself and don't repeat the description in text.",
+    { id: { type: "integer", description: "Pull request ID" } },
     ["id"],
   ),
 ];

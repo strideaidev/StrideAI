@@ -11,6 +11,7 @@ import {
   listPullRequests,
   PullRequest,
   pullRequestUrl,
+  updatePullRequestDescription,
   PullRequestThread,
   readRepositoryFile,
   votePullRequest,
@@ -94,11 +95,20 @@ const PULL_REQUEST_TOOLS: ToolDefinition[] = [
     },
     ["id", "vote"],
   ),
+  defineTool(
+    "update_pull_request_description",
+    "Replace the description of a pull request with Markdown (at most 4,000 characters). The user must approve it. To write a description from the code changes, call describe_pull_request instead: its card proposes this change.",
+    {
+      id: { type: "integer", description: "Pull request ID" },
+      description: { type: "string", description: "The complete new description in Markdown" },
+    },
+    ["id", "description"],
+  ),
 ];
 
 export const pullRequestTools: ToolModule = {
   tools: PULL_REQUEST_TOOLS,
-  writeTools: { add_pull_request_comment: "comments", vote_pull_request: "reviews" },
+  writeTools: { add_pull_request_comment: "comments", vote_pull_request: "reviews", update_pull_request_description: "reviews" },
   label: pullRequestToolLabel,
   run: runPullRequestTool,
 };
@@ -116,6 +126,8 @@ function pullRequestToolLabel(name: string, args: ToolArgs): string | undefined 
         : t("toolPRChanges", { id: str("id") });
     case "add_pull_request_comment":
       return t("toolPRComment", { id: str("id") });
+    case "update_pull_request_description":
+      return t("toolPRDescription", { id: str("id") });
     case "vote_pull_request":
       return t("toolPRVote", { id: str("id"), vote: voteLabel(args.vote) });
     default:
@@ -178,6 +190,14 @@ async function runPullRequestTool(ctx: AgentContext, name: string, args: ToolArg
       if (comment) await addPullRequestThread(project, pr, withFooter(ctx, comment));
       await votePullRequest(project, pr, ctx.userId, vote);
       return { ok: true, pullRequestId: pr.pullRequestId, vote: args.vote, url: pullRequestUrl(project, pr) };
+    }
+    case "update_pull_request_description": {
+      const description = requireString(args.description, "description");
+      if (description.length > 4000)
+        throw new Error(`The description has ${description.length} characters; Azure DevOps keeps at most 4,000.`);
+      const pr = await getPullRequest(project, requireId(args.id));
+      await updatePullRequestDescription(project, pr, description);
+      return { ok: true, pullRequestId: pr.pullRequestId, url: pullRequestUrl(project, pr) };
     }
     default:
       return undefined;

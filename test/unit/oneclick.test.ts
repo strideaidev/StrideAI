@@ -35,6 +35,17 @@ import { findCards } from "../../src/features/improve/cardsFind";
 import { countFacts, parseAnalysis } from "../../src/features/analyze/analyze";
 import { analyzeTools } from "../../src/features/analyze/toolsAnalyze";
 import { analyzeCards } from "../../src/features/analyze/cardsAnalyze";
+import {
+  composeBlock,
+  END,
+  filesToDiff,
+  humanText,
+  mergeDescription,
+  parseDescription,
+  START,
+} from "../../src/features/prDescribe/describe";
+import { describeTools } from "../../src/features/prDescribe/toolsDescribe";
+import { describeCards } from "../../src/features/prDescribe/cardsDescribe";
 import { STUDIO_ACTIONS, boxActions } from "../../src/features/studio/actions";
 import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 
@@ -377,6 +388,58 @@ check(
   analysis,
 );
 
+// ---- Describe a pull request ----
+const labels = {
+  heading: "What it does",
+  changes: "Changes",
+  impact: "Impact",
+  criteria: "Criteria",
+  verdicts: { met: "met", partly: "partly", not_met: "not met", unknown: "?" },
+  risks: "Check",
+  testing: "Test",
+  workItems: "Items",
+};
+const described = parseDescription({
+  summary: "Adds the CSV export.",
+  changes: ["• Add export endpoint", "Add button"],
+  impact: "Ops can export.",
+  criteria: { verdict: "partly", note: "Row limit missing." },
+  risks: ["console.log left in export.ts"],
+  testing: ["Export 3 customers", "Export 10001 customers"],
+});
+check("describe: bullets cleaned, verdict kept", described.changes[0] === "Add export endpoint" && described.criteria.verdict === "partly");
+const fullBlock = composeBlock(labels, described, [99], 4000);
+const shortBlock = composeBlock(labels, described, [99], fullBlock.length - 30);
+check(
+  "describe: block between markers, shortened from the testing steps first",
+  fullBlock.startsWith(START) &&
+    fullBlock.endsWith(END) &&
+    fullBlock.includes("Items: #99") &&
+    !shortBlock.includes("Export 10001") &&
+    shortBlock.includes("Add button"),
+  shortBlock,
+);
+const merged = mergeDescription(`People wrote this.\n\n${START}\nold\n${END}\nAnd this.`, fullBlock);
+check(
+  "describe: people's text kept, the old block replaced",
+  merged.startsWith("People wrote this.") &&
+    merged.includes("And this.") &&
+    !merged.includes("old") &&
+    humanText(merged) === "People wrote this.\n\nAnd this.",
+  merged,
+);
+check(
+  "describe: lock files, build output and deleted files aren't diffed",
+  filesToDiff([
+    { path: "/package-lock.json", changeType: "edit" },
+    { path: "/dist/app.js", changeType: "edit" },
+    { path: "/src/old.ts", changeType: "delete" },
+    { path: "/src/export.ts", changeType: "add" },
+  ])
+    .map((file) => file.path)
+    .join() === "/src/export.ts",
+);
+
 // ---- Both pipelines against a stand-in ----
 const project: AdoProject = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
 const wi = (rel: string, id: number) => ({ rel, url: `https://dev.azure.com/contoso/_apis/wit/workItems/${id}` });
@@ -462,6 +525,28 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     const wanted = (url.searchParams.get("ids") || "").split(",").map(Number);
     return json({ value: wanted.filter((id) => items[id]).map((id) => ({ id, rev: 1, url: "", ...items[id] })) });
   }
+  if (/\/git\/pullrequests\/42$/i.test(path))
+    return json({
+      pullRequestId: 42,
+      title: "CSV export",
+      description: "Asked by ops.",
+      status: "active",
+      sourceRefName: "refs/heads/feature/99-csv",
+      targetRefName: "refs/heads/main",
+      repository: { id: "r1", name: "web" },
+    });
+  if (/pullRequests\/42\/iterations$/i.test(path))
+    return json({ value: [{ id: 1, sourceRefCommit: { commitId: "new" }, commonRefCommit: { commitId: "old" } }] });
+  if (/pullRequests\/42\/iterations\/1\/changes$/i.test(path))
+    return json({
+      changeEntries: [
+        { item: { path: "/src/export.ts" }, changeType: "edit" },
+        { item: { path: "/package-lock.json" }, changeType: "edit" },
+      ],
+    });
+  if (/pullRequests\/42\/workitems$/i.test(path)) return json({ value: [{ id: "99" }] });
+  if (/repositories\/r1\/items$/i.test(path))
+    return json({ content: url.searchParams.get("versionDescriptor.version") === "new" ? "a\nb\nexportCsv()\n" : "a\nb\n" });
   if (path.endsWith("/_apis/test/points"))
     return json({
       points: [
@@ -644,6 +729,39 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       analyzeCall.system.includes("in Turkish"),
   );
 
+  answers = [
+    JSON.stringify({
+      summary: "Adds the CSV export.",
+      changes: ["Add exportCsv"],
+      impact: "Ops can export customers.",
+      criteria: { verdict: "partly", note: "No row limit." },
+      risks: [],
+      testing: ["Export active customers"],
+    }),
+  ];
+  const description = (await describeTools.run(toolCtx, "describe_pull_request", { id: 42 })) as Record<string, any>;
+  const describeCall = prompts[prompts.length - 1];
+  check(
+    "describe: the diff and the story's criteria are sent, the lock file isn't diffed",
+    describeCall.user.includes("+") &&
+      describeCall.user.includes("exportCsv()") &&
+      describeCall.user.includes("Acceptance criteria: - Only active customers") &&
+      !describeCall.user.includes("## Diff of /package-lock.json"),
+    describeCall.user.slice(0, 1500),
+  );
+  check(
+    "describe: people's text first, then the block, within 4000",
+    description.proposed.startsWith("Asked by ops.") &&
+      description.proposed.includes(START) &&
+      description.proposed.length <= 4000 &&
+      description.files.diffed === 1,
+    description,
+  );
+  check(
+    "describe: the write is approved, the action only reads",
+    WRITE_TOOLS.has("update_pull_request_description") && !WRITE_TOOLS.has("describe_pull_request"),
+  );
+
   // ---- Cards ----
   const proposals: { tool: string; args: any }[] = [];
   const actions = { ask: () => undefined, propose: (tool: string, args: any) => proposals.push({ tool, args }), run: () => undefined };
@@ -704,6 +822,17 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       pullRequests: [],
       gaps: [],
     }).tests === 0,
+  );
+
+  const describeHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, describeCards.render("describe_pull_request", description, false)),
+  );
+  check(
+    "describe card: criteria, preview and apply",
+    describeHtml.includes("partly met") &&
+      describeHtml.includes("Adds the CSV export.") &&
+      describeHtml.includes("Apply to the pull request") &&
+      !describeHtml.includes("&lt;!--"),
   );
 
   if (failures) {
