@@ -115,6 +115,30 @@ export async function searchCode(
   return (result.results || []).map((hit) => ({ path: hit.path, matches: hit.matches?.content?.length || 0 }));
 }
 
+/** Code Search across every repository of the project; throws when the Code Search extension isn't installed. */
+export async function searchCodeInProject(
+  project: AdoProject,
+  text: string,
+  top = 50,
+): Promise<{ repository: string; path: string; matches: number }[]> {
+  const result = await request<{ results?: { path: string; repository?: { name?: string }; matches?: { content?: unknown[] } }[] }>(
+    `${searchServiceUrl(project)}${encodeURIComponent(project.name)}/_apis/search/codesearchresults?api-version=7.0`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ searchText: text, $skip: 0, $top: top, filters: { Project: [project.name] }, includeFacets: false }),
+    },
+  );
+  return (result.results || [])
+    .filter((hit) => hit.repository?.name && hit.path)
+    .map((hit) => ({ repository: String(hit.repository?.name), path: hit.path, matches: hit.matches?.content?.length || 0 }));
+}
+
+/** The web address of a file or folder in a repository. */
+export function repositoryFileUrl(project: AdoProject, repository: string, path: string): string {
+  return `${collectionUrl(project)}${encodeURIComponent(project.name)}/_git/${encodeURIComponent(repository)}?path=${encodeURIComponent(path)}`;
+}
+
 export interface GitCommit {
   commitId: string;
   author?: { name?: string; email?: string; date?: string };

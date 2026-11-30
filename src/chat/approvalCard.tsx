@@ -66,14 +66,15 @@ export function ApprovalCard({
   const canDecideAll = !!onDecideAll && queue.length > 0 && queue.every((entry) => !isEditableTool(entry.name));
   const [editing, setEditing] = React.useState(false);
   const isWiki = action.name === "save_wiki_page";
-  const textKey = isWiki ? "content" : "text";
+  const isPrDescription = action.name === "update_pull_request_description";
+  const textKey = isWiki ? "content" : isPrDescription ? "description" : "text";
   const [text, setText] = React.useState(String(action.args[textKey] ?? ""));
   const proposedFolder = String(action.args.folder ?? "").trim() || "My Queries";
   const [folder, setFolder] = React.useState(proposedFolder);
 
   const value = (key: string) => String(action.args[key] ?? "").trim();
   const isComment = action.name === "add_work_item_comment" || action.name === "add_pull_request_comment";
-  const editable = isComment || isWiki;
+  const editable = isComment || isWiki || isPrDescription;
   const isDecision = action.name === "decide_pipeline_approval" || action.name === "decide_release_approval";
   const isNegative =
     (isDecision && action.args.decision === "reject") ||
@@ -103,6 +104,23 @@ export function ApprovalCard({
     ) : (
       <div className="approval-preview">
         <Markdown text={text} />
+      </div>
+    );
+  } else if (isPrDescription) {
+    title = t("prDescriptionTitle", { id: value("id") });
+    verb = t("prDescriptionVerb");
+    body = editing ? (
+      <textarea
+        className="textarea"
+        rows={14}
+        maxLength={4000}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        aria-label={t("commentText")}
+      />
+    ) : (
+      <div className="approval-preview">
+        <Markdown text={text.replace(/<!--[\s\S]*?-->/g, "")} />
       </div>
     );
   } else if (isWiki) {
@@ -486,7 +504,12 @@ export function ApprovalCard({
 
 /** Comments and wiki pages are edited on their own card before approval, so they are never approved in a batch. */
 function isEditableTool(name: string): boolean {
-  return name === "add_work_item_comment" || name === "add_pull_request_comment" || name === "save_wiki_page";
+  return (
+    name === "add_work_item_comment" ||
+    name === "add_pull_request_comment" ||
+    name === "save_wiki_page" ||
+    name === "update_pull_request_description"
+  );
 }
 
 const RISK_LABELS: Record<Risk, MessageKey> = { low: "riskLow", medium: "riskMedium", high: "riskHigh" };

@@ -64,6 +64,11 @@ export interface AgentContext {
   features?: FeatureSettings;
   /** The embedding model for AI wiki search, with this person's key; undefined keeps wiki search lexical. */
   embedding?: ModelTarget;
+  /**
+   * One model call without tools, for one-click actions whose pipeline asks the model a single question (an estimate,
+   * a coverage check). It uses the model the chat routed to and counts towards the person's usage.
+   */
+  complete?: (system: string, user: string) => Promise<string>;
 }
 
 export type ToolArgs = Record<string, unknown>;

@@ -12,6 +12,7 @@ import { FeatureSettings } from "../switchboard/features";
 import { boxActions, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
+import { BoxButtons } from "./boxButtons";
 
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
@@ -90,15 +91,7 @@ export function DetailsBox(): React.JSX.Element {
           ) : (
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
-        {actions.length > 0 && (
-          <div className="box-actions">
-            {actions.map((action) => (
-              <button key={action.id} type="button" className="btn" title={t(action.description)} onClick={() => open(action)}>
-                {t(action.label)}
-              </button>
-            ))}
-          </div>
-        )}
+        <BoxButtons actions={actions} onOpen={open} />
       </>
     );
   return (

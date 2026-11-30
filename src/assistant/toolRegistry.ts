@@ -28,6 +28,7 @@ import { discoveryTools } from "../features/discovery/toolsDiscovery";
 import { impactTools } from "../features/impact/toolsImpact";
 import { groundingTools } from "../features/grounding/toolsGrounding";
 import { rewriteTools } from "../features/rewrite/toolsRewrite";
+import { oneClickTools } from "../features/oneClick/lazyTools";
 import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePacks/lazyTools";
 
 /** Every tool the agent can call, grouped by module, in the order the model sees them. A new feature adds its module here. */
@@ -52,6 +53,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   healthTools,
   intakeTools,
   breakdownTools,
+  oneClickTools,
   visualizeTools,
   wireframeTools,
   bulkTools,
