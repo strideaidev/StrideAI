@@ -253,10 +253,12 @@ export const SKILLS: Skill[] = [
       "create_pull_request",
       "generate_files",
       "find_implementation",
+      "inspect_bug",
     ],
     guide: [
       "- For 'generate tests for', 'write a Playwright/pytest/xUnit test for', 'scaffold', or 'write the code for' a story, read the repository's conventions first (list_files, read_file of a similar test or module), then call generate_files with complete files, what they cover, and the gaps. Its card lets the user copy, download, or commit them through a pull request; don't paste the code in your answer.",
       "- For where a work item is or will be implemented in the code, call find_implementation with its ID: it searches the repositories for the item's terms and its card lists the files and folders with reasons. Use its places as the starting point when you plan an implementation.",
+      "- For why a bug happens, where it lives or how to fix it, call inspect_bug with its ID: its card gives the likely root cause, where to fix, a fix plan and how to verify it. Read those files before you propose a change.",
       "- To plan an implementation, ask which repository to use when it isn't clear, explore it with search_code, list_files, and read_file, then propose concrete steps with file paths and short code sketches. Mention which files you read.",
       "- list_commits shows the history of a branch, a file, or an author. compare_branches shows what a branch would bring into another.",
       "- To implement a work item or a fix: read the work item and every file you will change, then call commit_changes with the complete new content of each file on a new branch named like feature/1234-short-description (or fix/...), then create_pull_request from that branch, linked to the work item, with a description of what changed, why, and how to test it.",

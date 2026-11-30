@@ -49,6 +49,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   estimate: IconChart,
   find: IconSearch,
   codeImpact: IconBranch,
+  inspectBug: IconSearch,
   analyze: IconChart,
   catchUp: IconRetry,
   delivery: IconPipeline,

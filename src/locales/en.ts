@@ -1088,6 +1088,18 @@ export const en = {
   codeScopePast: "Ranked first, because past commits and pull requests touched them: {list}.",
   codeImpactChildren: "Includes the child items ({count}).",
   codeImpactCapped: "Includes the first {count} child items.",
+  studioInspectBug: "Inspect bug",
+  studioInspectBugHint: "Likely cause, where to fix it in the code and how to verify",
+  studioInspectBugPrompt:
+    "Inspect bug #{id}: find where in the code it most likely lives, the likely root cause, a fix plan, how to verify the fix with a regression test, and what the report is missing.",
+  toolInspectBug: "Inspecting bug #{id}",
+  inspectCause: "Likely root cause",
+  inspectWhere: "Where to fix",
+  inspectPlan: "Fix plan",
+  inspectVerify: "How to verify",
+  inspectMissing: "Missing from the report",
+  inspectNoPlaces: "No matching code was found. Choose other repositories, or add the error message or stack trace to the bug.",
+  inspectTests: "Write regression tests",
   toolFind: "Looking for #{id} in the code",
   findTitle: "Where it's implemented",
   findNothing:

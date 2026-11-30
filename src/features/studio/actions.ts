@@ -42,6 +42,8 @@ export interface StudioAction {
   pipeline?: string;
   /** A Settings > Features switch that also hides the tile when it is off. */
   toggle?: "realTime" | "deliveryTrack";
+  /** Only for bugs (the project's bug type): hidden on every other item. */
+  bugOnly?: boolean;
 }
 
 /** Whether a tile shows: its area is on and, when it has one, its own feature switch too. */
@@ -170,6 +172,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     pipeline: "find_implementation",
   },
   {
+    id: "inspectBug",
+    label: "studioInspectBug",
+    description: "studioInspectBugHint",
+    prompt: "studioInspectBugPrompt",
+    skill: "code",
+    group: "check",
+    bugOnly: true,
+    pipeline: "inspect_bug",
+  },
+  {
     id: "codeImpact",
     label: "studioCodeImpact",
     description: "studioCodeImpactHint",
@@ -258,11 +270,24 @@ export const STUDIO_ACTIONS: StudioAction[] = [
   },
 ];
 
-/** The tiles for an item on `level`, in group order; all tiles when the level is unknown. */
-export function actionsForLevel(actions: StudioAction[], level: LevelKind | undefined): StudioAction[] {
+/** The tiles for an item on `level`, in group order; all tiles when the level is unknown. Bug-only tiles need `bug`. */
+export function actionsForLevel(actions: StudioAction[], level: LevelKind | undefined, bug = false): StudioAction[] {
   return STUDIO_GROUPS.flatMap((group) =>
-    actions.filter((action) => action.group === group && (!level || !action.levels || action.levels.includes(level))),
+    actions.filter(
+      (action) => action.group === group && (!action.bugOnly || bug) && (!level || !action.levels || action.levels.includes(level)),
+    ),
   );
+}
+
+/** Whether a work item type is the project's bug type (Bug, or Issue in the Basic process); "Bug" when it isn't known. */
+export function isBugType(type: string | undefined, bugType?: string): boolean {
+  const name = (type || "").trim().toLowerCase();
+  return !!name && name === (bugType || "Bug").trim().toLowerCase();
+}
+
+/** Which button set the box shows: the bug set for bugs, otherwise the item's backlog level. */
+export function boxKind(level: LevelKind | undefined, type: string | undefined, bugType?: string): keyof typeof BOX_ACTIONS | undefined {
+  return isBugType(type, bugType) ? "bug" : level;
 }
 
 export const CONVERT_FORMATS: StudioOption[] = [
@@ -332,10 +357,12 @@ export function studioRequest(
 }
 
 /** The one-click buttons of the Details box for each level, most useful first. */
-export const BOX_ACTIONS: Record<LevelKind | "unknown", string[]> = {
+export const BOX_ACTIONS: Record<LevelKind | "bug" | "unknown", string[]> = {
   portfolio: ["analyze", "delivery", "breakdown", "codeImpact"],
   requirement: ["delivery", "codeImpact", "estimate", "tests"],
   task: ["improve", "find", "delivery", "impact"],
+  /** Delivery shows the fix status: where the fix's pull requests, builds and environments went. */
+  bug: ["inspectBug", "delivery", "tests", "improve"],
   unknown: ["delivery", "improve", "criteria", "health"],
 };
 
@@ -350,8 +377,8 @@ export function boxActions(level: keyof typeof BOX_ACTIONS, features: FeatureSet
 /** The other actions that fit an item on `level`, for the box's More list: every tile the Studio tab would show for it. */
 export function moreBoxActions(level: keyof typeof BOX_ACTIONS, features: FeatureSettings): StudioAction[] {
   if (!features.studio) return [];
-  const shown = new Set(BOX_ACTIONS[level]);
-  return actionsForLevel(STUDIO_ACTIONS, level === "unknown" ? undefined : level).filter(
-    (action) => !shown.has(action.id) && actionOn(features, action),
-  );
+  // A bug's own Inspect bug replaces the code search tiles meant for stories and tasks.
+  const shown = new Set([...BOX_ACTIONS[level], ...(level === "bug" ? ["codeImpact", "find"] : [])]);
+  const onLevel = level === "unknown" ? undefined : level === "bug" ? "requirement" : level;
+  return actionsForLevel(STUDIO_ACTIONS, onLevel, level === "bug").filter((action) => !shown.has(action.id) && actionOn(features, action));
 }

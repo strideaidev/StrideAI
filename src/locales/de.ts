@@ -1112,6 +1112,19 @@ export const de: Messages = {
   codeScopePast: "Zuerst gereiht, weil frühere Commits und Pull Requests sie betrafen: {list}.",
   codeImpactChildren: "Mit den untergeordneten Elementen ({count}).",
   codeImpactCapped: "Mit den ersten {count} untergeordneten Elementen.",
+  studioInspectBug: "Fehler untersuchen",
+  studioInspectBugHint: "Wahrscheinliche Ursache, wo im Code korrigieren und wie prüfen",
+  studioInspectBugPrompt:
+    "Untersuche Fehler #{id}: wo er im Code am wahrscheinlichsten liegt, die wahrscheinliche Ursache, ein Korrekturplan, wie die Korrektur mit einem Regressionstest geprüft wird und was im Bericht fehlt.",
+  toolInspectBug: "Untersuche Fehler #{id}",
+  inspectCause: "Wahrscheinliche Ursache",
+  inspectWhere: "Wo korrigieren",
+  inspectPlan: "Korrekturplan",
+  inspectVerify: "Wie prüfen",
+  inspectMissing: "Fehlt im Bericht",
+  inspectNoPlaces:
+    "Kein passender Code gefunden. Wählen Sie andere Repositorys oder fügen Sie dem Fehler die Fehlermeldung oder den Stacktrace hinzu.",
+  inspectTests: "Regressionstests schreiben",
   toolFind: "#{id} wird im Code gesucht",
   findTitle: "Wo es umgesetzt wird",
   findNothing:

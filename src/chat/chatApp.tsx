@@ -133,7 +133,7 @@ import { DeskEntry, deskEntries, DeskPanel } from "../features/desk/deskPanel";
 import { useDeskRuns } from "../features/desk/useDeskRuns";
 import { TeamPage } from "../features/team/teamPage";
 import { availableLenses } from "../features/health/lenses";
-import { actionOn, STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
+import { actionOn, isBugType, STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
 import { splitChoices } from "../assistant/choices";
 import {
   AssistantTurn,
@@ -1905,6 +1905,7 @@ export function ChatApp(): React.JSX.Element {
                                 features={settings.shared.features}
                                 workItemId={focus.id}
                                 level={levelOf(backlogLevels, focus.type)?.kind}
+                                bug={isBugType(focus.type)}
                                 childTypes={childLevel(backlogLevels, focus.type)?.types}
                                 lenses={availableLenses(settings.shared.health)}
                                 disabled={!!runningId}

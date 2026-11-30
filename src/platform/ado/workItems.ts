@@ -547,10 +547,12 @@ export async function getWorkItemsMany(project: AdoProject, ids: number[], field
 /** The project's bug work item type (Bug in Agile, Scrum and CMMI; Issue in Basic), or undefined when it has none. */
 export async function getBugType(project: AdoProject): Promise<string | undefined> {
   try {
-    const category = await request<{ defaultWorkItemType?: { name?: string } }>(
-      `${apiUrl(project, "workitemtypecategories/Microsoft.BugCategory")}?api-version=7.0`,
-    );
-    return category?.defaultWorkItemType?.name || undefined;
+    return await cached(`${project.id}|bugType`, { ttl: 12 * HOUR }, async () => {
+      const category = await request<{ defaultWorkItemType?: { name?: string } }>(
+        `${apiUrl(project, "workitemtypecategories/Microsoft.BugCategory")}?api-version=7.0`,
+      );
+      return category?.defaultWorkItemType?.name || "";
+    }).then((name) => name || undefined);
   } catch {
     return undefined;
   }

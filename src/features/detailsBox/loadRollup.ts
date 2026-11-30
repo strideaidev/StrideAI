@@ -1,6 +1,14 @@
 // Reads what the Rollup needs for one work item: its descendants, their states' categories and sizes. One WIQL query and
 // batched reads of three fields; the backlog levels, types and field list come from the shared 12-hour cache.
-import { AdoProject, getFieldDefinitions, getWorkItemsMany, listBacklogLevels, listWorkItemTypes, queryByWiql } from "../../platform/ado";
+import {
+  AdoProject,
+  getBugType,
+  getFieldDefinitions,
+  getWorkItemsMany,
+  listBacklogLevels,
+  listWorkItemTypes,
+  queryByWiql,
+} from "../../platform/ado";
 import { BacklogLevel } from "../../lib/backlogLevels";
 import { guessCategory, POINT_FIELDS, rollup, RollupItem, RollupSummary } from "../../lib/rollup";
 
@@ -12,6 +20,8 @@ export interface LoadedRollup {
   items: RollupItem[];
   levels: BacklogLevel[];
   capped: boolean;
+  /** The project's bug type, so a bug gets the bug buttons. */
+  bugType?: string;
 }
 
 export async function descendantIds(project: AdoProject, rootId: number): Promise<number[]> {
@@ -32,15 +42,16 @@ export async function descendantIds(project: AdoProject, rootId: number): Promis
 }
 
 export async function loadRollup(project: AdoProject, rootId: number, rootType: string): Promise<LoadedRollup> {
-  const [levels, types, definitions, found] = await Promise.all([
+  const [levels, types, definitions, found, bugType] = await Promise.all([
     listBacklogLevels(project).catch(() => [] as BacklogLevel[]),
     listWorkItemTypes(project).catch(() => []),
     getFieldDefinitions(project).catch(() => new Map()),
     descendantIds(project, rootId),
+    getBugType(project),
   ]);
   const capped = found.length > ROLLUP_LIMIT;
   const ids = found.slice(0, ROLLUP_LIMIT);
-  if (!ids.length) return { levels, capped: false, items: [] };
+  if (!ids.length) return { levels, capped: false, items: [], bugType };
   const sizeField = POINT_FIELDS.find((field) => definitions.has(field.toLowerCase()));
   const fields = ["System.Id", "System.WorkItemType", "System.State", ...(sizeField ? [sizeField] : [])];
   const categories = new Map(
@@ -57,5 +68,5 @@ export async function loadRollup(project: AdoProject, rootId: number, rootType: 
       ...(Number.isFinite(size) ? { size } : {}),
     };
   });
-  return { summary: rollup(levels, rootType, items), levels, capped, items };
+  return { summary: rollup(levels, rootType, items), levels, capped, items, bugType };
 }

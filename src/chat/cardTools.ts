@@ -21,6 +21,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "draw_diagram",
   "explore_topic",
   "find_implementation",
+  "inspect_bug",
   "find_similar_work_items",
   "generate_files",
   "get_burnup",

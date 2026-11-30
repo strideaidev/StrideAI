@@ -1199,6 +1199,19 @@ export const it: Messages = {
   codeScopePast: "Messi per primi, perché commit e pull request passati li hanno toccati: {list}.",
   codeImpactChildren: "Include gli elementi figli ({count}).",
   codeImpactCapped: "Include i primi {count} elementi figli.",
+  studioInspectBug: "Ispeziona bug",
+  studioInspectBugHint: "Causa probabile, dove correggere nel codice e come verificare",
+  studioInspectBugPrompt:
+    "Ispeziona il bug #{id}: dove si trova più probabilmente nel codice, la causa probabile, un piano di correzione, come verificare la correzione con un test di regressione e cosa manca nella segnalazione.",
+  toolInspectBug: "Ispezione del bug #{id}",
+  inspectCause: "Causa probabile",
+  inspectWhere: "Dove correggere",
+  inspectPlan: "Piano di correzione",
+  inspectVerify: "Come verificare",
+  inspectMissing: "Manca nella segnalazione",
+  inspectNoPlaces:
+    "Nessun codice corrispondente trovato. Scegli altri repository o aggiungi al bug il messaggio di errore o lo stack trace.",
+  inspectTests: "Scrivi test di regressione",
   toolFind: "Ricerca di #{id} nel codice",
   findTitle: "Dove è implementato",
   findNothing:

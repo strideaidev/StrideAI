@@ -9,7 +9,7 @@ import { errorText } from "../../lib/errors";
 import { levelOf } from "../../lib/backlogLevels";
 import { loadSettings } from "../../settings/settingsStore";
 import { FeatureSettings, featureOn } from "../switchboard/features";
-import { actionOn, actionsForLevel, STUDIO_ACTIONS, StudioAction } from "../studio/actions";
+import { actionOn, actionsForLevel, boxKind, isBugType, STUDIO_ACTIONS, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
@@ -102,21 +102,26 @@ export function DetailsBox(): React.JSX.Element {
   }, []);
 
   const rollup = loaded && focus && loaded.id === focus.id ? loaded : undefined;
-  const level = rollup?.state === "ready" && focus ? levelOf(rollup.data.levels, focus.type)?.kind : undefined;
+  const level =
+    rollup?.state === "ready" && focus
+      ? boxKind(levelOf(rollup.data.levels, focus.type)?.kind, focus.type, rollup.data.bugType)
+      : undefined;
   const actions = shownBoxActions(features, level, !!focus && !!rollup);
   const more = shownMoreActions(features, level, !!focus && !!rollup);
   const studioAction = (id: string) => STUDIO_ACTIONS.find((action) => action.id === id);
   // A Bug is tracked like a Story, whatever backlog level it sits on.
   const trackLevel: TrackInput["level"] | undefined =
-    level === "portfolio" ? "portfolio" : level === "requirement" || /bug|defect/i.test(focus?.type || "") ? "requirement" : undefined;
+    level === "portfolio" ? "portfolio" : level === "requirement" || level === "bug" ? "requirement" : undefined;
   const below =
     rollup?.state === "ready"
-      ? rollup.data.items.filter((item) => levelOf(rollup.data.levels, item.type)?.kind === "requirement" || /bug|defect/i.test(item.type))
+      ? rollup.data.items.filter(
+          (item) => levelOf(rollup.data.levels, item.type)?.kind === "requirement" || isBugType(item.type, rollup.data.bugType),
+        )
       : [];
   const actionFor = (id: string) => {
     const action = studioAction(id);
     if (!action || !features?.studio || !actionOn(features, action)) return undefined;
-    return actionsForLevel([action], level === "task" && trackLevel === "requirement" ? "requirement" : level).length
+    return actionsForLevel([action], level === "bug" ? "requirement" : level === "unknown" ? undefined : level, level === "bug").length
       ? t(action.label)
       : undefined;
   };
