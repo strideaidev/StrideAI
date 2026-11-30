@@ -75,6 +75,12 @@ Open any work item and the **StrideAI** tab starts with **Studio**: tiles for th
 
 You don't have to leave the Details tab. A small **StrideAI** box shows how far the work below the item has come: a bar of done, in progress and not started, counted on one backlog level (an Epic counts its Stories, a Story its Tasks) in story points when most items have them, otherwise in items. Under it are three buttons that fit the item, such as *Break down*, *Change impact* and *Health check* on an Epic, or *Acceptance criteria*, *Test scenarios* and *Health check* on a Story. Each opens the result in a side panel, and changes still wait for your approval. A switch in **Settings → Features** turns the box off. On Azure DevOps Server collections with the on-premises XML process, add the box to a form's layout with `witadmin`; inherited processes show it automatically.
 
+### Test execution on the work item
+
+Open a Story and the box also shows its **Tests**: how many test points passed, failed, are blocked or haven't run, across every test plan its linked test cases are in. **Test history** lists each test case with its plan, suite, configuration and tester, and the latest results with who ran them, when, and any bug linked to the result. On a Feature or Epic the same view rolls up every Story below it, worst first, and lists the Stories that have no tests.
+
+For a Feature, an Epic or a test suite it also tracks the work left against a target date, taken from the item's target date or iteration: what remains, the daily rate needed, the rate actually achieved over the last five working days (new test cases don't pull it down), a burndown with the ideal and projected lines, retest signals such as tests that passed after failing, and when testing finishes at the current pace. People without Test Plans access still see the linked test cases. Ask the chat *How is testing going on Feature 190?* for the same card, or add the **Test execution** widget to a dashboard. It only reads, and a switch in **Settings → Features** turns it off.
+
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 
 ### Right-click, done
@@ -174,6 +180,7 @@ Add StrideAI widgets to your Azure DevOps dashboards:
 - **Sprint health** shows the sprint's progress, remaining work against capacity, and what needs attention.
 - **StrideAI impact** shows the changes people approved with StrideAI this month and the hours saved.
 - **Rollup** shows a progress bar for up to eight Epics or Features: type their IDs or pick a saved query.
+- **Test execution** tracks manual testing for work items or a test plan suite against a target date: remaining, needed and actual per day, a burndown, retest signals and a completion forecast, with your own working days and holidays.
 
 ![A dashboard with the AI budget, Sprint health, StrideAI impact, and StrideAI Visual widgets](images/overview/dashboard.png)
 
@@ -465,7 +472,7 @@ The person who shared the chat can add people, or select **End sharing** to end 
 | **Models** | Use Azure OpenAI, Microsoft Foundry, OpenAI, Claude, and OpenAI-compatible models side by side, route each question to a Fast or Advanced model automatically, or pick a model yourself; fall back to another approved model automatically, and track usage and cost with monthly limits per person and per team |
 | **Governance** | Let people ask for more when they reach a limit and approve it for this month only, warn StrideAI managers before a team or the project goes over budget, keep an activity log of every approved change with CSV export, and let a StrideAI managers group run StrideAI without Project Administrator rights |
 | **Insights** | See spend over time with a forecast, budget alerts, and your budget, teams against their limits, top users, adoption, the changes StrideAI made and the hours they saved, the model mix, and when people use it; download any chart as CSV or an image, and publish a monthly report to the wiki |
-| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, and Rollup widgets to dashboards |
+| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, Rollup, and Test execution widgets to dashboards |
 | **Reports and documents** | Write status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, and test reports with live tables and charts; download Word (also in your own template), PDF, or Excel, or save to the wiki |
 | **Chat** | Explore everything it can do with what each one gives back, start from quick starts for your role, continue with one click on the options and next steps under an answer, get another answer, edit your last question, paste screenshots, pick items with **#**, **!**, and **@**, use the team prompt library with **/**, share a chat with your team with end-to-end encryption, and save a chat as a work item comment or wiki page |
 

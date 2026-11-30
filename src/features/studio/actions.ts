@@ -130,6 +130,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
   },
   {
+    id: "testExecution",
+    label: "texTitle",
+    description: "texStudioHint",
+    prompt: "texStudioPrompt",
+    skill: "tests",
+    group: "test",
+    levels: ABOVE_TASKS,
+  },
+  {
     id: "layeredTests",
     label: "rolesQuality",
     description: "studioTestsHint",

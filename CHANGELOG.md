@@ -4,6 +4,7 @@ Release notes for StrideAI, newest first. The Marketplace page describes the fea
 
 ## 0.85
 
+- **Test execution on the work item.** The StrideAI box on a Story shows how its tests are going: passed, failed, blocked and not run across every test plan, with a Test history of each test case's latest results, who ran them and linked bugs. On a Feature or Epic it rolls up the Stories below, lists the ones without tests, and tracks the work left against the target date with the daily rate needed and achieved, a burndown and a finish forecast. The same view is in the chat and in a new Test execution dashboard widget. People without Test Plans access still see the linked test cases. It only reads; turn it off in Settings > Features.
 - **Eight more languages.** StrideAI now speaks all 13 languages Azure DevOps offers: Italian, Polish, Portuguese (Brazil), Czech, Russian, Japanese, Korean and Chinese (Traditional) join English, German, Spanish, French and Turkish. It follows your Azure DevOps language, and you can pick another one in My preferences.
 
 ## 0.84
