@@ -3,6 +3,8 @@ import { safeHref } from "../../src/lib/safeUrl";
 import { mayCarryAdoToken } from "../../src/platform/ado/core";
 import { cleanUsageDocument, summarizeUsage } from "../../src/features/usage/usage";
 import { utf8, zip } from "../../src/lib/zip";
+import { readOnlyRunTool } from "../../src/assistant/agent";
+import { maskedPassage } from "../../src/features/wikiSearch/semantic";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -194,6 +196,16 @@ const throws = (run: () => unknown, pattern: RegExp) => {
     "settings: no fallback to member-writable extension data or browser storage",
     loader.length > 0 && !/readDocument|localStorage/.test(loader),
   );
+
+  // ---------- A tool never changes Azure DevOps through another tool ----------
+  const nested = JSON.parse(await readOnlyRunTool({} as never)("update_work_item", { id: 1, fields: { "System.State": "Closed" } }));
+  check("tools: a tool can't run a change through another tool", /approval/.test(String(nested.error)), nested);
+
+  // ---------- Wiki passages are masked before they reach the embedding model ----------
+  // Built at run time so the repository's own secret scan doesn't flag the sample.
+  const sampleKey = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
+  const passage = maskedPassage(`Deploy notes\nUse key ${sampleKey} with the staging bucket.`);
+  check("wiki: secrets masked before embedding", !passage.includes(sampleKey) && passage.includes("staging bucket"), passage);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);
