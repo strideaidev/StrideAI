@@ -53,6 +53,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   analyze: IconChart,
   catchUp: IconRetry,
   delivery: IconPipeline,
+  implement: IconBranch,
 };
 
 /**

@@ -38,6 +38,10 @@ const cs: Text = {
   dlvHint: "Pull requesty, buildy a prostředí, kam změna došla, s daty.",
   dlvPrompt: "Použij get_delivery pro #{id} a ukaž, kam byla změna dodána: pull requesty, buildy a prostředí.",
   dlvTool: "Čtu, kam bylo dodáno #{id}",
+  implTitle: "Implementovat",
+  implHint: "Navrhne změnu kódu a po vašem schválení otevře koncept pull requestu.",
+  implPrompt:
+    "Implementuj #{id} jako koncept pull requestu. Pomocí find_implementation (u chyby inspect_bug) najdi, kam změna patří, a zeptej se mě na repozitář, pokud není jasný. Přečti pracovní položku a každý soubor, který změníš, udělej změnu malou a ve stylu repozitáře, pak zavolej commit_changes na nové větvi feature/{id}-kratky-nazev (u chyby fix/) propojené s #{id} a create_pull_request z ní s draft true, propojený s #{id}, s popisem, co se změnilo, proč a jak to otestovat. Nikdy necommituj do výchozí větve.",
   deliveryTrackFeatureTitle: "Cesta dodání a Co je nového",
   deliveryTrackFeatureHint:
     "V boxu StrideAI: kde je příběh, Feature nebo Epic na cestě od popisu po hotovo, s tlačítkem pro další krok, a co se změnilo od vaší poslední návštěvy.",
@@ -79,6 +83,10 @@ const de: Text = {
   dlvHint: "Pull Requests, Builds und die erreichten Umgebungen, mit Datum.",
   dlvPrompt: "Verwende get_delivery für #{id}, um zu zeigen, wohin die Änderung ausgeliefert wurde: Pull Requests, Builds und Umgebungen.",
   dlvTool: "Auslieferung von #{id} wird gelesen",
+  implTitle: "Umsetzen",
+  implHint: "Schlägt die Codeänderung vor und öffnet nach Freigabe einen Entwurfs-PR.",
+  implPrompt:
+    "Setze #{id} als Entwurfs-Pull-Request um. Finde mit find_implementation (bei einem Bug inspect_bug), wohin die Änderung gehört, und frag mich nach dem Repository, wenn es nicht klar ist. Lies das Work Item und jede Datei, die du änderst, halte die Änderung klein und im Stil des Repositorys, rufe dann commit_changes auf einem neuen Branch feature/{id}-kurzer-name (fix/ bei einem Bug) mit Verknüpfung zu #{id} auf und create_pull_request von dort mit draft true, verknüpft mit #{id}, mit was sich geändert hat, warum und wie man es testet. Committe nie in den Standardbranch.",
   deliveryTrackFeatureTitle: "Lieferpfad und Auf den Stand bringen",
   deliveryTrackFeatureHint:
     "In der StrideAI-Box: wo eine Story, ein Feature oder Epic von formuliert bis erledigt steht, mit einer Schaltfläche für den nächsten Schritt, und was sich seit Ihrem letzten Besuch geändert hat.",
@@ -120,6 +128,10 @@ const es: Text = {
   dlvHint: "Pull requests, compilaciones y los entornos que alcanzó, con fechas.",
   dlvPrompt: "Usa get_delivery para #{id} y muestra adónde se entregó su cambio: pull requests, compilaciones y entornos.",
   dlvTool: "Leyendo dónde se entregó #{id}",
+  implTitle: "Implementar",
+  implHint: "Propone el cambio de código y abre un pull request borrador tras tu aprobación.",
+  implPrompt:
+    "Implementa #{id} como un pull request borrador. Busca dónde va el cambio con find_implementation (inspect_bug si es un bug) y pregúntame qué repositorio usar si no está claro. Lee el elemento de trabajo y cada archivo que vayas a cambiar, haz un cambio pequeño y con el estilo del repositorio, luego llama a commit_changes en una rama nueva feature/{id}-nombre-corto (fix/ para un bug) vinculada a #{id} y a create_pull_request desde ella con draft true, vinculado a #{id}, explicando qué cambió, por qué y cómo probarlo. Nunca hagas commit en la rama predeterminada.",
   deliveryTrackFeatureTitle: "Ruta de entrega y Ponme al día",
   deliveryTrackFeatureHint:
     "En el cuadro de StrideAI: dónde está una historia, Feature o Epic desde definido hasta hecho, con un botón para el siguiente paso, y qué cambió desde la última vez que lo miró.",
@@ -161,6 +173,10 @@ const fr: Text = {
   dlvHint: "Pull requests, builds et environnements atteints, avec les dates.",
   dlvPrompt: "Utilise get_delivery pour #{id} pour montrer où son changement a été livré : pull requests, builds et environnements.",
   dlvTool: "Lecture de la livraison de #{id}",
+  implTitle: "Implémenter",
+  implHint: "Propose la modification du code et ouvre une PR brouillon après votre accord.",
+  implPrompt:
+    "Implémente #{id} sous forme de pull request brouillon. Trouve où va la modification avec find_implementation (inspect_bug pour un bogue) et demande-moi quel dépôt utiliser si ce n'est pas clair. Lis l'élément de travail et chaque fichier que tu modifies, garde la modification petite et dans le style du dépôt, puis appelle commit_changes sur une nouvelle branche feature/{id}-nom-court (fix/ pour un bogue) liée à #{id}, et create_pull_request depuis celle-ci avec draft true, liée à #{id}, en expliquant ce qui a changé, pourquoi et comment le tester. Ne commite jamais sur la branche par défaut.",
   deliveryTrackFeatureTitle: "Parcours de livraison et Mettez-moi à jour",
   deliveryTrackFeatureHint:
     "Dans l'encadré StrideAI : où en est un récit, une Feature ou un Epic, de rédigé à terminé, avec un bouton pour l'étape suivante, et ce qui a changé depuis votre dernier passage.",
@@ -202,6 +218,10 @@ const it: Text = {
   dlvHint: "Pull request, build e ambienti raggiunti dalla modifica, con le date.",
   dlvPrompt: "Usa get_delivery per #{id} per mostrare dove è stata consegnata la modifica: pull request, build e ambienti.",
   dlvTool: "Lettura della consegna di #{id}",
+  implTitle: "Implementa",
+  implHint: "Propone la modifica al codice e, dopo l'approvazione, apre una PR bozza.",
+  implPrompt:
+    "Implementa #{id} come pull request bozza. Trova dove va la modifica con find_implementation (inspect_bug per un bug) e chiedimi quale repository usare se non è chiaro. Leggi l'elemento di lavoro e ogni file che modificherai, mantieni la modifica piccola e nello stile del repository, poi chiama commit_changes su un nuovo branch feature/{id}-nome-breve (fix/ per un bug) collegato a #{id} e create_pull_request da quel branch con draft true, collegata a #{id}, spiegando cosa è cambiato, perché e come testarlo. Non fare mai commit sul branch predefinito.",
   deliveryTrackFeatureTitle: "Percorso di consegna e Aggiornami",
   deliveryTrackFeatureHint:
     "Nel riquadro StrideAI: dove si trova una storia, Feature o Epic da definito a fatto, con un pulsante per il passo successivo, e cosa è cambiato dall'ultima volta che l'hai guardato.",
@@ -243,6 +263,10 @@ const ja: Text = {
   dlvHint: "プル要求、ビルド、変更が到達した環境と日付。",
   dlvPrompt: "#{id} に get_delivery を使い、変更がどこに届いたかを表示してください: プル要求、ビルド、環境。",
   dlvTool: "#{id} のデリバリーを読み取っています",
+  implTitle: "実装",
+  implHint: "コード変更を提案し、承認後にドラフトのプル リクエストを作成します。",
+  implPrompt:
+    "#{id} をドラフトのプル リクエストとして実装してください。find_implementation（バグなら inspect_bug）で変更箇所を探し、リポジトリが明確でなければ確認してください。作業項目と変更するすべてのファイルを読み、変更は小さくリポジトリのスタイルに合わせ、その後 #{id} にリンクした新しいブランチ feature/{id}-short-name（バグなら fix/）で commit_changes を呼び、そこから draft true で #{id} にリンクした create_pull_request を作成し、何を・なぜ変えたか、どうテストするかを書いてください。既定のブランチには決してコミットしないでください。",
   deliveryTrackFeatureTitle: "デリバリー トラックと最新情報",
   deliveryTrackFeatureHint:
     "StrideAI ボックスで、ストーリー、Feature、Epic が具体化から完了までのどこにいるかを示し、次の手順のボタンと、前回見たときからの変更を表示します。",
@@ -284,6 +308,10 @@ const ko: Text = {
   dlvHint: "끌어오기 요청, 빌드, 변경이 도달한 환경과 날짜.",
   dlvPrompt: "#{id}에 get_delivery를 사용해 변경이 어디에 전달되었는지 보여 줘: 끌어오기 요청, 빌드, 환경.",
   dlvTool: "#{id}의 딜리버리를 읽는 중",
+  implTitle: "구현",
+  implHint: "코드 변경을 제안하고 승인 후 초안 끌어오기 요청을 엽니다.",
+  implPrompt:
+    "#{id}을(를) 초안 끌어오기 요청으로 구현해 줘. find_implementation(버그면 inspect_bug)으로 변경할 위치를 찾고, 리포지토리가 분명하지 않으면 물어봐. 작업 항목과 바꿀 모든 파일을 읽고, 변경은 작게 리포지토리 스타일에 맞춰. 그다음 #{id}에 연결된 새 분기 feature/{id}-short-name(버그면 fix/)에 commit_changes를 호출하고, 그 분기에서 draft true로 #{id}에 연결된 create_pull_request를 만들어 무엇을 왜 바꿨는지, 어떻게 테스트하는지 적어 줘. 기본 분기에는 절대 커밋하지 마.",
   deliveryTrackFeatureTitle: "딜리버리 트랙과 최신 정보",
   deliveryTrackFeatureHint:
     "StrideAI 상자에서: 스토리, Feature 또는 Epic이 구체화부터 완료까지 어디에 있는지, 다음 단계 버튼, 마지막으로 본 이후 바뀐 것.",
@@ -325,6 +353,10 @@ const pl: Text = {
   dlvHint: "Pull requesty, buildy i środowiska, do których dotarła zmiana, z datami.",
   dlvPrompt: "Użyj get_delivery dla #{id}, aby pokazać, dokąd dostarczono zmianę: pull requesty, buildy i środowiska.",
   dlvTool: "Odczytuję dostarczenie #{id}",
+  implTitle: "Zaimplementuj",
+  implHint: "Proponuje zmianę kodu i po Twojej akceptacji otwiera szkic pull requesta.",
+  implPrompt:
+    "Zaimplementuj #{id} jako szkic pull requesta. Znajdź miejsce zmiany za pomocą find_implementation (dla błędu inspect_bug) i zapytaj mnie o repozytorium, jeśli nie jest jasne. Przeczytaj element roboczy i każdy plik, który zmienisz, zrób małą zmianę w stylu repozytorium, potem wywołaj commit_changes na nowej gałęzi feature/{id}-krotka-nazwa (fix/ dla błędu) powiązanej z #{id} oraz create_pull_request z niej z draft true, powiązany z #{id}, opisując, co się zmieniło, dlaczego i jak to przetestować. Nigdy nie commituj do gałęzi domyślnej.",
   deliveryTrackFeatureTitle: "Ścieżka dostarczenia i Co nowego",
   deliveryTrackFeatureHint:
     "W polu StrideAI: gdzie jest historyjka, Feature lub Epic od opisu do gotowe, z przyciskiem następnego kroku, oraz co zmieniło się od Twojej ostatniej wizyty.",
@@ -366,6 +398,10 @@ const pt: Text = {
   dlvHint: "Pull requests, builds e os ambientes que a mudança alcançou, com datas.",
   dlvPrompt: "Use get_delivery para #{id} para mostrar onde a mudança foi entregue: pull requests, builds e ambientes.",
   dlvTool: "Lendo onde #{id} foi entregue",
+  implTitle: "Implementar",
+  implHint: "Propõe a alteração no código e abre um pull request de rascunho após aprovação.",
+  implPrompt:
+    "Implemente #{id} como um pull request de rascunho. Encontre onde a alteração deve ir com find_implementation (inspect_bug para um bug) e pergunte-me qual repositório usar se não estiver claro. Leia o item de trabalho e cada arquivo que vai alterar, mantenha a alteração pequena e no estilo do repositório, depois chame commit_changes em um novo branch feature/{id}-nome-curto (fix/ para um bug) vinculado a #{id} e create_pull_request a partir dele com draft true, vinculado a #{id}, dizendo o que mudou, por quê e como testar. Nunca faça commit no branch padrão.",
   deliveryTrackFeatureTitle: "Trilha de entrega e Me atualize",
   deliveryTrackFeatureHint:
     "Na caixa do StrideAI: onde uma história, Feature ou Epic está de definido a concluído, com um botão para o próximo passo, e o que mudou desde a última vez que você olhou.",
@@ -407,6 +443,10 @@ const ru: Text = {
   dlvHint: "Pull request, сборки и среды, до которых дошло изменение, с датами.",
   dlvPrompt: "Используй get_delivery для #{id}, чтобы показать, куда поставлено изменение: pull request, сборки и среды.",
   dlvTool: "Читаю, куда поставлен #{id}",
+  implTitle: "Реализовать",
+  implHint: "Предлагает изменение кода и после одобрения открывает черновой pull request.",
+  implPrompt:
+    "Реализуй #{id} как черновой pull request. Найди, куда вносить изменение, с помощью find_implementation (для бага inspect_bug) и спроси меня о репозитории, если он неясен. Прочитай рабочий элемент и каждый файл, который изменишь, сделай изменение небольшим и в стиле репозитория, затем вызови commit_changes в новой ветке feature/{id}-short-name (fix/ для бага), связанной с #{id}, и create_pull_request из неё с draft true, связанный с #{id}, с описанием, что изменилось, почему и как это проверить. Никогда не делай коммит в ветку по умолчанию.",
   deliveryTrackFeatureTitle: "Путь поставки и Что нового",
   deliveryTrackFeatureHint:
     "В блоке StrideAI: где история, Feature или Epic на пути от описания до готовности, с кнопкой следующего шага, и что изменилось с вашего последнего просмотра.",
@@ -448,6 +488,10 @@ const tr: Text = {
   dlvHint: "Pull request'ler, build'ler ve değişikliğin ulaştığı ortamlar, tarihleriyle.",
   dlvPrompt: "#{id} için get_delivery kullan ve değişikliğin nereye teslim edildiğini göster: pull request'ler, build'ler ve ortamlar.",
   dlvTool: "#{id} öğesinin nereye teslim edildiği okunuyor",
+  implTitle: "Uygula",
+  implHint: "Kod değişikliğini önerir, onayınızdan sonra taslak çekme isteği açar.",
+  implPrompt:
+    "#{id} öğesini taslak çekme isteği olarak uygula. Değişikliğin nereye gideceğini find_implementation ile (hata için inspect_bug) bul, depo belli değilse bana sor. İş öğesini ve değiştireceğin her dosyayı oku, değişikliği küçük ve deponun stiline uygun tut, sonra #{id} ile bağlantılı yeni feature/{id}-kisa-ad dalında (hata için fix/) commit_changes çağır ve oradan draft true ile #{id} öğesine bağlı create_pull_request oluştur; neyin neden değiştiğini ve nasıl test edileceğini yaz. Varsayılan dala asla commit yapma.",
   deliveryTrackFeatureTitle: "Teslimat izi ve Beni güncelle",
   deliveryTrackFeatureHint:
     "StrideAI kutusunda: bir Story, Feature veya Epic'in şekillenmeden bitmeye kadar nerede olduğu, sıradaki adım için bir düğme ve son baktığınızdan beri ne değiştiği.",
@@ -489,6 +533,10 @@ const zh: Text = {
   dlvHint: "拉取请求、生成以及更改到达的环境和日期。",
   dlvPrompt: "对 #{id} 使用 get_delivery，显示其更改交付到了哪里：拉取请求、生成和环境。",
   dlvTool: "正在读取 #{id} 的交付情况",
+  implTitle: "实现",
+  implHint: "提出代码更改，并在你批准后创建草稿拉取请求。",
+  implPrompt:
+    "将 #{id} 实现为草稿拉取请求。用 find_implementation（缺陷用 inspect_bug）找到更改位置，若不清楚用哪个存储库就问我。阅读工作项和你要更改的每个文件，保持更改小且符合存储库风格，然后在链接到 #{id} 的新分支 feature/{id}-short-name（缺陷用 fix/）上调用 commit_changes，再从该分支以 draft true 调用 create_pull_request，链接到 #{id}，说明改了什么、为什么以及如何测试。切勿提交到默认分支。",
   deliveryTrackFeatureTitle: "交付轨迹和跟进",
   deliveryTrackFeatureHint:
     "在 StrideAI 框中：用户情景、Feature 或 Epic 从成形到完成处于哪一步，提供下一步按钮，并显示自你上次查看以来的变化。",

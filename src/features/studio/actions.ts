@@ -192,6 +192,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     pipeline: "find_implementation",
   },
   {
+    // Writes code only through the chat's commit_changes and create_pull_request, each behind its approval card.
+    id: "implement",
+    label: "implTitle",
+    description: "implHint",
+    prompt: "implPrompt",
+    skill: "code",
+    group: "plan",
+    levels: ["requirement", "task"],
+  },
+  {
     id: "tests",
     label: "studioTests",
     description: "studioTestsHint",

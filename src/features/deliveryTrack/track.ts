@@ -98,7 +98,7 @@ const ACTIONS: Record<TrackInput["level"], Partial<Record<StageId, string>>> = {
     refined: "criteria",
     estimated: "estimate",
     testsReady: "tests",
-    inProgress: "codeImpact",
+    inProgress: "implement",
     tested: "runTests",
     done: "testReport",
   },
