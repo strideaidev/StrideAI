@@ -3,7 +3,7 @@
 // the page. Without an embedding model, or when it fails, the lexical ranking answers alone.
 
 import { embedTexts, ModelError, ModelTarget } from "../../assistant/chatClient";
-import { BUILT_IN_RULES, redactText } from "../../assistant/redact";
+import { BUILT_IN_RULES, redactText, SecretRule } from "../../assistant/redact";
 import { mapLimit } from "../../lib/async";
 import { errorText } from "../../lib/errors";
 import { AdoProject, Wiki } from "../../platform/ado";
@@ -53,8 +53,15 @@ export function passageText(chunk: Chunk): string {
 /** Whether the endpoint refused the batch for its size rather than for the key, model, or address. */
 const TOO_LARGE = /too (many|large|long)|batch|array|maximum|limit|exceed|input/i;
 
+let embeddingRules: SecretRule[] = BUILT_IN_RULES;
+
+/** The project's Hide secrets rules (built-in plus custom, or none when the project turned it off), set by the chat. */
+export function setEmbeddingSecretRules(rules: SecretRule[]): void {
+  embeddingRules = rules;
+}
+
 /** Wiki pages can hold keys and passwords; they are masked before a passage leaves for the embedding model. */
-export const maskedPassage = (text: string) => redactText(text, BUILT_IN_RULES).text;
+export const maskedPassage = (text: string) => (embeddingRules.length ? redactText(text, embeddingRules).text : text);
 
 /** Embeds texts in batches, halving a batch the endpoint rejects as too large. */
 async function embedBatch(target: ModelTarget, texts: string[]): Promise<number[][]> {

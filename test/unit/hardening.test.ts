@@ -4,7 +4,8 @@ import { mayCarryAdoToken } from "../../src/platform/ado/core";
 import { cleanUsageDocument, summarizeUsage } from "../../src/features/usage/usage";
 import { utf8, zip } from "../../src/lib/zip";
 import { readOnlyRunTool } from "../../src/assistant/agent";
-import { maskedPassage } from "../../src/features/wikiSearch/semantic";
+import { maskedPassage, setEmbeddingSecretRules } from "../../src/features/wikiSearch/semantic";
+import { BUILT_IN_RULES, customRules } from "../../src/assistant/redact";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -206,6 +207,12 @@ const throws = (run: () => unknown, pattern: RegExp) => {
   const sampleKey = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
   const passage = maskedPassage(`Deploy notes\nUse key ${sampleKey} with the staging bucket.`);
   check("wiki: secrets masked before embedding", !passage.includes(sampleKey) && passage.includes("staging bucket"), passage);
+  setEmbeddingSecretRules([...BUILT_IN_RULES, ...customRules([{ id: "1", name: "Ticket code", pattern: "CNTSO-\\d{6}" }])]);
+  const custom = maskedPassage("Use CNTSO-123456 for the vendor portal.");
+  check("wiki: the project's custom secret rules apply too", !custom.includes("CNTSO-123456"), custom);
+  setEmbeddingSecretRules([]);
+  check("wiki: nothing masked when the project turned Hide secrets off", maskedPassage(`key ${sampleKey}`).includes(sampleKey));
+  setEmbeddingSecretRules(BUILT_IN_RULES);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

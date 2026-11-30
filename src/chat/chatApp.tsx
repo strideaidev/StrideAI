@@ -123,6 +123,7 @@ import { ZoomControl } from "./zoomControl";
 import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
+import { setEmbeddingSecretRules } from "../features/wikiSearch/semantic";
 import { rememberRecent } from "./favourites";
 import { ErrorBoundary } from "./errorBoundary";
 import { DeepLink, takeDeepLink } from "../platform/deepLink";
@@ -810,6 +811,7 @@ export function ChatApp(): React.JSX.Element {
     () => (secretSettings.enabled ? [...BUILT_IN_RULES, ...customRules(secretSettings.custom)] : []),
     [secretSettings],
   );
+  React.useEffect(() => setEmbeddingSecretRules(secretRules), [secretRules]);
   const typedSecrets = React.useMemo(() => findSecrets(input, secretRules), [input, secretRules]);
   const blockTyped = secretSettings.typed === "block" && typedSecrets.length > 0;
   /** Counts the secrets in content as it enters the chat, so each one is counted once however often it's sent. */
