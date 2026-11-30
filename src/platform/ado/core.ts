@@ -243,9 +243,11 @@ export function mayCarryAdoToken(url: string, collectionUris: string[]): boolean
 export async function fetchOk(url: string, init?: RequestInit, attempt = 0): Promise<Response> {
   const target = fitApiVersion(url);
   // Every page calls initializeAdo first, which sets the server's address. On Azure DevOps Server the address people
-  // opened can differ from the configured one; both are the same server.
-  const known = [environment.collectionUri, environment.serviceLocation, browserCollectionUri(environment.serviceLocation)];
-  if (environment.serviceLocation && !mayCarryAdoToken(target, known)) {
+  // opened can differ from the configured one; both are the same server. Before that, only the hosted service qualifies.
+  const known = environment.serviceLocation
+    ? [environment.collectionUri, environment.serviceLocation, browserCollectionUri(environment.serviceLocation)]
+    : [];
+  if (!mayCarryAdoToken(target, known)) {
     throw new Error(`Refusing to send your Azure DevOps sign-in to ${new URL(target).host}.`);
   }
   const token = await SDK.getAccessToken();

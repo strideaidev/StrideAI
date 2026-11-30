@@ -20,6 +20,7 @@ import {
   summarizeAlerts,
 } from "../../src/features/security/security";
 import { utf8, zip } from "../../src/lib/zip";
+import { initializeAdo } from "../../src/platform/ado";
 
 (globalThis as any).window = globalThis;
 (globalThis as any).DOMParser = class {
@@ -710,6 +711,16 @@ const AWS_KEY = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
   );
 
   artifactLink = "https://tfs.contoso.local/DefaultCollection/_apis/resources/Containers/9?itemPath=CodeAnalysisLogs";
+  // Before initializeAdo knows the server's address, the sign-in goes only to the hosted service.
+  let early = "";
+  await run(onprem, "get_security_overview", {}).catch((error: unknown) => (early = String(error)));
+  check(
+    "token: before the server's address is known, nothing is sent to it",
+    !requests.some((url) => url.includes("tfs.contoso.local")),
+    early || requests,
+  );
+  (globalThis as any).SERVICE_LOCATION = "https://tfs.contoso.local/DefaultCollection/";
+  await initializeAdo();
   requests.length = 0;
   const server = await run(onprem, "get_security_overview", {});
   check(
