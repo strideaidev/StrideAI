@@ -308,6 +308,8 @@ export interface LoadedSettings {
   uiLanguage: Language | "";
   /** The person's role, for quick starts; empty means none chosen. */
   role: Role | "";
+  /** Whether due Desk duties run by themselves in this person's browser, with their model key; off until they turn it on. */
+  deskAuto?: boolean;
   /** undefined when the permission check could not run; Azure DevOps still enforces it on save. */
   canManage: boolean | undefined;
   /** Why the project's settings could not be read from Azure DevOps, if they could not. */
@@ -689,16 +691,21 @@ export async function savePersonal(projectId: string, keys: Record<string, strin
 interface PreferencesDocument {
   uiLanguage?: string;
   role?: string;
+  deskAuto?: boolean;
 }
 
-async function loadPreferences(): Promise<{ uiLanguage: Language | ""; role: Role | "" }> {
+async function loadPreferences(): Promise<{ uiLanguage: Language | ""; role: Role | ""; deskAuto: boolean }> {
   const saved = await readDocument<PreferencesDocument>("preferences", "User");
-  return { uiLanguage: toLanguage(saved?.uiLanguage) || "", role: toRole(saved?.role) };
+  return { uiLanguage: toLanguage(saved?.uiLanguage) || "", role: toRole(saved?.role), deskAuto: saved?.deskAuto === true };
 }
 
 async function savePreferences(patch: PreferencesDocument): Promise<void> {
   const saved = await readDocument<PreferencesDocument>("preferences", "User");
-  await writeDocument("preferences", { uiLanguage: saved?.uiLanguage || "", role: saved?.role || "", ...patch }, "User");
+  await writeDocument(
+    "preferences",
+    { uiLanguage: saved?.uiLanguage || "", role: saved?.role || "", deskAuto: saved?.deskAuto === true, ...patch },
+    "User",
+  );
 }
 
 export async function saveUserLanguage(uiLanguage: Language | ""): Promise<void> {
@@ -709,6 +716,11 @@ export async function saveUserRole(role: Role | ""): Promise<void> {
   await savePreferences({ role });
 }
 
+/** Turns on or off, for this person, due Desk duties running by themselves in their browser. */
+export async function saveDeskAuto(deskAuto: boolean): Promise<void> {
+  await savePreferences({ deskAuto });
+}
+
 export async function loadSettings(project: AdoProject): Promise<LoadedSettings> {
   let personalProblem: string | undefined;
   const [loaded, personal, preferences, canManage] = await Promise.all([
@@ -717,7 +729,7 @@ export async function loadSettings(project: AdoProject): Promise<LoadedSettings>
       personalProblem = error instanceof Error ? error.message : String(error);
       return { keys: {} as Record<string, string>, model: "" };
     }),
-    loadPreferences().catch(() => ({ uiLanguage: "" as const, role: "" as const })),
+    loadPreferences().catch(() => ({ uiLanguage: "" as const, role: "" as const, deskAuto: false })),
     canManageProjectSettings(project),
   ]);
   return {
@@ -726,6 +738,7 @@ export async function loadSettings(project: AdoProject): Promise<LoadedSettings>
     preferredModel: personal.model,
     uiLanguage: preferences.uiLanguage,
     role: preferences.role,
+    deskAuto: preferences.deskAuto,
     canManage,
     problem: loaded.problem || personalProblem,
   };

@@ -19,7 +19,19 @@ export function getExtensionContext() {
 const key = (collection, options, id) => `${options.scopeType === "User" ? `user:${user.id}` : "shared"}|${collection}|${id}`;
 const prefix = (collection, options) => key(collection, options, "");
 const copy = (value) => JSON.parse(JSON.stringify(value));
-export function getService() {
+export function ready() {
+  return Promise.resolve();
+}
+export function getHost() {
+  return { isHosted: false, serviceVersion: "19.225.34309.2" };
+}
+export function getWebContext() {
+  return { project: { id: "p2", name: "Shop" } };
+}
+export function getService(id) {
+  // The collection address a page learns at start-up; a suite sets SERVICE_LOCATION before it calls initializeAdo.
+  if (id === "ms.vss-features.location-service")
+    return Promise.resolve({ getServiceLocation: () => Promise.resolve(globalThis.SERVICE_LOCATION) });
   return Promise.resolve({
     getExtensionDataManager: async () => ({
       getDocument: async (collection, id, options) => {

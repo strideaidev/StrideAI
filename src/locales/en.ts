@@ -850,6 +850,9 @@ export const en = {
   deskRunning: "Running…",
   deskNote:
     "Duties run in your browser while a StrideAI page is open, with your model and your permissions; every change still waits for approval. For work while nobody is around, schedule the StrideAI Watch and Checks pipeline tasks.",
+  deskAuto: "Run due duties by themselves in my browser, with my AI model and key",
+  deskNoteManual:
+    "Duties only run when you select Run now, because anyone who can change the repository can change them. Turn on the box above to let due duties start by themselves while a StrideAI page is open; every change still waits for approval.",
   deskChatTitle: "Desk · {teammate} · {task}",
   renderFailed: "This {what} couldn't be shown.",
   renderFailedPart: "part of the page",

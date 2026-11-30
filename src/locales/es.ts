@@ -870,6 +870,9 @@ export const es: Messages = {
   deskRunning: "Ejecutando…",
   deskNote:
     "Las tareas se ejecutan en tu navegador mientras una página de StrideAI está abierta, con tu modelo y tus permisos; cada cambio sigue esperando aprobación. Para trabajar cuando no hay nadie, programa las tareas de canalización StrideAI Watch y Checks.",
+  deskAuto: "Ejecutar solas las tareas pendientes en mi navegador, con mi modelo y clave de IA",
+  deskNoteManual:
+    "Las tareas solo se ejecutan cuando eliges Ejecutar ahora, porque cualquiera que pueda cambiar el repositorio puede cambiarlas. Activa la casilla de arriba para que las tareas pendientes empiecen solas mientras haya una página de StrideAI abierta; cada cambio sigue esperando aprobación.",
   deskChatTitle: "Escritorio · {teammate} · {task}",
   renderFailed: "No se pudo mostrar este elemento ({what}).",
   renderFailedPart: "parte de la página",

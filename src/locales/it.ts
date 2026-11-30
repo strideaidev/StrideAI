@@ -955,6 +955,9 @@ export const it: Messages = {
   deskRunning: "In esecuzione…",
   deskNote:
     "I compiti vengono eseguiti nel tuo browser mentre una pagina di StrideAI è aperta, con il tuo modello e le tue autorizzazioni; ogni modifica resta comunque in attesa di approvazione. Per il lavoro quando non c'è nessuno, pianifica le attività di pipeline StrideAI Watch e Checks.",
+  deskAuto: "Esegui da sole le attività in scadenza nel mio browser, con il mio modello e la mia chiave IA",
+  deskNoteManual:
+    "Le attività vengono eseguite solo quando scegli Esegui ora, perché chiunque possa modificare il repository può modificarle. Attiva la casella sopra per far partire da sole le attività in scadenza mentre una pagina di StrideAI è aperta; ogni modifica attende comunque l'approvazione.",
   deskChatTitle: "Scrivania · {teammate} · {task}",
   renderFailed: "Impossibile visualizzare questo elemento ({what}).",
   renderFailedPart: "parte della pagina",

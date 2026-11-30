@@ -101,6 +101,7 @@ import {
   Role,
   savePersonal,
   saveUserRole,
+  saveDeskAuto,
 } from "../settings/settingsStore";
 import { forModel } from "../features/sharedChats/shared";
 import { newId as newSharedId } from "../features/sharedChats/sharedCrypto";
@@ -888,7 +889,8 @@ export function ChatApp(): React.JSX.Element {
     if (action.pipeline) void runOneClickRef.current(action.pipeline, { id: focus.id }, { title, studio: action.id, prompt });
     else sendRef.current(`${prompt}\n\n${t("panelBriefPrompt")}`, [], [], { title, studio: action.id });
   }, [focus, configured, levelsLoaded, limitStopped, online, settings.shared, backlogLevels]);
-  // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle.
+  // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle, and only for a person
+  // who turned that on: duties come from files anyone with repository access can change, and they use this person's key.
   const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
   const deskBusy = !!runningId || !!runningRef.current || !online || limitStopped;
   const runDuty = React.useCallback(
@@ -917,10 +919,14 @@ export function ChatApp(): React.JSX.Element {
   );
   const deskEntryList = React.useMemo(() => deskEntries(deskRuns.teammates, deskRuns.runs), [deskRuns.teammates, deskRuns.runs]);
   React.useEffect(() => {
-    if (deskBusy || !deskRuns.loaded) return;
+    if (!settings.deskAuto || deskBusy || !deskRuns.loaded) return;
     const due = deskEntryList.find((entry) => isDue(entry.duty, entry.run));
     if (due) void runDuty(due, false);
-  }, [deskBusy, deskRuns.loaded, deskRuns.tick, deskEntryList, runDuty]);
+  }, [settings.deskAuto, deskBusy, deskRuns.loaded, deskRuns.tick, deskEntryList, runDuty]);
+  const setDeskAuto = React.useCallback((on: boolean) => {
+    setSettings((current) => ({ ...current, deskAuto: on }));
+    void saveDeskAuto(on).catch(() => undefined);
+  }, []);
   const deskWaiting = conversations.filter((conversation) => conversation.studio === "desk" && conversation.pending?.length).length;
   const proposeRef = React.useRef<(tool: string, args: ToolArgs) => void>(() => undefined);
   const cardActions = React.useMemo<CardActions>(
@@ -1865,6 +1871,8 @@ export function ChatApp(): React.JSX.Element {
                                 entries={deskEntryList}
                                 waiting={deskWaiting}
                                 disabled={deskBusy}
+                                auto={!!settings.deskAuto}
+                                onAuto={setDeskAuto}
                                 onRun={(entry) => void runDuty(entry, true)}
                                 onOpen={(id) => {
                                   setActiveId(id);
