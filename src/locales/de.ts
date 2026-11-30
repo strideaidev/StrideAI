@@ -1002,6 +1002,10 @@ export const de: Messages = {
   boxNew: "Speichern Sie das Arbeitselement, um StrideAI hier zu verwenden.",
   boxOff: "Für dieses Projekt ausgeschaltet. Die Registerkarte StrideAI funktioniert weiterhin.",
   boxLoadFailed: "Die untergeordneten Elemente konnten nicht gelesen werden: {error}",
+  panelContinueChat: "Im Chat fortsetzen",
+  panelWorking: "Wird erstellt…",
+  panelBriefPrompt:
+    "Zeige das Ergebnis mit seiner Karte und schreibe höchstens zwei kurze Sätze dazu; die Karte hat die Schaltfläche zum Übernehmen oder Anlegen.",
   studioOption: "Option",
   studioHealth: "Gesundheitscheck",
   studioHealthHint: "Dieses Element durch eine Linse bewerten, mit Belegen",

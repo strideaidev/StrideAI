@@ -69,6 +69,7 @@ import {
   IconBoard,
   IconClose,
   IconEdit,
+  IconComment,
   IconPlus,
   IconPullRequest,
   IconRetry,
@@ -793,6 +794,13 @@ export function ChatApp(): React.JSX.Element {
   sendRef.current = send;
 
   // The side panel opened from the Details box runs its action as soon as the model, the item and its levels are known.
+  // It shows only that action's result and its Apply or Create button; "Continue in chat" brings back the conversation.
+  const panelAction =
+    HOST_MODE === "panel" && settings.shared.features.studio
+      ? STUDIO_ACTIONS.find((candidate) => candidate.id === panelStart()?.action && featureOn(settings.shared.features, candidate.skill))
+      : undefined;
+  const [panelChat, setPanelChat] = React.useState(false);
+  const panelFocused = !!panelAction && !panelChat;
   const panelStarted = React.useRef(false);
   React.useEffect(() => {
     if (HOST_MODE !== "panel" || panelStarted.current || !focus || !configured || !levelsLoaded || limitStopped || !online) return;
@@ -803,7 +811,7 @@ export function ChatApp(): React.JSX.Element {
       lenses: availableLenses(settings.shared.health),
       childTypes: childLevel(backlogLevels, focus.type)?.types || [],
     });
-    sendRef.current(prompt, [], [], { title, studio: action.id });
+    sendRef.current(`${prompt}\n\n${t("panelBriefPrompt")}`, [], [], { title, studio: action.id });
   }, [focus, configured, levelsLoaded, limitStopped, online, settings.shared, backlogLevels]);
   // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle.
   const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
@@ -1320,7 +1328,9 @@ export function ChatApp(): React.JSX.Element {
           <PinActionsContext.Provider value={pinActions}>
             <DocActionsContext.Provider value={documentActions}>
               <AppEnvContext.Provider value={appEnv}>
-                <div className={`app ${EMBEDDED ? "embedded sidebar-hidden" : sidebarOpen ? "" : "sidebar-hidden"}`}>
+                <div
+                  className={`app ${EMBEDDED ? "embedded sidebar-hidden" : sidebarOpen ? "" : "sidebar-hidden"} ${panelFocused ? "panel-focused" : ""}`}
+                >
                   {!EMBEDDED && (
                     <ChatSidebar
                       conversations={conversations}
@@ -1357,11 +1367,17 @@ export function ChatApp(): React.JSX.Element {
                         </span>
                         <div className="header-title">{(view === "chat" && active?.title) || "StrideAI"}</div>
                         <span className="spacer" />
+                        {panelFocused && view === "chat" && (
+                          <button type="button" className="btn btn-ghost small" onClick={() => setPanelChat(true)}>
+                            <IconComment size={14} />
+                            {t("panelContinueChat")}
+                          </button>
+                        )}
                         {quotaPill}
-                        {modelPicker}
+                        {!panelFocused && modelPicker}
                         <ZoomControl />
-                        {saveMenu}
-                        {view === "chat" && visibleConversations.length > 0 && (
+                        {!panelFocused && saveMenu}
+                        {!panelFocused && view === "chat" && visibleConversations.length > 0 && (
                           <select
                             className="input history-select"
                             value={activeId || ""}
@@ -1376,9 +1392,17 @@ export function ChatApp(): React.JSX.Element {
                             ))}
                           </select>
                         )}
-                        <button type="button" className="icon-button" aria-label={t("newChat")} title={t("newChat")} onClick={startNewChat}>
-                          <IconPlus />
-                        </button>
+                        {!panelFocused && (
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={t("newChat")}
+                            title={t("newChat")}
+                            onClick={startNewChat}
+                          >
+                            <IconPlus />
+                          </button>
+                        )}
                         <button
                           type="button"
                           className={`icon-button ${view === "settings" ? "active" : ""}`}
@@ -1637,6 +1661,12 @@ export function ChatApp(): React.JSX.Element {
                                     onRegenerate={runningId || active.shared ? undefined : regenerate}
                                   />
                                 ),
+                              )}
+                              {panelFocused && live && (
+                                <p className="panel-working" role="status">
+                                  <span className="spinner" />
+                                  {t("panelWorking")}
+                                </p>
                               )}
                               {active.pending?.length ? (
                                 <ApprovalCard

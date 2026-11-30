@@ -13,6 +13,7 @@ import {
 } from "../../src/features/studio/actions";
 import { rollup, RollupItem } from "../../src/lib/rollup";
 import { RollupBar } from "../../src/features/detailsBox/rollupBar";
+import { BoxButtons } from "../../src/features/detailsBox/boxButtons";
 import {
   canIndent,
   cleanOutline,
@@ -496,6 +497,21 @@ check(
       chooseSkills([{ role: "user", content: request.prompt }]).has("charts") &&
       !boxActions("portfolio", normalizeFeatures({ off: ["charts"] })).some((action) => action.id === "timeline"),
     request,
+  );
+}
+
+// The box's buttons: accent-colored with an icon each, nothing when there are no actions.
+{
+  const html = renderToStaticMarkup(
+    React.createElement(BoxButtons, { actions: boxActions("portfolio", DEFAULT_FEATURES), onOpen: () => undefined }),
+  );
+  check(
+    "box buttons: one accent button with an icon per action, none without actions",
+    (html.match(/class="btn box-action"/g) || []).length === 3 &&
+      (html.match(/<svg/g) || []).length === 3 &&
+      html.includes("Break down") &&
+      renderToStaticMarkup(React.createElement(BoxButtons, { actions: [], onOpen: () => undefined })) === "",
+    html,
   );
 }
 

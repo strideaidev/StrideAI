@@ -2,6 +2,11 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.85
+
+- **One-click results on the Details tab.** The StrideAI box's buttons now show just their result in the side panel, such as the improved text, the new acceptance criteria, the break-down outline or the health scorecard, with its Apply or Create button. There's no conversation to read through; select **Continue in chat** to refine it.
+- **Easier to spot.** The box's buttons carry the StrideAI color and an icon, and the box and its progress bar are tuned for both light and dark themes.
+
 ## 0.84
 
 - **StrideAI on the Details tab.** A small box on the work item's Details tab shows how far the work below it has come, in story points or items, and three buttons that fit the item, such as Break down on an Epic or Acceptance criteria on a Story. Each opens its result in a side panel; changes still wait for your approval. Turn it off in Settings > Features.

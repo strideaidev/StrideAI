@@ -1003,6 +1003,10 @@ export const es: Messages = {
   boxNew: "Guarda el elemento de trabajo para usar StrideAI aquí.",
   boxOff: "Desactivado para este proyecto. La pestaña StrideAI sigue funcionando.",
   boxLoadFailed: "No se pudieron leer los elementos de debajo: {error}",
+  panelContinueChat: "Continuar en el chat",
+  panelWorking: "Trabajando en ello…",
+  panelBriefPrompt:
+    "Muestra el resultado con su tarjeta y escribe como máximo dos frases cortas sobre él; la tarjeta tiene el botón Aplicar o Crear.",
   studioOption: "opción",
   studioHealth: "Revisión de salud",
   studioHealthHint: "Calificar este elemento con una lente, con evidencia",
