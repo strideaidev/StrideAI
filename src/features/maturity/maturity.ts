@@ -173,6 +173,26 @@ export function snapshotOf(month: string, assessment: Assessment): Snapshot {
   };
 }
 
+const isScore = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+
+/** Snapshots as stored in extension data, which any project member can write: only well-formed months and 0-100 scores. */
+export function cleanSnapshots(value: unknown): Snapshot[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(-13).flatMap((entry): Snapshot[] => {
+    if (!entry || typeof entry !== "object") return [];
+    const raw = entry as { month?: unknown; overall?: unknown; dimensions?: unknown };
+    if (typeof raw.month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(raw.month)) return [];
+    const dimensions = raw.dimensions && typeof raw.dimensions === "object" ? (raw.dimensions as Record<string, unknown>) : {};
+    return [
+      {
+        month: raw.month,
+        ...(isScore(raw.overall) ? { overall: raw.overall } : {}),
+        dimensions: Object.fromEntries(DIMENSIONS.flatMap((id) => (isScore(dimensions[id]) ? [[id, dimensions[id]]] : []))),
+      },
+    ];
+  });
+}
+
 /** Keeps one snapshot per month, the newest replacing the month's earlier one, for the last 13 months. */
 export function withSnapshot(snapshots: readonly Snapshot[], snapshot: Snapshot): Snapshot[] {
   return [...snapshots.filter((entry) => entry.month !== snapshot.month), snapshot]
