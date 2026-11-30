@@ -20,6 +20,7 @@ import { securityTools } from "../features/security/toolsSecurity";
 import { timelineTools } from "../features/timeline/toolsTimeline";
 import { healthTools } from "../features/health/toolsHealth";
 import { intakeTools } from "../features/intake/toolsIntake";
+import { breakdownTools } from "../features/breakdown/toolsBreakdown";
 import { visualizeTools } from "../features/visualize/toolsVisualize";
 import { wireframeTools } from "../features/wireframe/toolsWireframe";
 import { bulkTools } from "../features/bulk/toolsBulk";
@@ -50,6 +51,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   securityTools,
   healthTools,
   intakeTools,
+  breakdownTools,
   visualizeTools,
   wireframeTools,
   bulkTools,

@@ -12,6 +12,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "compare_branches",
   "create_document",
   "create_work_items",
+  "draft_breakdown",
   "draft_wireframe",
   "draft_work_items",
   "draw_diagram",

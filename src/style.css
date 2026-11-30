@@ -8067,3 +8067,44 @@ body[data-mode="box"] #root {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Break down outline: the indent is the backlog level */
+.outline-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.outline-type {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.draft-tree.outline-tree {
+  margin: 0 12px;
+}
+
+.outline-moves {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.outline-moves .icon-button:disabled {
+  opacity: 0.35;
+}
+
+@media (max-width: 760px) {
+  .outline-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .outline-row .draft-type {
+    display: inline-flex;
+    max-width: 120px;
+  }
+
+  .outline-tree .draft-item {
+    margin-left: calc(var(--depth, 0) * 18px);
+  }
+}

@@ -13,6 +13,18 @@ import {
 } from "../../src/features/studio/actions";
 import { rollup, RollupItem } from "../../src/lib/rollup";
 import { RollupBar } from "../../src/features/detailsBox/rollupBar";
+import {
+  canIndent,
+  cleanOutline,
+  indent,
+  insertAfter,
+  OutlineLine,
+  outdent,
+  outlineLevels,
+  outlineToCreateItems,
+  removeLine,
+} from "../../src/features/breakdown/outline";
+import { breakdownCards } from "../../src/features/breakdown/cardsBreakdown";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { backlogLevels, childLevel, describeLevels, levelOf } from "../../src/lib/backlogLevels";
 import { buildSystemPrompt } from "../../src/assistant/prompt";
@@ -357,6 +369,116 @@ check(
     "panel: Break down on an Epic asks for Features and names the item",
     request.title.includes("#189") && request.prompt.includes("189") && request.prompt.includes("Feature"),
     request,
+  );
+}
+
+// Break down: an outline where the indent is a real backlog level.
+{
+  const below = outlineLevels(levels, "Initiative");
+  check(
+    "outline: levels below an item, none for tasks or types off the backlog",
+    below?.map((level) => level.name).join(">") === "Epics>Features>Stories>Tasks" &&
+      outlineLevels(levels, "Task") === undefined &&
+      outlineLevels(levels, "Test Case") === undefined,
+    below,
+  );
+  const epic = outlineLevels(levels, "epic")!;
+  const { lines, issues } = cleanOutline(
+    [
+      { type: "Feature", title: "Checkout" },
+      { type: "User Story", title: "Pay by card", acceptanceCriteria: "Visa works" },
+      { type: "Task", title: "Card form" },
+      { type: "Gizmo", title: "Odd one" },
+      { type: "Task", title: "Orphan task" },
+      { type: "Feature", title: "" },
+      "junk",
+    ],
+    epic,
+  );
+  const shape = (list: OutlineLine[]) => list.map((line) => `${line.level}:${line.type}:${line.title}`).join("|");
+  check(
+    "outline: the model's draft keeps its levels; unknown types go to the top and orphans move up, both reported",
+    shape(lines) === "0:Feature:Checkout|1:User Story:Pay by card|2:Task:Card form|0:Feature:Odd one|1:User Story:Orphan task" &&
+      issues.length === 2,
+    { lines: shape(lines), issues },
+  );
+  check("outline: Tab can't go past the line above or below the bottom level", !canIndent(lines, 0, epic) && !canIndent(lines, 2, epic));
+  const tabbed = indent(lines, 3, epic);
+  check(
+    "outline: Tab moves a line and its own lines one level down, with the level's type",
+    shape(tabbed) === "0:Feature:Checkout|1:User Story:Pay by card|2:Task:Card form|1:User Story:Odd one|2:Task:Orphan task",
+    shape(tabbed),
+  );
+  const back = outdent(tabbed, 1, epic);
+  check(
+    "outline: Shift+Tab moves a line up a level; its own lines come along",
+    shape(back) === "0:Feature:Checkout|0:Feature:Pay by card|1:User Story:Card form|1:User Story:Odd one|2:Task:Orphan task",
+    shape(back),
+  );
+  const added = insertAfter(lines, 0, "n1", epic);
+  const appended = insertAfter(lines, 4, "n2", epic);
+  check(
+    "outline: Enter on a parent adds its first child, otherwise a sibling",
+    added.index === 1 && added.lines[1].level === 1 && added.lines[1].type === "User Story" && appended.lines[5].level === 1,
+    shape(added.lines),
+  );
+  const removed = removeLine(lines, 1, epic);
+  check(
+    "outline: removing a line keeps the lines under it in the tree",
+    shape(removed) === "0:Feature:Checkout|1:User Story:Card form|0:Feature:Odd one|1:User Story:Orphan task",
+    shape(removed),
+  );
+  const items = outlineToCreateItems(
+    [...lines.slice(0, 2), { key: "x", level: 2, type: "Task", title: "  " }, ...lines.slice(2)],
+    {
+      id: 42,
+      area: "Shop\\Web",
+      iteration: "Shop\\S1",
+    },
+    epic,
+  );
+  check(
+    "outline: creates the tree on screen under the item, in its area and iteration, skipping empty lines",
+    items.length === 5 &&
+      items[0].parentId === 42 &&
+      items[1].parentRef === items[0].ref &&
+      items[2].parentRef === items[1].ref &&
+      items[3].parentId === 42 &&
+      items[1].fields["Microsoft.VSTS.Common.AcceptanceCriteria"] === "Visa works" &&
+      items.every((item) => item.fields["System.AreaPath"] === "Shop\\Web" && item.title.trim()),
+    items,
+  );
+  const card = (data: unknown) => {
+    try {
+      return renderToStaticMarkup(
+        breakdownCards.render("draft_breakdown", data as Record<string, unknown>, false) || React.createElement("i"),
+      );
+    } catch (error) {
+      return `THREW ${error instanceof Error ? error.message : String(error)}`;
+    }
+  };
+  const html = card({ root: { id: 42, title: "Shop" }, levels: epic, lines, issues: [] });
+  check(
+    "outline card: lines at their level, read-only without chat actions, junk survives",
+    html.includes("Pay by card") &&
+      html.includes('aria-level="3"') &&
+      !html.includes("outline-moves") &&
+      !card({ root: 5, levels: [{}], lines: [1, null, { level: "x" }] }).startsWith("THREW") &&
+      !card({ levels: [], lines: [] }).startsWith("THREW"),
+    html.slice(0, 300),
+  );
+  check(
+    "outline: the Break down tile's prompt loads the outline tool",
+    chooseSkills([
+      {
+        role: "user",
+        content: studioRequest(
+          STUDIO_ACTIONS.find((a) => a.id === "breakdown")!,
+          7,
+          { lenses: [], childTypes: [] },
+        ).prompt,
+      },
+    ]).has("intake"),
   );
 }
 
