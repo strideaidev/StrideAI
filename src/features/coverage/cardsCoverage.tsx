@@ -3,6 +3,7 @@ import { Card, CardActionsContext, CardModule, Dict, ExternalLink, Pill, rows, T
 import { IconBeaker, IconCheck, IconChevron } from "../../chat/icons";
 import { MessageKey, t } from "../../i18n";
 import type { Focus, ProposedTestCase } from "./coverage";
+import type { TestParameters } from "../../platform/ado/workItems";
 import { CHECK_TEST_COVERAGE } from "../oneClick/definitions";
 
 export const coverageCards: CardModule = {
@@ -50,6 +51,7 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
   const missing = rows<string>(data.missing).filter((entry) => typeof entry === "string");
   const existing = rows<LinkedCase & { steps?: number }>(data.existing);
   const uncovered = rows<string>(data.stillMissing).filter((entry) => typeof entry === "string");
+  const sharedTitles = new Map(rows<LinkedCase>(data.sharedSteps).map((entry) => [entry.id, entry]));
   const focus = typeof data.focus === "string" ? data.focus : undefined;
   const [drafts, setDrafts] = React.useState<Draft[]>(() =>
     rows<ProposedTestCase>(data.proposed).map((testCase, index) => ({ ...testCase, key: `t${index}`, selected: true })),
@@ -77,8 +79,11 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
         title: draft.title.trim(),
         testsId: item.id,
         steps: draft.steps
-          .filter((step) => step.action.trim())
-          .map((step) => ({ action: step.action.trim(), expected: step.expected.trim() })),
+          .filter((step) => step.sharedStepsId || step.action.trim())
+          .map((step) =>
+            step.sharedStepsId ? { sharedStepsId: step.sharedStepsId } : { action: step.action.trim(), expected: step.expected.trim() },
+          ),
+        ...(draft.parameters ? { parameters: draft.parameters } : {}),
         fields: {
           ...(item.area ? { "System.AreaPath": item.area } : {}),
           ...(item.iteration ? { "System.IterationPath": item.iteration } : {}),
@@ -182,7 +187,10 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
                           </option>
                         ))}
                       </select>
-                      <span className="hint">{t("coverageSteps", { count: draft.steps.length })}</span>
+                      <span className="hint">
+                        {t("coverageSteps", { count: draft.steps.length })}
+                        {draft.parameters ? ` · ${t("coverageRuns", { count: draft.parameters.rows.length })}` : ""}
+                      </span>
                       <button
                         type="button"
                         className={`icon-button small draft-toggle ${expanded ? "open" : ""}`}
@@ -210,29 +218,39 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
                     )}
                     {expanded && (
                       <ol className="coverage-steps">
-                        {draft.steps.map((step, index) => (
-                          <li key={index}>
-                            <textarea
-                              className="input"
-                              rows={2}
-                              aria-label={t("coverageAction")}
-                              value={step.action}
-                              disabled={!editable}
-                              onChange={(event) => updateStep(draft.key, index, { action: event.target.value })}
-                            />
-                            <textarea
-                              className="input"
-                              rows={2}
-                              aria-label={t("coverageExpected")}
-                              placeholder={t("coverageExpected")}
-                              value={step.expected}
-                              disabled={!editable}
-                              onChange={(event) => updateStep(draft.key, index, { expected: event.target.value })}
-                            />
-                          </li>
-                        ))}
+                        {draft.steps.map((step, index) =>
+                          step.sharedStepsId ? (
+                            <li key={index} className="coverage-shared">
+                              <ExternalLink href={sharedTitles.get(step.sharedStepsId)?.url}>
+                                {t("coverageSharedStep", { id: step.sharedStepsId })}
+                              </ExternalLink>{" "}
+                              {sharedTitles.get(step.sharedStepsId)?.title || ""}
+                            </li>
+                          ) : (
+                            <li key={index}>
+                              <textarea
+                                className="input"
+                                rows={2}
+                                aria-label={t("coverageAction")}
+                                value={step.action}
+                                disabled={!editable}
+                                onChange={(event) => updateStep(draft.key, index, { action: event.target.value })}
+                              />
+                              <textarea
+                                className="input"
+                                rows={2}
+                                aria-label={t("coverageExpected")}
+                                placeholder={t("coverageExpected")}
+                                value={step.expected}
+                                disabled={!editable}
+                                onChange={(event) => updateStep(draft.key, index, { expected: event.target.value })}
+                              />
+                            </li>
+                          ),
+                        )}
                       </ol>
                     )}
+                    {expanded && draft.parameters && <ParameterTable parameters={draft.parameters} />}
                   </li>
                 );
               })}
@@ -280,5 +298,32 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
         )}
       </div>
     </Card>
+  );
+}
+
+/** An outline's values: one row per run, the column names as the steps write them after @. */
+export function ParameterTable({ parameters }: { parameters: TestParameters }): React.JSX.Element {
+  return (
+    <div className="coverage-parameters">
+      <span className="hint">{t("coverageParameters")}</span>
+      <table>
+        <thead>
+          <tr>
+            {parameters.names.map((name) => (
+              <th key={name}>@{name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {parameters.rows.map((row, index) => (
+            <tr key={index}>
+              {row.map((value, column) => (
+                <td key={column}>{value}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

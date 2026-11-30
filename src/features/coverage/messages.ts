@@ -14,6 +14,9 @@ const cs: Text = {
   coverageTestData: "Testovací data",
   coverageCovers: "Pokrývá: {list}",
   coverageStillMissing: "Stále nepokryto:",
+  coverageSharedStep: "Sdílené kroky #{id}",
+  coverageParameters: "Spustí se jednou pro každý řádek:",
+  coverageRuns: "{count} spuštění",
 };
 
 const de: Text = {
@@ -28,6 +31,9 @@ const de: Text = {
   coverageTestData: "Testdaten",
   coverageCovers: "Deckt ab: {list}",
   coverageStillMissing: "Noch nicht abgedeckt:",
+  coverageSharedStep: "Gemeinsame Schritte #{id}",
+  coverageParameters: "Läuft einmal pro Zeile:",
+  coverageRuns: "{count} Durchläufe",
 };
 
 const es: Text = {
@@ -42,6 +48,9 @@ const es: Text = {
   coverageTestData: "Datos de prueba",
   coverageCovers: "Cubre: {list}",
   coverageStillMissing: "Aún sin cubrir:",
+  coverageSharedStep: "Pasos compartidos #{id}",
+  coverageParameters: "Se ejecuta una vez por cada fila:",
+  coverageRuns: "{count} ejecuciones",
 };
 
 const fr: Text = {
@@ -56,6 +65,9 @@ const fr: Text = {
   coverageTestData: "Données de test",
   coverageCovers: "Couvre : {list}",
   coverageStillMissing: "Toujours non couvert :",
+  coverageSharedStep: "Étapes partagées #{id}",
+  coverageParameters: "S’exécute une fois par ligne :",
+  coverageRuns: "{count} exécutions",
 };
 
 const it: Text = {
@@ -70,6 +82,9 @@ const it: Text = {
   coverageTestData: "Dati di test",
   coverageCovers: "Copre: {list}",
   coverageStillMissing: "Ancora non coperto:",
+  coverageSharedStep: "Passaggi condivisi #{id}",
+  coverageParameters: "Eseguito una volta per ogni riga:",
+  coverageRuns: "{count} esecuzioni",
 };
 
 const ja: Text = {
@@ -84,6 +99,9 @@ const ja: Text = {
   coverageTestData: "テスト データ",
   coverageCovers: "対象: {list}",
   coverageStillMissing: "まだカバーされていません:",
+  coverageSharedStep: "共有ステップ #{id}",
+  coverageParameters: "行ごとに 1 回実行されます:",
+  coverageRuns: "{count} 回実行",
 };
 
 const ko: Text = {
@@ -98,6 +116,9 @@ const ko: Text = {
   coverageTestData: "테스트 데이터",
   coverageCovers: "포함: {list}",
   coverageStillMissing: "아직 포함되지 않음:",
+  coverageSharedStep: "공유 단계 #{id}",
+  coverageParameters: "행마다 한 번씩 실행됩니다:",
+  coverageRuns: "{count}회 실행",
 };
 
 const pl: Text = {
@@ -112,6 +133,9 @@ const pl: Text = {
   coverageTestData: "Dane testowe",
   coverageCovers: "Pokrywa: {list}",
   coverageStillMissing: "Nadal niepokryte:",
+  coverageSharedStep: "Wspólne kroki #{id}",
+  coverageParameters: "Uruchamiany raz dla każdego wiersza:",
+  coverageRuns: "Uruchomienia: {count}",
 };
 
 const pt: Text = {
@@ -126,6 +150,9 @@ const pt: Text = {
   coverageTestData: "Dados de teste",
   coverageCovers: "Cobre: {list}",
   coverageStillMissing: "Ainda não coberto:",
+  coverageSharedStep: "Passos partilhados #{id}",
+  coverageParameters: "Executa uma vez por cada linha:",
+  coverageRuns: "{count} execuções",
 };
 
 const ru: Text = {
@@ -140,6 +167,9 @@ const ru: Text = {
   coverageTestData: "Тестовые данные",
   coverageCovers: "Покрывает: {list}",
   coverageStillMissing: "Ещё не покрыто:",
+  coverageSharedStep: "Общие шаги #{id}",
+  coverageParameters: "Выполняется по одному разу для каждой строки:",
+  coverageRuns: "Запусков: {count}",
 };
 
 const tr: Text = {
@@ -154,6 +184,9 @@ const tr: Text = {
   coverageTestData: "Test verisi",
   coverageCovers: "Kapsar: {list}",
   coverageStillMissing: "Hâlâ kapsanmayan:",
+  coverageSharedStep: "Paylaşılan adımlar #{id}",
+  coverageParameters: "Her satır için bir kez çalışır:",
+  coverageRuns: "{count} çalıştırma",
 };
 
 const zh: Text = {
@@ -168,6 +201,9 @@ const zh: Text = {
   coverageTestData: "測試資料",
   coverageCovers: "涵蓋：{list}",
   coverageStillMissing: "仍未涵蓋：",
+  coverageSharedStep: "共享步骤 #{id}",
+  coverageParameters: "每行运行一次:",
+  coverageRuns: "运行 {count} 次",
 };
 
 export const COVERAGE_MESSAGES = { en, cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };

@@ -134,7 +134,7 @@ export async function addWorkItemComment(project: AdoProject, id: number, markdo
 }
 
 export interface WorkItemLink {
-  rel: "parent" | "tests" | "related";
+  rel: "parent" | "tests" | "related" | "sharedSteps";
   id: number;
 }
 
@@ -148,6 +148,7 @@ const LINK_TYPES: Record<WorkItemLink["rel"], string> = {
   parent: "System.LinkTypes.Hierarchy-Reverse",
   tests: "Microsoft.VSTS.Common.TestedBy-Reverse",
   related: "System.LinkTypes.Related",
+  sharedSteps: "Microsoft.VSTS.TestCase.SharedStepReferencedBy-Reverse",
 };
 
 async function fieldOperations(project: AdoProject, fields: Record<string, unknown>): Promise<unknown[]> {
@@ -429,19 +430,75 @@ function fieldValue(field: string, value: unknown, type?: string): unknown {
 export interface TestStep {
   action: string;
   expected?: string;
+  /** A Shared Steps work item to insert here instead of a step of its own. */
+  sharedStepsId?: number;
 }
 
 export function testStepsXml(steps: TestStep[]): string {
   const cell = (text: string) => escapeXml(`<DIV><P>${escapeXml(text || "").replace(/\r?\n/g, "<BR/>")}</P></DIV>`);
   const body = steps
-    .map(
-      (step, index) =>
-        `<step id="${index + 2}" type="${step.expected ? "ValidateStep" : "ActionStep"}">` +
-        `<parameterizedString isformatted="true">${cell(step.action)}</parameterizedString>` +
-        `<parameterizedString isformatted="true">${cell(step.expected || "")}</parameterizedString><description/></step>`,
+    .map((step, index) =>
+      step.sharedStepsId
+        ? `<compref id="${index + 2}" ref="${step.sharedStepsId}"/>`
+        : `<step id="${index + 2}" type="${step.expected ? "ValidateStep" : "ActionStep"}">` +
+          `<parameterizedString isformatted="true">${cell(step.action)}</parameterizedString>` +
+          `<parameterizedString isformatted="true">${cell(step.expected || "")}</parameterizedString><description/></step>`,
     )
     .join("");
   return `<steps id="0" last="${steps.length + 1}">${body}</steps>`;
+}
+
+/** A Gherkin Scenario Outline's Examples: the steps name each value as @name, and each row runs the test once. */
+export interface TestParameters {
+  names: string[];
+  rows: string[][];
+}
+
+export const MAX_PARAMETERS = 6;
+export const MAX_PARAMETER_ROWS = 20;
+
+/** Well-formed parameters or nothing: names a tester can type after @, at most 6 of them and 20 rows of values. */
+export function cleanTestParameters(value: unknown): TestParameters | undefined {
+  const source = value && typeof value === "object" ? (value as Record<string, unknown>) : undefined;
+  if (!source || !Array.isArray(source.names) || !Array.isArray(source.rows)) return undefined;
+  const names: string[] = [];
+  for (const raw of source.names) {
+    const name = String(raw ?? "")
+      .trim()
+      .replace(/^[@<]|>$/g, "");
+    if (/^[A-Za-z][A-Za-z0-9_]{0,29}$/.test(name) && !names.some((known) => known.toLowerCase() === name.toLowerCase())) names.push(name);
+  }
+  const used = names.slice(0, MAX_PARAMETERS);
+  if (!used.length) return undefined;
+  const rows = source.rows
+    .filter(Array.isArray)
+    .map((row) =>
+      used.map((_, index) =>
+        String((row as unknown[])[index] ?? "")
+          .trim()
+          .slice(0, 200),
+      ),
+    )
+    .filter((row) => row.some(Boolean))
+    .slice(0, MAX_PARAMETER_ROWS);
+  return rows.length ? { names: used, rows } : undefined;
+}
+
+/** The fields that hold a test case's own parameters and their values, in the shape Azure Test Plans reads. */
+export function testParameterFields(parameters: TestParameters): Record<string, string> {
+  const columns = parameters.names.map((name) => `<xs:element name="${name}" type="xs:string" minOccurs="0" />`).join("");
+  const schema =
+    `<xs:schema id="NewDataSet" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">` +
+    `<xs:element name="NewDataSet" msdata:IsDataSet="true" msdata:Locale=""><xs:complexType><xs:choice minOccurs="0" maxOccurs="unbounded">` +
+    `<xs:element name="Table1"><xs:complexType><xs:sequence>${columns}</xs:sequence></xs:complexType></xs:element>` +
+    `</xs:choice></xs:complexType></xs:element></xs:schema>`;
+  const rows = parameters.rows
+    .map((row) => `<Table1>${parameters.names.map((name, index) => `<${name}>${escapeXml(row[index] || "")}</${name}>`).join("")}</Table1>`)
+    .join("");
+  return {
+    "Microsoft.VSTS.TCM.Parameters": `<parameters>${parameters.names.map((name) => `<param name="${name}" bind="default"/>`).join("")}</parameters>`,
+    "Microsoft.VSTS.TCM.LocalDataSource": `<NewDataSet>${schema}${rows}</NewDataSet>`,
+  };
 }
 
 function escapeXml(text: string): string {
