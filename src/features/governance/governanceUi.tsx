@@ -14,7 +14,7 @@ import {
 } from "./governance";
 import { getLanguage, t } from "../../i18n";
 import { IconAlert, IconClose, IconDownload, IconExternal, IconUsers } from "../../chat/icons";
-import { errorText } from "../../lib/errors";
+import { friendlyText } from "../../chat/friendlyError";
 import {
   ACTION_KINDS,
   ActionKind,
@@ -123,7 +123,7 @@ export function RequestMore({
       setOpen(false);
       setReason("");
     } catch (reasonError) {
-      setError(errorText(reasonError));
+      setError(friendlyText(reasonError));
     } finally {
       setBusy(false);
     }
@@ -380,7 +380,7 @@ export function RequestsCard({ project, shared, onApproved }: RequestsCardProps)
       setError(
         decideError instanceof Error && decideError.message.startsWith("Only Project Administrators")
           ? t("errAdminOnly")
-          : errorText(decideError),
+          : friendlyText(decideError),
       );
     } finally {
       setBusy(undefined);

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { t } from "../i18n";
+import { friendlyText } from "./friendlyError";
 import { safeHref } from "../lib/safeUrl";
 import { IconClose, IconDownload, IconExpand, IconImage, IconInfo, IconPin } from "./icons";
 
@@ -47,7 +48,7 @@ function PinPanel({
       const url = await actions.pin(target, title, board);
       setDone({ board: board.trim(), url });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(friendlyText(reason));
     } finally {
       setBusy(false);
     }

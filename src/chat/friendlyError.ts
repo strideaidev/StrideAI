@@ -1,6 +1,6 @@
 // Turns an error from Azure DevOps or a tool into a plain sentence for the page. The original text stays available as a
 // detail, so nothing is hidden from someone who wants to report it.
-import type { MessageKey } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import { errorText } from "../lib/errors";
 
 export interface FriendlyError {
@@ -30,4 +30,10 @@ export function friendlyError(error: unknown): FriendlyError {
   else if (status === 404) key = "errorNotFound";
   else if (status === 429 || status >= 500 || /^Could not reach Azure DevOps/.test(text)) key = "errorBusy";
   return { key, text, detail: key ? original : detail };
+}
+
+/** The plain sentence alone, for a short inline message where Details would not fit. */
+export function friendlyText(error: unknown): string {
+  const friendly = friendlyError(error);
+  return friendly.key ? t(friendly.key) : friendly.text;
 }
