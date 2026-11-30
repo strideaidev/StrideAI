@@ -9,11 +9,11 @@ import { errorText } from "../../lib/errors";
 import { levelOf } from "../../lib/backlogLevels";
 import { loadSettings } from "../../settings/settingsStore";
 import { FeatureSettings } from "../switchboard/features";
-import { boxActions, STUDIO_ACTIONS, StudioAction } from "../studio/actions";
+import { STUDIO_ACTIONS, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
-import { BoxButtons } from "./boxButtons";
+import { BoxButtons, shownBoxActions } from "./boxButtons";
 
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
@@ -66,7 +66,7 @@ export function DetailsBox(): React.JSX.Element {
 
   const rollup = loaded && focus && loaded.id === focus.id ? loaded : undefined;
   const level = rollup?.state === "ready" && focus ? levelOf(rollup.data.levels, focus.type)?.kind : undefined;
-  const actions = features && focus ? boxActions(level || "unknown", features) : [];
+  const actions = shownBoxActions(features, level, !!focus && !!rollup);
   const open = (action: StudioAction) => {
     if (!focus) return;
     const title = focus.label?.replace(/^[^:]*:\s*/, "") || "";

@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.85.1
+
+- **Steady buttons in the StrideAI box.** The box on the Details tab no longer shows a first set of buttons that disappears a moment later. It waits until it knows the item's backlog level, then shows that level's buttons.
+
 ## 0.85
 
 - **Capacity across teams and people.** A new **Capacity** page in the StrideAI section shows several teams' sprints in one place: remaining work against the capacity left, with green bars when it fits and red when it doesn't. Read it by team, by person (one row per person across their teams) or by Activity, show only who is over, and download it as CSV, PNG or PDF or copy it as a table. The **Sprint capacity** dashboard widget shows the same for the teams, sprint, view and filters you pick, and the chat answers "who is over capacity across my teams?" with it. The numbers follow the Work details panel on the Sprints page, including each team's working days and days off. Turn it off in Settings > Features.

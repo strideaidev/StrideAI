@@ -13,7 +13,7 @@ import {
 } from "../../src/features/studio/actions";
 import { rollup, RollupItem } from "../../src/lib/rollup";
 import { RollupBar } from "../../src/features/detailsBox/rollupBar";
-import { BoxButtons } from "../../src/features/detailsBox/boxButtons";
+import { BoxButtons, shownBoxActions } from "../../src/features/detailsBox/boxButtons";
 import {
   canIndent,
   cleanOutline,
@@ -27,7 +27,7 @@ import {
 } from "../../src/features/breakdown/outline";
 import { breakdownCards } from "../../src/features/breakdown/cardsBreakdown";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
-import { backlogLevels, childLevel, describeLevels, levelOf } from "../../src/lib/backlogLevels";
+import { backlogLevels, childLevel, describeLevels, LevelKind, levelOf } from "../../src/lib/backlogLevels";
 import { buildSystemPrompt } from "../../src/assistant/prompt";
 import { BRIEF_LIMIT, normalizeBrief, normalizeShared } from "../../src/settings/settingsStore";
 import { cleanShared, withSection } from "../../src/settings/sharedDraft";
@@ -512,6 +512,23 @@ check(
       html.includes("Break down") &&
       renderToStaticMarkup(React.createElement(BoxButtons, { actions: [], onOpen: () => undefined })) === "",
     html,
+  );
+}
+
+// No buttons until the item's level is known, so a first set doesn't flash and change; then the level's own set.
+{
+  const ids = (level: LevelKind | undefined, settled: boolean) =>
+    shownBoxActions(DEFAULT_FEATURES, level, settled)
+      .map((action) => action.id)
+      .join(",");
+  check(
+    "box buttons: none while the level loads, the level's set once loaded, the general set when unknown",
+    ids("portfolio", false) === "" &&
+      ids(undefined, false) === "" &&
+      ids("portfolio", true) === "analyze,breakdown,impact,health" &&
+      ids(undefined, true) === "improve,criteria,health" &&
+      shownBoxActions(undefined, "portfolio", true).length === 0,
+    [ids("portfolio", true), ids(undefined, true)],
   );
 }
 
