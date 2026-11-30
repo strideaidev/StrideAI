@@ -1,12 +1,15 @@
 import * as React from "react";
 import { executeTool, toolLabel, WRITE_TOOLS } from "../../assistant/agent";
 import type { AgentContext } from "../../assistant/toolkit";
+import { ErrorNote } from "../../chat/errorNote";
 import { IconLock } from "../../chat/icons";
 import { t } from "../../i18n";
 import type { LoadedSettings } from "../../settings/settingsStore";
 import { fetchRoleAccess, roleReportRunner, roleVisible } from "./access";
 import type { RoleAccess } from "./access";
 import { ROLE_FEATURES } from "./catalog";
+import { roleArgs, roleFields } from "./inputs";
+import { usePipelineNames } from "./pipelines";
 import { ROLE_LABELS } from "./labels";
 import { isRoleReport } from "./report";
 import type { ReportAction, RoleFeatureId, RoleReport } from "./report";
@@ -39,7 +42,7 @@ export function RoleHub({
   const report = storedReport?.settings === settings ? storedReport : undefined;
   const [activeRun, setActiveRun] = React.useState<LoadedSettings>();
   const busy = activeRun === settings;
-  const [error, setError] = React.useState("");
+  const [error, setError] = React.useState<unknown>();
   const generation = React.useRef(0);
   const accessGeneration = React.useRef(0);
   const invalidate = React.useCallback(() => {
@@ -51,13 +54,15 @@ export function RoleHub({
   const decision = access?.features.find((entry) => entry.feature === feature?.id);
   const choices = Object.keys(ROLE_TOOL_FEATURES).filter((name) => ROLE_TOOL_FEATURES[name] === feature?.id && !WRITE_TOOLS.has(name));
   const picked = choices.includes(tool) ? tool : (feature?.tool ?? choices[0]);
+  const fields = roleFields(picked);
+  const pipelines = usePipelineNames(ctx, !!fields.pipeline && !!decision?.allowed);
   const failed = React.useCallback((reason: unknown) => {
     setLoaded(undefined);
-    setError(reason instanceof Error ? reason.message : String(reason));
+    setError(reason);
   }, []);
   const refresh = async () => {
     const request = ++accessGeneration.current;
-    setError("");
+    setError(undefined);
     try {
       const value = await fetchRoleAccess(settings);
       if (request === accessGeneration.current) setLoaded({ settings, value });
@@ -82,36 +87,26 @@ export function RoleHub({
   }, [settings, invalidate, failed]);
   const run = async (name = picked, extra: Record<string, unknown> = {}) => {
     if (!name || !feature || !decision?.allowed) return;
+    // Missing or badly typed inputs are told on the page before anything is read from Azure DevOps.
+    const prepared = roleArgs(name, { ids: itemIds, pipeline, pi }, extra);
+    if ("problem" in prepared) {
+      setError(new Error(t(prepared.problem)));
+      return;
+    }
     const call = ++generation.current;
     setActiveRun(settings);
-    setError("");
+    setError(undefined);
     try {
-      const selectedIds = itemIds.trim() ? itemIds.split(/[\s,;]+/).map((id) => Number(id.replace(/^#/, ""))) : undefined;
-      if (selectedIds?.some((id) => !Number.isSafeInteger(id) || id < 1) || (selectedIds?.length ?? 0) > 200)
-        throw new Error("Enter at most 200 positive work item IDs.");
-      const args: Record<string, unknown> = {
-        ...(pipeline.trim() ? { pipeline: pipeline.trim() } : {}),
-        ...(selectedIds ? { ids: selectedIds } : {}),
-        ...(pi.trim() ? { pi: pi.trim() } : {}),
-        ...extra,
-      };
-      if (name === "create_exploratory_charter" || name === "review_acceptance") {
-        if (selectedIds?.length !== 1 && !extra.storyId && !extra.id) throw new Error("Enter exactly one work item ID for this analysis.");
-        if (selectedIds?.length === 1) args[name === "create_exploratory_charter" ? "storyId" : "id"] = selectedIds[0];
-      }
-      if (name === "get_release_readiness" && selectedIds) args.featureIds = selectedIds;
-      if (name === "pick_regression" && selectedIds) args.workItemIds = selectedIds;
-      if (name === "get_test_pool" && pipeline.trim()) args.stewardPipeline = pipeline.trim();
+      const args = prepared.args;
       const raw = await executeTool({ ...ctx, features: settings.shared.features, roleReport: roleReportRunner(settings) }, name, args);
       const value: unknown = JSON.parse(raw);
       if (!isRoleReport(value)) {
-        const detail =
-          value && typeof value === "object" && "error" in value ? String(value.error) : "This operation did not return a visual report.";
+        const detail = value && typeof value === "object" && "error" in value ? String(value.error) : t("rolesNoReport");
         throw new Error(detail);
       }
       if (call === generation.current) setReport({ settings, feature: feature.id, value });
     } catch (reason) {
-      if (call === generation.current) setError(reason instanceof Error ? reason.message : String(reason));
+      if (call === generation.current) setError(reason);
     } finally {
       if (call === generation.current) setActiveRun(undefined);
     }
@@ -151,7 +146,7 @@ export function RoleHub({
                     setSelected(entry.id);
                     setTool("");
                     setReport(undefined);
-                    setError("");
+                    setError(undefined);
                   }}
                 >
                   <span>{t(ROLE_LABELS[entry.id])}</span>
@@ -172,7 +167,15 @@ export function RoleHub({
                   <div className="role-inputs">
                     <label className="field">
                       {t("rolesAnalysis")}
-                      <select className="input" disabled={busy} value={picked} onChange={(event) => setTool(event.target.value)}>
+                      <select
+                        className="input"
+                        disabled={busy}
+                        value={picked}
+                        onChange={(event) => {
+                          setTool(event.target.value);
+                          setError(undefined);
+                        }}
+                      >
                         {choices.map((name) => (
                           <option value={name} key={name}>
                             {toolLabel(name, {})}
@@ -180,15 +183,38 @@ export function RoleHub({
                         ))}
                       </select>
                     </label>
-                    <label className="field">
-                      {t("rolesIdsInput")}
-                      <input className="input" value={itemIds} onChange={(event) => setItemIds(event.target.value)} />
-                    </label>
-                    <label className="field">
-                      {t("rolesPipelineInput")}
-                      <input className="input" value={pipeline} onChange={(event) => setPipeline(event.target.value)} />
-                    </label>
-                    {feature.id === "rte" && (
+                    {fields.ids && (
+                      <label className="field">
+                        {t(fields.oneId ? "rolesIdInput" : fields.ids === "required" ? "rolesIdsRequired" : "rolesIdsInput")}
+                        <input
+                          className="input"
+                          inputMode="numeric"
+                          placeholder={fields.oneId ? "123" : "123, 456"}
+                          aria-required={fields.ids === "required"}
+                          value={itemIds}
+                          onChange={(event) => setItemIds(event.target.value)}
+                        />
+                      </label>
+                    )}
+                    {fields.pipeline && (
+                      <label className="field">
+                        {t(fields.pipeline === "required" ? "rolesPipelineRequired" : "rolesPipelineOptional")}
+                        <input
+                          className="input"
+                          list="role-pipelines"
+                          aria-required={fields.pipeline === "required"}
+                          placeholder={pipelines[0] ?? ""}
+                          value={pipeline}
+                          onChange={(event) => setPipeline(event.target.value)}
+                        />
+                        <datalist id="role-pipelines">
+                          {pipelines.map((name) => (
+                            <option value={name} key={name} />
+                          ))}
+                        </datalist>
+                      </label>
+                    )}
+                    {fields.pi && (
                       <label className="field">
                         {t("rolesPiInput")}
                         <input className="input" value={pi} onChange={(event) => setPi(event.target.value)} />
@@ -204,11 +230,7 @@ export function RoleHub({
           )}
         </>
       )}
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
+      {error !== undefined && <ErrorNote error={error} />}
       {report?.feature === feature?.id && (
         <RoleReportView
           report={report.value}

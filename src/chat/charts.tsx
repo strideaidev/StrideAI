@@ -105,12 +105,34 @@ export const SERIES_COLORS = ["#1f8a73", "#3b82c4", "#e8a200", "#c4314b", "#7b61
 export const colorAt = (index: number): string => SERIES_COLORS[index % SERIES_COLORS.length];
 
 /** The element's width, kept up to date when it resizes, so charts redraw instead of stretching. */
+/**
+ * An element's width in CSS pixels of its own layout. StrideAI zooms its pages with CSS zoom, and under zoom
+ * getBoundingClientRect() gives the zoomed size on screen, which drew charts wider than their card. clientWidth stays in
+ * layout pixels.
+ */
+export function layoutWidth(element: HTMLElement): number {
+  return element.clientWidth || element.getBoundingClientRect().width / (zoomOf(element) || 1);
+}
+
+/** How many screen pixels one layout pixel of this element takes: the CSS zoom, 1 without it. */
+export function zoomOf(element: Element): number {
+  const rect = element.getBoundingClientRect();
+  const layout = element instanceof HTMLElement ? element.offsetWidth : 0;
+  return layout > 0 && rect.width > 0 ? rect.width / layout : 1;
+}
+
+/** The pointer's x inside an element in layout pixels, so pointer math matches what was drawn at any zoom. */
+export function pointerX(event: { clientX: number }, element: Element, width: number): number {
+  const rect = element.getBoundingClientRect();
+  return rect.width > 0 && width > 0 ? ((event.clientX - rect.left) * width) / rect.width : event.clientX - rect.left;
+}
+
 export function useWidth(ref: React.RefObject<HTMLElement | null>, fallback = 600, min = 240): number {
   const [width, setWidth] = React.useState(fallback);
   React.useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
-    const update = () => setWidth(Math.max(min, Math.floor(element.getBoundingClientRect().width)));
+    const update = () => setWidth(Math.max(min, Math.floor(layoutWidth(element))));
     update();
     if (typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(update);
@@ -216,8 +238,7 @@ export function LineChart({ labels, series, format, height = 220, reference, mar
     return `${linePath(points.slice(0, last + 1))}L${x(last).toFixed(1)},${y(0).toFixed(1)}L${x(first).toFixed(1)},${y(0).toFixed(1)}Z`;
   };
   const onMove = (event: React.MouseEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const index = Math.round(((event.clientX - rect.left - left) / plotWidth) * (count - 1));
+    const index = Math.round(((pointerX(event, event.currentTarget, width) - left) / plotWidth) * (count - 1));
     setHover(index >= 0 && index < count ? index : undefined);
   };
 
@@ -745,8 +766,7 @@ export function StackedAreaChart({ labels, series, format, height = 260 }: Stack
     return `M${upper.join("L")}L${lower.join("L")}Z`;
   };
   const onMove = (event: React.MouseEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const index = Math.round(((event.clientX - rect.left - left) / plotWidth) * (count - 1));
+    const index = Math.round(((pointerX(event, event.currentTarget, width) - left) / plotWidth) * (count - 1));
     setHover(index >= 0 && index < count ? index : undefined);
   };
   return (
@@ -916,6 +936,8 @@ async function drawChartsNow(
   if (!svgs.length) return undefined;
   // Charts keep their layout, side by side or stacked, and scrolled charts are drawn in full.
   const origin = root.getBoundingClientRect();
+  // Rects are on-screen sizes; under CSS zoom they are scaled, while the charts draw in layout pixels.
+  const zoom = zoomOf(root);
   const placed = svgs.map((svg) => {
     const rect = svg.getBoundingClientRect();
     let scrollLeft = 0;
@@ -926,10 +948,10 @@ async function drawChartsNow(
     }
     return {
       svg,
-      x: rect.left - origin.left + scrollLeft,
-      y: rect.top - origin.top + scrollTop,
-      width: svg.width.baseVal.value || rect.width,
-      height: svg.height.baseVal.value || rect.height,
+      x: (rect.left - origin.left) / zoom + scrollLeft,
+      y: (rect.top - origin.top) / zoom + scrollTop,
+      width: svg.width.baseVal.value || rect.width / zoom,
+      height: svg.height.baseVal.value || rect.height / zoom,
     };
   });
   const pad = 16;

@@ -5,6 +5,11 @@ Release notes for StrideAI, newest first. The Marketplace page describes the fea
 ## 0.85.1
 
 - **Steady buttons in the StrideAI box.** The box on the Details tab no longer shows a first set of buttons that disappears a moment later. It waits until it knows the item's backlog level, then shows that level's buttons.
+- **QA reports run again.** QA Quality's coverage report and the bug triage in QA insights failed with "TF51006: The query statement is missing a FROM clause". They now run.
+- **The role workspace asks for what each report needs.** Each report shows only the fields it uses, marks the required ones, and says what is missing before it runs instead of showing an error such as "'pipeline' is required". The pipeline field suggests your project's pipelines as you type.
+- **Manager reports with new epics.** The delivery outlook no longer fails when an epic is less than a week old. That epic shows its current numbers and a note that it needs a week of history, and the leadership digest shows the parts it could build.
+- **Plain error messages.** When Azure DevOps refuses a request, the role workspace and the other StrideAI pages say what happened in a sentence, such as missing access, and keep the original message under Details.
+- **Charts fit their card at every zoom.** At StrideAI zoom above 100%, charts such as the backlog health scorecard were drawn wider than their card. They now fit at every zoom level and on narrow screens.
 
 ## 0.85
 
