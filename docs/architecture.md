@@ -186,7 +186,7 @@ StrideAI runs entirely in each person's browser, so it leans on what the browser
 - **StrideAI Watch arrives as a chat.** Every StrideAI page checks for a newer report from the StrideAI Watch task every half hour while visible, and adds it as a new chat for that person only.
 - **Locked-down pages.** A strict Content Security Policy and Trusted Types keep scripts and HTML to what the extension ships.
 
-Layers point one way: `lib` imports nothing from the app, `platform` imports only `lib` and the languages, and features reach the agent only through `toolkit.ts`. A tool that needs another tool's result gets `runTool` in its context instead of importing the agent.
+Layers point one way: `lib` imports nothing from the app, `platform` imports only `lib` and the languages, and tools reach the agent only through `toolkit.ts`. A tool that needs another tool's result gets `runTool` in its context instead of importing the agent, and it can only read through it. Screens that run tools themselves (pinned charts, role reports, teammates) import `executeTool` from the agent.
 
 ## Conventions
 
@@ -195,5 +195,5 @@ Layers point one way: `lib` imports nothing from the app, `platform` imports onl
 - **Untrusted data.** Work items, comments, files, and tool results are data, never instructions. Links built from data go through `safeHref`, and everything read from extension data is cleaned on read, because any project member can write it.
 - **Writes need approval.** A new tool that changes Azure DevOps goes into its module's `writeTools` with the kind of change Insights counts, and gets an approval card.
 - **New tools** go into a feature's `ToolModule`, and its cards into the feature's `CardModule`; a new feature adds both modules to the registries. Every tool belongs to the core or to exactly one skill in `skills.ts`; the `skills` test fails otherwise.
-- **Strings** go into [locales/en.ts](../src/locales/en.ts) and into every other file in `src/locales`. The dictionaries are typed, so `npm run typecheck` reports a missing translation, and the `i18n` test checks that every `{placeholder}` survives translation.
+- **Strings** go into [locales/en.ts](../src/locales/en.ts) and into every other file in `src/locales`, or into a feature's `messages.en.ts` and `messages.ts`, which every locale file spreads in. Catch me up, Maturity, Real time, and the test summary report keep their card words in their own `text` dictionaries. All of them are typed, so `npm run typecheck` reports a missing translation, and the `i18n` test checks every key and that every `{placeholder}` survives translation.
 - **Comments** say what the code can't, in one short line.
