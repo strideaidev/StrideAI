@@ -218,10 +218,43 @@ const result = (pointId: number, date: string, outcome: ExecResult["outcome"], r
   const now = localToday();
   const recent = addDays(now, -1);
   let denyPoints = false;
+  // A Feature (100) with nothing linked itself, and stories below it whose test cases are tied in each way teams use.
+  let feature = false;
+  let featurePointIds: number[] = [];
+  const link = (rel: string, id: number) => ({ rel, url: `https://dev.azure.com/contoso/_apis/wit/workItems/${id}` });
+  const story = (id: number, title: string, parent: number, relations: { rel: string; url: string }[], type = "User Story") => ({
+    id,
+    fields: { "System.Title": title, "System.WorkItemType": type, "System.Parent": parent },
+    relations: [link("System.LinkTypes.Hierarchy-Reverse", parent), ...relations],
+  });
+  const tree: Record<number, unknown> = {
+    100: { id: 100, fields: { "System.Title": "Faster checkout", "System.WorkItemType": "Feature" }, relations: [] },
+    101: story(101, "Guest checkout", 100, [
+      link("Microsoft.VSTS.Common.TestedBy-Forward", 11),
+      link("Microsoft.VSTS.Common.TestedBy-Forward", 12),
+    ]),
+    102: story(102, "Saved cards", 100, [link("System.LinkTypes.Hierarchy-Forward", 13)]),
+    103: story(103, "Coupons", 100, [link("System.LinkTypes.Related", 14), link("System.LinkTypes.Related", 15)]),
+    104: story(104, "Receipt email", 100, []),
+    105: story(105, "Wrong total on coupons", 103, [link("Microsoft.VSTS.Common.TestedBy-Reverse", 16)], "Bug"),
+    106: story(106, "Write the coupon API", 103, [link("Microsoft.VSTS.Common.TestedBy-Forward", 17)], "Task"),
+    13: story(13, "Pay with a saved card", 102, [], "Test Case"),
+  };
   (globalThis as any).fetch = async (url: string, init: RequestInit = {}) => {
     const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
-    if (url.includes("/_apis/wit/wiql")) return json({ workItemRelations: [{ target: { id: 101 } }] });
-    if (url.includes("backlogconfiguration")) return json({ message: "nope" }, 404);
+    if (url.includes("/_apis/wit/wiql"))
+      return json({
+        workItemRelations: feature ? [100, 101, 102, 103, 104, 13, 105, 106].map((id) => ({ target: { id } })) : [{ target: { id: 101 } }],
+      });
+    if (url.includes("backlogconfiguration"))
+      return feature
+        ? json({
+            portfolioBacklogs: [{ name: "Features", rank: 3, workItemTypes: [{ name: "Feature" }] }],
+            requirementBacklog: { name: "Stories", rank: 2, workItemTypes: [{ name: "User Story" }] },
+            taskBacklog: { name: "Tasks", rank: 1, workItemTypes: [{ name: "Task" }] },
+            bugsBehavior: "asRequirements",
+          })
+        : json({ message: "nope" }, 404);
     if (url.includes("classificationnodes/Iterations"))
       return json({
         path: "\\Shop\\Iteration",
@@ -235,6 +268,10 @@ const result = (pointId: number, date: string, outcome: ExecResult["outcome"], r
     if (url.includes("/_apis/test/points")) {
       if (denyPoints) return json({ message: "TF: you need Basic access" }, 403);
       const body = JSON.parse(String(init.body));
+      if (feature) {
+        featurePointIds = body.pointsFilter.testcaseIds;
+        return json({ points: [] });
+      }
       check("tool: points are asked for by test case", JSON.stringify(body.pointsFilter.testcaseIds) === "[11,12]", body);
       return json({
         points: [
@@ -266,7 +303,15 @@ const result = (pointId: number, date: string, outcome: ExecResult["outcome"], r
         ],
       });
     if (url.includes("/_apis/wit/workitems")) {
-      const ids = new URL(url).searchParams.get("ids") || "";
+      const params = new URL(url).searchParams;
+      const ids = params.get("ids") || "";
+      if (feature && params.get("$expand") === "relations") return json({ value: ids.split(",").map((id) => tree[Number(id)] || null) });
+      if (feature && params.get("fields") === "System.Id,System.WorkItemType")
+        return json({
+          value: ids
+            .split(",")
+            .map((id) => ({ id: Number(id), fields: { "System.WorkItemType": id === "15" ? "User Story" : "Test Case" } })),
+        });
       if (ids === "101")
         return json({
           value: [
@@ -326,6 +371,26 @@ const result = (pointId: number, date: string, outcome: ExecResult["outcome"], r
     stakeholder,
   );
   check("tool: brief says why results are missing", /Basic access/.test(stakeholder.summary), stakeholder.summary);
+
+  // A Feature with no test cases of its own rolls up every test case below it, however it was linked.
+  denyPoints = false;
+  feature = true;
+  const rollupCtx = { ...ctx, project: { ...ctx.project, id: "p2" } };
+  const up = JSON.parse(await executeTool(rollupCtx, "get_test_execution", { workItemId: 100 }));
+  if (up.error) console.log("tool error:", up.error);
+  check(
+    "rollup: a Feature collects test cases from its stories, bugs and tasks (Tested By, child, Related, Tests)",
+    up.kind === "rollup" && up.testCases === 6 && JSON.stringify([...featurePointIds].sort((a, b) => a - b)) === "[11,12,13,14,16,17]",
+    { testCases: up.testCases, featurePointIds },
+  );
+  check("rollup: a Related link to something that isn't a test case doesn't count", !featurePointIds.includes(15), featurePointIds);
+  check(
+    "rollup: shows which items are tested and which aren't",
+    JSON.stringify(up.rows.map((row: { id: number }) => row.id).sort()) === "[101,102,103,105,106]" &&
+      JSON.stringify(up.untested.map((item: { id: number }) => item.id)) === "[104]",
+    { rows: up.rows, untested: up.untested },
+  );
+  check("rollup: the headline doesn't say nothing is linked", !/No test cases/.test(up.brief || ""), up.brief);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);
