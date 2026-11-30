@@ -545,6 +545,59 @@
       }
     },
     {
+      "id": "strideai-widget-tests",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-widget-tests-config"
+      ],
+      "properties": {
+        "name": "Test execution",
+        "description": "Manual test progress for work items or a test suite: what's left, the daily rate needed and achieved, a burndown, retest signals, and when testing finishes at the current pace.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/tests.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 2,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 6
+          },
+          {
+            "rowSpan": 6,
+            "columnSpan": 8
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-widget-tests-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "Test execution settings",
+        "description": "Choose work items or a test plan suite, the reporting period and the working days.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
       "id": "strideai-widget-impact",
       "type": "ms.vss-dashboards-web.widget",
       "targets": [

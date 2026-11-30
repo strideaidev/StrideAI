@@ -54,6 +54,7 @@ const SUITES = {
   roleDelivery: "sdkModels",
   rolePortfolio: "sdkModels",
   rolePacks: "sdkModels",
+  execution: "sdkModels",
   oneclick: "sdkModels",
 };
 

@@ -97,6 +97,17 @@ export function FeaturesTab({
           </span>
         </label>
         <label className="check">
+          <input
+            type="checkbox"
+            checked={features.testTracker}
+            onChange={(event) => onChange({ ...features, testTracker: event.target.checked })}
+          />
+          <span>
+            <strong>{t("texFeatureTitle")}</strong>
+            <small>{t("texFeatureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
           <input type="checkbox" checked={features.desk} onChange={(event) => onChange({ ...features, desk: event.target.checked })} />
           <span>
             <strong>{t("deskTitle")}</strong>

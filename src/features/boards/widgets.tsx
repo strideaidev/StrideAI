@@ -8,6 +8,8 @@ import {
   getWorkItemsBatch,
   initializeAdo,
   listProjectTeams,
+  listTestPlans,
+  listTestSuites,
   queryIds,
   workItemUrl,
 } from "../../platform/ado";
@@ -25,8 +27,13 @@ import { runReadTool } from "./pinRunner";
 import { ACTION_KINDS, ActionKind, LoadedSettings, loadSettings, teamKey, withExtra } from "../../settings/settingsStore";
 import { formatMoney, formatTokens, loadUsage, monthKey, priceLookup } from "../usage/usage";
 import { actionTotals, dailyTotals, forecastLine, hoursSaved } from "../usage/usageInsights";
+import { DEFAULT_CALENDAR, DEFAULT_REMAINING, isDay, OUTCOME_GROUPS, OutcomeGroup } from "../testExecution/execution";
+import { OUTCOME_LABEL } from "../testExecution/executionStrip";
+import { ExecutionBody } from "../testExecution/executionView";
+import { loadExecution } from "../testExecution/loadExecution";
+import { buildReport, ExecutionReport } from "../testExecution/report";
 
-export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup";
+export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "tests";
 
 interface WidgetSettings {
   name?: string;
@@ -45,6 +52,20 @@ export interface WidgetConfig {
   items?: string;
   /** Or a saved flat query that lists them, by path or ID. */
   query?: string;
+  /** The test execution widget: work items (items or query, above) or a test plan suite. */
+  source?: "items" | "suite";
+  planId?: number;
+  suiteId?: number;
+  /** Include child suites; on unless turned off. */
+  childSuites?: boolean;
+  start?: string;
+  target?: string;
+  /** Outcomes counted as still to do. */
+  remaining?: OutcomeGroup[];
+  /** Working weekdays, 0 = Sunday. */
+  weekdays?: number[];
+  /** Days off, YYYY-MM-DD, separated by commas. */
+  holidays?: string;
 }
 
 /** The rollup widget shows at most this many items, so a dashboard stays quick. */
@@ -78,7 +99,9 @@ export function widgetKind(contributionId: string): WidgetKind {
         ? "impact"
         : id.endsWith("-rollup")
           ? "rollup"
-          : "visual";
+          : id.endsWith("-tests")
+            ? "tests"
+            : "visual";
 }
 
 export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
@@ -86,14 +109,36 @@ export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
     const value = JSON.parse(settings?.customSettings?.data || "{}") as Record<string, unknown>;
     if (!value || typeof value !== "object") return {};
     const pick = (key: string, max = 120) => (typeof value[key] === "string" ? String(value[key]).slice(0, max) : undefined);
-    return {
+    const id = (key: string) => (Number.isSafeInteger(value[key]) && Number(value[key]) > 0 ? Number(value[key]) : undefined);
+    const day = (key: string) => (isDay(value[key]) ? String(value[key]) : undefined);
+    const remaining = Array.isArray(value.remaining)
+      ? OUTCOME_GROUPS.filter((group) => (value.remaining as unknown[]).includes(group))
+      : undefined;
+    const weekdays = Array.isArray(value.weekdays)
+      ? [
+          ...new Set(
+            (value.weekdays as unknown[]).filter((day): day is number => Number.isInteger(day) && Number(day) >= 0 && Number(day) <= 6),
+          ),
+        ].sort()
+      : undefined;
+    const config: WidgetConfig = {
       boardId: pick("boardId"),
       pinId: pick("pinId"),
       teamId: pick("teamId"),
       team: pick("team"),
       items: pick("items", 200),
       query: pick("query", 400),
+      ...(value.source === "suite" || value.source === "items" ? { source: value.source } : {}),
+      ...(id("planId") ? { planId: id("planId") } : {}),
+      ...(id("suiteId") ? { suiteId: id("suiteId") } : {}),
+      ...(value.childSuites === false ? { childSuites: false } : {}),
+      ...(day("start") ? { start: day("start") } : {}),
+      ...(day("target") ? { target: day("target") } : {}),
+      ...(remaining?.length ? { remaining } : {}),
+      ...(weekdays ? { weekdays } : {}),
+      ...(pick("holidays", 400) ? { holidays: pick("holidays", 400) } : {}),
     };
+    return config;
   } catch {
     return {};
   }
@@ -170,7 +215,13 @@ type Loaded =
     }
   | { kind: "sprint"; data: Record<string, unknown> }
   | { kind: "impact"; changes: number; hours: number; top: { kind: ActionKind; count: number }[]; scope: string }
-  | { kind: "rollup"; rows: { id: number; title: string; summary?: RollupSummary; capped: boolean }[] };
+  | { kind: "rollup"; rows: { id: number; title: string; summary?: RollupSummary; capped: boolean }[] }
+  | { kind: "tests"; report: ExecutionReport };
+
+/** Holidays typed in the widget's settings: every YYYY-MM-DD in the text. */
+export function holidayList(text: string | undefined): string[] {
+  return [...new Set((text || "").match(/\d{4}-\d{2}-\d{2}/g) || [])].filter(isDay).slice(0, 100);
+}
 
 async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loaded | { message: string }> {
   const { project, settings, ctx } = await base();
@@ -201,6 +252,34 @@ async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loade
       }),
     );
     return { kind, rows };
+  }
+  if (kind === "tests") {
+    if (!shared.features.testTracker) return { message: t("texOff") };
+    const loadOptions = {
+      history: true,
+      ...(config.start ? { start: config.start } : {}),
+      ...(config.target ? { target: config.target } : {}),
+    };
+    let loaded;
+    if (config.source === "suite") {
+      if (!config.planId || !config.suiteId) return { message: t("texWidgetChoose") };
+      loaded = await loadExecution(
+        project,
+        { kind: "suite", planId: config.planId, suiteId: config.suiteId, recursive: config.childSuites !== false },
+        loadOptions,
+      );
+    } else {
+      let ids = rollupIds(config.items);
+      if (!ids.length && config.query?.trim()) {
+        const saved = await findSavedQuery(project, config.query);
+        if (!saved?.wiql) return { message: t("widgetRollupQueryGone") };
+        ids = (await queryIds(project, saved.wiql, ROLLUP_WIDGET_ITEMS)).slice(0, ROLLUP_WIDGET_ITEMS);
+      }
+      if (!ids.length) return { message: t("texWidgetChoose") };
+      loaded = await loadExecution(project, { kind: "items", ids }, loadOptions);
+    }
+    const calendar = { weekdays: config.weekdays || DEFAULT_CALENDAR.weekdays, holidays: holidayList(config.holidays) };
+    return { kind, report: buildReport(loaded, { calendar, remaining: config.remaining || DEFAULT_REMAINING }) };
   }
   if (kind === "sprint") {
     const run = await runReadTool(ctx, "get_sprint_report", config.team ? { team: config.team } : {});
@@ -314,7 +393,23 @@ function SprintSummary({ data }: { data: Record<string, unknown> }): React.JSX.E
   );
 }
 
-function WidgetView({ kind, config, name }: { kind: WidgetKind; config: WidgetConfig; name: string }): React.JSX.Element {
+/** How much of the test execution view fits the widget's size. */
+export function testsSize(size?: { rowSpan: number; columnSpan: number }): "small" | "medium" | "large" {
+  if (!size || size.columnSpan <= 2 || size.rowSpan <= 2) return "small";
+  return size.columnSpan <= 4 && size.rowSpan <= 3 ? "medium" : "large";
+}
+
+function WidgetView({
+  kind,
+  config,
+  name,
+  size,
+}: {
+  kind: WidgetKind;
+  config: WidgetConfig;
+  name: string;
+  size?: { rowSpan: number; columnSpan: number };
+}): React.JSX.Element {
   const [loaded, setLoaded] = React.useState<{ key: string; state: Loaded | { message: string } }>();
   const [links, setLinks] = React.useState<{ workItemUrl(id: number): string }>();
   const configKey = `${kind}|${JSON.stringify(config)}`;
@@ -361,7 +456,9 @@ function WidgetView({ kind, config, name }: { kind: WidgetKind; config: WidgetCo
                   ? "widgetImpactName"
                   : kind === "rollup"
                     ? "widgetRollupName"
-                    : "widgetVisualName",
+                    : kind === "tests"
+                      ? "texTitle"
+                      : "widgetVisualName",
           )}
       </h2>
       {state === "loading" ? (
@@ -379,6 +476,10 @@ function WidgetView({ kind, config, name }: { kind: WidgetKind; config: WidgetCo
             </li>
           ))}
         </ul>
+      ) : state.kind === "tests" ? (
+        <LinksContext.Provider value={links}>
+          <ExecutionBody report={state.report} size={testsSize(size)} />
+        </LinksContext.Provider>
       ) : state.kind === "sprint" ? (
         <SprintSummary data={state.data} />
       ) : state.kind === "budget" ? (
@@ -439,7 +540,7 @@ export function startWidget(): void {
     const kind = widgetKind(SDK.getContributionId());
     const root = createRoot(document.getElementById("root") as HTMLElement);
     const render = (settings: WidgetSettings) => {
-      root.render(<WidgetView kind={kind} config={parseWidgetConfig(settings)} name={settings?.name || ""} />);
+      root.render(<WidgetView kind={kind} config={parseWidgetConfig(settings)} name={settings?.name || ""} size={settings?.size} />);
       return success();
     };
     register({ preload: () => success(), load: render, reload: render });
@@ -459,11 +560,33 @@ function WidgetConfiguration({
   const [config, setConfig] = React.useState(initial);
   const [boards, setBoards] = React.useState<Board[]>();
   const [teams, setTeams] = React.useState<{ id: string; name: string }[]>();
+  const [plans, setPlans] = React.useState<{ id: number; name: string }[]>();
+  const [suites, setSuites] = React.useState<{ id: number; name: string }[]>();
   const [error, setError] = React.useState("");
+  React.useEffect(() => {
+    if (kind !== "tests" || !config.planId) return;
+    let active = true;
+    base()
+      .then(async ({ project }) => {
+        const list = await listTestSuites(project, config.planId!);
+        if (active)
+          setSuites(
+            list.map((suite) => ({ id: suite.id, name: suite.parentSuite ? suite.name : `${suite.name} (${t("texWidgetRootSuite")})` })),
+          );
+      })
+      .catch((reason: unknown) => active && setError(errorText(reason)));
+    return () => {
+      active = false;
+    };
+  }, [kind, config.planId]);
   React.useEffect(() => {
     base()
       .then(async ({ project, settings }) => {
         if (kind === "rollup") return;
+        if (kind === "tests") {
+          setPlans((await listTestPlans(project, false)).map((plan) => ({ id: plan.id, name: plan.name })));
+          return;
+        }
         if (kind === "visual") setBoards(await listBoards(project.id));
         else if (kind === "sprint")
           setTeams((await listProjectTeams(project)).map((team: AdoTeam) => ({ id: team.name, name: team.name })));
@@ -554,8 +677,10 @@ function WidgetConfiguration({
           <p className="hint">{t("widgetRollupHint", { count: ROLLUP_WIDGET_ITEMS })}</p>
         </>
       )}
+      {kind === "tests" && <TestsConfiguration config={config} plans={plans} suites={config.planId ? suites : []} change={change} />}
       {kind !== "visual" &&
         kind !== "rollup" &&
+        kind !== "tests" &&
         (teams === undefined ? (
           <p className="hint">{t("loading")}</p>
         ) : (
@@ -582,6 +707,169 @@ function WidgetConfiguration({
           </>
         ))}
     </div>
+  );
+}
+
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
+
+function TestsConfiguration({
+  config,
+  plans,
+  suites,
+  change,
+}: {
+  config: WidgetConfig;
+  plans?: { id: number; name: string }[];
+  suites?: { id: number; name: string }[];
+  change: (patch: Partial<WidgetConfig>) => void;
+}): React.JSX.Element {
+  const source = config.source || "items";
+  const remaining = config.remaining || [...DEFAULT_REMAINING];
+  const weekdays = config.weekdays || DEFAULT_CALENDAR.weekdays;
+  const weekdayName = (day: number) =>
+    new Date(Date.UTC(2026, 10, 29 + day)).toLocaleDateString(getLanguage(), { weekday: "short", timeZone: "UTC" });
+  const toggle = <T,>(list: readonly T[], value: T, on: boolean) =>
+    on ? [...new Set([...list, value])] : list.filter((item) => item !== value);
+  return (
+    <>
+      <label className="field-label" htmlFor="widget-source">
+        {t("texWidgetSource")}
+      </label>
+      <select
+        id="widget-source"
+        className="input"
+        value={source}
+        onChange={(event) => change({ source: event.target.value as "items" | "suite" })}
+      >
+        <option value="items">{t("texWidgetItems")}</option>
+        <option value="suite">{t("texWidgetSuite")}</option>
+      </select>
+      {source === "items" ? (
+        <>
+          <label className="field-label" htmlFor="widget-items">
+            {t("widgetRollupItems")}
+          </label>
+          <input
+            id="widget-items"
+            className="input"
+            value={config.items || ""}
+            placeholder="189, 193"
+            onChange={(event) => change({ items: event.target.value || undefined })}
+          />
+          <label className="field-label" htmlFor="widget-query">
+            {t("widgetRollupQuery")}
+          </label>
+          <input
+            id="widget-query"
+            className="input"
+            value={config.query || ""}
+            placeholder="Shared Queries/Release 3 stories"
+            onChange={(event) => change({ query: event.target.value || undefined })}
+          />
+        </>
+      ) : plans === undefined ? (
+        <p className="hint">{t("loading")}</p>
+      ) : (
+        <>
+          <label className="field-label" htmlFor="widget-plan">
+            {t("texWidgetPlan")}
+          </label>
+          <select
+            id="widget-plan"
+            className="input"
+            value={config.planId || ""}
+            onChange={(event) => change({ planId: Number(event.target.value) || undefined, suiteId: undefined })}
+          >
+            <option value="">{t("widgetSelect")}</option>
+            {plans.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {plan.name}
+              </option>
+            ))}
+          </select>
+          <label className="field-label" htmlFor="widget-suite">
+            {t("texWidgetSuitePick")}
+          </label>
+          <select
+            id="widget-suite"
+            className="input"
+            value={config.suiteId || ""}
+            disabled={!config.planId || !suites}
+            onChange={(event) => change({ suiteId: Number(event.target.value) || undefined })}
+          >
+            <option value="">{t("widgetSelect")}</option>
+            {(suites || []).map((suite) => (
+              <option key={suite.id} value={suite.id}>
+                {suite.name}
+              </option>
+            ))}
+          </select>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={config.childSuites !== false}
+              onChange={(event) => change({ childSuites: event.target.checked ? undefined : false })}
+            />
+            <span>{t("texWidgetChildren")}</span>
+          </label>
+        </>
+      )}
+      <label className="field-label" htmlFor="widget-start">
+        {t("texWidgetStart")}
+      </label>
+      <input
+        id="widget-start"
+        type="date"
+        className="input"
+        value={config.start || ""}
+        onChange={(event) => change({ start: event.target.value || undefined })}
+      />
+      <label className="field-label" htmlFor="widget-target">
+        {t("texTarget")}
+      </label>
+      <input
+        id="widget-target"
+        type="date"
+        className="input"
+        value={config.target || ""}
+        onChange={(event) => change({ target: event.target.value || undefined })}
+      />
+      <p className="hint">{t("texWidgetDatesHint")}</p>
+      <span className="field-label">{t("texWidgetRemaining")}</span>
+      {OUTCOME_GROUPS.map((group) => (
+        <label key={group} className="check">
+          <input
+            type="checkbox"
+            checked={remaining.includes(group)}
+            onChange={(event) => change({ remaining: toggle(remaining, group, event.target.checked) })}
+          />
+          <span>{t(OUTCOME_LABEL[group])}</span>
+        </label>
+      ))}
+      <span className="field-label">{t("texWidgetWeekdays")}</span>
+      <div className="tex-weekdays">
+        {WEEKDAYS.map((day) => (
+          <label key={day} className="check">
+            <input
+              type="checkbox"
+              checked={weekdays.includes(day)}
+              onChange={(event) => change({ weekdays: toggle(weekdays, day, event.target.checked).sort() })}
+            />
+            <span>{weekdayName(day)}</span>
+          </label>
+        ))}
+      </div>
+      <label className="field-label" htmlFor="widget-holidays">
+        {t("texWidgetHolidays")}
+      </label>
+      <input
+        id="widget-holidays"
+        className="input"
+        value={config.holidays || ""}
+        placeholder="2026-12-25, 2026-12-26"
+        onChange={(event) => change({ holidays: event.target.value || undefined })}
+      />
+    </>
   );
 }
 

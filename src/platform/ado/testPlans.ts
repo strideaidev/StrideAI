@@ -159,6 +159,100 @@ export async function listTestRunResults(project: AdoProject, runId: number, out
   return result.value || [];
 }
 
+/** A test point as the points query returns it: every plan and suite a test case is in, with its current outcome. */
+export interface QueriedTestPoint {
+  id: number;
+  outcome?: string;
+  state?: string;
+  testCase?: { id?: string | number; name?: string };
+  testPlan?: { id?: string | number; name?: string };
+  suite?: { id?: string | number; name?: string };
+  configuration?: { id?: string | number; name?: string };
+  assignedTo?: { displayName?: string };
+  lastTestRun?: { id?: string | number };
+}
+
+/** The points of these test cases across all plans, 100 test cases per call. Needs access to Test Plans (Basic or more). */
+export async function queryTestPointsByTestCases(
+  project: AdoProject,
+  testCaseIds: number[],
+  max = 2000,
+): Promise<{ points: QueriedTestPoint[]; capped: boolean }> {
+  const points: QueriedTestPoint[] = [];
+  for (let index = 0; index < testCaseIds.length && points.length < max; index += 100) {
+    const batch = testCaseIds.slice(index, index + 100);
+    for (let skip = 0; points.length < max; skip += 500) {
+      const result = await request<{ points?: QueriedTestPoint[] }>(
+        projectApi(project, `test/points?$skip=${skip}&$top=500&api-version=7.1`),
+        {
+          method: "POST",
+          headers: JSON_HEADERS,
+          body: JSON.stringify({ pointsFilter: { testcaseIds: batch } }),
+        },
+      );
+      const page = result?.points || [];
+      points.push(...page);
+      if (page.length < 500) break;
+    }
+  }
+  return { points: points.slice(0, max), capped: points.length >= max };
+}
+
+export interface TestRunSummary {
+  id: number;
+  name?: string;
+  state?: string;
+  isAutomated?: boolean;
+  completedDate?: string;
+  startedDate?: string;
+  plan?: { id?: string | number };
+  webAccessUrl?: string;
+}
+
+/** Test runs of these plans last updated between two days (YYYY-MM-DD), read a week at a time because the API allows no more. */
+export async function queryTestRuns(
+  project: AdoProject,
+  planIds: number[],
+  from: string,
+  to: string,
+  max = 200,
+): Promise<TestRunSummary[]> {
+  const runs = new Map<number, TestRunSummary>();
+  if (!planIds.length) return [];
+  const end = new Date(`${to}T23:59:59Z`).getTime();
+  for (let start = new Date(`${from}T00:00:00Z`).getTime(); start <= end && runs.size < max; start += 7 * 86400000) {
+    const windowEnd = Math.min(end, start + 7 * 86400000 - 1000);
+    const query = [
+      `minLastUpdatedDate=${encodeURIComponent(new Date(start).toISOString())}`,
+      `maxLastUpdatedDate=${encodeURIComponent(new Date(windowEnd).toISOString())}`,
+      `planIds=${planIds.slice(0, 20).join(",")}`,
+      "$top=100",
+      "api-version=7.1",
+    ].join("&");
+    const result = await request<{ value?: TestRunSummary[] }>(projectApi(project, `test/runs?${query}`));
+    for (const run of result.value || []) if (runs.size < max) runs.set(run.id, run);
+  }
+  return [...runs.values()];
+}
+
+export interface PointResult {
+  id: number;
+  outcome?: string;
+  completedDate?: string;
+  runBy?: { displayName?: string };
+  testPoint?: { id?: string | number };
+  testCase?: { id?: string | number };
+  associatedBugs?: { id?: string | number }[];
+}
+
+/** The results of one run, with their linked bugs. */
+export async function listRunResultsWithBugs(project: AdoProject, runId: number, top = 1000): Promise<PointResult[]> {
+  const result = await request<{ value?: PointResult[] }>(
+    projectApi(project, `test/Runs/${runId}/results?detailsToInclude=WorkItems&$top=${top}&api-version=7.1`),
+  );
+  return result.value || [];
+}
+
 /** The latest outcome of each test case across all test plans (Passed, Failed, NotApplicable...), from its test points. */
 export async function lastTestOutcomes(project: AdoProject, testCaseIds: number[]): Promise<Map<number, string>> {
   const latest = new Map<number, { outcome: string; date: string }>();

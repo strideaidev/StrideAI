@@ -1,0 +1,30 @@
+// The Tests strip in the Details box: reads the item's test points (no history, so it stays quick) and opens the full
+// view in the side panel. A failure here only hides the strip's numbers; the rest of the box keeps working.
+import * as React from "react";
+import { AdoProject } from "../../platform/ado";
+import { errorText } from "../../lib/errors";
+import { t } from "../../i18n";
+import { ExecutionStrip } from "./executionStrip";
+import { loadExecution } from "./loadExecution";
+import { buildReport, ExecutionReport } from "./report";
+
+type Loaded = { id: number; report?: ExecutionReport; error?: string };
+
+export function TestsSection({ project, id, onOpen }: { project: AdoProject; id: number; onOpen: () => void }): React.JSX.Element | null {
+  const [loaded, setLoaded] = React.useState<Loaded>();
+  React.useEffect(() => {
+    let active = true;
+    loadExecution(project, { kind: "items", ids: [id] })
+      .then((data) => active && setLoaded({ id, report: buildReport(data) }))
+      .catch((reason: unknown) => active && setLoaded({ id, error: errorText(reason) }));
+    return () => {
+      active = false;
+    };
+  }, [project, id]);
+  if (!loaded || loaded.id !== id) return <span className="spinner" />;
+  if (loaded.error) return <p className="box-note">{t("texLoadFailed", { error: loaded.error })}</p>;
+  const report = loaded.report!;
+  // Nothing to say about a task or an item with no tests and no stories below it.
+  if (!report.testCases && !report.untested.length) return null;
+  return <ExecutionStrip report={report} onOpen={onOpen} />;
+}

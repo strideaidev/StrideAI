@@ -26,6 +26,7 @@ import { impactCards } from "../features/impact/cardsImpact";
 import { groundingCards } from "../features/grounding/cardsGrounding";
 import { rewriteCards } from "../features/rewrite/cardsRewrite";
 import { rolePackCards } from "../features/rolePacks/cardsRolePacks";
+import { testExecutionCards } from "../features/testExecution/executionView";
 
 /** Every card, grouped by feature. A new feature adds its module here. */
 const CARD_MODULES: readonly CardModule[] = [
@@ -55,6 +56,7 @@ const CARD_MODULES: readonly CardModule[] = [
   groundingCards,
   rewriteCards,
   rolePackCards,
+  testExecutionCards,
 ];
 
 const MODULE_OF = new Map(CARD_MODULES.flatMap((entry) => entry.tools.map((tool) => [tool, entry] as const)));
