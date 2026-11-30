@@ -47,7 +47,10 @@ StrideAI běží celé ve vašem prohlížeči s **vašimi vlastními modely**: 
 - **Revize žádostí o přijetí změn**: zjištění podle závažnosti se souborem a řádkem, ověřená vůči propojené pracovní položce.
 - **Kanály a zabezpečení**: zjistěte, proč běh selhal, prohlédněte si otevřené chyby zabezpečení a odhalené tajné údaje a spouštějte revize, poznámky k verzi a kontroly zabezpečení jako úlohy kanálů s vlastním modelem.
 - **Grafy, časové osy a dokumenty**: burnup, kumulativní tok, prognózy, plány, diagramy a drátěné modely.
-- **Azure DevOps Services a Azure DevOps Server 2020 a novější**, v angličtině, němčině, francouzštině, španělštině a turečtině.
+- **Dodání na očích**: u každé pracovní položky pull requesty, buildy a prostředí, kam se změna dostala, cesta dodání od Shaped po Done, co se změnilo od vaší poslední návštěvy, a *Implement*, který po vašem schválení otevře koncept pull requestu.
+- **Testování u pracovní položky**: průběh a historie testů, spouštění testů se záznamem výsledků a souhrnná zpráva o testech jako dokument Word pro audity.
+- **Zdraví týmu bez hádání AI**: skóre zralosti týmu, oblasti nebo produktu a kam doopravdy šly hodiny, na stránkách i ve widgetech řídicího panelu.
+- **Azure DevOps Services a Azure DevOps Server 2020 a novější**, ve 13 jazycích, které nabízí Azure DevOps.
 
 ## Začínáme
 

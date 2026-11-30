@@ -47,8 +47,11 @@ It runs entirely in your browser with **your own models**: Azure OpenAI, Microso
 - **Pull request reviews**: findings by severity with file and line, checked against the linked work item, plus a risk level at no AI cost.
 - **Pipelines and security**: find out why a run failed, see open vulnerabilities and exposed secrets, and run review, release notes, and security checks as pipeline tasks with your own model.
 - **Charts, timelines, and documents**: burnup, cumulative flow, forecasts, roadmaps, diagrams, and wireframes, pinned to Boards or exported in your template.
+- **Delivery you can see**: on every work item, the pull requests, builds, and environments a change reached, a delivery track from Shaped to Done, what changed since your last visit, and *Implement* to open a draft pull request after your approval.
+- **Testing on the work item**: test progress and history, run tests and record results, and a test summary report as a Word document for audits.
+- **Team health without AI guesswork**: maturity scores for a team, area, or product, and where the real hours went, on hub pages and dashboard widgets.
 - **Quality & roles**: visual reports for QA, Product Owners, Scrum Masters, managers, and Release Train Engineers, built from your project data.
-- **Works where you work**: Azure DevOps Services and Azure DevOps Server 2020 and later, in English, German, French, Spanish, and Turkish.
+- **Works where you work**: Azure DevOps Services and Azure DevOps Server 2020 and later, in the 13 languages Azure DevOps offers.
 
 | Stand-up and sprint health | Plan the work inside a work item |
 | --- | --- |

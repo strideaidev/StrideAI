@@ -47,7 +47,10 @@ Il fonctionne entièrement dans votre navigateur avec **vos propres modèles** :
 - **Revues de pull requests** : constats par gravité avec fichier et ligne, vérifiés par rapport à l'élément de travail lié.
 - **Pipelines et sécurité** : comprendre pourquoi une exécution a échoué, voir les vulnérabilités et les secrets exposés, et lancer revue, notes de version et contrôles de sécurité dans vos pipelines avec votre propre modèle.
 - **Graphiques, chronologies et documents** : burnup, flux cumulé, prévisions, feuilles de route, diagrammes et wireframes.
-- **Azure DevOps Services et Azure DevOps Server 2020 et versions ultérieures**, en anglais, allemand, français, espagnol et turc.
+- **La livraison visible** : sur chaque élément de travail, les pull requests, builds et environnements atteints par un changement, un parcours de livraison de Shaped à Done, ce qui a changé depuis votre dernière visite, et *Implement* qui ouvre une pull request brouillon après votre approbation.
+- **Les tests sur l'élément de travail** : avancement et historique des tests, exécution des tests avec saisie des résultats, et un rapport de synthèse des tests en document Word pour les audits.
+- **La santé de l'équipe sans devinettes de l'IA** : score de maturité d'une équipe, d'une zone ou d'un produit, et où sont vraiment passées les heures, en pages et en widgets de tableau de bord.
+- **Azure DevOps Services et Azure DevOps Server 2020 et versions ultérieures**, dans les 13 langues d'Azure DevOps.
 
 ## Démarrer
 

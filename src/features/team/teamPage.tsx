@@ -1,6 +1,7 @@
 import * as React from "react";
 import { SKILL_IDS } from "../../assistant/skills";
 import { IconExternal, IconPlus, IconUsers } from "../../chat/icons";
+import { InlineText } from "../../chat/markdown";
 import { t } from "../../i18n";
 import { safeHref } from "../../lib/safeUrl";
 import { errorText } from "../../lib/errors";
@@ -177,7 +178,9 @@ export function TeamPage({
         <ol>
           <li>{t("teamSourcesSettings")}</li>
           <li>{settings.wiki ? t("teamSourcesWiki", { root }) : t("teamWikiOff")}</li>
-          <li>{t("teamSourcesRepos", { repos })}</li>
+          <li>
+            <InlineText text={t("teamSourcesRepos", { repos })} />
+          </li>
         </ol>
         {library.issues.length > 0 && (
           <button type="button" className="link-button" onClick={onOpenSettings}>

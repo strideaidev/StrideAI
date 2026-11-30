@@ -477,7 +477,7 @@ Pick a teammate on the chips above the message box; the chat remembers it and ea
 
 ### The Team page: your AI teammates in one place
 
-The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, which areas it has, what it does on its own, and where it comes from. **Chat** starts a conversation with it, **Run duties now** runs its jobs, **Edit** opens its page. **New teammate** creates one from a role (Product Owner, Scrum Master, QA Lead, Business Analyst, Release Manager, or blank) and saves it as a page in the project wiki, so anyone who can edit the wiki can add or change teammates; no repository, no administrator. Teams that keep their working agreements in Git still can: `.strideai` folders in the code repositories you choose are read too.
+The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, which areas it has, what it does on its own, and where it comes from. **Chat** starts a conversation with it, **Run duties now** runs its jobs, **Edit** opens its page. **New teammate** creates one from a role (Product Owner, Scrum Master, QA Lead, Delivery lead, Business Analyst, Release Manager, Manager, Release Train Engineer, or blank) and saves it as a page in the project wiki, so anyone who can edit the wiki can add or change teammates; no repository, no administrator. Teams that keep their working agreements in Git still can: `.strideai` folders in the code repositories you choose are read too.
 
 ![Team page: cards for Product Owner, QA Lead, Business Analyst, and Architect with source, skills, duties, Chat, Run duties now, and Edit; a Playbooks list; and where teammates come from](images/overview/team-page.png)
 

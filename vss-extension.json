@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "strideai",
   "publisher": "strideai",
-  "version": "0.88.0",
+  "version": "0.88.1",
   "name": "StrideAI",
   "description": "AI assistant for Azure DevOps: chat with work items, sprints, code, pull requests, pipelines, and test plans. Live charts, reports, security alerts, and SAFe. Your own models, no telemetry.",
   "public": true,
@@ -660,7 +660,7 @@
       ],
       "properties": {
         "name": "Maturity",
-        "description": "How mature a team, an area path or a product (tag) is, from the last 90 days: backlog, flow, predictability, quality, delivery and code review, each scored with a level and a trend. No AI is involved in the numbers.",
+        "description": "How mature a team, an area path or a product (tag) is, from the last 90 days: backlog, flow, predictability, quality, delivery and code review, each scored with a level and a trend, from StrideAI. No AI is involved in the numbers.",
         "catalogIconUrl": "images/strideai-icon.png",
         "previewImageUrl": "images/widgets/maturity.png",
         "uri": "dist/widget.html",
@@ -709,7 +709,7 @@
       ],
       "properties": {
         "name": "Real time",
-        "description": "How long a sprint or a work item really took: working hours in each phase (working, review, waiting for deploy, testing, blocked), counted on working days only. No AI is involved in the numbers.",
+        "description": "How long a sprint or a work item really took: working hours in each phase (working, review, waiting for deploy, testing, blocked), counted on working days only, from StrideAI. No AI is involved in the numbers.",
         "catalogIconUrl": "images/strideai-icon.png",
         "previewImageUrl": "images/widgets/realtime.png",
         "uri": "dist/widget.html",

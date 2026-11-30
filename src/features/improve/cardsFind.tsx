@@ -2,6 +2,7 @@ import * as React from "react";
 import { Card, CardActionsContext, CardModule, Dict, ExternalLink, Pill, rows, Tone } from "../../chat/cards";
 import { IconBranch, IconComment } from "../../chat/icons";
 import { MessageKey, t } from "../../i18n";
+import { InlineText } from "../../chat/markdown";
 import { Place, placesComment } from "./findImplementation";
 import { FIND_IMPLEMENTATION } from "../oneClick/definitions";
 import { rememberRepositories } from "./repoScope";
@@ -127,7 +128,11 @@ export function PlacesByRepo({
                     <ExternalLink href={place.url}>{place.kind === "folder" ? `${place.path}/` : place.path}</ExternalLink>
                     <Pill text={t(confidence.label)} tone={confidence.tone} />
                   </div>
-                  {place.reason && <div className="hint">{place.reason}</div>}
+                  {place.reason && (
+                    <div className="hint">
+                      <InlineText text={place.reason} />
+                    </div>
+                  )}
                   {place.items?.length ? (
                     <div className="find-items">
                       {place.items.map((child) => {

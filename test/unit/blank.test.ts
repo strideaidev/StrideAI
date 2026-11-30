@@ -111,7 +111,10 @@ const fail = (status: number, message: string) => json({ message }, status);
     return json({ id: body.id });
   }
   if (path.endsWith("/git/repositories/r1/items")) {
-    return files.has(url.searchParams.get("path") || "") ? json({ path: url.searchParams.get("path") }) : fail(404, "TF401174: not found");
+    const file = url.searchParams.get("path") || "";
+    if (!files.has(file)) return fail(404, "TF401174: not found");
+    // Like Azure DevOps: without $format=json a single file comes back as its raw content.
+    return url.searchParams.get("$format") === "json" ? json({ path: file }) : new Response(`// ${file}`, { status: 200 });
   }
   if (path.endsWith("/git/repositories/r1/pushes")) {
     pushes.push(body);

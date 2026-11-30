@@ -2,6 +2,12 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.88.1
+
+- **Commits to existing files work.** Approving a commit that changed a file already in the repository, such as **Implement** fixing a bug, failed with "Unexpected token ... is not valid JSON" and nothing was committed. Changes to existing files are now committed and the draft pull request opens.
+- **Code in Inspect bug reads as code.** File names and code in Inspect bug and Code impact results, and the repository folders on the Team page, were shown with their backticks. They now show as code, as in the chat.
+- **Easier to find the new widgets.** The Maturity and Real time widgets now show up when you search the widget catalog for StrideAI.
+
 ## 0.88
 
 - **Implement as a draft pull request.** **Implement** on a Story, Bug or Task (under **More** in the StrideAI box, and as the delivery track's next step when work hasn't started) opens the chat, which finds where the change goes, reads the item and the files it will touch, and proposes the change as a diff on an approval card. Only after you approve does it create a branch named after the item, commit, and open a **draft** pull request linked to the item. It never commits to the default branch and never merges.
