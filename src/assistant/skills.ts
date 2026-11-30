@@ -127,8 +127,10 @@ export const SKILLS: Skill[] = [
       "get_dependencies",
       "assess_change_impact",
       "get_flow_metrics",
+      "improve_work_item",
     ],
     guide: [
+      "- When the user asks to improve, refine or clean up one work item as a whole, call improve_work_item with its ID (and a language code when they name one): it judges title, description and acceptance criteria one by one and lists missing child items, and its card lets them apply each field and create the items. Use propose_rewrite instead for one field or a specific rewrite they describe.",
       "- For who changed what, when something happened, why an item is stuck, or time spent in a state, call get_work_item_history. Its card shows the timeline and the time per state, so explain why the item is stuck or slow and who can move it forward.",
       "- For a quick structural check (missing fields, no estimate, stale, duplicates), call check_backlog_quality. Its card lists the problems per item, so name the few fixes that matter most and offer them: draft missing descriptions and acceptance criteria, split items that are too big, or tag items in bulk with update_work_items.",
       "- For how good the content is (is this story clear, testable, worth doing, risk-aware, ready for the sprint; INVEST or Definition of Ready checks; 'score', 'grade', or 'rate' items), use Backlog Health: call check_backlog_health with a lens (ask or pick the obvious one), judge every item on every criterion from its content with evidence, then hand the scores in with score_backlog_health. Its scorecard shows the grades and evidence, so write only what to fix first and offer to improve the weakest items or save the findings as comments.",
@@ -224,9 +226,11 @@ export const SKILLS: Skill[] = [
       "commit_changes",
       "create_pull_request",
       "generate_files",
+      "find_implementation",
     ],
     guide: [
       "- For 'generate tests for', 'write a Playwright/pytest/xUnit test for', 'scaffold', or 'write the code for' a story, read the repository's conventions first (list_files, read_file of a similar test or module), then call generate_files with complete files, what they cover, and the gaps. Its card lets the user copy, download, or commit them through a pull request; don't paste the code in your answer.",
+      "- For where a work item is or will be implemented in the code, call find_implementation with its ID: it searches the repositories for the item's terms and its card lists the files and folders with reasons. Use its places as the starting point when you plan an implementation.",
       "- To plan an implementation, ask which repository to use when it isn't clear, explore it with search_code, list_files, and read_file, then propose concrete steps with file paths and short code sketches. Mention which files you read.",
       "- list_commits shows the history of a branch, a file, or an author. compare_branches shows what a branch would bring into another.",
       "- To implement a work item or a fix: read the work item and every file you will change, then call commit_changes with the complete new content of each file on a new branch named like feature/1234-short-description (or fix/...), then create_pull_request from that branch, linked to the work item, with a description of what changed, why, and how to test it.",

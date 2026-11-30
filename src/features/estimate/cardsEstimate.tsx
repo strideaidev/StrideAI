@@ -3,7 +3,7 @@ import { Card, CardActionsContext, CardModule, Dict, ExternalLink, Pill, rows } 
 import { IconChart, IconCheck, IconComment, IconPlus, IconUsers } from "../../chat/icons";
 import { MessageKey, t } from "../../i18n";
 import { Comparison, Dimension, headline, Relation, Suggestion } from "./estimate";
-import { SUGGEST_ESTIMATE } from "./toolsEstimate";
+import { SUGGEST_ESTIMATE } from "../oneClick/definitions";
 
 export const estimateCards: CardModule = {
   tools: [SUGGEST_ESTIMATE],

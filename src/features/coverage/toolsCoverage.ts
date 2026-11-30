@@ -1,9 +1,9 @@
 import { getWorkItem, getWorkItemsBatch, listBacklogLevels, WorkItem, workItemUrl } from "../../platform/ado";
-import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { htmlToText, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
 import { parseTestSteps } from "../../assistant/tools/workItems";
 import { t } from "../../i18n";
 import { levelOf } from "../../lib/backlogLevels";
+import { CHECK_TEST_COVERAGE, COVERAGE_TOOLS } from "../oneClick/definitions";
 import { askJson, contentLanguageName } from "../oneClick/modelJson";
 import {
   coverageSystemPrompt,
@@ -18,19 +18,8 @@ import {
   StoryText,
 } from "./coverage";
 
-export const CHECK_TEST_COVERAGE = "check_test_coverage";
-
 const LONG = 20000;
 const MAX_EXISTING = 60;
-
-const TOOLS: ToolDefinition[] = [
-  defineTool(
-    CHECK_TEST_COVERAGE,
-    "Check which requirements of a backlog item its linked test cases (Tested By) already cover, and write test cases only for what is missing, with Given/When/Then steps. Use it whenever the user asks for test cases or test coverage of one item, instead of writing test cases yourself. The result is a card that lists what is covered and by which test case, what is missing, and the proposed test cases, which the person selects and creates with one approval. Don't repeat the card in text and don't call create_work_items yourself.",
-    { id: { type: "integer", description: "The backlog item, such as a user story" } },
-    ["id"],
-  ),
-];
 
 const idOfUrl = (url: string) => Number(url.split("/").pop()) || undefined;
 
@@ -145,7 +134,7 @@ export async function checkTestCoverage(ctx: ToolContext, id: number): Promise<R
 }
 
 export const coverageTools: ToolModule = {
-  tools: TOOLS,
+  tools: COVERAGE_TOOLS,
   label(name, args) {
     return name === CHECK_TEST_COVERAGE ? t("toolCoverage", { id: String(args.id ?? "") }) : undefined;
   },

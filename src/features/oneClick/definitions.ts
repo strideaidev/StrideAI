@@ -1,0 +1,50 @@
+// The one-click actions' tool definitions, kept apart from their pipelines so the chat page loads only these few lines;
+// the prompts and the code behind each action load the first time it runs (lazyTools.ts).
+import { defineTool, ToolDefinition } from "../../assistant/chatClient";
+
+export const SUGGEST_ESTIMATE = "suggest_estimate";
+export const CHECK_TEST_COVERAGE = "check_test_coverage";
+export const IMPROVE_WORK_ITEM = "improve_work_item";
+export const FIND_IMPLEMENTATION = "find_implementation";
+
+export const ESTIMATE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    SUGGEST_ESTIMATE,
+    "Suggest a story point value for one backlog item, sized against the team's own past estimates (the closest stories, the ones under the same parent, and one per scale value), with complexity, effort, uncertainty, the stories it was compared with, open questions and a split when it is too big. The item's current value is not used. The result is a card where the person picks the value and applies it, so don't call update_work_item for it and don't repeat the card in text.",
+    { id: { type: "integer", description: "The backlog item to estimate" } },
+    ["id"],
+  ),
+];
+
+export const COVERAGE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    CHECK_TEST_COVERAGE,
+    "Check which requirements of a backlog item its linked test cases (Tested By) already cover, and write test cases only for what is missing, with Given/When/Then steps. Use it whenever the user asks for test cases or test coverage of one item, instead of writing test cases yourself. The result is a card that lists what is covered and by which test case, what is missing, and the proposed test cases, which the person selects and creates with one approval. Don't repeat the card in text and don't call create_work_items yourself.",
+    { id: { type: "integer", description: "The backlog item, such as a user story" } },
+    ["id"],
+  ),
+];
+
+export const IMPROVE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    IMPROVE_WORK_ITEM,
+    "Improve one work item field by field: title, description and acceptance criteria change only where they are unclear, incomplete or not testable, each with a reason; a good field in another language is translated; and the child items the work still needs are listed. The result is a card with the differences marked, where the person picks the fields to apply and the missing items to create. Use it when the user asks to improve, refine or clean up one item. Don't repeat the card in text.",
+    {
+      id: { type: "integer" },
+      language: { type: "string", description: "Language code of the result, such as en or tr; leave out for the project's language." },
+    },
+    ["id"],
+  ),
+];
+
+export const FIND_TOOLS: ToolDefinition[] = [
+  defineTool(
+    FIND_IMPLEMENTATION,
+    "Find where one work item will be implemented in the project's code: repositories, folders and files, each with the reason, from a code search for the item's terms. It reads code with the user's permissions and never changes it. The result is a card the person can save to the work item as a comment. Use it when the user asks where something is or will be implemented.",
+    {
+      id: { type: "integer" },
+      repositories: { type: "array", items: { type: "string" }, description: "Only these repositories; leave out to search all." },
+    },
+    ["id"],
+  ),
+];

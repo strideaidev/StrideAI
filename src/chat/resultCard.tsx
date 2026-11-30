@@ -13,6 +13,8 @@ import { intakeCards } from "../features/intake/cardsIntake";
 import { breakdownCards } from "../features/breakdown/cardsBreakdown";
 import { estimateCards } from "../features/estimate/cardsEstimate";
 import { coverageCards } from "../features/coverage/cardsCoverage";
+import { improveCards } from "../features/improve/cardsImprove";
+import { findCards } from "../features/improve/cardsFind";
 import { visualizeCards } from "../features/visualize/cardsVisualize";
 import { wireframeCards } from "../features/wireframe/cardsWireframe";
 import { bulkCards } from "../features/bulk/cardsBulk";
@@ -37,6 +39,8 @@ const CARD_MODULES: readonly CardModule[] = [
   breakdownCards,
   estimateCards,
   coverageCards,
+  improveCards,
+  findCards,
   visualizeCards,
   wireframeCards,
   bulkCards,

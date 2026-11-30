@@ -10,11 +10,11 @@ import {
   WorkItem,
   workItemUrl,
 } from "../../platform/ado";
-import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { htmlToText, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
 import { t } from "../../i18n";
 import { levelOf } from "../../lib/backlogLevels";
 import { POINT_FIELDS } from "../../lib/rollup";
+import { SUGGEST_ESTIMATE, ESTIMATE_TOOLS } from "../oneClick/definitions";
 import { askJson, contentLanguageName } from "../oneClick/modelJson";
 import {
   DEFAULT_SPLIT_FROM,
@@ -31,8 +31,6 @@ import {
   StoryContext,
 } from "./estimate";
 
-export const SUGGEST_ESTIMATE = "suggest_estimate";
-
 const POOL_MAX = 500;
 const WINDOW_DAYS = 365;
 const CHILDREN_MAX = 15;
@@ -42,15 +40,6 @@ const DEPENDENCY_LINKS = new Set([
   "System.LinkTypes.Dependency-Reverse",
   "System.LinkTypes.Related",
 ]);
-
-const TOOLS: ToolDefinition[] = [
-  defineTool(
-    SUGGEST_ESTIMATE,
-    "Suggest a story point value for one backlog item, sized against the team's own past estimates (the closest stories, the ones under the same parent, and one per scale value), with complexity, effort, uncertainty, the stories it was compared with, open questions and a split when it is too big. The item's current value is not used. The result is a card where the person picks the value and applies it, so don't call update_work_item for it and don't repeat the card in text.",
-    { id: { type: "integer", description: "The backlog item to estimate" } },
-    ["id"],
-  ),
-];
 
 const tagsOf = (item: WorkItem) =>
   String(item.fields["System.Tags"] || "")
@@ -263,7 +252,7 @@ export async function suggestEstimate(ctx: ToolContext, id: number): Promise<Rec
 }
 
 export const estimateTools: ToolModule = {
-  tools: TOOLS,
+  tools: ESTIMATE_TOOLS,
   label(name, args) {
     return name === SUGGEST_ESTIMATE ? t("toolEstimate", { id: String(args.id ?? "") }) : undefined;
   },

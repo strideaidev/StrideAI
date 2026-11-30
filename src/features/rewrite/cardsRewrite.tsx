@@ -54,7 +54,7 @@ function DiffText({ parts, side }: { parts: DiffPart[]; side: "before" | "after"
   );
 }
 
-function RewriteCard({ data }: { data: Dict }): React.JSX.Element {
+export function RewriteCard({ data }: { data: Dict }): React.JSX.Element {
   const actions = React.useContext(CardActionsContext);
   const rewrites = rows<RewriteRow>(data.rewrites).map((rewrite) => ({
     ...rewrite,

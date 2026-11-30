@@ -43,7 +43,14 @@ export interface StudioAction {
 }
 
 export const STUDIO_ACTIONS: StudioAction[] = [
-  { id: "improve", label: "studioImprove", description: "studioImproveHint", prompt: "studioImprovePrompt", group: "write" },
+  {
+    id: "improve",
+    label: "studioImprove",
+    description: "studioImproveHint",
+    prompt: "studioImprovePrompt",
+    group: "write",
+    pipeline: "improve_work_item",
+  },
   {
     id: "criteria",
     label: "studioCriteria",
@@ -134,6 +141,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     group: "plan",
     levels: ["requirement"],
     pipeline: "suggest_estimate",
+  },
+  {
+    id: "find",
+    label: "studioFind",
+    description: "studioFindHint",
+    prompt: "studioFindPrompt",
+    skill: "code",
+    group: "plan",
+    pipeline: "find_implementation",
   },
   {
     id: "tests",
@@ -233,7 +249,7 @@ export function studioRequest(
 export const BOX_ACTIONS: Record<LevelKind | "unknown", string[]> = {
   portfolio: ["breakdown", "impact", "health"],
   requirement: ["estimate", "tests", "criteria", "health"],
-  task: ["improve", "impact", "health"],
+  task: ["improve", "find", "impact", "health"],
   unknown: ["improve", "criteria", "health"],
 };
 

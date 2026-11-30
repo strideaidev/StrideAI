@@ -3,7 +3,7 @@ import { Card, CardActionsContext, CardModule, Dict, ExternalLink, Pill, rows, T
 import { IconBeaker, IconCheck, IconChevron } from "../../chat/icons";
 import { MessageKey, t } from "../../i18n";
 import type { ProposedTestCase } from "./coverage";
-import { CHECK_TEST_COVERAGE } from "./toolsCoverage";
+import { CHECK_TEST_COVERAGE } from "../oneClick/definitions";
 
 export const coverageCards: CardModule = {
   tools: [CHECK_TEST_COVERAGE],

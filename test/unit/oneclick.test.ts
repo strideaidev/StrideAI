@@ -26,6 +26,12 @@ import { estimateCards } from "../../src/features/estimate/cardsEstimate";
 import { parseEvaluation, parseTestCases } from "../../src/features/coverage/coverage";
 import { coverageTools } from "../../src/features/coverage/toolsCoverage";
 import { coverageCards } from "../../src/features/coverage/cardsCoverage";
+import { parseImprovement } from "../../src/features/improve/improve";
+import { improveTools } from "../../src/features/improve/toolsImprove";
+import { improveCards } from "../../src/features/improve/cardsImprove";
+import { parsePlaces, parseTerms, placesComment, rankHits } from "../../src/features/improve/findImplementation";
+import { findTools } from "../../src/features/improve/toolsFind";
+import { findCards } from "../../src/features/improve/cardsFind";
 import { STUDIO_ACTIONS, boxActions } from "../../src/features/studio/actions";
 import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 
@@ -254,6 +260,92 @@ check(
       .join() === "estimate,tests,criteria,health",
 );
 
+// ---- Improve ----
+const improvement = parseImprovement(
+  {
+    title: { needs_change: false, translated: false, reason: "Clear.", text: "" },
+    description: { needs_change: false, translated: true, reason: "Already clear; translated.", text: "Ops needs a CSV." },
+    acceptance_criteria: {
+      needs_change: true,
+      reason: "The limit case was missing.",
+      items: [{ text: "Only active customers" }, { text: "More than 10000 rows is refused", inferred: true }],
+    },
+    missing_items: [
+      { title: "Build the export endpoint", description: "API", reason: "No child does it." },
+      { title: "write the csv", description: "", reason: "" },
+    ],
+  },
+  ["Write the CSV"],
+);
+check(
+  "improve: verdicts per field, translation kept apart, inferred marked",
+  improvement.title.verdict === "good" &&
+    !improvement.title.text &&
+    improvement.description.verdict === "translated" &&
+    improvement.criteria.verdict === "improved" &&
+    improvement.criteria.text === "- Only active customers\n- More than 10000 rows is refused" &&
+    improvement.inferred.join() === "More than 10000 rows is refused",
+  improvement,
+);
+check(
+  "improve: a missing item that repeats a child is dropped",
+  improvement.missing.map((entry) => entry.title).join() === "Build the export endpoint",
+);
+check(
+  "improve: a change with no text stays good",
+  parseImprovement({ title: { needs_change: true, reason: "x", text: "" }, description: {}, acceptance_criteria: {} }, []).title.verdict ===
+    "good",
+);
+
+// ---- Find implementation ----
+check(
+  "find: terms cleaned, short and duplicate ones dropped",
+  parseTerms({ terms: ['"csvExport"', "ab", "csvExport", "Customer*"] }).join() === "csvExport,Customer",
+);
+const hitsRanked = rankHits([
+  { repository: "web", path: "/src/export/csvExport.ts", term: "csvExport", matches: 4 },
+  { repository: "web", path: "/src/export/csvExport.ts", term: "customer", matches: 2 },
+  { repository: "web", path: "/src/customers/list.ts", term: "customer", matches: 9 },
+  { repository: "web", path: "/node_modules/csv/index.js", term: "csvExport", matches: 9 },
+  { repository: "web", path: "/docs/logo.png", term: "customer", matches: 1 },
+]);
+check(
+  "find: files with more terms first, build output and images left out",
+  hitsRanked.map((entry) => entry.path).join() === "/src/export/csvExport.ts,/src/customers/list.ts",
+  hitsRanked,
+);
+const found1 = parsePlaces(
+  {
+    summary: "In the export module.",
+    places: [
+      { repository: "WEB", path: "/src/export/csvExport.ts", kind: "file", reason: "Holds the export.", confidence: "high" },
+      { repository: "web", path: "/src/export/", kind: "folder", reason: "New code goes here.", confidence: "odd" },
+      { repository: "web", path: "/src/invented.ts", reason: "made up" },
+      { repository: "web", path: "/src/export/csvExport.ts", reason: "again" },
+    ],
+  },
+  hitsRanked,
+);
+check(
+  "find: only found files and their folders, repository spelled as found",
+  found1.places.length === 2 &&
+    found1.places[0].repository === "web" &&
+    found1.places[1].kind === "folder" &&
+    found1.places[1].confidence === "medium",
+  found1,
+);
+let invented = false;
+try {
+  parsePlaces({ places: [{ repository: "web", path: "/nowhere.ts" }] }, hitsRanked);
+} catch {
+  invented = true;
+}
+check("find: an answer of only invented places is refused", invented);
+check(
+  "find: comment lists the places as links",
+  placesComment("Where", "Sum.", [{ ...found1.places[0], url: "https://x/y" }]).includes("[/src/export/csvExport.ts](https://x/y)"),
+);
+
 // ---- Both pipelines against a stand-in ----
 const project: AdoProject = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
 const wi = (rel: string, id: number) => ({ rel, url: `https://dev.azure.com/contoso/_apis/wit/workItems/${id}` });
@@ -317,6 +409,16 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   if (path.endsWith("/_apis/wit/workitems")) {
     const wanted = (url.searchParams.get("ids") || "").split(",").map(Number);
     return json({ value: wanted.filter((id) => items[id]).map((id) => ({ id, rev: 1, url: "", ...items[id] })) });
+  }
+  if (path.endsWith("/_apis/search/codesearchresults")) {
+    const term = JSON.parse(String(init?.body)).searchText as string;
+    const files: Record<string, string[]> = {
+      csvExport: ["/src/export/csvExport.ts"],
+      customer: ["/src/export/csvExport.ts", "/src/customers/list.ts"],
+    };
+    return json({
+      results: (files[term] || []).map((file) => ({ path: file, repository: { name: "web" }, matches: { content: [{}, {}] } })),
+    });
   }
   return json({ message: `unexpected ${path}` }, 404);
 };
@@ -401,6 +503,55 @@ const toolCtx = { ...ctx, runTool: async () => "" };
     prompts[prompts.length - 1].user.includes("Generate test cases ONLY for these"),
   );
 
+  answers = [
+    JSON.stringify({
+      title: { needs_change: false, reason: "Clear." },
+      description: { needs_change: true, reason: "Who and why were missing.", text: "Ops needs a CSV of active customers to call them." },
+      acceptance_criteria: { needs_change: false, reason: "Testable." },
+      missing_items: [{ title: "Build the export endpoint", description: "API", reason: "Nothing does it yet." }],
+    }),
+  ];
+  const improved = (await improveTools.run(toolCtx, "improve_work_item", { id: 99, language: "de" })) as Record<string, any>;
+  const improveCall = prompts[prompts.length - 1];
+  check(
+    "improve: the parent is background, the language is the one picked",
+    improveCall.user.includes("Parent Feature (background only)") && improveCall.system.includes("The output language is German"),
+  );
+  check(
+    "improve: only the changed field becomes a rewrite, with a diff",
+    improved.rewrites.length === 1 &&
+      improved.rewrites[0].field === "System.Description" &&
+      improved.rewrites[0].diff.length > 0 &&
+      improved.childType === "Task" &&
+      improved.language === "de",
+    improved,
+  );
+
+  answers = [
+    JSON.stringify({ terms: ["csvExport", "customer"] }),
+    JSON.stringify({
+      summary: "The export module.",
+      places: [{ repository: "web", path: "/src/export/csvExport.ts", kind: "file", reason: "Holds the export.", confidence: "high" }],
+    }),
+  ];
+  const found = (await findTools.run(toolCtx, "find_implementation", { id: 99 })) as Record<string, any>;
+  check(
+    "find: code search, ranked candidates sent, linked place back",
+    found.searched === "code" &&
+      found.candidates === 2 &&
+      prompts[prompts.length - 1].user.includes("web: /src/export/csvExport.ts (terms: csvExport, customer)") &&
+      found.places[0].url.includes("/_git/web?path=") &&
+      found.calls === 2,
+    found,
+  );
+  check(
+    "find and improve: read-only and shown as cards",
+    !WRITE_TOOLS.has("find_implementation") &&
+      !WRITE_TOOLS.has("improve_work_item") &&
+      CARD_TOOLS.has("find_implementation") &&
+      CARD_TOOLS.has("improve_work_item"),
+  );
+
   // ---- Cards ----
   const proposals: { tool: string; args: any }[] = [];
   const actions = { ask: () => undefined, propose: (tool: string, args: any) => proposals.push({ tool, args }), run: () => undefined };
@@ -421,6 +572,21 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   check(
     "coverage card: gaps, covered by #301, create one",
     coverageHtml.includes("Gaps found") && coverageHtml.includes("#301") && coverageHtml.includes("Create 1 test cases"),
+  );
+
+  const improveHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, improveCards.render("improve_work_item", improved, false)),
+  );
+  check(
+    "improve card: verdicts, language picker, missing items",
+    improveHtml.includes("Already good") && improveHtml.includes("<select") && improveHtml.includes("Create 1 × Task"),
+  );
+  const findHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, findCards.render("find_implementation", found, false)),
+  );
+  check(
+    "find card: place link, confidence, save",
+    findHtml.includes("csvExport.ts") && findHtml.includes("Likely") && findHtml.includes("Save as a comment"),
   );
 
   if (failures) {
