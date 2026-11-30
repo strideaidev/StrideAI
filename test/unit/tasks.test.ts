@@ -217,6 +217,18 @@ function stub(handler: (call: Call) => { status?: number; body?: unknown; header
       calls[2].body.max_tokens === 100 &&
       claude.text === "claude",
   );
+  const sampleKey = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
+  await askModel(
+    { provider: "openai", endpoint: "https://api.openai.com/v1", model: "gpt-4.1", apiKey: "k3" },
+    `Rules ${sampleKey}`,
+    `Story text with ${sampleKey} in it`,
+  );
+  const sent = JSON.stringify(calls[3].body);
+  check(
+    "models: secrets in work item text are masked before they reach the model",
+    !sent.includes(sampleKey) && sent.includes("AKIA…(20)"),
+    sent,
+  );
   let attempts = 0;
   setTransport(async () => {
     attempts++;
