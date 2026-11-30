@@ -361,6 +361,26 @@ export function ApprovalCard({
         <p className="approval-note">{t("secBugsNote")}</p>
       </>
     );
+  } else if (action.name === "record_test_results") {
+    const results = (Array.isArray(action.args.results) ? action.args.results : []) as ToolArgs[];
+    title = toolLabel(action.name, action.args);
+    verb = t("verbSaveResults");
+    body = (
+      <ul className="approval-results">
+        {results.slice(0, 60).map((result, index) => (
+          <li key={index}>
+            <strong>{RESULT_LABELS[String(result.outcome)] ? t(RESULT_LABELS[String(result.outcome)]) : String(result.outcome)}</strong>{" "}
+            {String(result.title ?? `#${String(result.pointId)}`)}
+            {[result.failedStep, result.comment].filter(Boolean).map((note, line) => (
+              <div key={line} className="hint">
+                {String(note)}
+              </div>
+            ))}
+          </li>
+        ))}
+        {results.length > 60 && <li className="hint">{t("approvalQueueMore", { count: results.length - 60 })}</li>}
+      </ul>
+    );
   } else if (GENERIC_APPROVALS[action.name]) {
     title = toolLabel(action.name, action.args);
     verb = t(GENERIC_APPROVALS[action.name]);
@@ -525,6 +545,13 @@ const GENERIC_APPROVALS: Record<string, MessageKey> = {
   retry_pipeline_stage: "verbRetry",
   create_branch: "createVerb",
   create_pull_request: "prCreateVerb",
+};
+
+const RESULT_LABELS: Record<string, MessageKey> = {
+  passed: "trunPass",
+  failed: "trunFail",
+  blocked: "trunBlock",
+  notApplicable: "trunNotApplicable",
 };
 
 const SEVERITY_LABELS: Record<string, MessageKey> = { critical: "sevCritical", high: "sevHigh", medium: "sevMedium", low: "sevLow" };

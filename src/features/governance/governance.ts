@@ -187,6 +187,9 @@ function targetsOf(
     case "add_test_cases_to_suite":
       list(result.added).forEach(workItem);
       break;
+    case "record_test_results":
+      if (isId(result.workItemId)) workItem({ id: result.workItemId, url: result.url });
+      break;
     case "add_pull_request_comment":
     case "vote_pull_request":
     case "update_pull_request_description":

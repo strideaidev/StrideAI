@@ -121,6 +121,7 @@ export function assessRisk(name: string, args: ToolArgs): RiskAssessment {
       raise("medium", "riskCreatesIterations");
       break;
     case "set_test_outcomes":
+    case "record_test_results":
       if (count(args.results) >= BULK_HIGH) raise("medium", "riskBulk", { count: count(args.results) });
       break;
   }

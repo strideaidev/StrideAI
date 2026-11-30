@@ -8389,6 +8389,123 @@ body[data-mode="box"] #root {
   font-size: 12.5px;
 }
 
+/* Test runner: mark each test point and save the marks as a test run. */
+.trun-filters,
+.trun-marks,
+.trun-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.trun-cases {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trun-case {
+  padding: 8px 10px;
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+}
+
+.trun-case.open {
+  border-color: var(--ai-border-strong);
+}
+
+.trun-case-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trun-case-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.trun-case-title .hint {
+  font-weight: 400;
+}
+
+.trun-indent,
+.trun-steps,
+.trun-point {
+  margin-left: 30px;
+}
+
+.trun-steps {
+  margin-top: 6px;
+  margin-bottom: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+}
+
+.trun-steps li {
+  padding: 2px 0;
+}
+
+.trun-point {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.trun-point-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.trun-mark.on {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 600;
+}
+
+.trun-pass.on {
+  color: var(--ai-success-text);
+}
+
+.trun-fail.on {
+  color: var(--ai-danger-text);
+}
+
+.trun-block.on {
+  color: var(--ai-warning-text);
+}
+
+.trun-na.on {
+  color: var(--ai-muted);
+}
+
+.trun-detail .input {
+  flex: 1;
+  min-width: 160px;
+}
+
+.trun-detail select.input {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .trun-indent,
+  .trun-steps,
+  .trun-point {
+    margin-left: 0;
+  }
+}
+
 /* Capacity overview: the Capacity page, its chat card and the Sprint capacity widget. */
 .capacity-page {
   max-width: 1200px;

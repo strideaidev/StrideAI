@@ -182,6 +182,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
   },
   {
+    id: "runTests",
+    label: "trunTitle",
+    description: "trunStudioHint",
+    prompt: "trunStudioPrompt",
+    pipeline: "run_tests",
+    skill: "tests",
+    group: "test",
+    levels: ABOVE_TASKS,
+  },
+  {
     id: "layeredTests",
     label: "rolesQuality",
     description: "studioTestsHint",

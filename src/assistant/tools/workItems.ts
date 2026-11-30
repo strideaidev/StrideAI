@@ -132,6 +132,11 @@ const WORK_ITEM_TOOLS: ToolDefinition[] = [
             parentId: { type: "integer", description: "Existing parent work item ID" },
             parentRef: { type: "string", description: "ref of an earlier item in this list to use as parent" },
             testsId: { type: "integer", description: "For test cases: ID of the work item this test case tests" },
+            relatedIds: {
+              type: "array",
+              items: { type: "integer" },
+              description: "Existing work items to link as Related, for example the story and test case a bug was found in",
+            },
             steps: {
               type: "array",
               description: "For test cases: ordered steps",
@@ -529,6 +534,7 @@ interface PlannedItem {
   parentId?: number;
   parentRef?: string;
   testsId?: number;
+  relatedIds?: number[];
   steps?: TestStep[];
 }
 
@@ -545,6 +551,7 @@ export function readNewItems(args: ToolArgs): PlannedItem[] {
     parentId: item.parentId === undefined || item.parentId === null ? undefined : requireId(item.parentId),
     parentRef: optionalString(item.parentRef),
     testsId: item.testsId === undefined || item.testsId === null ? undefined : requireId(item.testsId),
+    relatedIds: Array.isArray(item.relatedIds) ? [...new Set(item.relatedIds.map(requireId))].slice(0, 10) : undefined,
     steps: Array.isArray(item.steps)
       ? (item.steps as ToolArgs[])
           .filter((step) => optionalString(step.action))
@@ -577,6 +584,7 @@ async function createWorkItems(ctx: AgentContext, items: PlannedItem[]) {
       const links: WorkItemLink[] = [];
       if (parentId) links.push({ rel: "parent", id: parentId });
       if (item.testsId) links.push({ rel: "tests", id: item.testsId });
+      for (const id of item.relatedIds || []) if (id !== parentId && id !== item.testsId) links.push({ rel: "related", id });
       const workItem = await createWorkItem(project, { type: item.type, fields, links });
       await rememberFieldValues(project, item.type, fields);
       if (item.ref) byRef.set(item.ref, workItem);

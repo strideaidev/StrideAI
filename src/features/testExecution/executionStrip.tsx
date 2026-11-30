@@ -51,7 +51,16 @@ export function executionHeadline(report: Pick<ExecutionReport, "counts" | "test
 }
 
 /** The Tests strip in the Details box: the outcome bar, one line, and the button that opens the full view. */
-export function ExecutionStrip({ report, onOpen }: { report: ExecutionReport; onOpen?: () => void }): React.JSX.Element {
+export function ExecutionStrip({
+  report,
+  onOpen,
+  onRun,
+}: {
+  report: ExecutionReport;
+  onOpen?: () => void;
+  /** Opens the test runner; shown when there are points to run. */
+  onRun?: () => void;
+}): React.JSX.Element {
   const percent = report.counts.total ? Math.round((executed(report.counts) / report.counts.total) * 100) : 0;
   return (
     <div className="tex-strip">
@@ -64,11 +73,18 @@ export function ExecutionStrip({ report, onOpen }: { report: ExecutionReport; on
       {report.untested.length > 0 && report.testCases > 0 && (
         <small className="tex-legend">{t("texUntestedCount", { count: report.untested.length })}</small>
       )}
-      {onOpen && (report.testCases > 0 || report.untested.length > 0) && (
+      {((onOpen && (report.testCases > 0 || report.untested.length > 0)) || (onRun && report.counts.total > 0)) && (
         <div className="box-actions">
-          <button type="button" className="btn" onClick={onOpen}>
-            {t("texHistory")}
-          </button>
+          {onRun && report.counts.total > 0 && (
+            <button type="button" className="btn box-action" onClick={onRun}>
+              {t("trunTitle")}
+            </button>
+          )}
+          {onOpen && (report.testCases > 0 || report.untested.length > 0) && (
+            <button type="button" className="btn" onClick={onOpen}>
+              {t("texHistory")}
+            </button>
+          )}
         </div>
       )}
     </div>

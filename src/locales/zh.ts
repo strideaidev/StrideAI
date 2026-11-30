@@ -1,9 +1,11 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 
 /** Traditional Chinese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const zh: Messages = {
   ...CAPACITY_MESSAGES.zh,
+  ...TEST_RUN_MESSAGES.zh,
   rolesTitle: "品質與角色工作區",
   rolesHint: "來自您專案的視覺化證據。AI 說明風險；每項變更都由您核准。",
   rolesQuality: "QA 品質",
