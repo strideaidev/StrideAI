@@ -2,6 +2,11 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.82.1
+
+- **Scrolling on the work item tab.** On a short StrideAI tab, the Studio tiles could push the chat and the message box out of sight, and nothing would scroll. The chat now keeps at least a third of the tab, the message box always stays visible, and the tiles scroll on their own. On a short tab the Studio starts folded until you open it. The same fix keeps the bottom of every StrideAI page visible when you zoom above 100%.
+- **Acceptance evidence tile.** The tile shows a short title instead of a whole paragraph.
+
 ## 0.82
 
 - **PDFs and meeting transcripts.** Attach a PDF (text-based, up to 100 pages) or a Teams or Stream meeting transcript (.vtt or .srt) alongside Word, Markdown, text and CSV files, and turn it into features, stories and tasks with acceptance criteria on the draft board. Transcripts are read as one line per speaker.

@@ -1000,6 +1000,8 @@ export const de: Messages = {
     "Skizziere die Bildschirme, die #{id} beschreibt, als Low-Fidelity-Wireframe, ein Bildschirm pro Seite oder Zustand.",
   studioImpact: "Auswirkung",
   studioImpactHint: "Was eine Änderung hier berührt, und die Risiken",
+  studioAcceptance: "Abnahmenachweis",
+  studioAcceptanceHint: "Kriterien gegen verknüpfte PRs und Testergebnisse geprüft",
   studioImpactPrompt:
     "Bewerte die Auswirkung einer Änderung an #{id}: was damit verknüpft ist, wer sonst betroffen ist, was neu zu testen ist und die Risiken.",
   studioTranslate: "Übersetzen",

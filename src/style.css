@@ -311,7 +311,8 @@ button:disabled {
 .app {
   position: relative;
   display: flex;
-  height: 100vh;
+  /* 100% rather than 100vh: with the zoom control above 100%, vh grows with the zoom and the bottom was cut off. */
+  height: 100%;
   overflow: hidden;
 }
 
@@ -346,7 +347,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  height: 100vh;
+  height: 100%;
   padding: 24px;
   color: var(--ai-muted);
 }
@@ -4434,7 +4435,7 @@ select.input {
 }
 
 .widget {
-  height: 100vh;
+  height: 100%;
   padding: 10px 14px;
   overflow: auto;
 }
@@ -7294,7 +7295,41 @@ a.btn {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
+  min-height: 0;
   padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/*
+ * On a work item the tiles sit under the chat with the message box, and the tab can be short.
+ * The chat keeps at least a third of the tab, the message box stays whole, and the tiles shrink and scroll on their own.
+ */
+.app.embedded .thread {
+  min-height: 33%;
+}
+
+.app.embedded .composer-wrap {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app.embedded .composer-wrap > * {
+  flex: none;
+  width: 100%;
+}
+
+.app.embedded .composer-wrap > .studio {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app.embedded .studio-head {
+  flex: none;
 }
 
 .studio-tile {

@@ -26,8 +26,8 @@ export const STUDIO_ACTIONS: StudioAction[] = [
   { id: "layeredTests", label: "rolesQuality", description: "studioTestsHint", prompt: "rolesLayeredPrompt", skill: "tests" },
   {
     id: "acceptanceEvidence",
-    label: "toolReviewAcceptance",
-    description: "rolesHint",
+    label: "studioAcceptance",
+    description: "studioAcceptanceHint",
     prompt: "rolesAcceptancePrompt",
     skill: "product-owner",
   },
