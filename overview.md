@@ -103,7 +103,7 @@ For a Feature, an Epic or a test suite it also tracks the work left against a ta
 
 **Run tests** marks each test point Pass, Fail, Blocked or Not applicable right on the Story, Feature or Epic, with the steps beside it, and saves the marks as a real test run after one approval. Each failure can become a bug with its repro steps and links to the test case and Story. **Test summary report** turns the same results into a Word document for audits: a Green, Amber or Red status with a Go or No-Go recommendation from fixed exit criteria, results by Story, defects, residual risks and a sign-off table. Attach it to the work item, and the attachment carries its SHA-256.
 
-**Test cases** gives every proposed case a priority and test data, says which gap each one covers, and offers **More tests** for Smoke, Negative and edge, Security, Accessibility or Performance cases. On a bug it writes regression tests from the repro steps.
+**Test cases** gives every proposed case a priority and test data, says which gap each one covers, and offers **More tests** for Smoke, Negative and edge, Security, Accessibility or Performance cases. On a bug it writes regression tests from the repro steps. A journey that only changes its values, such as a Gherkin Scenario Outline, becomes one test case with `@parameters` and a row per run, and the project's Shared Steps are reused when one fits a step exactly.
 
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 

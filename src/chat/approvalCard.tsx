@@ -15,6 +15,7 @@ import { errorText } from "../lib/errors";
 import { readFileChanges } from "../assistant/tools/git";
 import { plannedPi } from "../features/safe/definitions";
 import { plannedSecurityBugs } from "../features/security/definitions";
+import { ParameterTable } from "../features/coverage/cardsCoverage";
 import { ImageStrip } from "./turns";
 
 interface ApprovalCardProps {
@@ -737,12 +738,19 @@ function NewItemsPreview({
               <ol className="test-steps">
                 {item.steps.map((step, stepIndex) => (
                   <li key={stepIndex}>
-                    <span>{step.action}</span>
-                    {step.expected && <em>{t("expected", { text: step.expected })}</em>}
+                    {step.sharedStepsId ? (
+                      <span>{t("coverageSharedStep", { id: step.sharedStepsId })}</span>
+                    ) : (
+                      <>
+                        <span>{step.action}</span>
+                        {step.expected && <em>{t("expected", { text: step.expected })}</em>}
+                      </>
+                    )}
                   </li>
                 ))}
               </ol>
             ) : null}
+            {item.parameters ? <ParameterTable parameters={item.parameters} /> : null}
           </div>
         );
       })}

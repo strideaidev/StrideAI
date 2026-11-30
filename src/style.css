@@ -9000,6 +9000,25 @@ body[data-mode="box"] #root {
   flex: 1;
   min-width: 0;
 }
+.coverage-steps li.coverage-shared {
+  display: block;
+  padding: 4px 0;
+}
+.coverage-parameters {
+  margin: 6px 0 8px 24px;
+  overflow-x: auto;
+}
+.coverage-parameters table {
+  margin-top: 4px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.coverage-parameters th,
+.coverage-parameters td {
+  padding: 3px 8px;
+  border: 1px solid var(--ai-border);
+  text-align: left;
+}
 .coverage-more {
   display: flex;
   flex-wrap: wrap;

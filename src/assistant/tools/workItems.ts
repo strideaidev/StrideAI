@@ -1,5 +1,6 @@
 import {
   addWorkItemComment,
+  cleanTestParameters,
   createWorkItem,
   FieldDefinition,
   findSavedQuery,
@@ -15,6 +16,8 @@ import {
   saveQuery,
   searchWorkItems,
   SUMMARY_FIELDS,
+  TestParameters,
+  testParameterFields,
   TestStep,
   updateWorkItem,
   WorkItemRuleError,
@@ -139,8 +142,21 @@ const WORK_ITEM_TOOLS: ToolDefinition[] = [
             },
             steps: {
               type: "array",
-              description: "For test cases: ordered steps",
-              items: { type: "object", properties: { action: { type: "string" }, expected: { type: "string" } }, required: ["action"] },
+              description:
+                "For test cases: ordered steps. A step with sharedStepsId inserts that existing Shared Steps work item instead of its own action.",
+              items: {
+                type: "object",
+                properties: { action: { type: "string" }, expected: { type: "string" }, sharedStepsId: { type: "integer" } },
+              },
+            },
+            parameters: {
+              type: "object",
+              description:
+                "For test cases written from a Scenario Outline: parameter names (the steps write each as @name) and one row of values per run",
+              properties: {
+                names: { type: "array", items: { type: "string" } },
+                rows: { type: "array", items: { type: "array", items: { type: "string" } } },
+              },
             },
           },
           required: ["type", "title"],
@@ -536,6 +552,7 @@ interface PlannedItem {
   testsId?: number;
   relatedIds?: number[];
   steps?: TestStep[];
+  parameters?: TestParameters;
 }
 
 export function readNewItems(args: ToolArgs): PlannedItem[] {
@@ -554,11 +571,20 @@ export function readNewItems(args: ToolArgs): PlannedItem[] {
     relatedIds: Array.isArray(item.relatedIds) ? [...new Set(item.relatedIds.map(requireId))].slice(0, 10) : undefined,
     steps: Array.isArray(item.steps)
       ? (item.steps as ToolArgs[])
-          .filter((step) => optionalString(step.action))
-          .map((step) => ({ action: String(step.action).trim(), expected: optionalString(step.expected) }))
+          .filter((step) => sharedStepsOf(step) || optionalString(step.action))
+          .map((step) => {
+            const sharedStepsId = sharedStepsOf(step);
+            return sharedStepsId
+              ? { action: "", sharedStepsId }
+              : { action: String(step.action).trim(), expected: optionalString(step.expected) };
+          })
       : undefined,
+    parameters: cleanTestParameters(item.parameters),
   }));
 }
+
+const sharedStepsOf = (step: ToolArgs) =>
+  typeof step.sharedStepsId === "number" && Number.isInteger(step.sharedStepsId) && step.sharedStepsId > 0 ? step.sharedStepsId : undefined;
 
 async function createWorkItems(ctx: AgentContext, items: PlannedItem[]) {
   const { project } = ctx;
@@ -577,6 +603,7 @@ async function createWorkItems(ctx: AgentContext, items: PlannedItem[]) {
       const parentId = parent?.id ?? item.parentId;
       const fields: Record<string, unknown> = { "System.Title": item.title, ...item.fields };
       if (item.steps?.length) fields["Microsoft.VSTS.TCM.Steps"] = item.steps;
+      if (item.parameters) Object.assign(fields, testParameterFields(item.parameters));
       const source = parent ? parent.fields : parentId ? await fieldsOf(parentId) : item.testsId ? await fieldsOf(item.testsId) : undefined;
       for (const key of ["System.AreaPath", "System.IterationPath"]) {
         if (source && fields[key] === undefined && source[key]) fields[key] = source[key];
@@ -585,6 +612,7 @@ async function createWorkItems(ctx: AgentContext, items: PlannedItem[]) {
       if (parentId) links.push({ rel: "parent", id: parentId });
       if (item.testsId) links.push({ rel: "tests", id: item.testsId });
       for (const id of item.relatedIds || []) if (id !== parentId && id !== item.testsId) links.push({ rel: "related", id });
+      for (const id of new Set((item.steps || []).map((step) => step.sharedStepsId || 0))) if (id) links.push({ rel: "sharedSteps", id });
       const workItem = await createWorkItem(project, { type: item.type, fields, links });
       await rememberFieldValues(project, item.type, fields);
       if (item.ref) byRef.set(item.ref, workItem);

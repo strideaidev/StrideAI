@@ -4,6 +4,7 @@ Release notes for StrideAI, newest first. The Marketplace page describes the fea
 
 ## 0.89
 
+- **Test case outlines with parameters, and Shared Steps reused.** When the same journey runs with different values, or the story has a Gherkin Scenario Outline with Examples, **Test cases** writes one test case with `@parameters` and a row of values per run, saved the way Azure Test Plans reads them. New test cases also reuse the project's Shared Steps, such as signing in, when one does exactly what a step needs; the card and the approval show which.
 - **Saved units on the Maturity page.** **Save for the team** keeps the unit you measure (the project, a team, an area path or a tag, with its deployment pipeline) for everyone in the project. Saved units appear above the controls; one click measures one, and × removes it.
 - **Real time follows your working day and team days off.** In **Settings > Features**, under Real time, an administrator sets the working day (9:00 to 17:00 until changed). Team days off entered in the sprints' capacity are no longer counted as working or waiting time, and the card says how many were left out.
 - **Desk duties start by themselves only when you turn it on.** Due Desk duties no longer run on their own in everyone's browser. Each person turns on **Run due duties by themselves in my browser** in the Desk panel, because duties come from repository files and run with that person's AI model and key. **Run now** works as before.
