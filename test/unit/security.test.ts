@@ -1,5 +1,5 @@
 import { executeTool } from "../../src/assistant/agent";
-import { plannedSecurityBugs } from "../../src/features/security/toolsSecurity";
+import { plannedSecurityBugs } from "../../src/features/security/definitions";
 import { followUps } from "../../src/assistant/explore";
 import {
   addedLines,

@@ -1,43 +1,11 @@
 import { getFieldDefinitions, getWorkItemsMany, personName, queryIds, WorkItem } from "../../platform/ado";
-import { AgentContext, findTeam, htmlToText, optionalString, POINT_FIELDS, requireId, ToolArgs, ToolModule } from "../../assistant/toolkit";
+import { AgentContext, findTeam, htmlToText, optionalString, requireId, ToolArgs, ToolModule } from "../../assistant/toolkit";
 import { newId } from "../boards/boards";
-import { defineTool, ToolDefinition } from "../../assistant/chatClient";
-import { t } from "../../i18n";
 import { qualityIssues, similarity } from "../metrics/insights";
 import { DECK_NAMES, DeckName, encryptionAvailable, INSECURE_PAGE, newKeys, PokerItem, PokerSession, Reference } from "./poker";
 import { createSession } from "./pokerStore";
 import { stateCategories, wiqlList } from "../../assistant/toolkit";
-
-const MAX_ITEMS = 20;
-// agent.ts imports this module, so its exports are only read when a tool runs.
-const estimateFields = () => [...POINT_FIELDS, "Microsoft.VSTS.Scheduling.OriginalEstimate"];
-
-const POKER_TOOLS: ToolDefinition[] = [
-  defineTool(
-    "start_planning_poker",
-    "Start a planning poker session, or a confidence vote (fist of five), that teammates join from their own StrideAI. Votes stay sealed until the person who started it reveals them. Before voting, StrideAI flags items that aren't ready and finds similar finished stories with their estimates as reference. For a confidence vote on a sprint or PI plan, use kind confidence with a topic.",
-    {
-      title: { type: "string", description: "For example Sprint 15 estimation." },
-      kind: { type: "string", enum: ["poker", "confidence"] },
-      ids: { type: "array", items: { type: "integer" }, description: `For poker: up to ${MAX_ITEMS} work items to estimate, in order.` },
-      topic: { type: "string", description: "For a confidence vote: what people vote on, for example Sprint 15 plan." },
-      deck: {
-        type: "string",
-        enum: DECK_NAMES.filter((name) => name !== "confidence"),
-        description: "fibonacci (default), tshirt, or powers.",
-      },
-      field: { type: "string", description: "The estimate field to save agreed values to. Defaults to story points, effort, or size." },
-      team: { type: "string", description: "The team that votes; StrideAI shows who hasn't voted yet." },
-    },
-    ["title"],
-  ),
-];
-
-export const pokerTools: ToolModule = { tools: POKER_TOOLS, label: pokerToolLabel, run: runPokerTool };
-
-function pokerToolLabel(name: string): string | undefined {
-  return name === "start_planning_poker" ? t("toolPoker") : undefined;
-}
+import { MAX_ITEMS, estimateFields, POKER_TOOLS, pokerToolLabel } from "./definitions";
 
 async function runPokerTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
   return name === "start_planning_poker" ? startPoker(ctx, args) : undefined;
@@ -180,3 +148,5 @@ async function finishedStories(ctx: AgentContext, field: string, types: string[]
     value: String(item.fields[field] ?? ""),
   }));
 }
+
+export const pokerTools: ToolModule = { tools: POKER_TOOLS, label: pokerToolLabel, run: runPokerTool };

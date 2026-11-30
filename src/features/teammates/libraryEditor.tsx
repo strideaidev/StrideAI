@@ -3,7 +3,7 @@ import { ErrorNote } from "../../chat/errorNote";
 import { t } from "../../i18n";
 import type { AdoProject } from "../../platform/ado";
 import { IconDownload, IconPlus, IconTrash } from "../../chat/icons";
-import { saveFile } from "../../chat/charts";
+import { saveFile } from "../../lib/files";
 import { errorText } from "../../lib/errors";
 import { deleteLibraryFile, fileDocId, LibraryFile, libraryFileName, libraryPath, saveLibraryFile } from "./libraryStore";
 import { KnownNames, parsePlaybook, parseTeammate } from "./spec";

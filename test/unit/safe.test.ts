@@ -1,5 +1,5 @@
 import { executeTool } from "../../src/assistant/agent";
-import { plannedPi } from "../../src/features/safe/toolsSafe";
+import { plannedPi } from "../../src/features/safe/definitions";
 import {
   dependencyHealth,
   exposure,
