@@ -22,8 +22,11 @@ export const ESTIMATE_TOOLS: ToolDefinition[] = [
 export const COVERAGE_TOOLS: ToolDefinition[] = [
   defineTool(
     CHECK_TEST_COVERAGE,
-    "Check which requirements of a backlog item its linked test cases (Tested By) already cover, and write test cases only for what is missing, with Given/When/Then steps. Use it whenever the user asks for test cases or test coverage of one item, instead of writing test cases yourself. The result is a card that lists what is covered and by which test case, what is missing, and the proposed test cases, which the person selects and creates with one approval. Don't repeat the card in text and don't call create_work_items yourself.",
-    { id: { type: "integer", description: "The backlog item, such as a user story" } },
+    "Check which requirements of a backlog item its linked test cases (Tested By) already cover, and write test cases only for what is missing, with Given/When/Then steps, a priority and test data. With focus, write that kind of test cases instead (smoke, negative and edge, security, accessibility, performance); a bug always gets regression tests. Use it whenever the user asks for test cases or test coverage of one item, instead of writing test cases yourself. The result is a card that lists what is covered and by which test case, what is missing, and the proposed test cases, which the person selects and creates with one approval. Don't repeat the card in text and don't call create_work_items yourself.",
+    {
+      id: { type: "integer", description: "The backlog item, such as a user story, or a bug" },
+      focus: { type: "string", enum: ["smoke", "negative", "security", "accessibility", "performance"] },
+    },
     ["id"],
   ),
 ];

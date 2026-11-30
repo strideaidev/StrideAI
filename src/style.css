@@ -8966,6 +8966,30 @@ body[data-mode="box"] #root {
   gap: 6px;
   margin-bottom: 6px;
 }
+.coverage-drafts .draft-row .compact-select {
+  flex: none;
+  width: auto;
+}
+.coverage-covers {
+  margin: 6px 0 0 24px;
+}
+.coverage-data {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0 24px;
+}
+.coverage-data .input {
+  flex: 1;
+  min-width: 0;
+}
+.coverage-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
 @media (max-width: 480px) {
   .coverage-steps li {
     grid-template-columns: 1fr;

@@ -1,11 +1,13 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 
 /** Russian. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ru: Messages = {
   ...CAPACITY_MESSAGES.ru,
+  ...COVERAGE_MESSAGES.ru,
   ...TEST_REPORT_MESSAGES.ru,
   ...TEST_RUN_MESSAGES.ru,
   rolesTitle: "Качество и рабочие области ролей",

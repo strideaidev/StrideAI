@@ -1,11 +1,13 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 
 /** Korean. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ko: Messages = {
   ...CAPACITY_MESSAGES.ko,
+  ...COVERAGE_MESSAGES.ko,
   ...TEST_REPORT_MESSAGES.ko,
   ...TEST_RUN_MESSAGES.ko,
   rolesTitle: "품질 및 역할 작업 영역",
