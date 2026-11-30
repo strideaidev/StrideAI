@@ -5,6 +5,7 @@ Release notes for StrideAI, newest first. The Marketplace page describes the fea
 ## 0.88
 
 - **Implement as a draft pull request.** **Implement** on a Story, Bug or Task (under **More** in the StrideAI box, and as the delivery track's next step when work hasn't started) opens the chat, which finds where the change goes, reads the item and the files it will touch, and proposes the change as a diff on an approval card. Only after you approve does it create a branch named after the item, commit, and open a **draft** pull request linked to the item. It never commits to the default branch and never merges.
+- **Delivery lead teammate.** **Team** offers a **Delivery lead** role: it reads each Story and Bug, says which delivery stage it has reached (Shaped, Refined, Estimated, Tests ready, In progress, In review, Deployed, Tested, Done) and proposes the one next step by the name of its StrideAI button, such as Estimate, Implement or Run tests. Every day it goes through the sprint and lists what is stuck, and every week it shows which fixes reached which environment. It only reads and proposes.
 
 ## 0.87
 
