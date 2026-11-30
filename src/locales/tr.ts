@@ -229,6 +229,11 @@ export const tr: Messages = {
   codeLanguageNote: "Kod, sınıf adları, tanımlayıcılar ve kod yorumları her zaman İngilizce yazılır ve kodlama standartlarınıza uyar.",
   instructionsTitle: "Asistan talimatları",
   instructionsHint: "Her sohbete eklenir; örneğin ekip kuralları veya tamamlanma tanımınız.",
+  briefLabel: "Proje özeti",
+  briefHint:
+    "Projenin ne olduğu: hedefleri, kullanıcıları, temel terimleri, sistemleri ve burada Epic, Feature ve Story'nin ne anlama geldiği. Her istekte arka plan olarak gönderilir. {count} karakter kaldı.",
+  briefPlaceholder:
+    "Örneğin: Contoso Web Shop 12 ülkede çevrim içi bahçe mobilyası satar. Kullanıcılar: alışveriş yapanlar ve mağaza çalışanları. Bir Epic çeyreklik bir iş hedefidir; bir Feature tek bir sürüme sığar. Ödemeler Checkout servisi üzerinden yürür.",
   generalInstructions: "Genel talimatlar",
   generalPlaceholder: "Örneğin: Trunk tabanlı geliştirme kullanıyoruz. Her hikâye birim testi gerektirir.",
   perTypeTitle: "İş öğesi türüne göre talimatlar",
@@ -976,7 +981,7 @@ export const tr: Messages = {
   studioTestsPrompt:
     "#{id} kabul ölçütlerinden mutlu yol, hatalar ve uç durumlar için somut adımlar ve beklenen sonuçlarla test senaryoları yaz ve bunları öğeye bağlı olarak oluşturmayı öner.",
   studioBreakdown: "Parçala",
-  studioBreakdownHint: "Takımın alabileceği alt hikâyeler veya görevler",
+  studioBreakdownHint: "Bir alt seviyedeki alt öğeler",
   studioBreakdownPrompt:
     "#{id} öğesini açıklamaları ve kabul ölçütleriyle küçük, bağımsız alt öğelere parçala ve bunları altında oluşturmayı öner.",
   studioDiagram: "Diyagram",
@@ -990,6 +995,11 @@ export const tr: Messages = {
   studioImpactHint: "Buradaki bir değişikliğin neyi etkilediği ve riskler",
   studioAcceptance: "Kabul kanıtı",
   studioAcceptanceHint: "Kriterler bağlı PR'lar ve test sonuçlarıyla kontrol edilir",
+  studioGroupWrite: "Yaz",
+  studioGroupCheck: "Kontrol",
+  studioGroupPlan: "Planla",
+  studioGroupTest: "Test",
+  studioBreakdownType: "Bunları bir alt backlog seviyesi olan {type} türünde oluştur.",
   studioImpactPrompt: "#{id} değişikliğinin etkisini değerlendir: neye bağlı, başka kim etkileniyor, ne yeniden test edilmeli ve riskler.",
   studioTranslate: "Çevir",
   studioTranslateHint: "Başlık, açıklama ve ölçütler başka bir dilde",

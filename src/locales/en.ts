@@ -222,6 +222,11 @@ export const en = {
   codeLanguageNote: "Code, class names, identifiers, and code comments are always written in English and follow your coding standards.",
   instructionsTitle: "Assistant instructions",
   instructionsHint: "Added to every conversation, such as team conventions or your definition of done.",
+  briefLabel: "Project brief",
+  briefHint:
+    "What this project is: its goals, users, key terms, systems, and what Epic, Feature and Story mean here. Sent as background with every request. {count} characters left.",
+  briefPlaceholder:
+    "For example: Contoso Web Shop sells garden furniture online in 12 countries. Users: shoppers and store staff. An Epic is a quarterly business goal; a Feature fits in one release. Payments run on the Checkout service.",
   generalInstructions: "General instructions",
   generalPlaceholder: "For example: We use trunk-based development. Every story needs unit tests.",
   perTypeTitle: "Instructions per work item type",
@@ -968,7 +973,7 @@ export const en = {
   studioTestsPrompt:
     "From the acceptance criteria of #{id}, write test cases for the happy path, the failures, and the edge cases, with concrete steps and expected results, and propose creating them linked to the item.",
   studioBreakdown: "Break down",
-  studioBreakdownHint: "Child stories or tasks the team can pick up",
+  studioBreakdownHint: "Child items on the next level down",
   studioBreakdownPrompt:
     "Break #{id} down into small, self-contained child items with descriptions and acceptance criteria, and propose creating them under it.",
   studioDiagram: "Diagram",
@@ -981,6 +986,11 @@ export const en = {
   studioImpactHint: "What a change here touches, and the risks",
   studioAcceptance: "Acceptance evidence",
   studioAcceptanceHint: "Criteria checked against linked PRs and test results",
+  studioGroupWrite: "Write",
+  studioGroupCheck: "Check",
+  studioGroupPlan: "Plan",
+  studioGroupTest: "Test",
+  studioBreakdownType: "Create them as {type} items, the next backlog level down.",
   studioImpactPrompt: "Assess the change impact of #{id}: what is linked to it, who else is affected, what to re-test, and the risks.",
   studioTranslate: "Translate",
   studioTranslateHint: "Title, description, and criteria in another language",

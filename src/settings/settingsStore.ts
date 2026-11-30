@@ -285,6 +285,8 @@ export interface SharedSettings {
   extraLimits: Record<string, ExtraLimit>;
   defaultSystemPrompt: string;
   workItemTypePrompts: Record<string, string>;
+  /** Background about the project that administrators write once (goals, users, terms, architecture), sent as context. */
+  brief: string;
   /** Language for work item content and comments; empty means the language of the person chatting. */
   contentLanguage: Language | "";
   insights: InsightsSettings;
@@ -485,6 +487,13 @@ export function normalizeInsights(value: unknown): InsightsSettings {
   return { ...(budget ? { budget } : {}), hideNames: source.hideNames === true, minutes };
 }
 
+/** How long the project brief may be: enough for a page of context, small enough to send with every request. */
+export const BRIEF_LIMIT = 4000;
+
+export function normalizeBrief(value: unknown): string {
+  return typeof value === "string" ? value.slice(0, BRIEF_LIMIT) : "";
+}
+
 export function normalizeFields(value: unknown): FieldMap {
   const source = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const fields: FieldMap = {};
@@ -573,7 +582,8 @@ export function limitFor(limits: UsageLimits, userId: string): UsageLimit | unde
   return cost || tokens ? { ...(cost ? { cost } : {}), ...(tokens ? { tokens } : {}) } : undefined;
 }
 
-function normalize(saved: StoredSettings): SharedSettings {
+/** Saved project settings with every part present and checked; also gives the defaults from `{}`. */
+export function normalizeShared(saved: StoredSettings): SharedSettings {
   let connections: Connection[] = [];
   // Project properties outlive the extension: a "strideai" connection left by another edition has no endpoint here, so it is dropped rather than misread as Azure.
   if (Array.isArray(saved.connections))
@@ -601,6 +611,7 @@ function normalize(saved: StoredSettings): SharedSettings {
     extraLimits: normalizeExtraLimits(saved.extraLimits),
     defaultSystemPrompt: saved.defaultSystemPrompt || "",
     workItemTypePrompts: saved.workItemTypePrompts || {},
+    brief: normalizeBrief(saved.brief),
     contentLanguage: toLanguage(saved.contentLanguage) || "",
     insights: normalizeInsights(saved.insights),
     fields: normalizeFields(saved.fields),
@@ -621,9 +632,9 @@ async function loadSharedSettings(project: AdoProject): Promise<{ shared: Shared
       return undefined;
     });
   const property = await read(PROJECT_PROPERTY);
-  if (property) return { shared: normalize(JSON.parse(property) as StoredSettings) };
+  if (property) return { shared: normalizeShared(JSON.parse(property) as StoredSettings) };
   // Never fall back to extension data or browser storage: any project member or other page could write those.
-  return { shared: normalize({}), problem };
+  return { shared: normalizeShared({}), problem };
 }
 
 /** Whether this project has saved StrideAI settings; throws when Azure DevOps cannot be read. */

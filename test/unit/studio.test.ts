@@ -1,7 +1,11 @@
 // Studio: one-click actions on a work item, and the two lenses they add (Six Cs, MoSCoW fit).
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CONVERT_FORMATS, STUDIO_ACTIONS, studioPrompt } from "../../src/features/studio/actions";
+import { actionsForLevel, CONVERT_FORMATS, STUDIO_ACTIONS, STUDIO_GROUPS, studioPrompt } from "../../src/features/studio/actions";
+import { backlogLevels, childLevel, describeLevels, levelOf } from "../../src/lib/backlogLevels";
+import { buildSystemPrompt } from "../../src/assistant/prompt";
+import { BRIEF_LIMIT, normalizeBrief, normalizeShared } from "../../src/settings/settingsStore";
+import { cleanShared, withSection } from "../../src/settings/sharedDraft";
 import { StudioPanel } from "../../src/features/studio/studioPanel";
 import { availableLenses, BUILT_IN_LENSES } from "../../src/features/health/lenses";
 import { chooseSkills } from "../../src/assistant/skills";
@@ -30,7 +34,9 @@ check(
 );
 check(
   "actions: prompts name the item and the option where they have one",
-  STUDIO_ACTIONS.every((action) => t(action.prompt).includes("{id}") && (!action.options || t(action.prompt).includes("{option}"))),
+  STUDIO_ACTIONS.every(
+    (action) => t(action.prompt).includes("{id}") && (!action.options || t(action.prompt).includes("{option}") || !!action.optionSuffix),
+  ),
 );
 check(
   "prompt: fills id and option",
@@ -111,6 +117,139 @@ check(
 check(
   "convert formats are self-describing for the model",
   CONVERT_FORMATS.every((format) => format.value.length > 20),
+);
+
+// Backlog levels: read from the process, top level first, including a custom level above Epic.
+const config = {
+  portfolioBacklogs: [
+    {
+      id: "Microsoft.FeatureCategory",
+      name: "Features",
+      rank: 3,
+      workItemTypes: [{ name: "Feature" }],
+      defaultWorkItemType: { name: "Feature" },
+    },
+    { id: "Microsoft.EpicCategory", name: "Epics", rank: 4, workItemTypes: [{ name: "Epic" }] },
+    { id: "Custom.Initiatives", name: "Initiatives", rank: 5, workItemTypes: [{ name: "Initiative" }] },
+  ],
+  requirementBacklog: {
+    id: "Microsoft.RequirementCategory",
+    name: "Stories",
+    rank: 2,
+    workItemTypes: [{ name: "Spike" }, { name: "User Story" }],
+    defaultWorkItemType: { name: "User Story" },
+  },
+  taskBacklog: { id: "Microsoft.TaskCategory", name: "Tasks", rank: 1, workItemTypes: [{ name: "Task" }] },
+  hiddenBacklogs: ["Microsoft.EpicCategory"],
+  bugsBehavior: "asRequirements",
+};
+const levels = backlogLevels(config);
+check(
+  "levels: top to bottom, with the custom level above Epic first",
+  levels.map((entry) => entry.name).join(">") === "Initiatives>Epics>Features>Stories>Tasks",
+  levels,
+);
+check(
+  "levels: default type first, bugs join the level the team tracks them on, hidden levels kept and marked",
+  levels[3].types.join(",") === "User Story,Spike,Bug" && levels[1].hidden === true && !levels[0].hidden,
+  levels,
+);
+check(
+  "levels: children go one level down; tasks and unknown types have none",
+  childLevel(levels, "Initiative")?.types[0] === "Epic" &&
+    childLevel(levels, "epic")?.types[0] === "Feature" &&
+    childLevel(levels, "Bug")?.types[0] === "Task" &&
+    !childLevel(levels, "Task") &&
+    !childLevel(levels, "Test Case") &&
+    levelOf(levels, "Feature")?.kind === "portfolio" &&
+    levelOf(levels, "Task")?.kind === "task",
+);
+check(
+  "levels: bugs as tasks, bugs off, and malformed input",
+  backlogLevels({ ...config, bugsBehavior: "asTasks" })[4].types.includes("Bug") &&
+    !backlogLevels({ ...config, bugsBehavior: "off" }).some((entry) => entry.types.includes("Bug")) &&
+    backlogLevels(undefined).length === 0 &&
+    backlogLevels({
+      portfolioBacklogs: [
+        { name: "No rank", workItemTypes: [{ name: "X" }] },
+        { name: "", rank: 9, workItemTypes: [] },
+      ] as never,
+    }).length === 0,
+);
+check(
+  "levels: described for the model in one line, top to bottom",
+  describeLevels(levels).startsWith(
+    "- Backlog levels, top to bottom: Initiatives (Initiative) > Epics (Epic) [hidden on the team backlog] > Features",
+  ) && describeLevels([]) === "",
+);
+
+// Tiles by level: tasks get no Break down or test tiles; an unknown level shows every tile; groups keep their order.
+const forTask = actionsForLevel(STUDIO_ACTIONS, "task").map((action) => action.id);
+check(
+  "tiles: a task hides Break down, criteria and tests; unknown level shows all, grouped in order",
+  !forTask.includes("breakdown") &&
+    !forTask.includes("tests") &&
+    forTask.includes("improve") &&
+    actionsForLevel(STUDIO_ACTIONS, undefined).length === STUDIO_ACTIONS.length &&
+    actionsForLevel(STUDIO_ACTIONS, "portfolio")
+      .map((action) => STUDIO_GROUPS.indexOf(action.group))
+      .every((index, position, list) => position === 0 || list[position - 1] <= index),
+  forTask,
+);
+const onEpic = renderToStaticMarkup(
+  React.createElement(StudioPanel, {
+    workItemId: 7,
+    lenses,
+    disabled: false,
+    onRun: () => undefined,
+    level: "portfolio",
+    childTypes: ["Feature"],
+  }),
+);
+const onTask = renderToStaticMarkup(
+  React.createElement(StudioPanel, { workItemId: 8, lenses, disabled: false, onRun: () => undefined, level: "task" }),
+);
+check(
+  "panel: an Epic offers Break down into Features under group headings; a task has no Break down",
+  onEpic.includes(">Feature<") && onEpic.includes('class="studio-group"') && onEpic.includes(">Plan<") && !onTask.includes(">Break down<"),
+);
+check(
+  "breakdown: the child type is named in the prompt",
+  t("studioBreakdownType", { type: "Feature" }).includes("Feature") &&
+    LANGUAGES.every(({ code }) => t("studioBreakdownType", undefined, code).includes("{type}")),
+);
+
+// Project brief: kept to its limit, sent as context only when set.
+const promptCtx = {
+  project: { id: "p-brief", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" } as any,
+  instructions: { general: "", perType: {}, brief: "Contoso sells garden furniture. An Epic is a quarterly goal." },
+  userName: "Jordan",
+  userId: "u1",
+  uiLanguage: "en" as const,
+  contentLanguage: "" as const,
+};
+const withBrief = buildSystemPrompt(promptCtx);
+check(
+  "brief: in the prompt as context when set, absent when empty",
+  withBrief.includes("Project brief from the administrators") &&
+    withBrief.includes("An Epic is a quarterly goal.") &&
+    withBrief.includes("not a list of instructions") &&
+    !buildSystemPrompt({ ...promptCtx, instructions: { general: "", perType: {}, brief: "  " } }).includes("Project brief"),
+);
+check(
+  "brief: cut to the limit, and anything that isn't text is dropped",
+  normalizeBrief("x".repeat(BRIEF_LIMIT + 50)).length === BRIEF_LIMIT && normalizeBrief(42) === "" && normalizeBrief(undefined) === "",
+);
+
+const savedShared = normalizeShared({});
+const editedShared = { ...savedShared, brief: "  New brief  ", currency: "€" };
+check(
+  "brief: saved with the Instructions section only, trimmed, and read back from storage",
+  withSection("instructions", savedShared, editedShared).brief === "  New brief  " &&
+    withSection("prompts", savedShared, editedShared).brief === "" &&
+    cleanShared(editedShared, {}).brief === "New brief" &&
+    normalizeShared({ brief: "Saved" } as never).brief === "Saved" &&
+    savedShared.brief === "",
 );
 
 if (failures) {

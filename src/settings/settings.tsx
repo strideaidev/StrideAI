@@ -22,6 +22,7 @@ import { errorText } from "../lib/errors";
 import { choiceLabel, ModelSelect } from "./modelSelect";
 import {
   AUTO_MODEL,
+  BRIEF_LIMIT,
   Connection,
   embeddingTarget,
   LoadedSettings,
@@ -972,6 +973,22 @@ export function SettingsPage({
               <section className="card">
                 <h2>{t("instructionsTitle")}</h2>
                 <p className="hint">{t("instructionsHint")}</p>
+                <div className="field">
+                  <label htmlFor="brief">{t("briefLabel")}</label>
+                  <textarea
+                    id="brief"
+                    className="textarea"
+                    rows={5}
+                    maxLength={BRIEF_LIMIT}
+                    value={shared.brief}
+                    onChange={(event) => update({ brief: event.target.value })}
+                    placeholder={t("briefPlaceholder")}
+                    aria-describedby="brief-hint"
+                  />
+                  <p className="hint" id="brief-hint">
+                    {t("briefHint", { count: BRIEF_LIMIT - shared.brief.length })}
+                  </p>
+                </div>
                 <div className="field">
                   <label htmlFor="guidance">{t("generalInstructions")}</label>
                   <textarea

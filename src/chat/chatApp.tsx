@@ -1,6 +1,14 @@
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
-import { AdoProject, adoEnvironment, getFieldDefinitions, getPullRequest, initializeAdo, workItemUrl } from "../platform/ado";
+import {
+  AdoProject,
+  adoEnvironment,
+  getFieldDefinitions,
+  getPullRequest,
+  initializeAdo,
+  listBacklogLevels,
+  workItemUrl,
+} from "../platform/ado";
 import { approvedAction, executeTool, parseToolArgs, toolLabel, TOOLS, WRITE_TOOLS } from "../assistant/agent";
 import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
 import { AgentContext, ToolArgs } from "../assistant/toolkit";
@@ -59,6 +67,7 @@ import {
 } from "./icons";
 import { detectLanguage, Language, loadLanguage, MessageKey, setLanguage, t } from "../i18n";
 import { errorText } from "../lib/errors";
+import { BacklogLevel, childLevel, levelOf } from "../lib/backlogLevels";
 import { PullRequestOverview } from "../features/pullRequests/prOverview";
 import { classify, fallbackOptions, routeModel } from "../assistant/router";
 import { chooseSkills, selectTools, setDisabledSkills } from "../assistant/skills";
@@ -186,6 +195,7 @@ const EMPTY_SETTINGS: LoadedSettings = {
     health: DEFAULT_HEALTH,
     defaultSystemPrompt: "",
     workItemTypePrompts: {},
+    brief: "",
     contentLanguage: "",
   },
   personalKeys: {},
@@ -377,6 +387,19 @@ export function ChatApp(): React.JSX.Element {
   const [draftTeammate, setDraftTeammate] = React.useState<string>();
   const teammateId = active ? active.teammate : draftTeammate;
 
+  /** The project's backlog levels, so the Studio on a work item shows the tiles that fit its level. */
+  const [backlogLevels, setBacklogLevels] = React.useState<BacklogLevel[]>([]);
+  React.useEffect(() => {
+    if (HOST_MODE !== "workitem" || !project) return;
+    let active = true;
+    listBacklogLevels(project)
+      .then((levels) => active && setBacklogLevels(levels))
+      .catch(() => active && setBacklogLevels([]));
+    return () => {
+      active = false;
+    };
+  }, [project]);
+
   React.useEffect(() => {
     const thread = threadRef.current;
     if (thread && nearBottomRef.current) thread.scrollTop = thread.scrollHeight;
@@ -445,7 +468,11 @@ export function ChatApp(): React.JSX.Element {
     project
       ? {
           project,
-          instructions: { general: settings.shared.defaultSystemPrompt, perType: settings.shared.workItemTypePrompts },
+          instructions: {
+            general: settings.shared.defaultSystemPrompt,
+            perType: settings.shared.workItemTypePrompts,
+            brief: settings.shared.brief,
+          },
           userName: userName || "the user",
           userId,
           uiLanguage,
@@ -1691,6 +1718,8 @@ export function ChatApp(): React.JSX.Element {
                               <StudioPanel
                                 features={settings.shared.features}
                                 workItemId={focus.id}
+                                level={levelOf(backlogLevels, focus.type)?.kind}
+                                childTypes={childLevel(backlogLevels, focus.type)?.types}
                                 lenses={availableLenses(settings.shared.health)}
                                 disabled={!!runningId}
                                 onRun={(prompt, title, studio) => send(prompt, [], [], { title, studio })}

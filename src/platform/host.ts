@@ -7,6 +7,8 @@ export interface AgentFocus {
   id: number;
   /** Short description such as "Bug 123: Login fails" or "!42 Add login (repo Web)". */
   label?: string;
+  /** The work item type, such as "User Story"; work items only. */
+  type?: string;
 }
 
 export type HostMode = "hub" | "team" | "quality" | "settings" | "workitem" | "pullrequest" | "boards" | "widget" | "widget-config";
@@ -52,10 +54,12 @@ export function watchWorkItemForm(onChange: (focus: AgentFocus | undefined) => v
       if (!(await form.isNew())) {
         const id = await form.getId();
         const values = await form.getFieldValues(["System.WorkItemType", "System.Title"]).catch(() => ({}) as Record<string, unknown>);
+        const type = typeof values["System.WorkItemType"] === "string" ? values["System.WorkItemType"] : "";
         focus = {
           kind: "workitem",
           id,
-          label: focusLabel(`${values["System.WorkItemType"] || ""} ${id}: ${values["System.Title"] || ""}`),
+          label: focusLabel(`${type} ${id}: ${values["System.Title"] || ""}`),
+          ...(type ? { type } : {}),
         };
       }
     } catch {

@@ -67,7 +67,7 @@ Missing evidence stays **unknown** instead of becoming a guess, and every write 
 
 ### Studio: one click on the work item
 
-Open any work item and the **StrideAI** tab starts with **Studio**: tiles for the things people do most, one click each. *Health check* with the lens you pick, *Improve*, *Acceptance criteria*, *Convert* (user story, use case, Gherkin, stakeholder summary), *Test scenarios*, *Break down*, *Diagram*, *Wireframe*, *Change impact*, *Translate*. Each tile opens its own result with the same cards as the chat, and any change to the item still waits for your approval. No prompt to write, and the chat is right there when you want to refine.
+Open any work item and the **StrideAI** tab starts with **Studio**: tiles for the things people do most, one click each. *Health check* with the lens you pick, *Improve*, *Acceptance criteria*, *Convert* (user story, use case, Gherkin, stakeholder summary), *Test scenarios*, *Break down*, *Diagram*, *Wireframe*, *Change impact*, *Translate*. Tiles are grouped into Write, Check, Plan and Test, and show only what fits the item: a Task gets no Break down. **Break down** reads your process's own backlog levels, so an Initiative or any custom level above Epic breaks into Epics, an Epic into Features, and so on. Each tile opens its own result with the same cards as the chat, and any change to the item still waits for your approval. No prompt to write, and the chat is right there when you want to refine.
 
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 
@@ -506,7 +506,7 @@ Settings are organized in tabs: **Models**, **Usage and limits**, **Insights**, 
 
 ![Model routing with an unsaved change, saved from its own tab](images/overview/settings-routing.png)
 
-Teach it how your team works: add general instructions, such as your definition of done, and instructions for each work item type. They apply to every conversation.
+Teach it how your team works: write a **project brief** once (goals, users, key terms, systems, and what Epic, Feature and Story mean in your project), then add general instructions, such as your definition of done, and instructions for each work item type. They apply to every conversation.
 
 ![Assistant instructions per work item type](images/overview/settings-instructions.png)
 

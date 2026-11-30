@@ -32,7 +32,8 @@ import type { FeatureSettings } from "../features/switchboard/features";
 
 export interface AgentContext {
   project: AdoProject;
-  instructions: { general: string; perType: Record<string, string> };
+  /** From the administrators: general guidance, per work item type, and the project brief (context, not instructions). */
+  instructions: { general: string; perType: Record<string, string>; brief?: string };
   userName: string;
   userId: string;
   uiLanguage: Language;
