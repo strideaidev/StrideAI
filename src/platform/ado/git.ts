@@ -120,13 +120,16 @@ export async function searchCodeInProject(
   project: AdoProject,
   text: string,
   top = 50,
+  repositories: string[] = [],
 ): Promise<{ repository: string; path: string; matches: number }[]> {
+  const filters: Record<string, string[]> = { Project: [project.name] };
+  if (repositories.length) filters.Repository = repositories;
   const result = await request<{ results?: { path: string; repository?: { name?: string }; matches?: { content?: unknown[] } }[] }>(
     `${searchServiceUrl(project)}${encodeURIComponent(project.name)}/_apis/search/codesearchresults?api-version=7.0`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ searchText: text, $skip: 0, $top: top, filters: { Project: [project.name] }, includeFacets: false }),
+      body: JSON.stringify({ searchText: text, $skip: 0, $top: top, filters, includeFacets: false }),
     },
   );
   return (result.results || [])

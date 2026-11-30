@@ -8028,6 +8028,23 @@ body[data-mode="box"] #root {
   color: #fff;
   background: var(--ai-accent-fill);
 }
+.box-actions .box-more svg {
+  transition: transform 0.15s;
+}
+.box-actions .box-more.open svg {
+  transform: rotate(180deg);
+}
+/* The More list: the same buttons, quieter, so the level's own four stay the first thing the eye finds. */
+.box-more-list {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--ai-border);
+}
+.box-actions .box-action-quiet {
+  border-color: var(--ai-border);
+  color: var(--ai-text);
+  background: transparent;
+}
 
 .rollup {
   display: flex;
@@ -9030,6 +9047,37 @@ body[data-mode="box"] #root {
 }
 .find-repo {
   margin: 8px 0;
+}
+.find-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 2px;
+  font-size: 12px;
+}
+.code-scope {
+  margin: 6px 0;
+}
+.code-scope-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+.code-scope-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+}
+.code-scope-picker .input {
+  width: 100%;
+}
+.code-scope-list {
+  width: 100%;
+  max-height: 220px;
+  overflow: auto;
 }
 .find-path {
   display: flex;

@@ -1155,6 +1155,21 @@ export const cs: Messages = {
   studioFind: "Najít v kódu",
   studioFindHint: "Kam tato práce patří ve vašich repozitářích",
   studioFindPrompt: "Najdi, kde je nebo bude #{id} implementováno v našem kódu: repozitáře, složky a soubory, s důvody.",
+  studioCodeImpact: "Dopad na kód",
+  studioCodeImpactHint: "Kam tato položka a její podřízené položky v repozitářích patří",
+  studioCodeImpactPrompt:
+    "Ukaž dopad #{id} a jeho podřízených položek na kód: repozitáře, složky a soubory, která položka patří kam a proč.",
+  boxMore: "Více",
+  codeScopeAll: "Všechny repozitáře ({count})",
+  codeScopeSome: "Repozitáře: {count} z {total}",
+  codeScopeChoose: "Vybrat repozitáře",
+  codeScopeFilter: "Filtrovat repozitáře",
+  codeScopeApply: "Hledat v těchto ({count})",
+  codeScopeSkipped:
+    "Code Search není nainstalován, proto se četly názvy souborů v {count} repozitářích. Nepřečteno: {list}. Pro čtení dalších vyberte repozitáře.",
+  codeScopePast: "Řazeno jako první, protože se jich týkaly dřívější commity a pull requesty: {list}.",
+  codeImpactChildren: "Včetně podřízených položek ({count}).",
+  codeImpactCapped: "Včetně prvních {count} podřízených položek.",
   toolFind: "Hledání #{id} v kódu",
   findTitle: "Kde se implementuje",
   findNothing:

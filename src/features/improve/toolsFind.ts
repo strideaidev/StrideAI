@@ -1,27 +1,46 @@
-import { getWorkItem, listRepositories, repositoryFileUrl, searchCodeInProject, workItemUrl } from "../../platform/ado";
+import {
+  getWorkItem,
+  getWorkItemsWithRelations,
+  listBacklogLevels,
+  listRepositories,
+  repositoryFileUrl,
+  searchCodeInProject,
+  WorkItem,
+  workItemUrl,
+} from "../../platform/ado";
 import { htmlToText, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
 import { repositoryTree } from "../../assistant/tools/code";
 import { t } from "../../i18n";
+import { levelOf } from "../../lib/backlogLevels";
 import { FIND_IMPLEMENTATION, FIND_TOOLS } from "../oneClick/definitions";
 import { askJson, contentLanguageName } from "../oneClick/modelJson";
 import {
+  Child,
   Hit,
+  MAX_CHILDREN,
   parsePlaces,
   parseTerms,
+  pastWorkRepositoryIds,
+  pathRepositories,
   placesSystemPrompt,
   placesUserPrompt,
   rankHits,
+  Source,
   termsSystemPrompt,
   termsUserPrompt,
 } from "./findImplementation";
+import { rememberedRepositories } from "./repoScope";
 
-const MAX_REPOS = 6;
+const CHILD = "System.LinkTypes.Hierarchy-Forward";
 
-/** File paths that contain a term, for projects without Code Search. */
-async function pathHits(ctx: ToolContext, terms: string[], wanted: string[]): Promise<Hit[]> {
-  const repos = (await listRepositories(ctx.project))
-    .filter((repo) => !repo.isDisabled && (!wanted.length || wanted.includes(repo.name.toLowerCase())))
-    .slice(0, MAX_REPOS);
+const childIds = (item: WorkItem) =>
+  (item.relations || [])
+    .filter((relation) => relation.rel === CHILD && /\/workitems\/\d+$/i.test(relation.url))
+    .map((relation) => Number(relation.url.split("/").pop()))
+    .filter((id) => Number.isInteger(id) && id > 0);
+
+/** File paths that contain a term, in the given repositories, for projects without Code Search. */
+async function pathHits(ctx: ToolContext, terms: string[], repos: { id: string; name: string; defaultBranch?: string }[]): Promise<Hit[]> {
   const hits: Hit[] = [];
   await Promise.all(
     repos.map(async (repo) => {
@@ -36,42 +55,108 @@ async function pathHits(ctx: ToolContext, terms: string[], wanted: string[]): Pr
   return hits;
 }
 
-export async function findImplementation(ctx: ToolContext, id: number, repositories: string[]): Promise<Record<string, unknown>> {
+/**
+ * Where one item's work belongs in the code. On a Story or Feature (or any level above tasks) it is Code impact: the
+ * child items (up to 25) are read too, and each place says which of them lands there. `repositories` limits the
+ * search; when left out, the person's remembered choice for the project applies, and none means all of them.
+ */
+export async function findImplementation(
+  ctx: ToolContext,
+  id: number,
+  repositories: string[] | undefined,
+): Promise<Record<string, unknown>> {
   const { project } = ctx;
-  const item = await getWorkItem(project, id);
-  const source = {
+  const [item, levels, allRepos] = await Promise.all([
+    getWorkItem(project, id),
+    listBacklogLevels(project).catch(() => []),
+    listRepositories(project).catch(() => []),
+  ]);
+  const source: Source = {
     type: String(item.fields["System.WorkItemType"] || ""),
     title: String(item.fields["System.Title"] || ""),
     description: htmlToText(item.fields["System.Description"], 8000),
     criteria: htmlToText(item.fields["Microsoft.VSTS.Common.AcceptanceCriteria"], 6000),
   };
-  const first = await askJson(ctx, termsSystemPrompt(), termsUserPrompt(source), parseTerms);
+  const kind = levelOf(levels, source.type)?.kind;
+  const tree = kind === "portfolio" || kind === "requirement";
+  const ids = tree ? childIds(item) : [];
+  const childItems = ids.length
+    ? (await getWorkItemsWithRelations(project, ids.slice(0, MAX_CHILDREN)).catch(() => [] as WorkItem[])).filter(
+        (child) => String(child.fields["System.State"] || "") !== "Removed",
+      )
+    : [];
+  const children: Child[] = childItems.map((child) => ({
+    id: child.id,
+    type: String(child.fields["System.WorkItemType"] || ""),
+    title: String(child.fields["System.Title"] || ""),
+    criteria: htmlToText(child.fields["Microsoft.VSTS.Common.AcceptanceCriteria"], 300),
+  }));
+
+  // Repositories: all of them, the chosen ones, and those the item's or its children's past work touched.
+  const names = allRepos.map((repo) => repo.name);
+  const byLower = new Map(names.map((name) => [name.toLowerCase(), name]));
+  const chosen = (repositories ?? rememberedRepositories(project.id))
+    .map((name) => byLower.get(name.toLowerCase()))
+    .filter((name): name is string => !!name);
+  const repoName = new Map(allRepos.map((repo) => [repo.id.toLowerCase(), repo.name]));
+  const past = [
+    ...new Set(
+      pastWorkRepositoryIds([item, ...childItems].flatMap((entry) => entry.relations || []))
+        .map((repoId) => repoName.get(repoId))
+        .filter((name): name is string => !!name),
+    ),
+  ];
+  const wanted = new Set(chosen.map((name) => name.toLowerCase()));
+
+  const first = await askJson(ctx, termsSystemPrompt(), termsUserPrompt(source, children), parseTerms);
   const terms = first.value;
-  const wanted = repositories.map((name) => name.toLowerCase());
   let searched: "code" | "paths" = "code";
   let hits: Hit[] = [];
+  let searchedRepos = chosen.length ? chosen : names;
+  let skipped: string[] = [];
   try {
     const results = await Promise.all(
-      terms.map((term) => searchCodeInProject(project, term).then((found) => found.map((hit) => ({ ...hit, term })))),
+      terms.map((term) => searchCodeInProject(project, term, 50, chosen).then((found) => found.map((hit) => ({ ...hit, term })))),
     );
-    hits = results.flat().filter((hit) => !wanted.length || wanted.includes(hit.repository.toLowerCase()));
+    hits = results.flat().filter((hit) => !wanted.size || wanted.has(hit.repository.toLowerCase()));
   } catch {
     searched = "paths";
   }
   if (!hits.length) {
     searched = "paths";
-    hits = await pathHits(ctx, terms, wanted);
+    const plan = pathRepositories(names, chosen, past);
+    searchedRepos = plan.search;
+    skipped = plan.skipped;
+    const pick = new Set(plan.search);
+    hits = await pathHits(
+      ctx,
+      terms,
+      allRepos.filter((repo) => pick.has(repo.name)),
+    );
   }
-  const candidates = rankHits(hits);
+  const candidates = rankHits(hits, new Set(past.map((name) => name.toLowerCase())));
   const base = {
-    item: { id, title: source.title, url: workItemUrl(project, id) },
+    item: { id, type: source.type, title: source.title, url: workItemUrl(project, id) },
+    scope: tree ? "tree" : "item",
+    children: children.map((child) => ({ id: child.id, type: child.type, title: child.title, url: workItemUrl(project, child.id) })),
+    childrenCapped: ids.length > MAX_CHILDREN,
     terms,
     searched,
+    repositories: { all: names, chosen, searched: searchedRepos.length, skipped, past },
+    scopeKey: project.id,
   };
   if (!candidates.length)
     return { ...base, summary: t("findNothing"), places: [], candidates: 0, calls: first.calls, brief: t("findNothing") };
-  const second = await askJson(ctx, placesSystemPrompt(contentLanguageName(ctx)), placesUserPrompt(source, candidates), (raw) =>
-    parsePlaces(raw, candidates),
+  const second = await askJson(
+    ctx,
+    placesSystemPrompt(contentLanguageName(ctx), children.length > 0),
+    placesUserPrompt(source, candidates, children),
+    (raw) =>
+      parsePlaces(
+        raw,
+        candidates,
+        children.map((child) => child.id),
+      ),
   );
   const termsOf = new Map(candidates.map((candidate) => [`${candidate.repository}\u0000${candidate.path}`, candidate.terms]));
   return {
@@ -98,7 +183,7 @@ export const findTools: ToolModule = {
     if (name !== FIND_IMPLEMENTATION) return undefined;
     const repositories = Array.isArray(args.repositories)
       ? args.repositories.filter((name): name is string => typeof name === "string")
-      : [];
+      : undefined;
     return findImplementation(ctx, requireId(args.id), repositories);
   },
 };

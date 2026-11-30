@@ -1173,6 +1173,21 @@ export const ru: Messages = {
   studioFind: "Найти в коде",
   studioFindHint: "Где эта работа находится в ваших репозиториях",
   studioFindPrompt: "Найди, где #{id} реализован или будет реализован в нашем коде: репозитории, папки и файлы, с причинами.",
+  studioCodeImpact: "Влияние на код",
+  studioCodeImpactHint: "Где этот элемент и его дочерние элементы затрагивают ваши репозитории",
+  studioCodeImpactPrompt:
+    "Покажи влияние #{id} и его дочерних элементов на код: репозитории, папки и файлы, какой элемент куда попадает и почему.",
+  boxMore: "Ещё",
+  codeScopeAll: "Все репозитории ({count})",
+  codeScopeSome: "Репозитории: {count} из {total}",
+  codeScopeChoose: "Выбрать репозитории",
+  codeScopeFilter: "Фильтр репозиториев",
+  codeScopeApply: "Искать в этих ({count})",
+  codeScopeSkipped:
+    "Code Search не установлен, поэтому прочитаны имена файлов в {count} репозиториях. Не прочитаны: {list}. Выберите репозитории, чтобы прочитать другие.",
+  codeScopePast: "Идут первыми, потому что их затрагивали прошлые коммиты и pull request'ы: {list}.",
+  codeImpactChildren: "С учётом дочерних элементов ({count}).",
+  codeImpactCapped: "С учётом первых {count} дочерних элементов.",
   toolFind: "Поиск #{id} в коде",
   findTitle: "Где реализуется",
   findNothing:

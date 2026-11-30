@@ -13,7 +13,7 @@ import { STUDIO_ACTIONS, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
-import { BoxButtons, shownBoxActions } from "./boxButtons";
+import { BoxButtons, shownBoxActions, shownMoreActions } from "./boxButtons";
 
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
@@ -81,6 +81,7 @@ export function DetailsBox(): React.JSX.Element {
   const rollup = loaded && focus && loaded.id === focus.id ? loaded : undefined;
   const level = rollup?.state === "ready" && focus ? levelOf(rollup.data.levels, focus.type)?.kind : undefined;
   const actions = shownBoxActions(features, level, !!focus && !!rollup);
+  const more = shownMoreActions(features, level, !!focus && !!rollup);
   const open = (action: StudioAction) => {
     if (!focus) return;
     const title = focus.label?.replace(/^[^:]*:\s*/, "") || "";
@@ -106,7 +107,7 @@ export function DetailsBox(): React.JSX.Element {
           ) : (
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
-        <BoxButtons actions={actions} onOpen={open} />
+        <BoxButtons actions={actions} more={more} onOpen={open} />
         {features?.testTracker && project && (
           <TestsSection
             project={project}

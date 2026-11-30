@@ -1067,6 +1067,21 @@ export const en = {
   studioFind: "Find in code",
   studioFindHint: "Where this work belongs in your repositories",
   studioFindPrompt: "Find where #{id} is or will be implemented in our code: the repositories, folders and files, with the reasons.",
+  studioCodeImpact: "Code impact",
+  studioCodeImpactHint: "Where this item and its child items land in your repositories",
+  studioCodeImpactPrompt:
+    "Show the code impact of #{id} and its child items: the repositories, folders and files, which child item lands where, and why.",
+  boxMore: "More",
+  codeScopeAll: "All repositories ({count})",
+  codeScopeSome: "Repositories: {count} of {total}",
+  codeScopeChoose: "Choose repositories",
+  codeScopeFilter: "Filter repositories",
+  codeScopeApply: "Search these ({count})",
+  codeScopeSkipped:
+    "Code Search isn't installed, so file names were read in {count} repositories. Not read: {list}. Choose repositories to read others.",
+  codeScopePast: "Ranked first, because past commits and pull requests touched them: {list}.",
+  codeImpactChildren: "Includes the child items ({count}).",
+  codeImpactCapped: "Includes the first {count} child items.",
   toolFind: "Looking for #{id} in the code",
   findTitle: "Where it's implemented",
   findNothing:

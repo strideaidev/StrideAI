@@ -1178,6 +1178,21 @@ export const it: Messages = {
   studioFind: "Trova nel codice",
   studioFindHint: "Dove va questo lavoro nei tuoi repository",
   studioFindPrompt: "Trova dove #{id} è o sarà implementato nel nostro codice: repository, cartelle e file, con i motivi.",
+  studioCodeImpact: "Impatto sul codice",
+  studioCodeImpactHint: "Dove finiscono questo elemento e i suoi elementi figli nei tuoi repository",
+  studioCodeImpactPrompt:
+    "Mostra l'impatto sul codice di #{id} e dei suoi elementi figli: repository, cartelle e file, quale elemento finisce dove e perché.",
+  boxMore: "Altro",
+  codeScopeAll: "Tutti i repository ({count})",
+  codeScopeSome: "Repository: {count} di {total}",
+  codeScopeChoose: "Scegli i repository",
+  codeScopeFilter: "Filtra i repository",
+  codeScopeApply: "Cerca in questi ({count})",
+  codeScopeSkipped:
+    "Code Search non è installato, quindi sono stati letti i nomi dei file in {count} repository. Non letti: {list}. Scegli i repository per leggerne altri.",
+  codeScopePast: "Messi per primi, perché commit e pull request passati li hanno toccati: {list}.",
+  codeImpactChildren: "Include gli elementi figli ({count}).",
+  codeImpactCapped: "Include i primi {count} elementi figli.",
   toolFind: "Ricerca di #{id} nel codice",
   findTitle: "Dove è implementato",
   findNothing:
