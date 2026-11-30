@@ -1,5 +1,5 @@
 import { AdoProject, createProjectWiki, findWikiPage, listWikis, Wiki, writeWikiPage } from "../../platform/ado";
-import { toCsv } from "../../chat/charts";
+import { toCsv } from "../../lib/files";
 import { getLanguage, MessageKey, t } from "../../i18n";
 import { ACTION_KINDS, ActionKind, ModelOption, SharedSettings } from "../../settings/settingsStore";
 import { cost, formatMoney, formatTokens, priceLookup, teamTotals, UsageDocument } from "../usage/usage";

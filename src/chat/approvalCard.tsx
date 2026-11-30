@@ -13,8 +13,8 @@ import { Markdown } from "./markdown";
 import { MessageKey, t } from "../i18n";
 import { errorText } from "../lib/errors";
 import { readFileChanges } from "../assistant/tools/git";
-import { plannedPi } from "../features/safe/toolsSafe";
-import { plannedSecurityBugs } from "../features/security/toolsSecurity";
+import { plannedPi } from "../features/safe/definitions";
+import { plannedSecurityBugs } from "../features/security/definitions";
 import { ImageStrip } from "./turns";
 
 interface ApprovalCardProps {

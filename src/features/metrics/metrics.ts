@@ -1,10 +1,10 @@
 // Pure calculations: numbers are computed here, never by the model.
 import { percentile } from "./insights";
+import { AGGREGATES, type Aggregate } from "./definitions";
+
+export { AGGREGATES, type Aggregate };
 
 const DAY = 86_400_000;
-
-export const AGGREGATES = ["count", "sum", "average", "median", "min", "max", "cycleTime", "leadTime"] as const;
-export type Aggregate = (typeof AGGREGATES)[number];
 
 /** Combines numbers; undefined when there is nothing to combine. Count is the number of values. */
 export function aggregate(kind: Aggregate, values: number[]): number | undefined {
