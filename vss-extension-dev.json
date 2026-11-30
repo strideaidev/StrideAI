@@ -326,6 +326,19 @@
       }
     },
     {
+      "id": "strideai-free-dev-maturity-hub",
+      "type": "ms.vss-web.hub",
+      "targets": [
+        ".strideai-free-dev-hub-group"
+      ],
+      "properties": {
+        "name": "Maturity",
+        "order": 5,
+        "iconName": "Trophy2",
+        "uri": "dist/maturity.html"
+      }
+    },
+    {
       "id": "strideai-free-dev-item-menu",
       "type": "ms.vss-web.action-provider",
       "description": "StrideAI in the context menu of work items on backlogs, boards, and query results.",

@@ -191,6 +191,7 @@ check(
       testTracker: true,
       capacity: true,
       realTime: true,
+      maturity: true,
     }),
 );
 

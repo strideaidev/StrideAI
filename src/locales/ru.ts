@@ -1,5 +1,6 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
@@ -8,6 +9,7 @@ import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 /** Russian. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ru: Messages = {
   ...CAPACITY_MESSAGES.ru,
+  ...MATURITY_MESSAGES.ru,
   ...REAL_TIME_MESSAGES.ru,
   ...COVERAGE_MESSAGES.ru,
   ...TEST_REPORT_MESSAGES.ru,
