@@ -11,6 +11,7 @@ import { CardActionsContext } from "../../src/chat/cards";
 import {
   appendRun,
   availableLenses,
+  cleanRuns,
   BUILT_IN_LENSES,
   gradeOf,
   HealthRun,
@@ -367,6 +368,12 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       (tab.match(/type="checkbox"/g) || []).length === BUILT_IN_LENSES.length &&
       tab.includes("Lenses in use:"),
     tab.length,
+  );
+
+  const good = { at: 1, lens: "ready", scope: "sprint:S1", count: 3, average: 70, by: "Ana" };
+  check(
+    "runs: stored runs a member planted with the wrong types are left out",
+    cleanRuns([good, { ...good, average: "70" }, { ...good, lens: 5 }, null]).length === 1 && cleanRuns({ runs: [] }).length === 0,
   );
 
   if (failures) {

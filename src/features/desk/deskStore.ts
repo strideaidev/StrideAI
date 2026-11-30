@@ -1,5 +1,5 @@
 import { extensionData } from "../../platform/extensionData";
-import { CLAIM_MS, DutyRun } from "./desk";
+import { CLAIM_MS, cleanDutyRuns, DutyRun } from "./desk";
 
 const COLLECTION = "strideai-desk";
 const SCOPE = { scopeType: "Default" };
@@ -14,7 +14,7 @@ interface RunsDocument {
 export async function loadRuns(projectId: string): Promise<Record<string, DutyRun>> {
   try {
     const doc = (await (await extensionData()).getDocument(COLLECTION, docId(projectId), SCOPE)) as RunsDocument;
-    return doc?.runs && typeof doc.runs === "object" ? doc.runs : {};
+    return cleanDutyRuns(doc?.runs);
   } catch {
     return {};
   }
@@ -29,9 +29,10 @@ export async function claimRun(projectId: string, key: string, by: string): Prom
   } catch {
     doc = undefined;
   }
-  const current = doc?.runs?.[key];
+  const stored = cleanDutyRuns(doc?.runs);
+  const current = stored[key];
   if (current && !current.finishedAt && Date.now() - Date.parse(current.startedAt) < CLAIM_MS) return false;
-  const runs = { ...(doc?.runs || {}), [key]: { startedAt: new Date().toISOString(), by } };
+  const runs = { ...stored, [key]: { startedAt: new Date().toISOString(), by } };
   try {
     // The etag makes two tabs that read the same document lose on the second write.
     await data.setDocument(COLLECTION, { id: docId(projectId), runs, __etag: doc?.__etag ?? -1 }, SCOPE);

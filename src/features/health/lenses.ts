@@ -298,6 +298,20 @@ export interface HealthRun {
 
 export const MAX_RUNS = 300;
 
+/** Runs as stored in extension data, which any project member can write: only entries with the expected types. */
+export function cleanRuns(value: unknown): HealthRun[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((run): run is HealthRun => {
+    const entry = run as Partial<HealthRun> | null;
+    return (
+      !!entry &&
+      typeof entry === "object" &&
+      [entry.at, entry.count, entry.average].every((field) => typeof field === "number" && Number.isFinite(field)) &&
+      [entry.lens, entry.scope, entry.by].every((field) => typeof field === "string")
+    );
+  });
+}
+
 /** Adds a run and keeps the newest MAX_RUNS. */
 export function appendRun(runs: HealthRun[], run: HealthRun): HealthRun[] {
   return [...runs.filter((item) => Number.isFinite(item.at) && item.lens && item.scope), run].sort((a, b) => a.at - b.at).slice(-MAX_RUNS);

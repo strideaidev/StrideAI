@@ -28,10 +28,25 @@ interface LibraryDocument {
 
 export const titleKey = (title: string) => title.trim().toLowerCase().replace(/\s+/g, " ");
 
+/** Any project member can write the library, so only versions with the expected shape are read. */
+export function isVersion(value: unknown): value is DocumentVersion {
+  const version = value as Partial<DocumentVersion> | null;
+  return (
+    !!version &&
+    typeof version === "object" &&
+    [version.id, version.title, version.template, version.author, version.savedAt].every((field) => typeof field === "string") &&
+    Number.isSafeInteger(version.version) &&
+    !!version.data &&
+    typeof version.data === "object" &&
+    typeof version.data.title === "string" &&
+    Array.isArray(version.data.sections)
+  );
+}
+
 export async function loadVersions(projectId: string): Promise<DocumentVersion[]> {
   try {
     const doc = (await (await extensionData()).getDocument(COLLECTION, docId(projectId), SCOPE)) as LibraryDocument;
-    return Array.isArray(doc?.versions) ? doc.versions : [];
+    return Array.isArray(doc?.versions) ? doc.versions.filter(isVersion) : [];
   } catch {
     return [];
   }
