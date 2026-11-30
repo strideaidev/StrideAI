@@ -9,6 +9,7 @@ import {
   workingDaysBetween,
 } from "../../src/features/capacity/capacity";
 import { parseSprintChoice, pickSprint } from "../../src/features/capacity/loadCapacity";
+import { addDays, isWorkingDay } from "../../src/lib/calendar";
 import { capacityCsv, capacityRows } from "../../src/features/capacity/capacityExport";
 import { pdfFromJpeg } from "../../src/lib/pdfImage";
 
@@ -37,6 +38,18 @@ const base = (extra: Partial<TeamCapacityInput> = {}): TeamCapacityInput => ({
 // Working days and team settings.
 check("ten weekdays in a two-week sprint", workingDaysBetween("2026-11-23", "2026-12-04", MON_FRI).length === 10);
 check("six-day week counts Saturdays", workingDaysBetween("2026-11-23", "2026-12-04", [1, 2, 3, 4, 5, 6]).length === 11);
+check("calendar: no working days set means Monday to Friday", workingDaysBetween("2026-11-23", "2026-12-04", []).length === 10);
+check(
+  "calendar: adding days crosses months and goes back",
+  addDays("2026-11-30", 1) === "2026-12-01" && addDays("2026-12-01", -1) === "2026-11-30",
+);
+check(
+  "calendar: a day off is not a working day, as a list or a set",
+  !isWorkingDay("2026-12-01", MON_FRI, ["2026-12-01"]) &&
+    !isWorkingDay("2026-12-01T00:00:00Z", MON_FRI, new Set(["2026-12-01"])) &&
+    isWorkingDay("2026-12-02", MON_FRI, ["2026-12-01"]) &&
+    !isWorkingDay("2026-12-05", MON_FRI),
+);
 check("weekday names map to numbers", JSON.stringify(weekdayNumbers(["monday", "Tuesday", "sunday"])) === JSON.stringify([1, 2, 0]));
 check("unknown working days fall back to Monday to Friday", JSON.stringify(weekdayNumbers(undefined)) === JSON.stringify(MON_FRI));
 

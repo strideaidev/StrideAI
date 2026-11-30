@@ -4,6 +4,7 @@
 // opening and closing hour, in the browser's time zone.
 import type { WorkItemUpdate } from "../../platform/ado";
 import { personName } from "../../platform/ado";
+import { WEEKDAYS } from "../../lib/calendar";
 
 export const PHASES = ["working", "review", "deploy", "testing", "waiting", "blocked"] as const;
 export type Phase = (typeof PHASES)[number];
@@ -20,7 +21,7 @@ export interface WorkingCalendar {
   endHour: number;
 }
 
-export const DEFAULT_CALENDAR: WorkingCalendar = { workingDays: [1, 2, 3, 4, 5], startHour: 9, endHour: 17 };
+export const DEFAULT_CALENDAR: WorkingCalendar = { workingDays: [...WEEKDAYS], startHour: 9, endHour: 17 };
 
 export const hoursPerDay = (calendar: WorkingCalendar) => Math.max(1, calendar.endHour - calendar.startHour);
 export const round1 = (value: number) => Math.round(value * 10) / 10;

@@ -32,6 +32,8 @@ import {
 import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { t } from "../../i18n";
 import { localToday } from "../../lib/dates";
+import { daysIn, workingDaysBetween } from "../../lib/calendar";
+import { teamSetup } from "../capacity/teamSetup";
 import {
   dependencyHealth,
   DependencyHealth,
@@ -495,30 +497,16 @@ async function programBoard(ctx: AgentContext, args: ToolArgs) {
   };
 }
 
-function weekdays(start?: string, end?: string): string[] {
-  if (!start || !end) return [];
-  const days: string[] = [];
-  const day = new Date(`${start}T00:00:00Z`);
-  const last = new Date(`${end}T00:00:00Z`);
-  for (let guard = 0; day <= last && guard < 120; guard++) {
-    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days.push(day.toISOString().slice(0, 10));
-    day.setUTCDate(day.getUTCDate() + 1);
-  }
-  return days;
-}
-
-const offDays = (ranges: { start?: string; end?: string }[] | undefined) =>
-  new Set((ranges || []).flatMap((range) => weekdays(range.start?.slice(0, 10), range.end?.slice(0, 10))));
-
 async function teamPlan(ctx: AgentContext, args: ToolArgs) {
   const { project } = ctx;
   const team = await findTeam(project, args.team);
   const scope = await loadPi(ctx, { pi: args.pi, teams: [team.name] });
   const areas = scope.teams[0].areas;
-  const [states, pointsField, iterations] = await Promise.all([
+  const [states, pointsField, iterations, setup] = await Promise.all([
     stateCategories(project),
     pointsFieldOf(project),
     listTeamIterations(project, team).catch(() => []),
+    teamSetup(project, team).catch(() => undefined),
   ]);
   const category = (item: WorkItem) => states.category(item.fields["System.WorkItemType"], item.fields["System.State"]);
   const ids = await idsInPi(project, scope, states.requirementTypes, MAX_STORIES + 1);
@@ -623,11 +611,11 @@ async function teamPlan(ctx: AgentContext, args: ToolArgs) {
       if (!iteration) return undefined;
       try {
         const { capacity, teamDaysOff } = await getTeamCapacity(project, team, iteration.id);
-        const teamOff = offDays(teamDaysOff);
-        const days = weekdays(sprint.start, sprint.finish).filter((day) => !teamOff.has(day));
+        const teamOff = daysIn(teamDaysOff);
+        const days = workingDaysBetween(sprint.start, sprint.finish, setup?.workingDays).filter((day) => !teamOff.has(day));
         const hours = (capacity.teamMembers || []).reduce((sum, member) => {
           const perDay = (member.activities || []).reduce((total, activity) => total + (activity.capacityPerDay || 0), 0);
-          const off = offDays(member.daysOff);
+          const off = daysIn(member.daysOff);
           return sum + perDay * days.filter((day) => !off.has(day)).length;
         }, 0);
         return hours > 0 ? round(hours) : undefined;
