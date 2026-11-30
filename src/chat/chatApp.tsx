@@ -19,7 +19,6 @@ import { boardsUrl, cleanPin, listBoards, newId, pinToBoard } from "../features/
 import { AdoLinks, CardActions, CardActionsContext, LinksContext } from "./cards";
 import { CARD_TOOLS } from "./cardTools";
 import { requireRoleAccess, roleReportRunner } from "../features/rolePacks/access";
-import { PokerInvites } from "../features/poker/cardsPoker";
 import { PinActions, PinActionsContext } from "./pinContext";
 import { docActions, DocActionsContext } from "../features/documents/docActions";
 import {
@@ -164,6 +163,8 @@ const RoleHub = React.lazy(() =>
   import(/* webpackChunkName: "quality-roles" */ "../features/rolePacks/roleHub").then((module) => ({ default: module.RoleHub })),
 );
 const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({ default: module.ChatWelcome })));
+// Open estimation sessions show above the chat, but their card code waits until the page has drawn.
+const PokerInvites = React.lazy(() => import("../features/poker/cardsPoker").then((module) => ({ default: module.PokerInvites })));
 const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
 const pageLoading = (
   <div className="boot">
@@ -1571,7 +1572,9 @@ export function ChatApp(): React.JSX.Element {
                           {!EMBEDDED && settings.canManage === true && (
                             <AdminNotices project={project} shared={settings.shared} onOpen={openSettings} />
                           )}
-                          <PokerInvites />
+                          <React.Suspense fallback={null}>
+                            <PokerInvites />
+                          </React.Suspense>
                           {watch.notice && (
                             <div className="shared-notice" role="status">
                               <IconAlert size={15} />

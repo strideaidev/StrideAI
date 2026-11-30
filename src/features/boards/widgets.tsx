@@ -27,7 +27,7 @@ import { AgentContext } from "../../assistant/toolkit";
 import { Board, listBoards } from "./boards";
 import { runPin } from "./boardsApp";
 import { LinksContext } from "../../chat/cards";
-import { ResultCard } from "../../chat/resultCard";
+import { preloadCards, ResultCard } from "../../chat/lazyCard";
 import { detectLanguage, getLanguage, loadLanguage, MessageKey, setLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { runReadTool } from "./pinRunner";
@@ -594,6 +594,7 @@ export function startWidget(): void {
   SDK.init({ loaded: false, applyTheme: true });
   void SDK.ready().then(() => {
     const kind = widgetKind(SDK.getContributionId());
+    if (kind === "visual") preloadCards();
     const root = createRoot(document.getElementById("root") as HTMLElement);
     const render = (settings: WidgetSettings) => {
       root.render(<WidgetView kind={kind} config={parseWidgetConfig(settings)} name={settings?.name || ""} size={settings?.size} />);

@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Card, CardActionsContext, CardModule, Dict, ExternalLink, rows } from "../../chat/cards";
 import { IconDownload, IconChart, IconSave } from "../../chat/icons";
-import { saveFile } from "../../chat/charts";
+import { saveFile } from "../../lib/files";
 import { t } from "../../i18n";
 import { FONT, INK, layoutScreen, Primitive, Screen, SOFT } from "./wireframe";
-import { ATTACH_WIREFRAME, DRAFT_WIREFRAME } from "./toolsWireframe";
+import { ATTACH_WIREFRAME, DRAFT_WIREFRAME } from "./definitions";
 
 export const wireframeCards: CardModule = {
   tools: [DRAFT_WIREFRAME],
