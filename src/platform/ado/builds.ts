@@ -39,6 +39,14 @@ export async function findBuildDefinitions(project: AdoProject, name: string): P
   return result.value || [];
 }
 
+/** The project's pipelines (build definitions) by name, for pickers; at most `top`. */
+export async function listBuildDefinitions(project: AdoProject, top = 200): Promise<{ id: number; name: string; path?: string }[]> {
+  const result = await request<{ value?: { id: number; name: string; path?: string }[] }>(
+    projectApi(project, `build/definitions?queryOrder=definitionNameAscending&$top=${Math.max(1, Math.min(top, 1000))}&api-version=7.1`),
+  );
+  return result.value || [];
+}
+
 export async function listBuilds(project: AdoProject, filter: BuildFilter): Promise<Build[]> {
   const url = new URL(projectApi(project, "build/builds"));
   url.searchParams.set("$top", String(Math.max(1, Math.min(filter.top || 15, 50))));

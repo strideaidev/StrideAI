@@ -142,17 +142,20 @@ export async function listTeamTriageItems(project: AdoProject, team: AdoTeam, li
   if (!areas.length) throw new Error(`Team '${team.name}' has no area paths configured.`);
 
   const query = [
-    `SELECT TOP ${Math.max(1, Math.min(200, Math.floor(limit)))} [System.Id] FROM WorkItems`,
+    "SELECT [System.Id] FROM WorkItems",
     `WHERE [System.TeamProject] = @project AND ${teamAreaClause(areas)}`,
     "AND [System.State] NOT IN ('Closed', 'Done', 'Removed', 'Completed')",
     "AND [System.ChangedDate] >= @Today - 30",
     "ORDER BY [System.ChangedDate] DESC",
   ].join(" ");
-  const result = await request<{ workItems?: { id: number }[] }>(`${apiUrl(project, "wiql?api-version=7.0")}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query }),
-  });
+  const result = await request<{ workItems?: { id: number }[] }>(
+    `${apiUrl(project, "wiql")}?$top=${Math.max(1, Math.min(200, Math.floor(limit)))}&api-version=7.0`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    },
+  );
   const ids = (result.workItems || []).map((item) => item.id);
   if (!ids.length) return [];
 
@@ -176,4 +179,23 @@ export async function listTeamTriageItems(project: AdoProject, team: AdoTeam, li
   url.searchParams.set("api-version", "7.0");
   const items = await request<{ value?: WorkItem[] }>(url.toString());
   return items.value || [];
+}
+
+/**
+ * Why a WIQL text can't run, or undefined when its shape is fine. Catches the mistakes code can make when it builds
+ * WIQL: SQL's SELECT TOP (WIQL has no TOP; the limit goes in $top), an empty IN () list, a missing FROM, or unbalanced
+ * brackets and quotes. It does not parse field names or macros; Azure DevOps still checks those.
+ */
+export function wiqlProblem(query: string): string | undefined {
+  const text = query.trim();
+  if (!/^select\s/i.test(text)) return "A query must start with SELECT.";
+  if (/^select\s+top\b/i.test(text)) return "WIQL has no SELECT TOP; pass the limit as $top instead.";
+  if (!/\sfrom\s+(workitems|workitemlinks)\b/i.test(text)) return "A query needs FROM WorkItems or FROM WorkItemLinks.";
+  const outside = text.replace(/'(?:[^']|'')*'/g, "''");
+  if ((text.match(/'/g) || []).length % 2) return "A quoted value is not closed.";
+  if (/\bin\s*\(\s*\)/i.test(outside)) return "An IN list is empty.";
+  const count = (pattern: RegExp) => (outside.match(pattern) || []).length;
+  if (count(/\(/g) !== count(/\)/g)) return "The parentheses are not balanced.";
+  if (count(/\[/g) !== count(/\]/g)) return "The square brackets are not balanced.";
+  return undefined;
 }

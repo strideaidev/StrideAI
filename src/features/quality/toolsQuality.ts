@@ -282,7 +282,7 @@ export async function loadTestPool(ctx: AgentContext, options: LoadTestPoolOptio
   }
   let reviewIds = await queryIds(
     project,
-    `SELECT TOP ${MAX_REVIEW + 1} [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Test Case' AND [System.Tags] CONTAINS '${REVIEW_TAG}' ORDER BY [System.ChangedDate] DESC`,
+    `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Test Case' AND [System.Tags] CONTAINS '${REVIEW_TAG}' ORDER BY [System.ChangedDate] DESC`,
     MAX_REVIEW + 1,
   );
   const reviewTruncated = reviewIds.length > MAX_REVIEW;
@@ -349,7 +349,7 @@ export async function loadTestPool(ctx: AgentContext, options: LoadTestPoolOptio
   const suiteCaseIds = points.map((point) => point.testCaseReference?.id).filter((value): value is number => !!value);
   const taggedIds = await queryIds(
     project,
-    `SELECT TOP ${maxCases + 1} [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Test Case' AND [System.Tags] CONTAINS '${POOL_TAG}' ORDER BY [System.ChangedDate] DESC`,
+    `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Test Case' AND [System.Tags] CONTAINS '${POOL_TAG}' ORDER BY [System.ChangedDate] DESC`,
     maxCases + 1,
   );
   const sourceIds = [...new Set([...reviewIds, ...suiteCaseIds, ...taggedIds])];
@@ -842,12 +842,12 @@ async function triageBugs(ctx: ToolContext, args: ToolArgs): Promise<RoleReport>
   const limit = positiveInt(args.limit, 30, 1, 100, "limit");
   const recentIds = await queryIds(
     ctx.project,
-    `SELECT TOP ${limit + 1} [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Bug' AND [System.CreatedDate] >= @Today - ${days} ORDER BY [System.CreatedDate] DESC`,
+    `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Bug' AND [System.CreatedDate] >= @Today - ${days} ORDER BY [System.CreatedDate] DESC`,
     limit + 1,
   );
   const historyIds = await queryIds(
     ctx.project,
-    `SELECT TOP 101 [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Bug' ORDER BY [System.ChangedDate] DESC`,
+    `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.WorkItemType] = 'Bug' ORDER BY [System.ChangedDate] DESC`,
     101,
   );
   const selectedRecent = recentIds.slice(0, limit);

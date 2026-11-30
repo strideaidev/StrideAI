@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import type { ModelTarget } from "../../assistant/chatClient";
 import { IconRetry } from "../../chat/icons";
 import { t } from "../../i18n";
@@ -74,11 +75,7 @@ export function WikiIndexCard({ project, embedding }: { project: AdoProject; emb
         )}
         {noWiki && !busy && <span className="hint">{t("teamWikiMissing")}</span>}
       </div>
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote error={error} />}
       {index && (index.issues.length > 0 || vectors?.incomplete) && (
         <ul className="teammate-issues">
           {index.issues.map((issue, position) => (

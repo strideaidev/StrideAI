@@ -2,7 +2,7 @@
 // view in the side panel. A failure here only hides the strip's numbers; the rest of the box keeps working.
 import * as React from "react";
 import { AdoProject } from "../../platform/ado";
-import { errorText } from "../../lib/errors";
+import { friendlyError } from "../../chat/friendlyError";
 import { t } from "../../i18n";
 import { ExecutionStrip } from "./executionStrip";
 import { loadExecution } from "./loadExecution";
@@ -26,7 +26,7 @@ export function TestsSection({
     let active = true;
     loadExecution(project, { kind: "items", ids: [id] })
       .then((data) => active && setLoaded({ id, report: buildReport(data) }))
-      .catch((reason: unknown) => active && setLoaded({ id, error: errorText(reason) }));
+      .catch((reason: unknown) => active && setLoaded({ id, error: plainError(reason) }));
     return () => {
       active = false;
     };
@@ -37,4 +37,10 @@ export function TestsSection({
   // Nothing to say about a task or an item with no tests and no stories below it.
   if (!report.testCases && !report.untested.length) return null;
   return <ExecutionStrip report={report} onOpen={onOpen} onRun={onRun} />;
+}
+
+/** The error as one plain sentence for the box. */
+function plainError(reason: unknown): string {
+  const friendly = friendlyError(reason);
+  return friendly.key ? t(friendly.key) : friendly.text;
 }

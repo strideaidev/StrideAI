@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import { listTeamMembers } from "../../platform/ado";
 import { findTeam } from "../../assistant/toolkit";
 import { AppEnvContext } from "../../platform/appEnv";
@@ -387,11 +388,7 @@ function PokerCard({ sessionId }: { sessionId: string }): React.JSX.Element | nu
       {!facilitator && !session.closed && (
         <p className="hint">{t(revealed ? "pokerRevealedHint" : "pokerParticipantHint", { name: session.facilitator.name })}</p>
       )}
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote error={error} />}
     </section>
   );
 }

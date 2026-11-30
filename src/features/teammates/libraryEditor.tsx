@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import { t } from "../../i18n";
 import type { AdoProject } from "../../platform/ado";
 import { IconDownload, IconPlus, IconTrash } from "../../chat/icons";
@@ -261,11 +262,7 @@ export function LibraryEditor({
             ))}
             {!check.issues.length && !idTaken && check.name && <li className="ok">{t("libraryLooksGood", { name: check.name })}</li>}
           </ul>
-          {error && (
-            <p className="error-text" role="alert">
-              {error}
-            </p>
-          )}
+          {error && <ErrorNote error={error} />}
           <div className="teammate-actions">
             <button type="button" className="btn btn-primary" disabled={busy || idTaken || !check.name} onClick={() => void save()}>
               {busy ? t("loading") : t("librarySave")}

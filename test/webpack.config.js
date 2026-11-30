@@ -59,6 +59,7 @@ const SUITES = {
   oneclick: "sdkModels",
   testRun: "sdkModels",
   testReport: "sdkModels",
+  stability: "sdkModels",
 };
 
 const config = (sdk, names) => ({
