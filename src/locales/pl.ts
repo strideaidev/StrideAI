@@ -1,5 +1,6 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
@@ -9,6 +10,7 @@ import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 /** Polish. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const pl: Messages = {
   ...CAPACITY_MESSAGES.pl,
+  ...DELIVERY_TRACK_MESSAGES.pl,
   ...MATURITY_MESSAGES.pl,
   ...REAL_TIME_MESSAGES.pl,
   ...COVERAGE_MESSAGES.pl,

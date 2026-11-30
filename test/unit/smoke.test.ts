@@ -192,6 +192,7 @@ check(
       capacity: true,
       realTime: true,
       maturity: true,
+      deliveryTrack: true,
     }),
 );
 

@@ -4,16 +4,20 @@ import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
 import { AdoProject, initializeAdo } from "../../platform/ado";
 import { AgentFocus, openWorkItemPanel, watchWorkItemForm } from "../../platform/host";
-import { detectLanguage, loadLanguage, t } from "../../i18n";
+import { detectLanguage, getLanguage, loadLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { levelOf } from "../../lib/backlogLevels";
 import { loadSettings } from "../../settings/settingsStore";
 import { FeatureSettings, featureOn } from "../switchboard/features";
-import { STUDIO_ACTIONS, StudioAction } from "../studio/actions";
+import { actionOn, actionsForLevel, STUDIO_ACTIONS, StudioAction } from "../studio/actions";
 import { loadRollup, LoadedRollup } from "./loadRollup";
 import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
 import { BoxButtons, shownBoxActions, shownMoreActions } from "./boxButtons";
+import type { ExecutionReport } from "../testExecution/report";
+import { lastLook, noteVisit } from "../deliveryTrack/catchUp";
+import { TrackSection } from "../deliveryTrack/trackStrip";
+import type { TrackInput, TrackTests } from "../deliveryTrack/track";
 
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
@@ -25,6 +29,8 @@ export function DetailsBox(): React.JSX.Element {
   const [ready, setReady] = React.useState(false);
   const [failed, setFailed] = React.useState("");
   const [loaded, setLoaded] = React.useState<Rollup>();
+  const [tests, setTests] = React.useState<{ id: number; tests: TrackTests }>();
+  const [visit, setVisit] = React.useState<{ id: number; since?: number }>();
   const rootRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -58,6 +64,23 @@ export function DetailsBox(): React.JSX.Element {
     };
   }, [project, focus, features?.detailsBox]);
 
+  // Each opening of the item is a visit; Catch me up shows what changed since the one before.
+  React.useEffect(() => {
+    if (!project || !focus || !features?.detailsBox) return;
+    const now = Date.now();
+    const visit = { id: focus.id, since: lastLook(noteVisit(project.id, focus.id, now), now) };
+    let active = true;
+    void Promise.resolve().then(() => active && setVisit(visit));
+    return () => {
+      active = false;
+    };
+  }, [project, focus, features?.detailsBox]);
+
+  const onReport = React.useCallback((id: number, report: ExecutionReport) => {
+    const total = report.counts.total - report.counts.notApplicable;
+    setTests({ id, tests: { total, passed: report.counts.passed } });
+  }, []);
+
   // The form gives the group the height it asks for; ask again whenever the content's height changes, including when a
   // part that loads on its own (the Tests strip) grows, so nothing is cut off at the bottom.
   React.useLayoutEffect(() => {
@@ -82,6 +105,24 @@ export function DetailsBox(): React.JSX.Element {
   const level = rollup?.state === "ready" && focus ? levelOf(rollup.data.levels, focus.type)?.kind : undefined;
   const actions = shownBoxActions(features, level, !!focus && !!rollup);
   const more = shownMoreActions(features, level, !!focus && !!rollup);
+  const studioAction = (id: string) => STUDIO_ACTIONS.find((action) => action.id === id);
+  // A Bug is tracked like a Story, whatever backlog level it sits on.
+  const trackLevel: TrackInput["level"] | undefined =
+    level === "portfolio" ? "portfolio" : level === "requirement" || /bug|defect/i.test(focus?.type || "") ? "requirement" : undefined;
+  const below =
+    rollup?.state === "ready"
+      ? rollup.data.items.filter((item) => levelOf(rollup.data.levels, item.type)?.kind === "requirement" || /bug|defect/i.test(item.type))
+      : [];
+  const actionFor = (id: string) => {
+    const action = studioAction(id);
+    if (!action || !features?.studio || !actionOn(features, action)) return undefined;
+    return actionsForLevel([action], level === "task" && trackLevel === "requirement" ? "requirement" : level).length
+      ? t(action.label)
+      : undefined;
+  };
+  const catchUp = studioAction("catchUp");
+  const showCatchUp =
+    !!catchUp && !!features?.studio && actionOn(features, catchUp) && visit?.id === focus?.id && visit?.since !== undefined;
   const open = (action: StudioAction) => {
     if (!focus) return;
     const title = focus.label?.replace(/^[^:]*:\s*/, "") || "";
@@ -108,10 +149,37 @@ export function DetailsBox(): React.JSX.Element {
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
         <BoxButtons actions={actions} more={more} onOpen={open} />
+        {showCatchUp && (
+          <button type="button" className="box-link" onClick={() => open(catchUp)}>
+            {t("dtrackCatchUpSince", {
+              date: new Date(visit!.since!).toLocaleString(getLanguage(), {
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+            })}
+          </button>
+        )}
+        {features?.deliveryTrack && project && trackLevel && rollup?.state === "ready" && (
+          <TrackSection
+            project={project}
+            id={focus.id}
+            level={trackLevel}
+            below={trackLevel === "portfolio" ? below : []}
+            tests={tests?.id === focus.id ? tests.tests : undefined}
+            actionFor={actionFor}
+            onAction={(id) => {
+              const action = studioAction(id);
+              if (action) open(action);
+            }}
+          />
+        )}
         {features?.testTracker && project && (
           <TestsSection
             project={project}
             id={focus.id}
+            onReport={onReport}
             onOpen={() => open(STUDIO_ACTIONS.find((action) => action.id === "testExecution")!)}
             onRun={
               features.studio && featureOn(features, "tests")

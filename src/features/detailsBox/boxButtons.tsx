@@ -7,6 +7,8 @@ import {
   IconChevron,
   IconEdit,
   IconGrid,
+  IconPipeline,
+  IconRetry,
   IconSearch,
   IconSpark,
   IconStar,
@@ -48,6 +50,8 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   find: IconSearch,
   codeImpact: IconBranch,
   analyze: IconChart,
+  catchUp: IconRetry,
+  delivery: IconPipeline,
 };
 
 /**

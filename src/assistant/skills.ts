@@ -129,6 +129,8 @@ export const SKILLS: Skill[] = [
       "assess_change_impact",
       "get_flow_metrics",
       "get_real_time",
+      "catch_me_up",
+      "get_delivery",
       "get_maturity",
       "improve_work_item",
       "analyze_delivery",
@@ -143,11 +145,13 @@ export const SKILLS: Skill[] = [
       "- For dependencies, cross-team blockers, or delivery risk, call get_dependencies and explain each risky link and what to do about it.",
       "- For 'what does changing this affect', 'who else is impacted', 'what do we need to re-test', or before moving, re-scoping, or removing an item, call assess_change_impact with the item IDs and the change in one line. Its card shows the linked items by kind and the risks; explain the two or three risks that matter and what to do first, and offer to comment the impact on the item or tell the owners.",
       "- For how mature the project, a team, an area path or a product (tag) is, a maturity score or level, or where the team should improve its way of working, call get_maturity (team, areaPath or tag; pipeline for the deployment pipeline when Delivery should count). Its card shows each dimension's score, level, numbers and trend, so name the weakest dimensions and two or three concrete improvements. Never rank teams against each other.",
+      "- For where an item's change was delivered, fix status of a bug, whether it was merged, built or deployed, or which environments (Dev, Test, Production) it reached, call get_delivery with the id. Its card shows the pull requests, builds and environments with dates; say in one sentence where it is and what is still missing.",
+      "- For catch me up, what changed on an item, what did I miss, or what's new since a date, call catch_me_up with the id (and since when a date is given). Its card lists every change; say which two or three matter and why.",
       "- For how long an item, a Feature or a sprint really took, time spent, where the time went (working, review, waiting for deploy, testing, blocked), or estimate against real, call get_real_time (id, or team and sprint). Its card shows working hours per phase, per item and a timeline, so say where the work waited longest and what would shorten it.",
       "- For velocity, cycle time, lead time, throughput, work in progress, or when something will be done, call get_flow_metrics. Use forecastParentId for an epic or feature, forecastItems for a number of items, and forecastDate for how much fits by a date. Present forecasts as ranges with their confidence, never as promises, and mention they assume the team keeps its recent pace.",
     ],
     match:
-      /history|who changed|changed by|stuck|time in|how long|real time|time spent|maturity|olgunluk|Reifegrad|maturité|madurez|maturità|dojrzałoś|maturidade|зрелост|成熟度|성숙도|where (the )?time goes|gerçek süre|harcanan süre|refine|backlog|readiness|quality|health|\blens|INVEST|definition of ready|\bgrade|\bscore\b|impact|affect|ripple|re-?test|safe to (change|move|remove)|Gesundheit|Auswirkung|santé|salud|sağlı[kğ]|etki|depend|blocker|blocking|velocity|cycle time|lead time|throughput|\bWIP\b|forecast|when will|\bpredict(ion)?s?\b|geçmiş|kim değiştir|takıl|iyileştir|bağımlı|engel|hız|ne zaman|Verlauf|Abhängig|Prognose|historique|dépendan|prévision|historial|dependenc|pronóstico|storico|dipendenz|previsione|historia|zależnoś|prognoz|histórico|dependênci|previsão|závislost|истори|зависимост|прогноз|бэклог|履歴|依存|予測|バックログ|이력|종속성|예측|백로그|歷程|相依|預測|待辦項目/i,
+      /history|who changed|changed by|catch me up|what changed|fix status|which environment|is (it|the fix) (deployed|live)|where .{0,20}delivered|nereye teslim|dağıtıldı mı|what did I miss|neler değişti|ne kaçırdım|was hat sich geändert|stuck|time in|how long|real time|time spent|maturity|olgunluk|Reifegrad|maturité|madurez|maturità|dojrzałoś|maturidade|зрелост|成熟度|성숙도|where (the )?time goes|gerçek süre|harcanan süre|refine|backlog|readiness|quality|health|\blens|INVEST|definition of ready|\bgrade|\bscore\b|impact|affect|ripple|re-?test|safe to (change|move|remove)|Gesundheit|Auswirkung|santé|salud|sağlı[kğ]|etki|depend|blocker|blocking|velocity|cycle time|lead time|throughput|\bWIP\b|forecast|when will|\bpredict(ion)?s?\b|geçmiş|kim değiştir|takıl|iyileştir|bağımlı|engel|hız|ne zaman|Verlauf|Abhängig|Prognose|historique|dépendan|prévision|historial|dependenc|pronóstico|storico|dipendenz|previsione|historia|zależnoś|prognoz|histórico|dependênci|previsão|závislost|истори|зависимост|прогноз|бэклог|履歴|依存|予測|バックログ|이력|종속성|예측|백로그|歷程|相依|預測|待辦項目/i,
   },
   {
     id: "charts",

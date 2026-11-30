@@ -8,6 +8,8 @@ import { ROLLUP_LIMIT } from "./rollupBar";
 
 export interface LoadedRollup {
   summary?: RollupSummary;
+  /** The items below, with their type and state category, for the delivery track. */
+  items: RollupItem[];
   levels: BacklogLevel[];
   capped: boolean;
 }
@@ -38,7 +40,7 @@ export async function loadRollup(project: AdoProject, rootId: number, rootType: 
   ]);
   const capped = found.length > ROLLUP_LIMIT;
   const ids = found.slice(0, ROLLUP_LIMIT);
-  if (!ids.length) return { levels, capped: false };
+  if (!ids.length) return { levels, capped: false, items: [] };
   const sizeField = POINT_FIELDS.find((field) => definitions.has(field.toLowerCase()));
   const fields = ["System.Id", "System.WorkItemType", "System.State", ...(sizeField ? [sizeField] : [])];
   const categories = new Map(
@@ -55,5 +57,5 @@ export async function loadRollup(project: AdoProject, rootId: number, rootType: 
       ...(Number.isFinite(size) ? { size } : {}),
     };
   });
-  return { summary: rollup(levels, rootType, items), levels, capped };
+  return { summary: rollup(levels, rootType, items), levels, capped, items };
 }

@@ -23,10 +23,13 @@ export interface ReleaseEnvironment {
   id: number;
   name: string;
   status?: string;
+  modifiedOn?: string;
   preDeployApprovals?: { id: number; status?: string; approver?: { displayName?: string } }[];
   deploySteps?: {
     attempt?: number;
     status?: string;
+    queuedOn?: string;
+    lastModifiedOn?: string;
     releaseDeployPhases?: {
       name?: string;
       status?: string;

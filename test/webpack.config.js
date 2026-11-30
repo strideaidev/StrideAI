@@ -61,6 +61,7 @@ const SUITES = {
   testReport: "sdkModels",
   realTime: "sdkModels",
   maturity: "sdkModels",
+  deliveryTrack: "sdkModels",
   stability: "sdkModels",
 };
 

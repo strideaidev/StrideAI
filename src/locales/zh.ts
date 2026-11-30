@@ -1,5 +1,6 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
@@ -9,6 +10,7 @@ import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 /** Traditional Chinese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const zh: Messages = {
   ...CAPACITY_MESSAGES.zh,
+  ...DELIVERY_TRACK_MESSAGES.zh,
   ...MATURITY_MESSAGES.zh,
   ...REAL_TIME_MESSAGES.zh,
   ...COVERAGE_MESSAGES.zh,

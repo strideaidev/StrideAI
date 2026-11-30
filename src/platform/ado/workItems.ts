@@ -495,8 +495,12 @@ export interface WorkItemUpdate {
   relations?: { added?: WorkItemRelation[]; removed?: WorkItemRelation[] };
 }
 
-export async function getWorkItemUpdates(project: AdoProject, id: number): Promise<WorkItemUpdate[]> {
-  const result = await request<{ value?: WorkItemUpdate[] }>(`${apiUrl(project, `workitems/${id}/updates`)}?$top=200&api-version=7.0`);
+/** Up to 200 updates, oldest first; skip passes over the first ones, for example to read an item's newest updates. */
+export async function getWorkItemUpdates(project: AdoProject, id: number, skip = 0): Promise<WorkItemUpdate[]> {
+  const from = skip > 0 ? `&$skip=${Math.floor(skip)}` : "";
+  const result = await request<{ value?: WorkItemUpdate[] }>(
+    `${apiUrl(project, `workitems/${id}/updates`)}?$top=200${from}&api-version=7.0`,
+  );
   return result.value || [];
 }
 

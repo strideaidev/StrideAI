@@ -21,6 +21,8 @@ export interface FeatureSettings {
   realTime: boolean;
   /** The maturity score: the Maturity page and the chat tool. Read-only, so on unless turned off. */
   maturity: boolean;
+  /** The delivery track in the StrideAI box and Catch me up. Read-only, so on unless turned off. */
+  deliveryTrack: boolean;
 }
 
 export const DEFAULT_FEATURES: FeatureSettings = {
@@ -33,6 +35,7 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   capacity: true,
   realTime: true,
   maturity: true,
+  deliveryTrack: true,
 };
 
 export function normalizeFeatures(value: unknown): FeatureSettings {
@@ -50,6 +53,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     capacity: source.capacity !== false,
     realTime: source.realTime !== false,
     maturity: source.maturity !== false,
+    deliveryTrack: source.deliveryTrack !== false,
   };
 }
 
