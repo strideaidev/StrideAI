@@ -2,12 +2,13 @@ import * as React from "react";
 import { IconChevron } from "../../chat/icons";
 import { t } from "../../i18n";
 import type { Lens } from "../health/lenses";
-import { FeatureSettings, featureOn } from "../switchboard/features";
+import { FeatureSettings } from "../switchboard/features";
 import type { LevelKind } from "../../lib/backlogLevels";
 import {
   actionOptions,
   actionsForLevel,
   STUDIO_ACTIONS,
+  actionOn,
   STUDIO_GROUP_LABELS,
   STUDIO_GROUPS,
   StudioAction,
@@ -64,7 +65,7 @@ export function StudioPanel({
     onRun(prompt, title, action.id);
   };
   const shown = actionsForLevel(
-    STUDIO_ACTIONS.filter((action) => featureOn(features, action.skill)),
+    STUDIO_ACTIONS.filter((action) => actionOn(features, action)),
     level,
   );
   const tile = (action: StudioAction) => {

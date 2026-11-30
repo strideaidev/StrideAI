@@ -128,6 +128,7 @@ export const SKILLS: Skill[] = [
       "get_dependencies",
       "assess_change_impact",
       "get_flow_metrics",
+      "get_real_time",
       "improve_work_item",
       "analyze_delivery",
     ],
@@ -140,10 +141,11 @@ export const SKILLS: Skill[] = [
       "- When asked to improve an item against a lens, read it, rewrite the weak parts (description, acceptance criteria, title) as concrete text, and propose the change with update_work_item.",
       "- For dependencies, cross-team blockers, or delivery risk, call get_dependencies and explain each risky link and what to do about it.",
       "- For 'what does changing this affect', 'who else is impacted', 'what do we need to re-test', or before moving, re-scoping, or removing an item, call assess_change_impact with the item IDs and the change in one line. Its card shows the linked items by kind and the risks; explain the two or three risks that matter and what to do first, and offer to comment the impact on the item or tell the owners.",
+      "- For how long an item, a Feature or a sprint really took, time spent, where the time went (working, review, waiting for deploy, testing, blocked), or estimate against real, call get_real_time (id, or team and sprint). Its card shows working hours per phase, per item and a timeline, so say where the work waited longest and what would shorten it.",
       "- For velocity, cycle time, lead time, throughput, work in progress, or when something will be done, call get_flow_metrics. Use forecastParentId for an epic or feature, forecastItems for a number of items, and forecastDate for how much fits by a date. Present forecasts as ranges with their confidence, never as promises, and mention they assume the team keeps its recent pace.",
     ],
     match:
-      /history|who changed|changed by|stuck|time in|how long|refine|backlog|readiness|quality|health|\blens|INVEST|definition of ready|\bgrade|\bscore\b|impact|affect|ripple|re-?test|safe to (change|move|remove)|Gesundheit|Auswirkung|santé|salud|sağlı[kğ]|etki|depend|blocker|blocking|velocity|cycle time|lead time|throughput|\bWIP\b|forecast|when will|\bpredict(ion)?s?\b|geçmiş|kim değiştir|takıl|iyileştir|bağımlı|engel|hız|ne zaman|Verlauf|Abhängig|Prognose|historique|dépendan|prévision|historial|dependenc|pronóstico|storico|dipendenz|previsione|historia|zależnoś|prognoz|histórico|dependênci|previsão|závislost|истори|зависимост|прогноз|бэклог|履歴|依存|予測|バックログ|이력|종속성|예측|백로그|歷程|相依|預測|待辦項目/i,
+      /history|who changed|changed by|stuck|time in|how long|real time|time spent|where (the )?time goes|gerçek süre|harcanan süre|refine|backlog|readiness|quality|health|\blens|INVEST|definition of ready|\bgrade|\bscore\b|impact|affect|ripple|re-?test|safe to (change|move|remove)|Gesundheit|Auswirkung|santé|salud|sağlı[kğ]|etki|depend|blocker|blocking|velocity|cycle time|lead time|throughput|\bWIP\b|forecast|when will|\bpredict(ion)?s?\b|geçmiş|kim değiştir|takıl|iyileştir|bağımlı|engel|hız|ne zaman|Verlauf|Abhängig|Prognose|historique|dépendan|prévision|historial|dependenc|pronóstico|storico|dipendenz|previsione|historia|zależnoś|prognoz|histórico|dependênci|previsão|závislost|истори|зависимост|прогноз|бэклог|履歴|依存|予測|バックログ|이력|종속성|예측|백로그|歷程|相依|預測|待辦項目/i,
   },
   {
     id: "charts",

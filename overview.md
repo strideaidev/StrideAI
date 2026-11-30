@@ -51,6 +51,10 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 ![Capacity page with a team total, each team's sprint, and red bars for people over capacity](images/overview/capacity.png)
 
+### Real time: where the hours really went
+
+**Real time** on a work item measures how long the work really took from what happened, not from typed estimates: state changes, who had the item, Blocked, linked pull requests and builds. It counts only working hours on the team's working days and splits them into Working, In review, Waiting for deploy, Testing, Waiting and Blocked, so you see where work waits longest. A Feature or Epic adds up the Stories and Bugs below it next to the original estimate, and the chat does the same for a sprint. Per-person totals are shown to project administrators only.
+
 ### Quality & roles: visual dashboards for every role
 
 Open **Quality & roles** in the project navigation or from the chat sidebar. Seven tabs build visual reports straight from your project's evidence, with no model needed; the AI explains them when you ask:

@@ -133,8 +133,7 @@ import { DeskEntry, deskEntries, DeskPanel } from "../features/desk/deskPanel";
 import { useDeskRuns } from "../features/desk/useDeskRuns";
 import { TeamPage } from "../features/team/teamPage";
 import { availableLenses } from "../features/health/lenses";
-import { STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
-import { featureOn } from "../features/switchboard/features";
+import { actionOn, STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
 import { splitChoices } from "../assistant/choices";
 import {
   AssistantTurn,
@@ -890,7 +889,7 @@ export function ChatApp(): React.JSX.Element {
   // It shows only that action's result and its Apply or Create button; "Continue in chat" brings back the conversation.
   const panelAction =
     HOST_MODE === "panel" && settings.shared.features.studio
-      ? STUDIO_ACTIONS.find((candidate) => candidate.id === panelStart()?.action && featureOn(settings.shared.features, candidate.skill))
+      ? STUDIO_ACTIONS.find((candidate) => candidate.id === panelStart()?.action && actionOn(settings.shared.features, candidate))
       : undefined;
   const [panelChat, setPanelChat] = React.useState(false);
   const panelFocused = !!panelAction && !panelChat;
@@ -899,7 +898,7 @@ export function ChatApp(): React.JSX.Element {
     if (HOST_MODE !== "panel" || panelStarted.current || !focus || !configured || !levelsLoaded || limitStopped || !online) return;
     panelStarted.current = true;
     const action = STUDIO_ACTIONS.find((candidate) => candidate.id === panelStart()?.action);
-    if (!action || !settings.shared.features.studio || !featureOn(settings.shared.features, action.skill)) return;
+    if (!action || !settings.shared.features.studio || !actionOn(settings.shared.features, action)) return;
     const { prompt, title } = studioRequest(action, focus.id, {
       lenses: availableLenses(settings.shared.health),
       childTypes: childLevel(backlogLevels, focus.type)?.types || [],
