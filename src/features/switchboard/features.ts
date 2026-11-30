@@ -1,6 +1,6 @@
 // Features switchboard: administrators turn whole areas of StrideAI off for a project. An area is a built-in skill, so
 // turning one off removes its tools, guidance, Studio and Workbench tiles, Explore entries, and cards in one place.
-import { BUILT_IN_SKILL_IDS, BuiltInSkillId } from "../../assistant/skills";
+import { BUILT_IN_SKILL_IDS, BuiltInSkillId, skillTurningOff } from "../../assistant/skills";
 
 export interface FeatureSettings {
   /** Built-in skills that are off for this project. */
@@ -59,4 +59,28 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
 
 export function featureOn(features: FeatureSettings | undefined, skill: BuiltInSkillId | undefined): boolean {
   return !skill || !features || !features.off.includes(skill);
+}
+
+type Switch = Exclude<keyof FeatureSettings, "off">;
+
+/** Chat tools that a Features switch turns off as well as their skill. A new switchable feature adds its tools here. */
+export const TOOL_SWITCHES: Readonly<Record<string, Switch>> = {
+  get_capacity_overview: "capacity",
+  get_real_time: "realTime",
+  get_maturity: "maturity",
+  catch_me_up: "deliveryTrack",
+  get_delivery: "deliveryTrack",
+  get_test_execution: "testTracker",
+};
+
+/**
+ * Why a tool can't run in this project, or undefined when it can. Every way of running a tool (chat, pinned results,
+ * widgets, Boards, role reports, one-click actions) goes through executeTool, which checks this, so a switch can't be
+ * missed by one of them.
+ */
+export function toolSwitchedOff(features: FeatureSettings | undefined, tool: string): string | undefined {
+  if (!features) return undefined;
+  const skill = skillTurningOff(tool, features.off);
+  const toggle = TOOL_SWITCHES[tool];
+  return skill || (toggle && features[toggle] === false) ? `${tool} is turned off for this project in Settings > Features.` : undefined;
 }
