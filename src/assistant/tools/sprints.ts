@@ -21,7 +21,7 @@ import {
   WorkItem,
 } from "../../platform/ado";
 import { defineTool, ToolDefinition } from "../chatClient";
-import { daysIn, workingDaysBetween } from "../../features/capacity/capacity";
+import { daysIn, workingDaysBetween } from "../../lib/calendar";
 import { teamSetup } from "../../features/capacity/teamSetup";
 import {
   AgentContext,
@@ -194,19 +194,6 @@ async function runSprintTool(ctx: AgentContext, name: string, args: ToolArgs): P
   }
 }
 
-/** Weekdays (UTC, YYYY-MM-DD) from start to end inclusive. */
-function weekdays(start: string | undefined, end: string | undefined): string[] {
-  if (!start || !end) return [];
-  const days: string[] = [];
-  const day = new Date(`${start.slice(0, 10)}T00:00:00Z`);
-  const last = new Date(`${end.slice(0, 10)}T00:00:00Z`);
-  for (let guard = 0; day <= last && guard < 400; guard++) {
-    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days.push(day.toISOString().slice(0, 10));
-    day.setUTCDate(day.getUTCDate() + 1);
-  }
-  return days;
-}
-
 function localDay(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -230,7 +217,7 @@ async function sprintCapacity(project: AdoProject, team: AdoTeam, sprint: TeamIt
     teamSetup(project, team).catch(() => undefined),
   ]);
   // The team's own working days from its settings, so six-day weeks and other calendars count right.
-  const sprintDays = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays || [1, 2, 3, 4, 5]);
+  const sprintDays = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays);
   const today = localDay();
   const teamOff = daysIn(teamDaysOff);
   const workDays = sprintDays.filter((day) => !teamOff.has(day));
@@ -438,7 +425,9 @@ async function sprintReport(ctx: AgentContext, args: ToolArgs) {
     })
     .sort((a, b) => (a.name === "Unassigned" ? 1 : 0) - (b.name === "Unassigned" ? 1 : 0) || b.total - b.done - (a.total - a.done));
 
-  const days = weekdays(sprint.attributes?.startDate, sprint.attributes?.finishDate);
+  // Without capacity data, the sprint's length still follows the team's working days.
+  const setup = capacity ? undefined : await teamSetup(project, team).catch(() => undefined);
+  const days = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays);
   const today = localDay();
   const workingDays = capacity?.workingDays ?? days.length;
   const remainingDays = capacity?.remainingWorkingDays ?? days.filter((day) => day >= today).length;
