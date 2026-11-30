@@ -2,7 +2,7 @@ import * as React from "react";
 import { Card, CardActionsContext, CardModule, Dict, ExternalLink, Pill, rows, Tone } from "../../chat/cards";
 import { IconBeaker, IconCheck, IconChevron } from "../../chat/icons";
 import { MessageKey, t } from "../../i18n";
-import type { ProposedTestCase } from "./coverage";
+import type { Focus, ProposedTestCase } from "./coverage";
 import { CHECK_TEST_COVERAGE } from "../oneClick/definitions";
 
 export const coverageCards: CardModule = {
@@ -16,6 +16,20 @@ interface LinkedCase {
   title: string;
   url?: string;
 }
+
+// The extra kinds a person can ask for from a story's card; a bug gets regression tests by itself.
+const MORE: { focus: Focus; label: MessageKey }[] = [
+  { focus: "smoke", label: "coverageFocusSmoke" },
+  { focus: "negative", label: "coverageFocusNegative" },
+  { focus: "security", label: "coverageFocusSecurity" },
+  { focus: "accessibility", label: "coverageFocusAccessibility" },
+  { focus: "performance", label: "coverageFocusPerformance" },
+];
+const FOCUS_LABEL: Record<string, MessageKey> = {
+  ...Object.fromEntries(MORE.map((entry) => [entry.focus, entry.label])),
+  regression: "coverageFocusRegression",
+};
+const PRIORITIES = [1, 2, 3, 4];
 
 const DECISION: Record<string, { label: MessageKey; tone: Tone }> = {
   SUFFICIENT: { label: "coverageSufficient", tone: "done" },
@@ -35,6 +49,8 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
   const covered = rows<{ scenario: string; testCases: LinkedCase[] }>(data.covered);
   const missing = rows<string>(data.missing).filter((entry) => typeof entry === "string");
   const existing = rows<LinkedCase & { steps?: number }>(data.existing);
+  const uncovered = rows<string>(data.stillMissing).filter((entry) => typeof entry === "string");
+  const focus = typeof data.focus === "string" ? data.focus : undefined;
   const [drafts, setDrafts] = React.useState<Draft[]>(() =>
     rows<ProposedTestCase>(data.proposed).map((testCase, index) => ({ ...testCase, key: `t${index}`, selected: true })),
   );
@@ -66,6 +82,8 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
         fields: {
           ...(item.area ? { "System.AreaPath": item.area } : {}),
           ...(item.iteration ? { "System.IterationPath": item.iteration } : {}),
+          ...(draft.priority ? { "Microsoft.VSTS.Common.Priority": draft.priority } : {}),
+          ...(draft.testData?.trim() ? { "System.Description": `${t("coverageTestData")}: ${draft.testData.trim()}` } : {}),
         },
       })),
     });
@@ -81,10 +99,16 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
     >
       <div className="oneclick-body">
         <div className="coverage-head">
-          <Pill text={t(decision.label)} tone={decision.tone} />
-          <span className="hint">
-            {t("coverageCounts", { covered: covered.length, missing: missing.length, existing: existing.length })}
-          </span>
+          {focus && FOCUS_LABEL[focus] ? (
+            <Pill text={t(FOCUS_LABEL[focus])} tone="proposed" />
+          ) : (
+            <>
+              <Pill text={t(decision.label)} tone={decision.tone} />
+              <span className="hint">
+                {t("coverageCounts", { covered: covered.length, missing: missing.length, existing: existing.length })}
+              </span>
+            </>
+          )}
         </div>
         {typeof data.reason === "string" && data.reason && <p>{data.reason}</p>}
         {typeof data.unread === "number" && data.unread > 0 && <p className="hint">{t("coverageUnread", { count: data.unread })}</p>}
@@ -114,6 +138,12 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
           </ul>
         )}
 
+        {uncovered.length > 0 && (
+          <p className="hint">
+            {t("coverageStillMissing")} {uncovered.join(" · ")}
+          </p>
+        )}
+
         {drafts.length > 0 && (
           <>
             <h4 className="coverage-subtitle">{t("coverageProposed", { count: drafts.length })}</h4>
@@ -137,6 +167,21 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
                         disabled={!editable}
                         onChange={(event) => update(draft.key, { title: event.target.value })}
                       />
+                      <select
+                        className="input compact-select"
+                        aria-label={t("coveragePriority")}
+                        title={t("coveragePriority")}
+                        value={draft.priority || ""}
+                        disabled={!editable}
+                        onChange={(event) => update(draft.key, { priority: Number(event.target.value) || undefined })}
+                      >
+                        <option value="">{t("coveragePriority")}</option>
+                        {PRIORITIES.map((value) => (
+                          <option key={value} value={value}>
+                            P{value}
+                          </option>
+                        ))}
+                      </select>
                       <span className="hint">{t("coverageSteps", { count: draft.steps.length })}</span>
                       <button
                         type="button"
@@ -148,6 +193,21 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
                         <IconChevron size={14} />
                       </button>
                     </div>
+                    {expanded && draft.covers && draft.covers.length > 0 && (
+                      <p className="hint coverage-covers">{t("coverageCovers", { list: draft.covers.join(" · ") })}</p>
+                    )}
+                    {expanded && (
+                      <label className="coverage-data">
+                        <span className="hint">{t("coverageTestData")}</span>
+                        <input
+                          className="input"
+                          value={draft.testData || ""}
+                          maxLength={500}
+                          disabled={!editable}
+                          onChange={(event) => update(draft.key, { testData: event.target.value })}
+                        />
+                      </label>
+                    )}
                     {expanded && (
                       <ol className="coverage-steps">
                         {draft.steps.map((step, index) => (
@@ -203,6 +263,21 @@ function CoverageCard({ data }: { data: Dict }): React.JSX.Element {
           </div>
         )}
         {proposed && <p className="hint">{t("intakeProposed")}</p>}
+        {actions?.run && item.id && focus !== "regression" && (
+          <div className="coverage-more" role="group" aria-label={t("coverageMore")}>
+            <span className="hint">{t("coverageMore")}</span>
+            {MORE.filter((entry) => entry.focus !== focus).map((entry) => (
+              <button
+                key={entry.focus}
+                type="button"
+                className="btn btn-small"
+                onClick={() => actions.run?.(CHECK_TEST_COVERAGE, { id: item.id, focus: entry.focus })}
+              >
+                {t(entry.label)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </Card>
   );

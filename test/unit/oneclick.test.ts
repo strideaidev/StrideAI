@@ -23,7 +23,7 @@ import {
 } from "../../src/features/estimate/estimate";
 import { estimateTools } from "../../src/features/estimate/toolsEstimate";
 import { estimateCards } from "../../src/features/estimate/cardsEstimate";
-import { parseEvaluation, parseTestCases } from "../../src/features/coverage/coverage";
+import { parseEvaluation, parseTestCases, stillMissing } from "../../src/features/coverage/coverage";
 import { coverageTools } from "../../src/features/coverage/toolsCoverage";
 import { coverageCards } from "../../src/features/coverage/cardsCoverage";
 import { parseImprovement } from "../../src/features/improve/improve";
@@ -262,6 +262,33 @@ const cases = parseTestCases({
   ],
 });
 check("test cases: only titled cases with steps, empty actions dropped", cases.length === 1 && cases[0].steps.length === 1);
+const step = [{ action: "Given x", expected: "Then y" }];
+const forGaps = parseTestCases(
+  {
+    test_cases: [
+      { title: "Row limit", covers: [1], priority: 2, test_data: "10001 customers", steps: step },
+      { title: "row  limit!", covers: [1], steps: step },
+      { title: "Covers a scenario that isn't there", covers: [7], steps: step },
+      { title: "No covers given", priority: 9, steps: step },
+    ],
+  },
+  ["More than 10000 rows is refused", "Inactive customers are left out"],
+);
+check(
+  "test cases: covers become scenarios, made-up ones dropped, repeated titles merged, priority 1 to 4",
+  forGaps.length === 2 &&
+    forGaps[0].covers?.[0] === "More than 10000 rows is refused" &&
+    forGaps[0].priority === 2 &&
+    forGaps[0].testData === "10001 customers" &&
+    forGaps[1].title === "No covers given" &&
+    forGaps[1].priority === undefined,
+  forGaps,
+);
+check(
+  "test cases: a gap no case covers is reported",
+  stillMissing(["More than 10000 rows is refused", "Inactive customers are left out"], forGaps).join() ===
+    "Inactive customers are left out" && stillMissing(["a"], [{ title: "t", steps: step }]).length === 0,
+);
 
 // ---- Registration ----
 check(
@@ -522,6 +549,7 @@ const items: Record<number, { fields: Record<string, unknown>; relations?: { rel
     fields: {
       "System.Title": "Export crashes",
       "System.WorkItemType": "Bug",
+      "Microsoft.VSTS.TCM.ReproSteps": "<ol><li>Open Export</li><li>Pick 0 customers</li></ol><p>The page crashes.</p>",
       "System.State": "Active",
       "System.CreatedDate": "2026-11-20T00:00:00Z",
     },
@@ -580,6 +608,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
         ],
       })),
     });
+  if (path.endsWith("/workitemtypecategories/Microsoft.BugCategory")) return json({ defaultWorkItemType: { name: "Bug" } });
   if (path.endsWith("/_apis/projects/p1/teams")) return json({ value: [{ id: "t1", name: "Shop Team" }] });
   if (path.endsWith("/t1/_apis/work/teamsettings/iterations"))
     return json({
@@ -725,6 +754,44 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   check(
     "coverage: only the missing scenarios are asked for",
     prompts[prompts.length - 1].user.includes("Generate test cases ONLY for these"),
+  );
+
+  answers = [
+    JSON.stringify({
+      test_cases: [
+        {
+          title: "Empty file name",
+          priority: 2,
+          test_data: "",
+          steps: [{ action: "Given the export", expected: "Then it is not accepted" }],
+        },
+      ],
+    }),
+  ];
+  const negative = (await coverageTools.run(toolCtx, "check_test_coverage", { id: 99, focus: "negative" })) as Record<string, any>;
+  const negativeCall = prompts[prompts.length - 1];
+  check(
+    "coverage: a focus skips the coverage check and asks for that kind, listing what exists",
+    negative.decision === "FOCUS" &&
+      negative.focus === "negative" &&
+      negative.proposed[0].priority === 2 &&
+      negativeCall.system.includes("NEGATIVE AND EDGE") &&
+      negativeCall.user.includes("#301"),
+    negative,
+  );
+  answers = [
+    JSON.stringify({
+      test_cases: [
+        { title: "Export with no customers", priority: 1, steps: [{ action: "Given 0 customers", expected: "Then the page shows" }] },
+      ],
+    }),
+  ];
+  const regression = (await coverageTools.run(toolCtx, "check_test_coverage", { id: 501 })) as Record<string, any>;
+  const regressionCall = prompts[prompts.length - 1];
+  check(
+    "coverage: a bug gets regression tests from its repro steps",
+    regression.focus === "regression" && regressionCall.system.includes("REGRESSION") && regressionCall.user.includes("Pick 0 customers"),
+    regression,
   );
 
   answers = [
@@ -886,6 +953,17 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   check(
     "coverage card: gaps, covered by #301, create one",
     coverageHtml.includes("Gaps found") && coverageHtml.includes("#301") && coverageHtml.includes("Create 1 test cases"),
+  );
+  check(
+    "coverage card: a priority per case and more kinds of tests",
+    coverageHtml.includes('aria-label="Priority"') && coverageHtml.includes("More tests:") && coverageHtml.includes(">Security<"),
+  );
+  const regressionHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, coverageCards.render("check_test_coverage", regression, false)),
+  );
+  check(
+    "coverage card: a bug's card says Regression and offers no other kinds",
+    regressionHtml.includes(">Regression<") && !regressionHtml.includes("More tests:"),
   );
 
   const improveHtml = renderToStaticMarkup(

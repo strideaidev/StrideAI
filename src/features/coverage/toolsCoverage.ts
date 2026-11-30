@@ -1,4 +1,4 @@
-import { getWorkItem, getWorkItemsBatch, listBacklogLevels, WorkItem, workItemUrl } from "../../platform/ado";
+import { getBugType, getWorkItem, getWorkItemsBatch, listBacklogLevels, WorkItem, workItemUrl } from "../../platform/ado";
 import { htmlToText, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
 import { parseTestSteps } from "../../assistant/tools/workItems";
 import { t } from "../../i18n";
@@ -10,11 +10,16 @@ import {
   coverageUserPrompt,
   Evaluation,
   ExistingTestCase,
+  Focus,
+  FOCUSES,
+  focusSystemPrompt,
+  focusUserPrompt,
   generationSystemPrompt,
   generationUserPrompt,
   parseEvaluation,
   parseTestCases,
   ProposedTestCase,
+  stillMissing,
   StoryText,
 } from "./coverage";
 
@@ -43,12 +48,20 @@ async function readExisting(ctx: ToolContext, item: WorkItem): Promise<{ cases: 
   return { cases, total: ids.length, unread: asked.length - read.length };
 }
 
-export async function checkTestCoverage(ctx: ToolContext, id: number): Promise<Record<string, unknown>> {
+export async function checkTestCoverage(ctx: ToolContext, id: number, asked?: Focus): Promise<Record<string, unknown>> {
   const { project } = ctx;
-  const [item, backlog] = await Promise.all([getWorkItem(project, id), listBacklogLevels(project).catch(() => [])]);
+  const [item, backlog, bugType] = await Promise.all([
+    getWorkItem(project, id),
+    listBacklogLevels(project).catch(() => []),
+    getBugType(project),
+  ]);
   const type = String(item.fields["System.WorkItemType"] || "");
   const level = levelOf(backlog, type);
-  if (level && level.kind === "task") return { error: `#${id} is a ${type}; check the test coverage of the story it belongs to instead.` };
+  const isBug = !!bugType && type.toLowerCase() === bugType.toLowerCase();
+  if (level && level.kind === "task" && !isBug)
+    return { error: `#${id} is a ${type}; check the test coverage of the story it belongs to instead.` };
+  // A bug gets regression tests; a story gets the coverage check, or the extra kind the person asked for.
+  const focus: Focus | undefined = isBug ? "regression" : asked === "regression" ? undefined : asked;
   const parentId = (item.relations || [])
     .filter((relation) => relation.rel === "System.LinkTypes.Hierarchy-Reverse")
     .map((relation) => idOfUrl(relation.url))
@@ -60,8 +73,12 @@ export async function checkTestCoverage(ctx: ToolContext, id: number): Promise<R
   const story: StoryText = {
     id,
     title: String(item.fields["System.Title"] || ""),
-    description: htmlToText(item.fields["System.Description"], LONG),
-    criteria: htmlToText(item.fields["Microsoft.VSTS.Common.AcceptanceCriteria"], LONG),
+    description: htmlToText(item.fields[isBug ? "Microsoft.VSTS.TCM.ReproSteps" : "System.Description"], LONG),
+    criteria: isBug
+      ? [htmlToText(item.fields["System.Description"], LONG), htmlToText(item.fields["Microsoft.VSTS.TCM.SystemInfo"], LONG)]
+          .filter(Boolean)
+          .join("\n\n")
+      : htmlToText(item.fields["Microsoft.VSTS.Common.AcceptanceCriteria"], LONG),
     ...(parent
       ? {
           feature: {
@@ -73,9 +90,45 @@ export async function checkTestCoverage(ctx: ToolContext, id: number): Promise<R
   };
   if (!story.description && !story.criteria)
     return {
-      error: `#${id} has no description or acceptance criteria, so there is nothing to test yet. Write its acceptance criteria first.`,
+      error: isBug
+        ? `#${id} has no repro steps or description, so a regression test can't be written yet. Add its repro steps first.`
+        : `#${id} has no description or acceptance criteria, so there is nothing to test yet. Write its acceptance criteria first.`,
     };
   const language = contentLanguageName(ctx);
+  const titles = new Map(existing.cases.map((testCase) => [testCase.id, testCase.title]));
+  const itemInfo = {
+    id,
+    type,
+    title: story.title,
+    url: workItemUrl(project, id),
+    area: String(item.fields["System.AreaPath"] || ""),
+    iteration: String(item.fields["System.IterationPath"] || ""),
+  };
+  const existingRows = existing.cases.map((testCase) => ({
+    id: testCase.id,
+    title: testCase.title,
+    steps: testCase.steps.length,
+    url: workItemUrl(project, testCase.id),
+  }));
+  if (focus) {
+    const answer = await askJson(ctx, focusSystemPrompt(focus, language), focusUserPrompt(story, existing.cases, focus), (raw) =>
+      parseTestCases(raw),
+    );
+    return {
+      item: itemInfo,
+      decision: "FOCUS",
+      focus,
+      reason: "",
+      covered: [],
+      missing: [],
+      existing: existingRows,
+      ...(existing.unread ? { unread: existing.unread } : {}),
+      proposed: answer.value,
+      calls: answer.calls,
+      brief: "",
+      next: "The proposed test cases are shown as a card; the person selects and creates them with one approval. Don't repeat the card in text.",
+    };
+  }
   const usable = existing.cases.filter((testCase) => testCase.steps.length);
   let calls = 0;
   let evaluation: Evaluation;
@@ -93,25 +146,19 @@ export async function checkTestCoverage(ctx: ToolContext, id: number): Promise<R
   }
   let proposed: ProposedTestCase[] = [];
   if (evaluation.decision !== "SUFFICIENT") {
+    const missing = evaluation.decision === "INSUFFICIENT" ? evaluation.missing : [];
     const answer = await askJson(
       ctx,
       generationSystemPrompt(evaluation.decision === "INSUFFICIENT", language),
       generationUserPrompt(story, evaluation),
-      parseTestCases,
+      (raw) => parseTestCases(raw, missing),
     );
     proposed = answer.value;
     calls += answer.calls;
   }
-  const titles = new Map(existing.cases.map((testCase) => [testCase.id, testCase.title]));
+  const uncovered = stillMissing(evaluation.missing, proposed);
   return {
-    item: {
-      id,
-      type,
-      title: story.title,
-      url: workItemUrl(project, id),
-      area: String(item.fields["System.AreaPath"] || ""),
-      iteration: String(item.fields["System.IterationPath"] || ""),
-    },
+    item: itemInfo,
     decision: evaluation.decision,
     reason: evaluation.reason,
     covered: evaluation.covered.map((entry) => ({
@@ -119,12 +166,8 @@ export async function checkTestCoverage(ctx: ToolContext, id: number): Promise<R
       testCases: entry.testCases.map((caseId) => ({ id: caseId, title: titles.get(caseId) || "", url: workItemUrl(project, caseId) })),
     })),
     missing: evaluation.missing,
-    existing: existing.cases.map((testCase) => ({
-      id: testCase.id,
-      title: testCase.title,
-      steps: testCase.steps.length,
-      url: workItemUrl(project, testCase.id),
-    })),
+    ...(uncovered.length ? { stillMissing: uncovered } : {}),
+    existing: existingRows,
     ...(existing.unread ? { unread: existing.unread } : {}),
     proposed,
     calls,
@@ -140,6 +183,7 @@ export const coverageTools: ToolModule = {
   },
   async run(ctx, name, args) {
     if (name !== CHECK_TEST_COVERAGE) return undefined;
-    return checkTestCoverage(ctx, requireId(args.id));
+    const focus = FOCUSES.find((value) => value === args.focus);
+    return checkTestCoverage(ctx, requireId(args.id), focus);
   },
 };

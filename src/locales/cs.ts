@@ -1,11 +1,13 @@
 import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
+import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 
 /** Czech. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const cs: Messages = {
   ...CAPACITY_MESSAGES.cs,
+  ...COVERAGE_MESSAGES.cs,
   ...TEST_REPORT_MESSAGES.cs,
   ...TEST_RUN_MESSAGES.cs,
   rolesTitle: "Pracovní prostor kvality a rolí",
