@@ -89,9 +89,10 @@ export const SKILLS: Skill[] = [
   {
     id: "estimation",
     summary: "planning poker, estimating and sizing items together, confidence votes (fist of five)",
-    tools: ["start_planning_poker"],
+    tools: ["start_planning_poker", "suggest_estimate"],
     guide: [
       "- When the team wants to estimate, size, or play planning poker, call start_planning_poker with the work item IDs (the sprint's or refinement's unestimated items when the user doesn't name them). Everyone in the project can vote from the card; votes stay sealed until the facilitator reveals them. Don't estimate the items yourself unless asked.",
+      "- When the user asks you for an estimate or story points of one backlog item, call suggest_estimate with its ID: it compares the item with the team's own past estimates and its card lets them apply the value. Never make up a number in text.",
       "- For a confidence vote (fist of five, 'are we confident in this sprint or PI plan'), call start_planning_poker with kind confidence and a topic.",
       "- When asked to discuss revealed votes, explain what the low and high voters may see differently from their notes and the work item, and suggest questions to settle it. When asked to save an agreed estimate, call update_work_item with the field the session used.",
     ],
@@ -185,6 +186,7 @@ export const SKILLS: Skill[] = [
       "create_test_suite",
       "add_test_cases_to_suite",
       "set_test_outcomes",
+      "check_test_coverage",
     ],
     guide: [
       "- For test progress, use list_test_plans, list_test_suites, and get_test_points. The card shows the outcomes per test, so say what blocks the release, which failures share a cause, and whom to follow up with.",

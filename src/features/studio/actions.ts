@@ -35,6 +35,11 @@ export interface StudioAction {
   levels?: LevelKind[];
   /** The area the tile belongs to; the tile hides when the project turned that area off. */
   skill?: BuiltInSkillId;
+  /**
+   * A one-click action: this tool runs directly on the item, without the chat, and its card is the result. The tool
+   * reads the data and asks the model once itself; the prompt is only what the chat shows if the person continues there.
+   */
+  pipeline?: string;
 }
 
 export const STUDIO_ACTIONS: StudioAction[] = [
@@ -121,6 +126,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
   },
   {
+    id: "estimate",
+    label: "studioEstimate",
+    description: "studioEstimateHint",
+    prompt: "studioEstimatePrompt",
+    skill: "estimation",
+    group: "plan",
+    levels: ["requirement"],
+    pipeline: "suggest_estimate",
+  },
+  {
     id: "tests",
     label: "studioTests",
     description: "studioTestsHint",
@@ -128,6 +143,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     skill: "tests",
     group: "test",
     levels: ABOVE_TASKS,
+    pipeline: "check_test_coverage",
   },
   {
     id: "layeredTests",
@@ -213,10 +229,10 @@ export function studioRequest(
   return { prompt: action.optionSuffix && chosen ? `${prompt} ${t(action.optionSuffix, { type: chosen.value })}` : prompt, title };
 }
 
-/** The three one-click buttons of the Details box for each level, most useful first. */
+/** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "unknown", string[]> = {
   portfolio: ["breakdown", "impact", "health"],
-  requirement: ["criteria", "tests", "health"],
+  requirement: ["estimate", "tests", "criteria", "health"],
   task: ["improve", "impact", "health"],
   unknown: ["improve", "criteria", "health"],
 };

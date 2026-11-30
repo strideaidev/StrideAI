@@ -89,6 +89,7 @@ import type { SettingsStartTab } from "../settings/settings";
 import {
   activeChoice,
   AUTO_MODEL,
+  type ModelOption,
   DEFAULT_MINUTES,
   DEFAULT_SAFETY,
   DEFAULT_HEALTH,
@@ -116,6 +117,7 @@ import { findTeammate } from "../features/teammates/loader";
 import { teammateTools } from "../features/teammates/tools";
 import { TeammateBar } from "../features/teammates/teammateBar";
 import { StudioPanel } from "../features/studio/studioPanel";
+import { oneClickLine } from "../features/oneClick/modelJson";
 import { WorkbenchPanel } from "../features/workbench/workbenchPanel";
 import { ZoomControl } from "./zoomControl";
 import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
@@ -559,6 +561,8 @@ export function ChatApp(): React.JSX.Element {
     // Reasoning models think less for lookups and short questions; reviews, plans, and writing keep their full thinking.
     const effort = (route.auto || classify(start.messages, ctx.focus?.kind)) === "simple" ? "low" : undefined;
     if (effort) trace.effort = effort;
+    // A one-click tool the model calls (an estimate, a coverage check) asks the model it is talking to.
+    ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
     try {
       ctx.knowledge = await buildProjectKnowledge(ctx.project).catch(() => "");
       trace.knowledge = !!ctx.knowledge;
@@ -712,6 +716,95 @@ export function ChatApp(): React.JSX.Element {
     }
   };
 
+  /** One model call without tools, for a one-click action's pipeline; it counts towards usage like a chat answer. */
+  const callModel = async (model: ModelOption, system: string, user: string, signal?: AbortSignal): Promise<string> => {
+    const request = redactMessages(
+      [
+        { role: "system" as const, content: system },
+        { role: "user" as const, content: user },
+      ],
+      secretRules,
+    );
+    const result = await streamChat(model.target, request, [], () => undefined, signal);
+    if (project && result.usage)
+      void recordUsage(project.id, { id: userId, name: userName }, model.ref, model.label, result.usage, false, teamId)
+        .then((doc) => {
+          setMyUsage({ ...doc, models: { ...doc.models } });
+          readTeamUsage();
+        })
+        .catch(() => undefined);
+    if (!result.content.trim()) throw new Error(t("errorEmpty"));
+    return result.content;
+  };
+
+  /**
+   * Runs a one-click action: its tool reads the item, asks the model once and checks the answer, and its card is the
+   * result. No chat turn is involved, so nothing wanders off; the conversation keeps the call and its result, so
+   * "Continue in chat" picks up from there. With `fresh`, the action starts its own chat, like a Studio tile.
+   */
+  const runOneClick = async (tool: string, args: ToolArgs, fresh?: { title: string; studio: string; prompt: string }) => {
+    if (!online || runningId || runningRef.current || !project || !configured || limitStopped || WRITE_TOOLS.has(tool)) return;
+    const base = fresh
+      ? { ...newConversation(EMBEDDED ? focus : undefined), studio: fresh.studio, title: fresh.title }
+      : active && !active.shared?.ended
+        ? settleToolCalls(active)
+        : undefined;
+    const ctx = base && context(base);
+    if (!base || !ctx) return;
+    const route = routeModel(allowedOptions, allowedChoice, [{ role: "user", content: fresh?.prompt || tool }], ctx.focus?.kind);
+    // Auto picks the stronger model for these: one careful answer is all the action gets.
+    const model =
+      (allowedChoice === AUTO_MODEL && allowedOptions.find((option) => option.ready && option.tier === "smart")) || route?.option;
+    if (!model || !model.ready) {
+      setError(t("errNoModel"));
+      return;
+    }
+    const meta: AnswerMeta = { ref: model.ref, model: model.label, tier: model.tier };
+    const callId = `run-${newId()}`;
+    let current = commit({
+      ...base,
+      messages: [
+        ...base.messages,
+        ...(fresh ? [{ role: "user" as const, content: fresh.prompt }] : []),
+        {
+          role: "assistant",
+          content: null,
+          tool_calls: [{ id: callId, type: "function", function: { name: tool, arguments: JSON.stringify(args) } }],
+          meta,
+        },
+      ],
+    });
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setActiveId(current.id);
+    setView("chat");
+    setRunningId(current.id);
+    runningRef.current = current.id;
+    setActiveToolId(callId);
+    setError("");
+    nearBottomRef.current = true;
+    const startedAt = Date.now();
+    try {
+      ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
+      const output = await executeTool(ctx, tool, args);
+      if (controller.signal.aborted) return;
+      current = commit({ ...current, messages: [...current.messages, { role: "tool", tool_call_id: callId, content: output }] });
+      // A short line from the result itself closes the turn, so the chat can continue from it like any answer.
+      const trace: AnswerTrace = { host: targetHost(model.target), skills: [], rounds: 1, ms: Date.now() - startedAt, knowledge: false };
+      commit({
+        ...current,
+        messages: [...current.messages, { role: "assistant", content: oneClickLine(output), meta: { ...meta, trace } }],
+      });
+    } finally {
+      abortRef.current = undefined;
+      setRunningId(undefined);
+      runningRef.current = undefined;
+      setActiveToolId(undefined);
+    }
+  };
+  const runOneClickRef = React.useRef(runOneClick);
+  runOneClickRef.current = runOneClick;
+
   const online = useOnline();
   const secretSettings = settings.shared.safety.secrets;
   const secretRules = React.useMemo(
@@ -811,7 +904,8 @@ export function ChatApp(): React.JSX.Element {
       lenses: availableLenses(settings.shared.health),
       childTypes: childLevel(backlogLevels, focus.type)?.types || [],
     });
-    sendRef.current(`${prompt}\n\n${t("panelBriefPrompt")}`, [], [], { title, studio: action.id });
+    if (action.pipeline) void runOneClickRef.current(action.pipeline, { id: focus.id }, { title, studio: action.id, prompt });
+    else sendRef.current(`${prompt}\n\n${t("panelBriefPrompt")}`, [], [], { title, studio: action.id });
   }, [focus, configured, levelsLoaded, limitStopped, online, settings.shared, backlogLevels]);
   // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle.
   const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
@@ -849,7 +943,11 @@ export function ChatApp(): React.JSX.Element {
   const deskWaiting = conversations.filter((conversation) => conversation.studio === "desk" && conversation.pending?.length).length;
   const proposeRef = React.useRef<(tool: string, args: ToolArgs) => void>(() => undefined);
   const cardActions = React.useMemo<CardActions>(
-    () => ({ ask: (text) => sendRef.current(text, [], []), propose: (tool, args) => proposeRef.current(tool, args) }),
+    () => ({
+      ask: (text) => sendRef.current(text, [], []),
+      propose: (tool, args) => proposeRef.current(tool, args),
+      run: (tool, args) => void runOneClickRef.current(tool, args),
+    }),
     [],
   );
   const pinActions = React.useMemo<PinActions | undefined>(
@@ -1806,7 +1904,11 @@ export function ChatApp(): React.JSX.Element {
                                 childTypes={childLevel(backlogLevels, focus.type)?.types}
                                 lenses={availableLenses(settings.shared.health)}
                                 disabled={!!runningId}
-                                onRun={(prompt, title, studio) => send(prompt, [], [], { title, studio })}
+                                onRun={(prompt, title, studio) => {
+                                  const pipeline = STUDIO_ACTIONS.find((action) => action.id === studio)?.pipeline;
+                                  if (pipeline) void runOneClick(pipeline, { id: focus.id }, { title, studio, prompt });
+                                  else send(prompt, [], [], { title, studio });
+                                }}
                               />
                             </ErrorBoundary>
                           )}

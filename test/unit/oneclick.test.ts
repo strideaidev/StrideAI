@@ -1,0 +1,433 @@
+// One-click actions: the estimate and the coverage check, their checks on the model's answer, and both pipelines end to
+// end against a stand-in Azure DevOps and a scripted model.
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AgentContext } from "../../src/assistant/toolkit";
+import { WRITE_TOOLS } from "../../src/assistant/agent";
+import { CARD_TOOLS } from "../../src/chat/cardTools";
+import { CardActionsContext } from "../../src/chat/cards";
+import { setLanguage } from "../../src/i18n";
+import { AdoProject } from "../../src/platform/ado";
+import { askJson, oneClickLine, parseJsonObject } from "../../src/features/oneClick/modelJson";
+import {
+  contradictsValue,
+  estimateUserPrompt,
+  headline,
+  parseEstimate,
+  PoolStory,
+  rankPool,
+  scaleFromHistory,
+  selectExamples,
+  snapToScale,
+  tokenize,
+} from "../../src/features/estimate/estimate";
+import { estimateTools } from "../../src/features/estimate/toolsEstimate";
+import { estimateCards } from "../../src/features/estimate/cardsEstimate";
+import { parseEvaluation, parseTestCases } from "../../src/features/coverage/coverage";
+import { coverageTools } from "../../src/features/coverage/toolsCoverage";
+import { coverageCards } from "../../src/features/coverage/cardsCoverage";
+import { STUDIO_ACTIONS, boxActions } from "../../src/features/studio/actions";
+import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
+
+(globalThis as any).document = { documentElement: { lang: "en" } };
+(globalThis as any).window = globalThis;
+(globalThis as any).DOMParser = class {
+  parseFromString(value: string, type: string) {
+    if (type === "text/xml") {
+      // Test steps: <step><parameterizedString>action</parameterizedString><parameterizedString>expected</parameterizedString></step>
+      const steps = [...value.matchAll(/<step[^>]*>([\s\S]*?)<\/step>/g)].map((match) => ({
+        getElementsByTagName: () =>
+          [...match[1].matchAll(/<parameterizedString[^>]*>([\s\S]*?)<\/parameterizedString>/g)].map((part) => ({ textContent: part[1] })),
+      }));
+      return { getElementsByTagName: () => steps };
+    }
+    return { body: { textContent: value.replace(/<[^>]+>/g, " ") } };
+  }
+};
+const storage = new Map<string, string>();
+(globalThis as any).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => storage.set(k, v),
+  removeItem: (k: string) => storage.delete(k),
+};
+setLanguage("en");
+
+let failures = 0;
+function check(name: string, condition: unknown, detail?: unknown) {
+  if (condition) console.log(`ok   ${name}`);
+  else {
+    failures++;
+    console.log(`FAIL ${name}`, detail === undefined ? "" : JSON.stringify(detail).slice(0, 600));
+  }
+}
+
+// ---- Reading the model's JSON ----
+check("json: inside a fence and after a sentence", parseJsonObject('Here:\n```json\n{"a":1}\n```')?.a === 1);
+check("json: none", parseJsonObject("no json here") === undefined && parseJsonObject("[1,2]") === undefined);
+check(
+  "one-click line: error, brief, fallback",
+  oneClickLine('{"error":"boom"}').includes("boom") && oneClickLine('{"brief":"Five points."}') === "Five points." && !!oneClickLine("{}"),
+);
+
+// ---- Scale and ranking ----
+const scale = scaleFromHistory([3, 5, 21]);
+check("scale: usual values plus the 21 the team uses", scale.join() === "1,2,3,5,8,13,21", scale);
+check("snap: ties go up, off-scale is adjusted", snapToScale(4, scale)?.value === 5 && snapToScale(4, scale)?.adjusted === true);
+check("snap: nothing for zero or text", snapToScale(0, scale) === undefined && snapToScale("big", scale) === undefined);
+check("tokenize: accents and Turkish I fold the same way", tokenize("Ödeme İşlemi").join() === tokenize("odeme islemi").join());
+
+const story = (id: number, title: string, points: number, extra: Partial<PoolStory> = {}): PoolStory => ({
+  id,
+  title,
+  description: "",
+  criteria: "",
+  points,
+  areaPath: "Shop\\Web",
+  tags: [],
+  ...extra,
+});
+const pool = [
+  story(10, "Export orders to CSV", 5),
+  story(11, "Export invoices to CSV", 3, { parentId: 7 }),
+  story(12, "Login with SSO", 8, { areaPath: "Shop\\Auth" }),
+  story(13, "Change password", 2),
+  story(14, "Order history page", 13),
+  story(15, "Dark theme", 1),
+];
+const target = { id: 99, title: "Export customers to CSV", description: "", criteria: "", areaPath: "Shop\\Web", parentId: 7, tags: [] };
+const ranked = rankPool(target, pool);
+check(
+  "rank: shared words and the same parent come first",
+  ranked[0].story.id === 11 && ranked[1].story.id === 10,
+  ranked.map((r) => r.story.id),
+);
+const { examples, fewHistory } = selectExamples({ ranked, siblings: [pool[1]], scale: [1, 2, 3, 5, 8, 13], targetId: 99 });
+check("examples: sibling first, one per scale value, no duplicates", examples[0].source === "sibling" && !fewHistory, examples);
+check(
+  "examples: every scale value with a past story is shown",
+  [1, 2, 3, 5, 8, 13].every((value) => examples.some((example) => example.story.points === value)) &&
+    new Set(examples.map((example) => example.story.id)).size === examples.length,
+);
+check(
+  "examples: unrelated stories are labelled team",
+  examples.some((example) => example.source === "team" || example.source === "scale"),
+);
+const few = selectExamples({ ranked: ranked.slice(0, 2), siblings: [], scale, targetId: 99 });
+check("examples: little history sends siblings only", few.fewHistory && few.examples.length === 0);
+
+const prompt = estimateUserPrompt({
+  story: {
+    id: 99,
+    type: "User Story",
+    title: "Export customers to CSV",
+    description: "Ops wants a CSV",
+    criteria: "",
+    children: [],
+    comments: [],
+    gaps: { parent: 7 },
+    dependencies: 1,
+    testCases: 0,
+    attachments: 0,
+  },
+  examples,
+  scale,
+  splitFrom: 13,
+  fewHistory: false,
+});
+check(
+  "prompt: unread parent is said, not hidden; examples carry their points",
+  prompt.includes("Parent #7 exists but could not be read") && prompt.includes("#11 [sibling] 3 points"),
+);
+
+// ---- Checking the answer ----
+const answerContext = {
+  scale: [1, 2, 3, 5, 8, 13],
+  examples: [
+    { id: 10, points: 5 },
+    { id: 13, points: 2 },
+  ],
+  splitFrom: 13,
+  fewHistory: false,
+};
+const dims = {
+  complexity: { level: "medium", reason: "r" },
+  effort: { level: "low", reason: "r" },
+  uncertainty: { level: "high", reason: "r" },
+};
+const parsed = parseEstimate(
+  {
+    ...dims,
+    points: 4,
+    runner_up: 5,
+    confidence: "High",
+    comparisons: [
+      { id: "#10", this_item_is: "bigger", reason: "more fields" },
+      { id: 13, this_item_is: "smaller", reason: "contradicts" },
+      { id: 999, this_item_is: "similar", reason: "invented" },
+    ],
+    questions: ["a", "b", "c", "d", "e", "f", "g"],
+    split: null,
+  },
+  answerContext,
+);
+check("answer: value snapped to the scale and marked", parsed.points === 5 && parsed.adjusted);
+check("answer: runner-up equal to the value is dropped", parsed.runnerUp === undefined, parsed.runnerUp);
+check(
+  "answer: invented story dropped, #id and bigger understood",
+  parsed.comparisons.length === 2 && parsed.comparisons[0].relation === "larger",
+);
+check("answer: a contradicting comparison is marked and left out of the headline", parsed.comparisons[1].contradicts === true);
+check(
+  "headline: only agreeing comparisons",
+  headline(parsed.comparisons).length === 1 && headline(parsed.comparisons)[0].ids.join() === "10",
+);
+check("answer: at most six questions", parsed.questions.length === 6);
+check(
+  "contradiction: similar allows the neighbour only",
+  !contradictsValue("similar", 5, 3, [1, 2, 3, 5, 8]) && contradictsValue("similar", 8, 3, [1, 2, 3, 5, 8]),
+);
+const noValue = parseEstimate({ ...dims, points: null, confidence: "high" }, { ...answerContext, fewHistory: true });
+check("answer: no value means low confidence", noValue.points === undefined && noValue.confidence === "low");
+let rejected = false;
+try {
+  parseEstimate({ ...dims, effort: { level: "huge" }, confidence: "low", points: 3 }, answerContext);
+} catch {
+  rejected = true;
+}
+check("answer: an invalid level is rejected so the call is asked again", rejected);
+const big = parseEstimate({ ...dims, points: 13, confidence: "medium" }, answerContext);
+check("answer: at the split size without parts adds the split note", big.splitNote);
+
+// ---- Coverage answers ----
+const evaluation = parseEvaluation(
+  {
+    decision: "insufficient",
+    covered_scenarios: [{ scenario: "Valid login", test_cases: [301, "#302", 999] }, "Logout"],
+    missing_scenarios: ["Locked account is refused"],
+  },
+  [301, 302],
+);
+check(
+  "coverage: unknown test cases dropped, strings accepted",
+  evaluation.decision === "INSUFFICIENT" &&
+    evaluation.covered[0].testCases.join() === "301,302" &&
+    evaluation.covered[1].scenario === "Logout",
+  evaluation,
+);
+check(
+  "coverage: sufficient with missing scenarios becomes insufficient",
+  parseEvaluation({ decision: "SUFFICIENT", missing_scenarios: ["x"] }, []).decision === "INSUFFICIENT",
+);
+let noMissing = false;
+try {
+  parseEvaluation({ decision: "INSUFFICIENT", missing_scenarios: [] }, []);
+} catch {
+  noMissing = true;
+}
+check("coverage: insufficient without a missing scenario is asked again", noMissing);
+const cases = parseTestCases({
+  test_cases: [
+    {
+      title: "Locked account",
+      steps: [
+        { action: "Given a locked account", expected: "" },
+        { action: "", expected: "x" },
+      ],
+    },
+    { title: "", steps: [{ action: "a" }] },
+    { title: "No steps", steps: [] },
+  ],
+});
+check("test cases: only titled cases with steps, empty actions dropped", cases.length === 1 && cases[0].steps.length === 1);
+
+// ---- Registration ----
+check(
+  "registration: both are read tools with cards, the box shows Estimate on stories",
+  !WRITE_TOOLS.has("suggest_estimate") &&
+    !WRITE_TOOLS.has("check_test_coverage") &&
+    CARD_TOOLS.has("suggest_estimate") &&
+    CARD_TOOLS.has("check_test_coverage") &&
+    STUDIO_ACTIONS.find((action) => action.id === "estimate")?.pipeline === "suggest_estimate" &&
+    STUDIO_ACTIONS.find((action) => action.id === "tests")?.pipeline === "check_test_coverage" &&
+    boxActions("requirement", DEFAULT_FEATURES)
+      .map((action) => action.id)
+      .join() === "estimate,tests,criteria,health",
+);
+
+// ---- Both pipelines against a stand-in ----
+const project: AdoProject = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
+const wi = (rel: string, id: number) => ({ rel, url: `https://dev.azure.com/contoso/_apis/wit/workItems/${id}` });
+const items: Record<number, { fields: Record<string, unknown>; relations?: { rel: string; url: string }[] }> = {
+  99: {
+    fields: {
+      "System.Title": "Export customers to CSV",
+      "System.WorkItemType": "User Story",
+      "System.Description": "<p>Ops wants a CSV of customers.</p>",
+      "Microsoft.VSTS.Common.AcceptanceCriteria": "<ul><li>Only active customers</li><li>At most 10000 rows</li></ul>",
+      "System.AreaPath": "Shop\\Web",
+      "System.IterationPath": "Shop\\Sprint 3",
+      "Microsoft.VSTS.Scheduling.StoryPoints": 8,
+    },
+    relations: [wi("System.LinkTypes.Hierarchy-Reverse", 7), wi("Microsoft.VSTS.Common.TestedBy-Forward", 301)],
+  },
+  7: { fields: { "System.Title": "Reporting", "System.WorkItemType": "Feature", "System.Description": "Reports for ops" } },
+  301: {
+    fields: {
+      "System.Title": "Export active customers",
+      "System.WorkItemType": "Test Case",
+      "Microsoft.VSTS.TCM.Steps":
+        '<steps><step id="1"><parameterizedString>Given active customers</parameterizedString><parameterizedString>Then they are exported</parameterizedString></step></steps>',
+    },
+  },
+};
+pool.forEach((past) => {
+  items[past.id] = {
+    fields: {
+      "System.Title": past.title,
+      "System.WorkItemType": "User Story",
+      "System.AreaPath": past.areaPath,
+      "Microsoft.VSTS.Scheduling.StoryPoints": past.points,
+      ...(past.parentId ? { "System.Parent": past.parentId } : {}),
+    },
+  };
+});
+const wiqls: string[] = [];
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+(globalThis as any).fetch = async (input: string, init?: RequestInit) => {
+  const url = new URL(input);
+  const path = decodeURIComponent(url.pathname);
+  if (path.endsWith("/work/backlogconfiguration"))
+    return json({
+      portfolioBacklogs: [{ id: "f", name: "Features", rank: 2, workItemTypes: [{ name: "Feature" }] }],
+      requirementBacklog: { id: "r", name: "Stories", rank: 1, workItemTypes: [{ name: "User Story" }] },
+      taskBacklog: { id: "t", name: "Tasks", rank: 0, workItemTypes: [{ name: "Task" }] },
+    });
+  if (/workitemtypes\/User Story\/fields$/.test(path))
+    return json({ value: [{ referenceName: "Microsoft.VSTS.Scheduling.StoryPoints", name: "Story Points" }] });
+  if (path.endsWith("/_apis/wit/wiql")) {
+    const query = JSON.parse(String(init?.body)).query as string;
+    wiqls.push(query);
+    const ids = query.includes("[System.Parent] = 7") ? [11] : pool.map((past) => past.id);
+    return json({ workItems: ids.map((id) => ({ id })) });
+  }
+  const one = /\/_apis\/wit\/workitems\/(\d+)$/i.exec(path);
+  if (one && items[Number(one[1])]) return json({ id: Number(one[1]), rev: 1, url: "", relations: [], ...items[Number(one[1])] });
+  if (/\/comments$/.test(path))
+    return json({ comments: [{ text: "<p>Do we need emails too?</p>" }, { text: "AI Test Case Creator ran" }] });
+  if (path.endsWith("/_apis/wit/workitems")) {
+    const wanted = (url.searchParams.get("ids") || "").split(",").map(Number);
+    return json({ value: wanted.filter((id) => items[id]).map((id) => ({ id, rev: 1, url: "", ...items[id] })) });
+  }
+  return json({ message: `unexpected ${path}` }, 404);
+};
+
+const prompts: { system: string; user: string }[] = [];
+let answers: string[] = [];
+const ctx: AgentContext = {
+  project,
+  instructions: { general: "", perType: {} },
+  userName: "Ada",
+  userId: "u1",
+  uiLanguage: "en",
+  contentLanguage: "tr",
+  complete: async (system, user) => {
+    prompts.push({ system, user });
+    return answers.shift() || "";
+  },
+};
+const toolCtx = { ...ctx, runTool: async () => "" };
+
+(async () => {
+  let retried = 0;
+  await askJson({ complete: async () => (retried++ ? '{"ok":true}' : "sorry") }, "s", "u", (value) => value.ok);
+  check("askJson: an answer that isn't JSON is asked once more", retried === 2);
+
+  answers = [
+    "not json",
+    JSON.stringify({
+      ...dims,
+      comparisons: [{ id: 11, this_item_is: "larger", reason: "more rules" }],
+      points: 5,
+      runner_up: 3,
+      confidence: "medium",
+      summary: "Like the invoice export plus a filter.",
+      questions: ["Emails too?"],
+      split: null,
+    }),
+  ];
+  const estimate = (await estimateTools.run(toolCtx, "suggest_estimate", { id: 99 })) as Record<string, any>;
+  const sent = prompts[prompts.length - 1];
+  check("estimate: asked again after a non-JSON answer, then read", estimate.calls === 2 && estimate.suggestion?.points === 5, estimate);
+  check(
+    "estimate: the item's own value is never sent",
+    !sent.user.includes("8 points – Export customers") && !/Story Points: 8/.test(sent.user),
+  );
+  check(
+    "estimate: the current value stays for the card",
+    estimate.current === 8 && estimate.field?.ref === "Microsoft.VSTS.Scheduling.StoryPoints",
+  );
+  check("estimate: written in the project's content language", sent.system.includes("in Turkish"));
+  check("estimate: AI tool comments left out, people's kept", sent.user.includes("Do we need emails") && sent.user.includes("1 automated"));
+  check(
+    "estimate: past stories of the same type and window, the item excluded",
+    wiqls.some((query) => query.includes("<> 99") && query.includes("'User Story'")),
+  );
+  check("estimate: brief for the closing line", estimate.brief === "Like the invoice export plus a filter.");
+
+  answers = [
+    JSON.stringify({
+      decision: "INSUFFICIENT",
+      reason: "The row limit isn't tested.",
+      covered_scenarios: [{ scenario: "Only active customers", test_cases: [301] }],
+      missing_scenarios: ["More than 10000 rows is refused"],
+    }),
+    JSON.stringify({
+      test_cases: [{ title: "Row limit", steps: [{ action: "Given 10001 active customers", expected: "Then the export is refused" }] }],
+    }),
+  ];
+  const coverage = (await coverageTools.run(toolCtx, "check_test_coverage", { id: 99 })) as Record<string, any>;
+  const coverageCall = prompts[prompts.length - 2];
+  check(
+    "coverage: existing steps sent to the coverage call",
+    coverageCall.user.includes("Test Case #301") && coverageCall.user.includes("Given active customers"),
+  );
+  check(
+    "coverage: covered by #301, one missing, one proposed",
+    coverage.decision === "INSUFFICIENT" && coverage.covered[0].testCases[0].id === 301 && coverage.proposed.length === 1,
+    coverage,
+  );
+  check(
+    "coverage: only the missing scenarios are asked for",
+    prompts[prompts.length - 1].user.includes("Generate test cases ONLY for these"),
+  );
+
+  // ---- Cards ----
+  const proposals: { tool: string; args: any }[] = [];
+  const actions = { ask: () => undefined, propose: (tool: string, args: any) => proposals.push({ tool, args }), run: () => undefined };
+  const estimateHtml: string = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, estimateCards.render("suggest_estimate", estimate, false)),
+  );
+  check(
+    "estimate card: value, scale with the pick, apply and poker",
+    estimateHtml.includes("Apply 5") &&
+      estimateHtml.includes('aria-checked="true"') &&
+      estimateHtml.includes("Planning poker") &&
+      estimateHtml.includes("Now 8"),
+    ["Apply 5", 'aria-checked="true"', "Planning poker", "Now 8"].filter((part) => !estimateHtml.includes(part)),
+  );
+  const coverageHtml = renderToStaticMarkup(
+    React.createElement(CardActionsContext.Provider, { value: actions }, coverageCards.render("check_test_coverage", coverage, false)),
+  );
+  check(
+    "coverage card: gaps, covered by #301, create one",
+    coverageHtml.includes("Gaps found") && coverageHtml.includes("#301") && coverageHtml.includes("Create 1 test cases"),
+  );
+
+  if (failures) {
+    console.log(`${failures} failed`);
+    process.exit(1);
+  }
+})().catch((error) => {
+  console.log("FAIL crashed", error);
+  process.exit(1);
+});

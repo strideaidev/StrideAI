@@ -8,6 +8,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "apply_bulk_changes",
   "ask_intake_questions",
   "assess_change_impact",
+  "check_test_coverage",
   "check_backlog_quality",
   "compare_branches",
   "create_document",
@@ -56,5 +57,6 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "search_sources",
   "search_work_items",
   "start_planning_poker",
+  "suggest_estimate",
   "update_work_items",
 ]);

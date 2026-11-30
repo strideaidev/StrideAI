@@ -1,5 +1,5 @@
 import * as React from "react";
-import { IconBeaker, IconBranch, IconCheck, IconEdit, IconGrid, IconSpark, IconStar } from "../../chat/icons";
+import { IconBeaker, IconBranch, IconChart, IconCheck, IconEdit, IconGrid, IconSpark, IconStar } from "../../chat/icons";
 import { t } from "../../i18n";
 import { StudioAction } from "../studio/actions";
 
@@ -11,6 +11,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   criteria: IconCheck,
   tests: IconBeaker,
   improve: IconEdit,
+  estimate: IconChart,
 };
 
 /** The box's one-click buttons, in the accent color so they stand out among the form's fields in light and dark themes. */
