@@ -84,6 +84,23 @@ export const es: Messages = {
   errNoModel:
     "Todavía no hay ningún modelo listo para ti. Añade tu propia clave de modelo en Configuración → Modelos, o pide al administrador del proyecto que añada una conexión de modelo.",
   modelChoiceFailed: "No se pudo guardar tu elección de modelo: {error}",
+  modelErrKey: "{name} rechazó la clave de API, así que el modelo no pudo responder.",
+  modelErrAccess: "{name} rechazó la solicitud: la clave no tiene permiso para usar {model}.",
+  modelErrNotFound:
+    "{name} no encontró el modelo {model}. Puede que el nombre del modelo o de la implementación, o el punto de conexión, sean incorrectos.",
+  modelErrQuota: "La cuenta de {name} se quedó sin crédito o cuota, así que el modelo no pudo responder.",
+  modelErrRateLimit: "{name} está recibiendo demasiadas solicitudes ahora mismo. Espera un minuto y vuelve a intentarlo.",
+  modelErrBusy: "{name} está ocupado o tiene problemas ahora mismo. Vuelve a intentarlo en un momento.",
+  modelErrTimeout: "{model} tardó demasiado en responder. Vuelve a intentarlo.",
+  modelErrUnreachable: "StrideAI no pudo conectar con {name}. Revisa tu conexión de red y vuelve a intentarlo.",
+  modelErrTooLong:
+    "Esta conversación es demasiado larga para {model}. Empieza un chat nuevo o adjunta menos archivos o archivos más pequeños.",
+  modelErrRequest: "{name} no pudo procesar esta solicitud. Vuelve a intentarlo o exprésala de otra forma.",
+  modelFixOwnKey: "Revisa tu propia clave de {name} en Configuración → Mis preferencias.",
+  modelFixAdmin: "Revisa la conexión {name} en Configuración → Modelos y después usa Probar modelos.",
+  modelFixAskAdmin: "Pide al administrador del proyecto que revise la conexión {name} en Configuración → Modelos.",
+  modelErrDetails: "Detalles técnicos",
+  openSettingsButton: "Abrir configuración",
   pasteYourKey: "Pega tu clave",
   apiKey: "Clave de API",
   save: "Guardar",

@@ -82,6 +82,23 @@ export const de: Messages = {
   errNoModel:
     "Noch kein Modell bereit. Fügen Sie in den Einstellungen → Modelle Ihren eigenen Modellschlüssel hinzu, oder bitten Sie Ihre Projektadministration, eine Modellverbindung anzulegen.",
   modelChoiceFailed: "Ihre Modellauswahl konnte nicht gespeichert werden: {error}",
+  modelErrKey: "{name} hat den API-Schlüssel abgelehnt, daher konnte das Modell nicht antworten.",
+  modelErrAccess: "{name} hat die Anfrage abgelehnt: Der Schlüssel darf {model} nicht verwenden.",
+  modelErrNotFound:
+    "{name} konnte das Modell {model} nicht finden. Der Modell- oder Bereitstellungsname oder der Endpunkt ist möglicherweise falsch.",
+  modelErrQuota: "Das Konto bei {name} hat kein Guthaben oder Kontingent mehr, daher konnte das Modell nicht antworten.",
+  modelErrRateLimit: "{name} erhält gerade zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
+  modelErrBusy: "{name} ist gerade ausgelastet oder hat Probleme. Versuchen Sie es gleich noch einmal.",
+  modelErrTimeout: "{model} hat zu lange für die Antwort gebraucht. Versuchen Sie es erneut.",
+  modelErrUnreachable: "StrideAI konnte {name} nicht erreichen. Prüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.",
+  modelErrTooLong:
+    "Diese Unterhaltung ist für {model} zu lang. Beginnen Sie einen neuen Chat oder hängen Sie weniger oder kleinere Dateien an.",
+  modelErrRequest: "{name} konnte diese Anfrage nicht verarbeiten. Versuchen Sie es erneut oder formulieren Sie sie um.",
+  modelFixOwnKey: "Prüfen Sie Ihren eigenen Schlüssel für {name} unter Einstellungen → Meine Einstellungen.",
+  modelFixAdmin: "Prüfen Sie die Verbindung {name} unter Einstellungen → Modelle und wählen Sie dann „Modelle testen“.",
+  modelFixAskAdmin: "Bitten Sie Ihren Projektadministrator, die Verbindung {name} unter Einstellungen → Modelle zu prüfen.",
+  modelErrDetails: "Technische Details",
+  openSettingsButton: "Einstellungen öffnen",
   pasteYourKey: "Schlüssel einfügen",
   apiKey: "API-Schlüssel",
   save: "Speichern",

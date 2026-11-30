@@ -16,6 +16,7 @@ import {
 } from "../../src/settings/settingsStore";
 import { cost, loadUsage, monthKey, recordUsage, summarizeUsage } from "../../src/features/usage/usage";
 import { compactForRequest } from "../../src/assistant/conversations";
+import { modelErrorLine, modelErrorNotice, modelProblem } from "../../src/assistant/modelErrors";
 import { applyPreset, COMPATIBLE_PRESETS, matchingPreset } from "../../src/settings/presets";
 const { documents } = require("../stubs/sdkModels.js");
 
@@ -472,6 +473,59 @@ async function testErrors() {
     () => undefined,
   ).catch((error) => error);
   check("network failure is retryable", offline instanceof ModelError && offline.retryable && offline.status === 0, String(offline));
+
+  // What people see instead of the provider's raw error.
+  const problems: [number, string, string][] = [
+    [401, "invalid x-api-key (401)", "key"],
+    [403, "permission denied", "access"],
+    [403, "Your credit balance is too low", "quota"],
+    [404, "model not found", "notFound"],
+    [429, "Rate limit reached", "rateLimit"],
+    [429, "You exceeded your current quota", "quota"],
+    [400, "This model's maximum context length is 128000 tokens", "tooLong"],
+    [400, "Invalid value for temperature", "request"],
+    [413, "Request too large", "tooLong"],
+    [504, "Gateway timeout", "timeout"],
+    [529, "Overloaded", "busy"],
+    [0, "Could not reach api.example", "unreachable"],
+  ];
+  for (const [status, message, expected] of problems)
+    check(`${status} "${message}" reads as ${expected}`, modelProblem(new ModelError(message, status, false)) === expected);
+  check("errors that didn't come from the model keep their own text", modelProblem(new Error("x")) === undefined);
+  const rejected = new ModelError("invalid x-api-key (401)", 401, false);
+  const base = { connection: "Anthropic", model: "Claude Sonnet", ownKey: false, canManage: false };
+  const member = modelErrorNotice(rejected, base);
+  check(
+    "a member is told the key was rejected and to ask an administrator, with no settings button",
+    !!member &&
+      /rejected the API key/.test(member.text) &&
+      /administrator/.test(member.fix || "") &&
+      !member.open &&
+      !/x-api-key/.test(member.text),
+    member,
+  );
+  check("the provider's words stay in the details, once", member?.detail === "401 · invalid x-api-key", member?.detail);
+  const admin = modelErrorNotice(rejected, { ...base, canManage: true });
+  check(
+    "an administrator gets a button to Settings → Models",
+    admin?.open === "models" && /Settings → Models/.test(admin.fix || ""),
+    admin,
+  );
+  const own = modelErrorNotice(rejected, { ...base, ownKey: true });
+  check("someone using their own key is sent to their preferences", own?.open === "preferences" && /your own key/.test(own.fix || ""), own);
+  const busy = modelErrorNotice(new ModelError("Overloaded", 529, true), { ...base, canManage: true });
+  check("a busy model says to try again, without a settings fix", !!busy && /Try again/.test(busy.text) && !busy.fix && !busy.open, busy);
+  const missing = modelErrorNotice(new ModelError("model not found", 404, false), { ...base, ownKey: true });
+  check(
+    "a wrong model name goes to the administrator even with an own key",
+    missing?.open === undefined && /administrator/.test(missing?.fix || ""),
+    missing,
+  );
+  check(
+    "connection tests show the plain message and the provider's words",
+    modelErrorLine(rejected, "Anthropic", "Claude Sonnet") ===
+      "Anthropic rejected the API key, so the model couldn't answer. (401 · invalid x-api-key)",
+  );
 }
 
 async function testUsage() {

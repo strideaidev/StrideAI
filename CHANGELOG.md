@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.83.1
+
+- **Clear messages when the model can't answer.** Instead of the provider's raw error, such as "invalid x-api-key (401)", StrideAI says what happened in plain words: the key was rejected, the key can't use this model, the model name is wrong, the account is out of credit, too many requests, the service is busy or slow, it can't be reached, or the chat is too long. It also says who can fix it: Project Administrators get an **Open settings** button to Settings > Models, people using their own key are sent to My preferences, and everyone else is asked to contact their administrator. The provider's own message stays under **Technical details**. Test models and Check setup show the same plain message.
+
 ## 0.83
 
 - **Project brief.** In Settings > Instructions, a Project Administrator writes what the project is about: its goals, users, key terms, systems, and what Epic, Feature and Story mean here. StrideAI sends it as background with every request, so answers, drafts and reviews use your project's own words.
