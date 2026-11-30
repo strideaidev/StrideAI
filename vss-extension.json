@@ -652,6 +652,104 @@
       }
     },
     {
+      "id": "strideai-widget-maturity",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-widget-maturity-config"
+      ],
+      "properties": {
+        "name": "Maturity",
+        "description": "How mature a team, an area path or a product (tag) is, from the last 90 days: backlog, flow, predictability, quality, delivery and code review, each scored with a level and a trend. No AI is involved in the numbers.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/maturity.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 6
+          },
+          {
+            "rowSpan": 6,
+            "columnSpan": 6
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-widget-maturity-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "Maturity settings",
+        "description": "Choose a team, an area path or a tag, and the deployment pipeline.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
+      "id": "strideai-widget-realtime",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-widget-realtime-config"
+      ],
+      "properties": {
+        "name": "Real time",
+        "description": "How long a sprint or a work item really took: working hours in each phase (working, review, waiting for deploy, testing, blocked), counted on working days only. No AI is involved in the numbers.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/realtime.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 6
+          },
+          {
+            "rowSpan": 6,
+            "columnSpan": 8
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-widget-realtime-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "Real time settings",
+        "description": "Choose a team for its current sprint, or a work item.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
       "id": "strideai-widget-tests",
       "type": "ms.vss-dashboards-web.widget",
       "targets": [
