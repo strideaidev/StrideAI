@@ -92,6 +92,40 @@ export async function initializeAdo(): Promise<AdoProject> {
 }
 
 /**
+ * Start-up for a page in Organization settings, which belongs to no project: the collection's address and whether it is
+ * Azure DevOps Services, so requests carry the sign-in only to Azure DevOps hosts.
+ */
+export async function initializeOrganization(): Promise<{ collectionUri: string; hosted: boolean; name: string }> {
+  await SDK.ready();
+  const location = await SDK.getService<ILocationService>(CommonServiceIds.LocationService);
+  const serviceLocation = await location.getServiceLocation();
+  if (!serviceLocation) throw new Error("Azure DevOps did not provide the current collection URL.");
+  let hosted = /(^|\.)dev\.azure\.com$|\.visualstudio\.com$/i.test(new URL(serviceLocation).hostname);
+  let name = "";
+  try {
+    const host = SDK.getHost();
+    if (typeof host.isHosted === "boolean") hosted = host.isHosted;
+    name = host.name || "";
+  } catch {
+    // Older hosts do not describe themselves; the URL decides.
+  }
+  environment = { hosted, serverVersion: "", serviceLocation, collectionUri: serviceLocation };
+  return { collectionUri: serviceLocation, hosted, name: name || organizationName(serviceLocation) };
+}
+
+/** The organization's name from its address: dev.azure.com/{name} or {name}.visualstudio.com. */
+export function organizationName(collectionUri: string): string {
+  try {
+    const url = new URL(collectionUri);
+    if (url.hostname === "dev.azure.com") return url.pathname.split("/").filter(Boolean)[0] || "";
+    if (url.hostname.endsWith(".visualstudio.com")) return url.hostname.split(".")[0];
+    return url.pathname.split("/").filter(Boolean).pop() || url.hostname;
+  } catch {
+    return "";
+  }
+}
+
+/**
  * The current project. Azure DevOps Services always sends it with the handshake, but Azure DevOps Server 2022 can leave it out,
  * for example on Project settings pages, so the page data service and then the page address are asked as well.
  */

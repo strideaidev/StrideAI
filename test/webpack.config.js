@@ -13,6 +13,7 @@ const SUITES = {
   capacity: "sdkModels",
   metrics: "sdkModels",
   boards: "sdkModels",
+  licences: "sdkModels",
   docs: "sdkModels",
   chat: "sdkModels",
   governance: "sdkModels",
