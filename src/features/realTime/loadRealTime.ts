@@ -1,6 +1,6 @@
 // Reads what real time needs and hands it to the pure calculation: the items (one work item, the stories below a
 // Feature or Epic, or a team's sprint), each item's updates, the pull requests and builds linked to it, and the team's
-// working days. Per-person totals are only returned to project administrators; everyone else gets team totals.
+// working days. Project administrators get everyone's per-person totals; everyone else gets team totals and their own row.
 import { AgentContext, findTeam, optionalString, requireId, stateCategories, ToolArgs } from "../../assistant/toolkit";
 import { selectBacklogItems } from "../../assistant/tools/backlog";
 import { mapLimit } from "../../lib/async";
@@ -46,7 +46,7 @@ export interface RealTimeResult extends RealTimeSummary {
   completed?: number;
   /** More items than were measured; the rest are left out. */
   truncated?: number;
-  /** Per-person totals exist but are shown to project administrators only. */
+  /** Other people's totals exist but are shown to project administrators only. */
   peopleHidden?: boolean;
   /** Linked pull requests or builds that could not be read with this person's access. */
   partial?: boolean;
@@ -169,7 +169,7 @@ export async function getRealTime(ctx: AgentContext, args: ToolArgs): Promise<Re
     };
   });
   const admin = (await canManageProjectSettings(project).catch(() => undefined)) === true;
-  const summary = summarize(inputs, { now: Date.now(), calendar, people: admin });
+  const summary = summarize(inputs, { now: Date.now(), calendar, people: admin || ctx.userName || false });
   const total = (field: string) => {
     const values = all.map((item) => number(item.fields[field])).filter((value): value is number => value !== undefined);
     return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) * 10) / 10 : undefined;
