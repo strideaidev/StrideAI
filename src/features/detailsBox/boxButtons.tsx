@@ -1,7 +1,20 @@
 import * as React from "react";
 import { IconBeaker, IconBranch, IconChart, IconCheck, IconEdit, IconGrid, IconSpark, IconStar } from "../../chat/icons";
 import { t } from "../../i18n";
-import { StudioAction } from "../studio/actions";
+import { boxActions, BOX_ACTIONS, StudioAction } from "../studio/actions";
+import { FeatureSettings } from "../switchboard/features";
+
+/**
+ * The buttons for the item: none until its backlog level has loaded (or failed to), so a first set of buttons doesn't
+ * flash and then change into the level's own set; the general set when the level is unknown.
+ */
+export function shownBoxActions(
+  features: FeatureSettings | undefined,
+  level: keyof typeof BOX_ACTIONS | undefined,
+  settled: boolean,
+): StudioAction[] {
+  return features && settled ? boxActions(level || "unknown", features) : [];
+}
 
 /** An icon per box action, so the buttons read at a glance. */
 const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
