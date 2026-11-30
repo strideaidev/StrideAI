@@ -13,11 +13,21 @@ export interface FeatureSettings {
   desk: boolean;
   /** The StrideAI box on the Details tab of a work item: rollup and a few one-click buttons. Read-only, so on unless turned off. */
   detailsBox: boolean;
+  /** Test execution in the Details box, its side panel and the dashboard widget. Read-only, so on unless turned off. */
+  testTracker: boolean;
   /** The capacity overview: the Capacity page, the Capacity widget and the chat tool. Read-only, so on unless turned off. */
   capacity: boolean;
 }
 
-export const DEFAULT_FEATURES: FeatureSettings = { off: [], studio: true, workbench: true, desk: true, detailsBox: true, capacity: true };
+export const DEFAULT_FEATURES: FeatureSettings = {
+  off: [],
+  studio: true,
+  workbench: true,
+  desk: true,
+  detailsBox: true,
+  testTracker: true,
+  capacity: true,
+};
 
 export function normalizeFeatures(value: unknown): FeatureSettings {
   const source = (value && typeof value === "object" ? value : {}) as Partial<FeatureSettings>;
@@ -30,6 +40,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     workbench: source.workbench !== false,
     desk: source.desk !== false,
     detailsBox: source.detailsBox !== false,
+    testTracker: source.testTracker !== false,
     capacity: source.capacity !== false,
   };
 }

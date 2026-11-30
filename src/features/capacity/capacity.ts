@@ -342,3 +342,7 @@ export function sprintOnDate<T extends { attributes?: { startDate?: string; fini
     return !!start && !!finish && start <= date && date <= finish;
   });
 }
+
+/** How a capacity overview is grouped: by team, person or Activity. */
+export type CapacityView = "team" | "person" | "activity";
+export const CAPACITY_VIEWS: CapacityView[] = ["team", "person", "activity"];

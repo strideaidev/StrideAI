@@ -172,6 +172,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     pipeline: "check_test_coverage",
   },
   {
+    id: "testExecution",
+    label: "texTitle",
+    description: "texStudioHint",
+    prompt: "texStudioPrompt",
+    pipeline: "get_test_execution",
+    skill: "tests",
+    group: "test",
+    levels: ABOVE_TASKS,
+  },
+  {
     id: "layeredTests",
     label: "rolesQuality",
     description: "studioTestsHint",

@@ -31,6 +31,7 @@ import { groundingTools } from "../features/grounding/toolsGrounding";
 import { rewriteTools } from "../features/rewrite/toolsRewrite";
 import { oneClickTools } from "../features/oneClick/lazyTools";
 import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePacks/lazyTools";
+import { testExecutionTools } from "../features/testExecution/definitions";
 
 /** Every tool the agent can call, grouped by module, in the order the model sees them. A new feature adds its module here. */
 export const TOOL_MODULES: readonly ToolModule[] = [
@@ -39,6 +40,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   codeTools,
   memoryTools,
   testTools,
+  testExecutionTools,
   pullRequestTools,
   pipelineTools,
   backlogTools,

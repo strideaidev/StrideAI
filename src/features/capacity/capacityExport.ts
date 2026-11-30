@@ -3,11 +3,11 @@
 import { getLanguage, MessageKey, t } from "../../i18n";
 import { copyText } from "../../lib/clipboard";
 import { pdfFromJpeg } from "../../lib/pdfImage";
-import { Load, loadPercent, loadStatus, UNASSIGNED } from "./capacity";
+import { CAPACITY_VIEWS, CapacityView, Load, loadPercent, loadStatus, UNASSIGNED } from "./capacity";
 import type { CapacityOverview } from "./loadCapacity";
 
-export type CapacityView = "team" | "person" | "activity";
-export const CAPACITY_VIEWS: CapacityView[] = ["team", "person", "activity"];
+export { CAPACITY_VIEWS };
+export type { CapacityView };
 
 export interface CapacityFilter {
   /** Activities to show; empty shows all. */

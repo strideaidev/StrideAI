@@ -4,7 +4,7 @@ import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { AgentContext, findTeam, optionalString, ToolArgs, ToolModule } from "../../assistant/toolkit";
 import { t } from "../../i18n";
 import { AdoTeam, listMyTeams, listProjectTeams } from "../../platform/ado";
-import { CAPACITY_VIEWS } from "./capacityExport";
+import { CAPACITY_VIEWS } from "./capacity";
 
 export const CAPACITY_TOOL = "get_capacity_overview";
 
