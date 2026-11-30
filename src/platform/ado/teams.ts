@@ -116,6 +116,12 @@ export async function getTeamCapacity(
   return { capacity: capacity.teamMembers ? capacity : { teamMembers: capacity.value || [] }, teamDaysOff: teamDaysOff.daysOff || [] };
 }
 
+/** The team's days off in one sprint; none when they can't be read. */
+export async function getTeamDaysOff(project: AdoProject, team: AdoTeam, iterationId: string): Promise<DateRange[]> {
+  const path = `work/teamsettings/iterations/${encodeURIComponent(iterationId)}/teamdaysoff?api-version=7.1`;
+  return (await request<{ daysOff?: DateRange[] }>(teamApi(project, team, path)).catch(() => ({ daysOff: [] }))).daysOff || [];
+}
+
 /** Creates an iteration under the project root (or parentPath) and adds it to the team's sprints. */
 export async function createTeamSprint(
   project: AdoProject,

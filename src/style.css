@@ -9482,3 +9482,18 @@ body[data-mode="box"] #root {
 .catchup-table td {
   overflow-wrap: anywhere;
 }
+
+/* Settings > Features: the working day Real time counts, under its switch. */
+.feature-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: -4px 0 8px 28px;
+}
+.feature-hours select {
+  width: auto;
+}
+.feature-hours .hint {
+  flex-basis: 100%;
+}

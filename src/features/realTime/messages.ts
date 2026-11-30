@@ -13,6 +13,11 @@ const cs: Text = {
   realTimeFeatureTitle: "Skutečný čas",
   realTimeFeatureHint:
     "Pracovní hodiny po fázích ze změn stavu, propojených pull requestů a buildů, na pracovních položkách a v chatu. Součty po osobách jen pro správce projektu.",
+  realTimeHours: "Pracovní den",
+  realTimeHoursStart: "Začátek pracovního dne",
+  realTimeHoursEnd: "Konec pracovního dne",
+  realTimeHoursHint:
+    "Skutečný čas počítá jen tyto hodiny, v časovém pásmu každého člověka, v pracovní dny týmu. Volné dny týmu z kapacity sprintů se vynechávají.",
 };
 
 const de: Text = {
@@ -26,6 +31,11 @@ const de: Text = {
   realTimeFeatureTitle: "Echtzeit",
   realTimeFeatureHint:
     "Arbeitsstunden je Phase aus Statuswechseln, verknüpften Pull Requests und Builds, an Work Items und im Chat. Summen pro Person nur für Projektadministratoren.",
+  realTimeHours: "Arbeitstag",
+  realTimeHoursStart: "Arbeitstag beginnt",
+  realTimeHoursEnd: "Arbeitstag endet",
+  realTimeHoursHint:
+    "Echtzeit zählt nur diese Stunden, in der Zeitzone jeder Person, an den Arbeitstagen des Teams. Freie Tage des Teams aus der Sprint-Kapazität werden ausgelassen.",
 };
 
 const es: Text = {
@@ -39,6 +49,11 @@ const es: Text = {
   realTimeFeatureTitle: "Tiempo real",
   realTimeFeatureHint:
     "Horas laborables por fase según cambios de estado, pull requests y builds vinculados, en los elementos de trabajo y en el chat. Totales por persona solo para administradores del proyecto.",
+  realTimeHours: "Jornada laboral",
+  realTimeHoursStart: "La jornada empieza",
+  realTimeHoursEnd: "La jornada termina",
+  realTimeHoursHint:
+    "Tiempo real cuenta solo estas horas, en la zona horaria de cada persona, en los días laborables del equipo. Los días libres del equipo de la capacidad de los sprints no se cuentan.",
 };
 
 const fr: Text = {
@@ -52,6 +67,11 @@ const fr: Text = {
   realTimeFeatureTitle: "Temps réel",
   realTimeFeatureHint:
     "Heures ouvrées par phase d'après les changements d'état, les pull requests et les builds liés, sur les éléments de travail et dans le chat. Totaux par personne réservés aux administrateurs du projet.",
+  realTimeHours: "Journée de travail",
+  realTimeHoursStart: "La journée commence",
+  realTimeHoursEnd: "La journée se termine",
+  realTimeHoursHint:
+    "Le temps réel ne compte que ces heures, dans le fuseau horaire de chaque personne, les jours ouvrés de l'équipe. Les jours de congé de l'équipe définis dans la capacité des sprints sont exclus.",
 };
 
 const it: Text = {
@@ -65,6 +85,11 @@ const it: Text = {
   realTimeFeatureTitle: "Tempo reale",
   realTimeFeatureHint:
     "Ore lavorative per fase da cambi di stato, pull request e build collegati, sugli elementi di lavoro e in chat. Totali per persona solo per gli amministratori del progetto.",
+  realTimeHours: "Giornata lavorativa",
+  realTimeHoursStart: "La giornata inizia",
+  realTimeHoursEnd: "La giornata finisce",
+  realTimeHoursHint:
+    "Il tempo reale conta solo queste ore, nel fuso orario di ciascuno, nei giorni lavorativi del team. I giorni liberi del team dalla capacità degli sprint sono esclusi.",
 };
 
 const ja: Text = {
@@ -78,6 +103,11 @@ const ja: Text = {
   realTimeFeatureTitle: "実時間",
   realTimeFeatureHint:
     "状態の変更、リンクされたプル要求とビルドから、作業項目とチャットでフェーズごとの稼働時間を表示します。個人ごとの合計はプロジェクト管理者のみに表示されます。",
+  realTimeHours: "勤務時間",
+  realTimeHoursStart: "勤務開始",
+  realTimeHoursEnd: "勤務終了",
+  realTimeHoursHint:
+    "実時間は、各自のタイム ゾーンで、チームの稼働日のこの時間だけを数えます。スプリントのキャパシティにあるチームの休日は除きます。",
 };
 
 const ko: Text = {
@@ -91,6 +121,10 @@ const ko: Text = {
   realTimeFeatureTitle: "실제 시간",
   realTimeFeatureHint:
     "상태 변경, 연결된 끌어오기 요청과 빌드에서 작업 항목과 채팅에 단계별 근무 시간을 보여 줍니다. 사람별 합계는 프로젝트 관리자에게만 표시됩니다.",
+  realTimeHours: "근무 시간",
+  realTimeHoursStart: "근무 시작",
+  realTimeHoursEnd: "근무 종료",
+  realTimeHoursHint: "실제 시간은 각자의 시간대에서 팀의 근무일 중 이 시간만 셉니다. 스프린트 용량에 있는 팀 휴무일은 제외됩니다.",
 };
 
 const pl: Text = {
@@ -104,6 +138,11 @@ const pl: Text = {
   realTimeFeatureTitle: "Rzeczywisty czas",
   realTimeFeatureHint:
     "Godziny pracy na fazę ze zmian stanu, powiązanych pull requestów i buildów, w elementach roboczych i w czacie. Sumy na osobę tylko dla administratorów projektu.",
+  realTimeHours: "Dzień pracy",
+  realTimeHoursStart: "Początek dnia pracy",
+  realTimeHoursEnd: "Koniec dnia pracy",
+  realTimeHoursHint:
+    "Czas rzeczywisty liczy tylko te godziny, w strefie czasowej każdej osoby, w dni robocze zespołu. Dni wolne zespołu z pojemności sprintów są pomijane.",
 };
 
 const pt: Text = {
@@ -117,6 +156,11 @@ const pt: Text = {
   realTimeFeatureTitle: "Tempo real",
   realTimeFeatureHint:
     "Horas úteis por fase a partir de mudanças de estado, pull requests e builds vinculados, nos itens de trabalho e no chat. Totais por pessoa só para administradores do projeto.",
+  realTimeHours: "Dia de trabalho",
+  realTimeHoursStart: "O dia de trabalho começa",
+  realTimeHoursEnd: "O dia de trabalho termina",
+  realTimeHoursHint:
+    "O tempo real conta apenas estas horas, no fuso horário de cada pessoa, nos dias úteis da equipa. Os dias de folga da equipa da capacidade dos sprints ficam de fora.",
 };
 
 const ru: Text = {
@@ -130,6 +174,11 @@ const ru: Text = {
   realTimeFeatureTitle: "Реальное время",
   realTimeFeatureHint:
     "Рабочие часы по фазам из смен состояния, связанных pull request и сборок, в рабочих элементах и в чате. Итоги по людям видят только администраторы проекта.",
+  realTimeHours: "Рабочий день",
+  realTimeHoursStart: "Начало рабочего дня",
+  realTimeHoursEnd: "Конец рабочего дня",
+  realTimeHoursHint:
+    "Реальное время учитывает только эти часы, в часовом поясе каждого человека, в рабочие дни команды. Выходные дни команды из ёмкости спринтов не учитываются.",
 };
 
 const tr: Text = {
@@ -143,6 +192,11 @@ const tr: Text = {
   realTimeFeatureTitle: "Gerçek süre",
   realTimeFeatureHint:
     "Durum değişiklikleri, bağlı pull request ve build'lerden aşama başına çalışma saatleri; iş öğelerinde ve sohbette. Kişi bazında toplamlar yalnızca proje yöneticilerine gösterilir.",
+  realTimeHours: "Mesai",
+  realTimeHoursStart: "Mesai başlangıcı",
+  realTimeHoursEnd: "Mesai bitişi",
+  realTimeHoursHint:
+    "Gerçek süre yalnızca bu saatleri, herkesin kendi saat diliminde ve ekibin çalışma günlerinde sayar. Sprint kapasitesindeki ekip izin günleri sayılmaz.",
 };
 
 const zh: Text = {
@@ -155,6 +209,10 @@ const zh: Text = {
   rtimeWidgetHint: "显示团队的当前冲刺；输入 ID 时显示该 Story、Bug、Feature 或 Epic。",
   realTimeFeatureTitle: "实际时间",
   realTimeFeatureHint: "根据状态变更、链接的拉取请求和生成，在工作项和聊天中显示每个阶段的工作小时数。按人员的合计仅对项目管理员显示。",
+  realTimeHours: "工作时间",
+  realTimeHoursStart: "上班时间",
+  realTimeHoursEnd: "下班时间",
+  realTimeHoursHint: "实际用时只计算这些小时（按每个人的时区），且只计团队工作日。冲刺容量中的团队休息日不计入。",
 };
 
 export const REAL_TIME_MESSAGES = { en, cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };

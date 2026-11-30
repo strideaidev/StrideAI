@@ -17,6 +17,7 @@ export {
   getIterationDates,
   getTeamAreas,
   getTeamCapacity,
+  getTeamDaysOff,
   invalidateTeamIterations,
   listIterationNodes,
   listMyTeams,
