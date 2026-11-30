@@ -4,7 +4,11 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 
 const root = fs.realpathSync(path.resolve(process.argv[2] || "."));
-for (const name of ["vss-extension.json", "vss-extension-dev.json"]) {
+// The separate StrideAI Licences listing ships from the same trees when its manifest is present.
+const manifests = ["vss-extension.json", "vss-extension-dev.json", "vss-extension-licences.json"].filter(
+  (name, index) => index < 2 || fs.existsSync(path.join(root, name)),
+);
+for (const name of manifests) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
   for (const entry of manifest.files) {
     assert.ok(/^(dist|taskdist|images)(\/|$)/.test(entry.path), `Unexpected packaged tree: ${entry.path}`);

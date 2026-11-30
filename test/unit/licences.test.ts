@@ -147,6 +147,24 @@ check(
   sources.every((source) => !/method:\s*["'](POST|PUT|PATCH|DELETE)/i.test(source) && !/JSON_HEADERS/.test(source)),
 );
 
+const listing = JSON.parse(fs.readFileSync(path.join(__dirname, "../../vss-extension-licences.json"), "utf8")) as {
+  id: string;
+  targets: { id: string }[];
+  scopes: string[];
+  contributions: { targets: string[]; properties: { uri: string } }[];
+};
+const main = JSON.parse(fs.readFileSync(path.join(__dirname, "../../vss-extension.json"), "utf8")) as { scopes: string[] };
+check(
+  "listing: its own extension, read-only scope, Organization settings only",
+  listing.id === "strideai-licences" &&
+    JSON.stringify(listing.scopes) === JSON.stringify(["vso.memberentitlementmanagement"]) &&
+    listing.targets.map((target) => target.id).join() === "Microsoft.VisualStudio.Services" &&
+    listing.contributions.length === 1 &&
+    listing.contributions[0].targets.join() === "ms.vss-admin-web.collection-admin-hub-group" &&
+    listing.contributions[0].properties.uri === "dist/licences.html",
+);
+check("listing: StrideAI itself does not ask to read licences", !main.scopes.some((scope) => /entitlement/.test(scope)));
+
 // ---- Text ----
 check(
   "text: every language has every key and keeps the placeholders",

@@ -17,6 +17,7 @@
     "own-publisher": "node build/use-own-publisher.cjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
     "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path out --rev-version",
+    "package:licences": "npm run build && tfx extension create --manifest-globs vss-extension-licences.json --output-path out",
     "package:dev": "npm run build && tfx extension create --manifest-globs vss-extension-dev.json --output-path out",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
