@@ -39,5 +39,20 @@ const en = {
     "For #{id}, use list_test_plans and propose manual E2E, API, UI and unit scenarios, including failure paths. Reuse configured layers. New cases need approval and StrideAI/needs-review tags. Never generate executable tests or run them.",
   rolesAcceptancePrompt:
     "Use review_acceptance for #{id} to visualize criteria against actual tests and delivered PRs. Retain unknowns; state changes require approval.",
+  rolesIdInput: "Work item ID (one, required)",
+  rolesIdsRequired: "Work item IDs (required)",
+  rolesPipelineRequired: "Pipeline (required)",
+  rolesPipelineOptional: "Pipeline (optional)",
+  rolesBadIds: "Enter work item IDs as numbers separated by commas, at most 200.",
+  rolesNeedIds: "Enter at least one work item ID for this analysis.",
+  rolesNeedOneId: "Enter exactly one work item ID for this analysis.",
+  rolesNeedPipeline: "Choose a pipeline for this analysis. Start typing to see the project's pipelines.",
+  rolesNeedPi: "Enter a PI: current, next, or its exact name.",
+  rolesNoReport: "This analysis did not return a visual report.",
+  errorQuery: "StrideAI couldn't run its query in this project. This is a StrideAI bug; please report it on GitHub with the details below.",
+  errorAccess: "You don't have access to this in Azure DevOps. Ask a project administrator for permission, then try again.",
+  errorNotFound: "Azure DevOps couldn't find what this needs. It may have been renamed or deleted.",
+  errorBusy: "Azure DevOps is busy or can't be reached right now. Try again in a minute.",
+  errorDetails: "Details",
 };
 export default en;

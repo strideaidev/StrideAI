@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import { createRoot } from "react-dom/client";
 import * as SDK from "azure-devops-extension-sdk";
 import {
@@ -668,9 +669,7 @@ function WidgetConfiguration({
   if (error)
     return (
       <div className="widget-config">
-        <p className="error-text" role="alert">
-          {error}
-        </p>
+        <ErrorNote error={error} />
       </div>
     );
   return (

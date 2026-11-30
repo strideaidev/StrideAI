@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import { t } from "../../i18n";
 import type { AdoProject } from "../../platform/ado";
 import type { TeammateSettings } from "../../settings/settingsStore";
@@ -140,11 +141,7 @@ export function TeammatesTab({
                 : t("teammatesNoFiles")}
           </span>
         </div>
-        {error && (
-          <p className="error-text" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <ErrorNote error={error} />}
       </section>
 
       <section className="card">

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { CardActionsContext, CardModule, Dict, LinksContext } from "../../chat/cards";
-import { useWidth, VisualCard } from "../../chat/charts";
+import { pointerX, useWidth, VisualCard, zoomOf } from "../../chat/charts";
 import { getLanguage, MessageKey, t } from "../../i18n";
 import { safeHref } from "../../lib/safeUrl";
 import { fromDay, toDay } from "./timeline";
@@ -183,7 +183,8 @@ function TimelineCard({ data }: { data: Dict }): React.JSX.Element {
 
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     if (!drag) return;
-    setDrag({ ...drag, days: Math.round((event.clientX - drag.x) / px) });
+    // clientX moves in screen pixels; under CSS zoom a day is px times the zoom on screen.
+    setDrag({ ...drag, days: Math.round((event.clientX - drag.x) / (px * (scroller.current ? zoomOf(scroller.current) : 1))) });
   };
   const onPointerUp = () => {
     if (!drag) return;
@@ -400,8 +401,9 @@ function TimelineCard({ data }: { data: Dict }): React.JSX.Element {
         const barWidth = Math.max(3, x(end + 1) - left);
         const forecast = row.forecastEnd ? toDay(row.forecastEnd) + shift : end;
         const onEnter = (event: React.MouseEvent) => {
-          const rect = scroller.current?.getBoundingClientRect();
-          setHover({ row, x: event.clientX - (rect?.left || 0) + (scroller.current?.scrollLeft || 0), y: top + ROW });
+          const element = scroller.current;
+          const x = element ? pointerX(event, element, element.offsetWidth) : event.clientX;
+          setHover({ row, x: x + (element?.scrollLeft || 0), y: top + ROW });
         };
         return (
           <g

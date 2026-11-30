@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import { t } from "../../i18n";
 import type { AdoProject } from "../../platform/ado";
 import { IconRetry } from "../../chat/icons";
@@ -163,11 +164,7 @@ export function KnowledgeTab({
             <span className="hint">{t("knowledgeIndexed", { documents: index.documents.length, passages: index.chunks.length })}</span>
           )}
         </div>
-        {error && (
-          <p className="error-text" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <ErrorNote error={error} />}
         {index && index.issues.length > 0 && (
           <ul className="teammate-issues">
             {index.issues.map((issue, position) => (

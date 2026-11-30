@@ -76,13 +76,13 @@
 }
 .role-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 12px;
 }
 .role-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 12px;
   margin: 16px 0;
 }
@@ -1428,7 +1428,7 @@ a.meta-item:hover {
 
 .field-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 8px;
   margin: 12px 0 0;
 }
@@ -1610,7 +1610,7 @@ a.meta-item:hover {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
   gap: 10px;
   padding: 12px 14px;
 }
@@ -2001,7 +2001,7 @@ a.meta-item:hover {
 
 .chart-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 12px;
   padding: 0 14px 12px;
 }
@@ -2593,7 +2593,7 @@ form.setup-card {
 
 .explore-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 8px;
 }
 
@@ -4150,7 +4150,7 @@ select.input {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 10px;
   margin-top: 14px;
 }
@@ -4221,7 +4221,7 @@ select.input {
 
 .metric-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
   gap: 10px;
 }
 
@@ -4718,7 +4718,7 @@ select.input {
 
 .doc-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 8px;
   margin: 8px 0 12px;
 }
@@ -4856,7 +4856,7 @@ select.input {
 
 .minutes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 8px 16px;
 }
 
@@ -4876,7 +4876,7 @@ select.input {
 
 .field-map {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 4px 20px;
   margin-top: 16px;
 }
@@ -5879,7 +5879,7 @@ select.input {
 
 .roam-board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  grid-template-columns: repeat(5, minmax(min(120px, 100%), 1fr));
   gap: 8px;
   overflow-x: auto;
 }
@@ -7334,7 +7334,7 @@ a.btn {
 
 .studio-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 8px;
   min-height: 0;
   padding: 0 12px 12px;
@@ -7452,7 +7452,7 @@ a.btn {
 }
 
 .rewrite-columns.side {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
 }
 
 .rewrite-pane {
@@ -7496,7 +7496,7 @@ a.btn {
 
 .generate-coverage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 8px;
   margin: 0 12px 8px;
 }
@@ -7832,7 +7832,7 @@ a.btn {
 
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -8243,7 +8243,7 @@ body[data-mode="box"] #root {
 
 .tex-panels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -8414,7 +8414,7 @@ body[data-mode="box"] #root {
 
 .capacity-team-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: 4px 16px;
   max-height: 260px;
   overflow: auto;
@@ -8915,7 +8915,7 @@ body[data-mode="box"] #root {
 }
 .analyze-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
   gap: 6px;
   margin: 10px 0;
 }
@@ -8984,4 +8984,29 @@ body[data-mode="box"] #root {
 
 .tex-point small a {
   color: var(--ai-muted);
+}
+
+/* Zoom and narrow widths: nothing inside a card may push it wider than the chat or panel it sits in. */
+.card,
+.visual-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.chart {
+  min-width: 0;
+  max-width: 100%;
+}
+.error-note p {
+  margin: 0;
+}
+.error-note details {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ai-muted);
+}
+.error-note code {
+  display: block;
+  margin-top: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

@@ -21,6 +21,7 @@ import {
   queryIds,
   workItemUrl,
 } from "../../platform/ado";
+import { errorText } from "../../lib/errors";
 import { extractStewardJson } from "../quality/stewardArtifact";
 import { isRoleReport, reportList, reportRecord } from "../rolePacks/report";
 import type { RoleReport } from "../rolePacks/report";
@@ -28,26 +29,39 @@ import { runPortfolioAnalysis } from "./analytics";
 
 export const portfolioTools: ToolModule = {
   tools: TOOLS,
-  label: (name) => (PORTFOLIO_TOOL_FEATURES[name] ? TOOLS.find((tool) => tool.function.name === name)?.function.name : undefined),
+  label: (name) => (PORTFOLIO_TOOL_FEATURES[name] ? TOOLS.find((tool) => tool.function.name === name)?.function.description : undefined),
   async run(ctx, name, args) {
     const feature = PORTFOLIO_TOOL_FEATURES[name];
     if (!feature) return undefined;
     if (name === "get_leadership_digest") {
-      const reports = await Promise.all([
-        portfolioTools.run(ctx, "get_delivery_outlook", {}),
-        portfolioTools.run(ctx, "get_ageing_report", {}),
+      // Each part stands alone: a part that fails becomes a warning instead of failing the whole digest.
+      const parts = [
+        { label: "Delivery outlook", run: () => portfolioTools.run(ctx, "get_delivery_outlook", {}) },
+        { label: "Ageing", run: () => portfolioTools.run(ctx, "get_ageing_report", {}) },
         ...(optionalString(args.pipeline)
-          ? [portfolioTools.run(ctx, "get_engineering_metrics", { pipeline: args.pipeline, days: 30 })]
+          ? [
+              {
+                label: "Engineering metrics",
+                run: () => portfolioTools.run(ctx, "get_engineering_metrics", { pipeline: args.pipeline, days: 30 }),
+              },
+            ]
           : []),
-      ]);
-      const usable = reports.filter(isRoleReport);
+      ];
+      const settled = await Promise.allSettled(parts.map((part) => part.run()));
+      const usable = settled.flatMap((entry) => (entry.status === "fulfilled" && isRoleReport(entry.value) ? [entry.value] : []));
+      const missing = settled.flatMap((entry, index) =>
+        entry.status === "rejected"
+          ? [{ tone: "warning" as const, text: `${parts[index].label} is missing: ${errorText(entry.reason)}` }]
+          : [],
+      );
+      if (!usable.length && missing.length) throw new Error(missing.map((entry) => entry.text).join(" "));
       return {
         kind: "leadership-digest",
         title: "Monthly leadership digest",
         metrics: usable.flatMap((entry) => entry.metrics),
         tables: usable.flatMap((entry) => entry.tables),
         series: usable.flatMap((entry) => entry.series ?? []),
-        findings: usable.flatMap((entry) => entry.findings),
+        findings: [...missing, ...usable.flatMap((entry) => entry.findings)],
         basis: usable.flatMap((entry) => entry.basis),
         actions: [
           {
@@ -69,12 +83,7 @@ export const portfolioTools: ToolModule = {
       const epics = await getWorkItemsMany(ctx.project, epicIds, ["System.Id", "System.Title"]);
       const outlooks = [];
       for (const epic of epics) {
-        const source = await readTool(ctx, "get_burnup", { rootId: epic.id, weeks: 12 });
-        outlooks.push({
-          id: epic.id,
-          title: epic.fields["System.Title"],
-          forecast: source.forecast ?? { error: "No forecast was returned." },
-        });
+        outlooks.push({ id: epic.id, title: epic.fields["System.Title"], forecast: await epicForecast(ctx, epic.id) });
       }
       input = { outlooks, query };
     } else if (name === "get_engineering_metrics") {
@@ -191,6 +200,30 @@ export const portfolioTools: ToolModule = {
     return result;
   },
 };
+
+/**
+ * One epic's forecast from its burnup. A young epic, one with nothing below it, or a burnup that fails gives a forecast
+ * with an error line instead, so one epic never stops the outlook for the others.
+ */
+export async function epicForecast(ctx: ToolContext, id: number): Promise<Record<string, unknown>> {
+  let source: Record<string, unknown>;
+  try {
+    source = reportRecord(JSON.parse(await ctx.runTool("get_burnup", { rootId: id, weeks: 12 })), "get_burnup");
+  } catch (error) {
+    return { error: `No forecast: ${errorText(error)}` };
+  }
+  if (source.notEnoughHistory === true) {
+    const current = source.current && typeof source.current === "object" ? (source.current as Record<string, unknown>) : {};
+    const unit = source.unit === "points" ? "points" : "items";
+    const now =
+      typeof current.done === "number" && typeof current.scope === "number" ? ` Now ${current.done} of ${current.scope} ${unit} done.` : "";
+    return { error: `Too new for a forecast: it needs at least a week of history.${now}`, notEnoughHistory: true };
+  }
+  if (typeof source.error === "string") return { error: source.error };
+  return source.forecast && typeof source.forecast === "object"
+    ? (source.forecast as Record<string, unknown>)
+    : { error: "No forecast was returned." };
+}
 
 async function readTool(ctx: ToolContext, name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
   const result = reportRecord(JSON.parse(await ctx.runTool(name, args)), name);

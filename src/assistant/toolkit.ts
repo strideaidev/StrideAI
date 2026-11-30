@@ -157,9 +157,14 @@ export async function stateCategories(project: AdoProject) {
   };
 }
 
-/** A WIQL value list such as ('Active', 'New'), with quotes escaped. */
+/**
+ * A WIQL value list such as ('Active', 'New'), with quotes escaped. An empty list becomes ('') because WIQL refuses IN ():
+ * IN ('') then matches nothing and NOT IN ('') everything, which is what an empty list means.
+ */
 export function wiqlList(values: string[]): string {
-  return `(${values.map((value) => `'${value.replace(/'/g, "''")}'`).join(", ")})`;
+  const list = values.filter((value) => typeof value === "string" && value !== "");
+  if (!list.length) return "('')";
+  return `(${list.map((value) => `'${value.replace(/'/g, "''")}'`).join(", ")})`;
 }
 
 export function summarize(project: AdoProject, item: WorkItem) {

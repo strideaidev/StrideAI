@@ -497,7 +497,9 @@ async function burnup(ctx: AgentContext, args: ToolArgs) {
     points.map((point) => point.scope),
     "burnup",
   );
-  if (tooNew) return { error: tooNew, notEnoughHistory: true };
+  // The numbers of today are still worth showing, so a caller can fall back to them instead of an error.
+  const latest = points[points.length - 1];
+  if (tooNew) return { error: tooNew, notEnoughHistory: true, unit, ...(latest ? { current: latest } : {}) };
   const forecast = burnupForecast(points);
   const targetDate = optionalString(args.targetDate);
   if (targetDate && !/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) throw new Error(`'${targetDate}' is not a date in YYYY-MM-DD format.`);

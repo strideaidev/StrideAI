@@ -1,6 +1,7 @@
 // The Capacity page: several teams' sprint capacity in one place for managers. Pick teams once (remembered in this
 // browser), choose each team's current sprint or the sprint on a date, and read it by team, person or Activity.
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import * as SDK from "azure-devops-extension-sdk";
 import { AdoProject, AdoTeam, initializeAdo, listMyTeams, listProjectTeams } from "../../platform/ado";
 import { detectLanguage, loadLanguage, setLanguage, t } from "../../i18n";
@@ -128,11 +129,7 @@ export function CapacityApp(): React.JSX.Element {
           <p className="hint">{t("capacityPageHint")}</p>
         </div>
       </div>
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote error={error} />}
       {!enabled ? (
         <section className="card">
           <p>{t("capacityOff")}</p>

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ErrorNote } from "../../chat/errorNote";
 import * as SDK from "azure-devops-extension-sdk";
 import { AdoProject, initializeAdo, workItemUrl } from "../../platform/ado";
 import { AgentContext } from "../../assistant/toolkit";
@@ -291,9 +292,7 @@ export function BoardsApp(): React.JSX.Element {
                     ) : result.error ? (
                       <section className="card board-loading">
                         <h2>{pin.title}</h2>
-                        <p className="error-text" role="alert">
-                          {result.error}
-                        </p>
+                        <ErrorNote error={result.error} />
                       </section>
                     ) : (
                       <ResultCard name={pin.tool} content={result.content || "{}"} collapsed={false} />
