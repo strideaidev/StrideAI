@@ -9345,6 +9345,25 @@ body[data-mode="box"] #root {
   padding-left: 16px;
 }
 
+/* Licence usage: unused paid licences stand out, the price fields stay narrow. */
+.lic-table tr.lic-unused td {
+  background: color-mix(in srgb, #e8a200 10%, transparent);
+}
+
+.lic-table tr.lic-unused td:first-child {
+  box-shadow: inset 3px 0 0 #e8a200;
+}
+
+.lic-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lic-price .input {
+  width: 84px;
+}
+
 /* Delivery track in the StrideAI box: one line of stages, the next one outlined in the accent color. */
 .box-link {
   align-self: flex-start;
