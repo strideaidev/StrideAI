@@ -58,11 +58,25 @@ export function DetailsBox(): React.JSX.Element {
     };
   }, [project, focus, features?.detailsBox]);
 
-  // The form gives the group the height it asks for; ask again whenever the content changes.
+  // The form gives the group the height it asks for; ask again whenever the content's height changes, including when a
+  // part that loads on its own (the Tests strip) grows, so nothing is cut off at the bottom.
   React.useLayoutEffect(() => {
-    const height = rootRef.current?.offsetHeight;
-    if (height) SDK.resize(undefined, height + 4);
-  });
+    const root = rootRef.current;
+    if (!root) return;
+    let last = 0;
+    const fit = () => {
+      const height = root.offsetHeight;
+      if (height && height !== last) {
+        last = height;
+        SDK.resize(undefined, height + 4);
+      }
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
 
   const rollup = loaded && focus && loaded.id === focus.id ? loaded : undefined;
   const level = rollup?.state === "ready" && focus ? levelOf(rollup.data.levels, focus.type)?.kind : undefined;
@@ -92,6 +106,7 @@ export function DetailsBox(): React.JSX.Element {
           ) : (
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
+        <BoxButtons actions={actions} onOpen={open} />
         {features?.testTracker && project && (
           <TestsSection
             project={project}
@@ -99,7 +114,6 @@ export function DetailsBox(): React.JSX.Element {
             onOpen={() => open(STUDIO_ACTIONS.find((action) => action.id === "testExecution")!)}
           />
         )}
-        <BoxButtons actions={actions} onOpen={open} />
       </>
     );
   return (

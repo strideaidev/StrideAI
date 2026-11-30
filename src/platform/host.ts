@@ -1,5 +1,6 @@
 import * as SDK from "azure-devops-extension-sdk";
 import { CommonServiceIds } from "azure-devops-extension-api";
+import { configurationOrNothing } from "./sdkConfiguration";
 
 /** The work item or pull request the chat was opened from. */
 export interface AgentFocus {
@@ -108,7 +109,9 @@ export interface PanelStart {
 
 /** The side panel's work item and action, from the configuration the Details box opened it with. */
 export function panelStart(): PanelStart | undefined {
-  const config = (SDK.getConfiguration() || {}) as Partial<Record<keyof PanelStart, unknown>>;
+  const configuration = configurationOrNothing();
+  if (configuration === undefined) return undefined;
+  const config = (configuration || {}) as Partial<Record<keyof PanelStart, unknown>>;
   const id = Number(config.workItemId);
   if (!Number.isSafeInteger(id) || id < 1) return undefined;
   const text = (value: unknown, max: number) => (typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined);
