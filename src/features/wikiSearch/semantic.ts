@@ -3,6 +3,7 @@
 // the page. Without an embedding model, or when it fails, the lexical ranking answers alone.
 
 import { embedTexts, ModelError, ModelTarget } from "../../assistant/chatClient";
+import { BUILT_IN_RULES, redactText } from "../../assistant/redact";
 import { mapLimit } from "../../lib/async";
 import { errorText } from "../../lib/errors";
 import { AdoProject, Wiki } from "../../platform/ado";
@@ -52,10 +53,13 @@ export function passageText(chunk: Chunk): string {
 /** Whether the endpoint refused the batch for its size rather than for the key, model, or address. */
 const TOO_LARGE = /too (many|large|long)|batch|array|maximum|limit|exceed|input/i;
 
+/** Wiki pages can hold keys and passwords; they are masked before a passage leaves for the embedding model. */
+export const maskedPassage = (text: string) => redactText(text, BUILT_IN_RULES).text;
+
 /** Embeds texts in batches, halving a batch the endpoint rejects as too large. */
 async function embedBatch(target: ModelTarget, texts: string[]): Promise<number[][]> {
   try {
-    return await embedTexts(target, texts, EMBEDDING_DIMENSIONS);
+    return await embedTexts(target, texts.map(maskedPassage), EMBEDDING_DIMENSIONS);
   } catch (error) {
     if (error instanceof ModelError && [400, 413, 422].includes(error.status) && texts.length > 1 && TOO_LARGE.test(error.message)) {
       const half = Math.ceil(texts.length / 2);
@@ -199,7 +203,7 @@ export async function searchWikiIndex(
     try {
       const set = await wikiVectors(project, index, options.embedding);
       if (set) {
-        const [vector] = await embedTexts(options.embedding, [query], EMBEDDING_DIMENSIONS);
+        const [vector] = await embedTexts(options.embedding, [maskedPassage(query)], EMBEDDING_DIMENSIONS);
         lists.push(rankSemantic(set, normalize(vector), pool));
         semantic = true;
         if (set.incomplete) semanticProblem = `Some passages have no vector yet: ${set.incomplete}`;

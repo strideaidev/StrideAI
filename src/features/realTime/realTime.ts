@@ -316,7 +316,8 @@ export function summarize(
       title: input.title,
       type: input.type,
       state: input.state,
-      ...(input.assignee ? { assignee: input.assignee } : {}),
+      // Each item's assignee next to its hours adds up to the per-person totals, so it goes with them.
+      ...(input.assignee && (options.people || inputs.length === 1) ? { assignee: input.assignee } : {}),
       ...(started !== undefined ? { started: iso(started), days: round1(((finished ?? now) - started) / DAY) } : {}),
       ...(finished !== undefined ? { finished: iso(finished) } : {}),
       phases,

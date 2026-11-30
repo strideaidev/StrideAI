@@ -324,6 +324,11 @@ const fields = (id: number) =>
   ]);
   check("tool: not started is counted", feature.notStarted === 1);
   check("tool: people hidden from non-administrators", feature.people === undefined && feature.peopleHidden === true, feature);
+  check(
+    "tool: no assignee per item for non-administrators",
+    feature.items?.every((item: any) => item.assignee === undefined),
+    feature.items,
+  );
   check("tool: one-day story", feature.items?.[1]?.phases.working === 8);
 
   admin = true;
@@ -332,6 +337,11 @@ const fields = (id: number) =>
     "tool: administrators see per person",
     asAdmin.people?.map((person: any) => person.name).join() === "Ana Lima,Bo Chen" && !asAdmin.peopleHidden,
     asAdmin.people,
+  );
+  check(
+    "tool: administrators see who each item is assigned to",
+    asAdmin.items?.some((item: any) => item.assignee),
+    asAdmin.items,
   );
 
   const story = JSON.parse(await executeTool(ctx, "get_real_time", { id: 101 }));

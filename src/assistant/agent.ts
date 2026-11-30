@@ -116,6 +116,14 @@ export function fitOutput(result: unknown, limit = MAX_TOOL_OUTPUT): string {
   return text.length > limit ? JSON.stringify({ error: "The result was too large. Ask a narrower question." }) : text;
 }
 
+/** How a tool runs another tool: it may read through one, never change Azure DevOps through one, since changes need a card. */
+export function readOnlyRunTool(ctx: AgentContext): (tool: string, args: ToolArgs) => Promise<string> {
+  return (tool, args) =>
+    WRITE_TOOLS.has(tool)
+      ? Promise.resolve(JSON.stringify({ error: `${tool} changes Azure DevOps and needs the user's approval on a card.` }))
+      : executeTool(ctx, tool, args);
+}
+
 async function runTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
   switch (name) {
     case LOAD_SKILLS:
@@ -123,7 +131,7 @@ async function runTool(ctx: AgentContext, name: string, args: ToolArgs): Promise
     default: {
       const owner = toolModule(name);
       if (!owner) throw new Error(`Unknown tool: ${name}`);
-      return owner.run({ ...ctx, runTool: (tool, toolArgs) => executeTool(ctx, tool, toolArgs) }, name, args);
+      return owner.run({ ...ctx, runTool: readOnlyRunTool(ctx) }, name, args);
     }
   }
 }
