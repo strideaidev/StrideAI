@@ -7,7 +7,7 @@ import { WRITE_TOOLS } from "../../src/assistant/agent";
 import { CARD_TOOLS } from "../../src/chat/cardTools";
 import { CardActionsContext } from "../../src/chat/cards";
 import { setLanguage } from "../../src/i18n";
-import { AdoProject } from "../../src/platform/ado";
+import { AdoProject, lastTestOutcomes } from "../../src/platform/ado";
 import { askJson, oneClickLine, parseJsonObject } from "../../src/features/oneClick/modelJson";
 import {
   contradictsValue,
@@ -556,6 +556,7 @@ pool.forEach((past) => {
   };
 });
 const wiqls: string[] = [];
+const pointBatches: number[][] = [];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 (globalThis as any).fetch = async (input: string, init?: RequestInit) => {
   const url = new URL(input);
@@ -626,7 +627,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   if (/pullRequests\/42\/workitems$/i.test(path)) return json({ value: [{ id: "99" }] });
   if (/repositories\/r1\/items$/i.test(path))
     return json({ content: url.searchParams.get("versionDescriptor.version") === "new" ? "a\nb\nexportCsv()\n" : "a\nb\n" });
-  if (path.endsWith("/_apis/test/points"))
+  if (path.endsWith("/_apis/test/points") && pointBatches.push(JSON.parse(String(init?.body)).pointsFilter.testcaseIds))
     return json({
       points: [
         { testCase: { id: "301" }, outcome: "Passed", lastUpdatedDate: "2026-11-01" },
@@ -947,6 +948,14 @@ const toolCtx = { ...ctx, runTool: async () => "" };
       notesHtml.includes("Customer export") &&
       notesHtml.includes("Save to the wiki") &&
       notesHtml.includes("Sprint 2"),
+  );
+
+  pointBatches.length = 0;
+  const outcomes = await lastTestOutcomes(project, [301, ...Array.from({ length: 249 }, (_, index) => 1000 + index)]);
+  check(
+    "test outcomes: every test case asked, 100 per call, latest outcome kept",
+    pointBatches.map((batch) => batch.length).join(",") === "100,100,50" && outcomes.get(301) === "Failed",
+    pointBatches.map((batch) => batch.length),
   );
 
   if (failures) {

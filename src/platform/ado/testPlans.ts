@@ -170,6 +170,7 @@ export interface QueriedTestPoint {
   configuration?: { id?: string | number; name?: string };
   assignedTo?: { displayName?: string };
   lastTestRun?: { id?: string | number };
+  lastUpdatedDate?: string;
 }
 
 /** The points of these test cases across all plans, 100 test cases per call. Needs access to Test Plans (Basic or more). */
@@ -257,11 +258,8 @@ export async function listRunResultsWithBugs(project: AdoProject, runId: number,
 export async function lastTestOutcomes(project: AdoProject, testCaseIds: number[]): Promise<Map<number, string>> {
   const latest = new Map<number, { outcome: string; date: string }>();
   if (!testCaseIds.length) return new Map();
-  const result = await request<{ points?: { testCase?: { id?: string | number }; outcome?: string; lastUpdatedDate?: string }[] }>(
-    projectApi(project, "test/points?api-version=6.0-preview.2"),
-    { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ PointsFilter: { TestcaseIds: testCaseIds.slice(0, 200) } }) },
-  );
-  for (const point of result.points || []) {
+  const { points } = await queryTestPointsByTestCases(project, testCaseIds);
+  for (const point of points) {
     const id = Number(point.testCase?.id);
     const outcome = String(point.outcome || "");
     if (!id || !outcome || /^(unspecified|none)$/i.test(outcome)) continue;
