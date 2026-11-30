@@ -90,9 +90,10 @@ export const SKILLS: Skill[] = [
   {
     id: "estimation",
     summary: "planning poker, estimating and sizing items together, confidence votes (fist of five)",
-    tools: ["start_planning_poker"],
+    tools: ["start_planning_poker", "suggest_estimate"],
     guide: [
       "- When the team wants to estimate, size, or play planning poker, call start_planning_poker with the work item IDs (the sprint's or refinement's unestimated items when the user doesn't name them). Everyone in the project can vote from the card; votes stay sealed until the facilitator reveals them. Don't estimate the items yourself unless asked.",
+      "- When the user asks you for an estimate or story points of one backlog item, call suggest_estimate with its ID: it compares the item with the team's own past estimates and its card lets them apply the value. Never make up a number in text.",
       "- For a confidence vote (fist of five, 'are we confident in this sprint or PI plan'), call start_planning_poker with kind confidence and a topic.",
       "- When asked to discuss revealed votes, explain what the low and high voters may see differently from their notes and the work item, and suggest questions to settle it. When asked to save an agreed estimate, call update_work_item with the field the session used.",
     ],
@@ -127,8 +128,12 @@ export const SKILLS: Skill[] = [
       "get_dependencies",
       "assess_change_impact",
       "get_flow_metrics",
+      "improve_work_item",
+      "analyze_delivery",
     ],
     guide: [
+      "- For how one Feature or backlog item is going (a delivery or status report, what is at risk, is it ready to close), call analyze_delivery with its ID. Code counts stories, bugs, test results, risks and pull requests and its card shows the status, a verdict per area and next steps; add only what matters most in one sentence.",
+      "- When the user asks to improve, refine or clean up one work item as a whole, call improve_work_item with its ID (and a language code when they name one): it judges title, description and acceptance criteria one by one and lists missing child items, and its card lets them apply each field and create the items. Use propose_rewrite instead for one field or a specific rewrite they describe.",
       "- For who changed what, when something happened, why an item is stuck, or time spent in a state, call get_work_item_history. Its card shows the timeline and the time per state, so explain why the item is stuck or slow and who can move it forward.",
       "- For a quick structural check (missing fields, no estimate, stale, duplicates), call check_backlog_quality. Its card lists the problems per item, so name the few fixes that matter most and offer them: draft missing descriptions and acceptance criteria, split items that are too big, or tag items in bulk with update_work_items.",
       "- For how good the content is (is this story clear, testable, worth doing, risk-aware, ready for the sprint; INVEST or Definition of Ready checks; 'score', 'grade', or 'rate' items), use Backlog Health: call check_backlog_health with a lens (ask or pick the obvious one), judge every item on every criterion from its content with evidence, then hand the scores in with score_backlog_health. Its scorecard shows the grades and evidence, so write only what to fix first and offer to improve the weakest items or save the findings as comments.",
@@ -157,8 +162,9 @@ export const SKILLS: Skill[] = [
     id: "documents",
     summary:
       "documents and reports as Word, PDF, Excel, or wiki pages: status reports, sprint reviews, retrospectives, release notes, requirements, traceability, test reports",
-    tools: ["create_document"],
+    tools: ["write_release_notes", "create_document"],
     guide: [
+      "- For release notes of a sprint ('what did we ship'), call write_release_notes with the sprint (or none for the current one): its card writes each completed item for users and lets the person copy the notes or save them to the wiki. Use create_document only when they want release notes as a Word or PDF file.",
       "- For reports and documents (status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, test reports) or anything the user wants as Word, PDF, Excel, or a wiki page, call create_document with the matching template. Write each section's text yourself, and give sections a source for tables, key figures, and charts; never type numbers or item lists into the text. For a retrospective, use what the team said in this chat for what went well, what to improve, and actions. The user downloads or saves the document from its card, so don't call save_wiki_page for it.",
     ],
     match:
@@ -186,6 +192,7 @@ export const SKILLS: Skill[] = [
       "create_test_suite",
       "add_test_cases_to_suite",
       "set_test_outcomes",
+      "check_test_coverage",
     ],
     guide: [
       "- For test progress, use list_test_plans, list_test_suites, and get_test_points. The card shows the outcomes per test, so say what blocks the release, which failures share a cause, and whom to follow up with.",
@@ -197,12 +204,21 @@ export const SKILLS: Skill[] = [
   },
   {
     id: "pullrequests",
-    summary: "pull requests: list, read, review diffs, comment, and vote",
-    tools: ["list_pull_requests", "get_pull_request", "get_pull_request_changes", "add_pull_request_comment", "vote_pull_request"],
+    summary: "pull requests: list, read, review diffs, comment, vote, and write descriptions",
+    tools: [
+      "list_pull_requests",
+      "get_pull_request",
+      "get_pull_request_changes",
+      "add_pull_request_comment",
+      "vote_pull_request",
+      "describe_pull_request",
+      "update_pull_request_description",
+    ],
     guide: [
       "- To review, call get_pull_request, then get_pull_request_changes for the file list, then the diff of each file that matters (skip generated and lock files). Check linked work items and their acceptance criteria.",
       "- Report findings grouped by severity (blocking, should fix, suggestion) with file and line. Offer to post them as pull request comments, inline with path and line when they are about specific code, and to vote.",
       "- Never vote approve when you found blocking issues; suggest wait_for_author or reject and explain why.",
+      "- To write or rewrite a pull request's description, call describe_pull_request with its ID: it reads the changes and linked work items and its card lets the person apply the description with approval.",
       "- When asked to explain a pull request's risk, use the risk reasons the user gives, check the changed files and diffs that caused them, and say what to test or check before merging.",
     ],
     match:
@@ -223,9 +239,11 @@ export const SKILLS: Skill[] = [
       "commit_changes",
       "create_pull_request",
       "generate_files",
+      "find_implementation",
     ],
     guide: [
       "- For 'generate tests for', 'write a Playwright/pytest/xUnit test for', 'scaffold', or 'write the code for' a story, read the repository's conventions first (list_files, read_file of a similar test or module), then call generate_files with complete files, what they cover, and the gaps. Its card lets the user copy, download, or commit them through a pull request; don't paste the code in your answer.",
+      "- For where a work item is or will be implemented in the code, call find_implementation with its ID: it searches the repositories for the item's terms and its card lists the files and folders with reasons. Use its places as the starting point when you plan an implementation.",
       "- To plan an implementation, ask which repository to use when it isn't clear, explore it with search_code, list_files, and read_file, then propose concrete steps with file paths and short code sketches. Mention which files you read.",
       "- list_commits shows the history of a branch, a file, or an author. compare_branches shows what a branch would bring into another.",
       "- To implement a work item or a fix: read the work item and every file you will change, then call commit_changes with the complete new content of each file on a new branch named like feature/1234-short-description (or fix/...), then create_pull_request from that branch, linked to the work item, with a description of what changed, why, and how to test it.",

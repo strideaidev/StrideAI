@@ -14,6 +14,8 @@ export interface CardActions {
   ask(text: string): void;
   /** Proposes a change for approval, as if the model had called the tool; the approval card and guardrails apply. */
   propose?(tool: string, args: Record<string, unknown>): void;
+  /** Runs a tool that only reads, such as a one-click action, and shows its card without asking the model. */
+  run?(tool: string, args: Record<string, unknown>): void;
 }
 
 export const CardActionsContext = React.createContext<CardActions | undefined>(undefined);

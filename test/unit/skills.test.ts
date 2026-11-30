@@ -129,7 +129,8 @@ check("a skill adds its tools", pipelineTools.includes("get_pipeline_run") && !p
 check("all skills loaded: no load_skills tool", !selectTools(TOOLS, new Set(SKILL_IDS)).some((tool) => tool.function.name === LOAD_SKILLS));
 check(
   "load_skills answers with the tools it adds",
-  JSON.stringify(loadSkills(["estimation"])) === JSON.stringify({ loaded: ["estimation"], tools: ["start_planning_poker"] }),
+  JSON.stringify(loadSkills(["estimation"])) ===
+    JSON.stringify({ loaded: ["estimation"], tools: ["start_planning_poker", "suggest_estimate"] }),
 );
 check("load_skills rejects unknown skills", "error" in loadSkills(["x"]) && "error" in loadSkills("pipelines"));
 

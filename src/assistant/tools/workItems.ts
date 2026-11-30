@@ -508,7 +508,7 @@ async function runQuery(ctx: AgentContext, args: ToolArgs) {
   };
 }
 
-function parseTestSteps(value: unknown): { step: number; action: string; expected: string }[] | undefined {
+export function parseTestSteps(value: unknown): { step: number; action: string; expected: string }[] | undefined {
   if (typeof value !== "string" || !value.trim()) return undefined;
   const doc = parseInert(value, "text/xml");
   return Array.from(doc.getElementsByTagName("step")).map((step, index) => {

@@ -158,3 +158,22 @@ export async function listTestRunResults(project: AdoProject, runId: number, out
   );
   return result.value || [];
 }
+
+/** The latest outcome of each test case across all test plans (Passed, Failed, NotApplicable...), from its test points. */
+export async function lastTestOutcomes(project: AdoProject, testCaseIds: number[]): Promise<Map<number, string>> {
+  const latest = new Map<number, { outcome: string; date: string }>();
+  if (!testCaseIds.length) return new Map();
+  const result = await request<{ points?: { testCase?: { id?: string | number }; outcome?: string; lastUpdatedDate?: string }[] }>(
+    projectApi(project, "test/points?api-version=6.0-preview.2"),
+    { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ PointsFilter: { TestcaseIds: testCaseIds.slice(0, 200) } }) },
+  );
+  for (const point of result.points || []) {
+    const id = Number(point.testCase?.id);
+    const outcome = String(point.outcome || "");
+    if (!id || !outcome || /^(unspecified|none)$/i.test(outcome)) continue;
+    const date = String(point.lastUpdatedDate || "");
+    const seen = latest.get(id);
+    if (!seen || date > seen.date) latest.set(id, { outcome, date });
+  }
+  return new Map([...latest].map(([id, entry]) => [id, entry.outcome]));
+}
