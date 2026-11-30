@@ -1,0 +1,83 @@
+// The one-click actions' tool definitions, kept apart from their pipelines so the chat page loads only these few lines;
+// the prompts and the code behind each action load the first time it runs (lazyTools.ts).
+import { defineTool, ToolDefinition } from "../../assistant/chatClient";
+
+export const SUGGEST_ESTIMATE = "suggest_estimate";
+export const CHECK_TEST_COVERAGE = "check_test_coverage";
+export const IMPROVE_WORK_ITEM = "improve_work_item";
+export const DESCRIBE_PULL_REQUEST = "describe_pull_request";
+export const WRITE_RELEASE_NOTES = "write_release_notes";
+export const ANALYZE_DELIVERY = "analyze_delivery";
+export const FIND_IMPLEMENTATION = "find_implementation";
+
+export const ESTIMATE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    SUGGEST_ESTIMATE,
+    "Suggest a story point value for one backlog item, sized against the team's own past estimates (the closest stories, the ones under the same parent, and one per scale value), with complexity, effort, uncertainty, the stories it was compared with, open questions and a split when it is too big. The item's current value is not used. The result is a card where the person picks the value and applies it, so don't call update_work_item for it and don't repeat the card in text.",
+    { id: { type: "integer", description: "The backlog item to estimate" } },
+    ["id"],
+  ),
+];
+
+export const COVERAGE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    CHECK_TEST_COVERAGE,
+    "Check which requirements of a backlog item its linked test cases (Tested By) already cover, and write test cases only for what is missing, with Given/When/Then steps. Use it whenever the user asks for test cases or test coverage of one item, instead of writing test cases yourself. The result is a card that lists what is covered and by which test case, what is missing, and the proposed test cases, which the person selects and creates with one approval. Don't repeat the card in text and don't call create_work_items yourself.",
+    { id: { type: "integer", description: "The backlog item, such as a user story" } },
+    ["id"],
+  ),
+];
+
+export const IMPROVE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    IMPROVE_WORK_ITEM,
+    "Improve one work item field by field: title, description and acceptance criteria change only where they are unclear, incomplete or not testable, each with a reason; a good field in another language is translated; and the child items the work still needs are listed. The result is a card with the differences marked, where the person picks the fields to apply and the missing items to create. Use it when the user asks to improve, refine or clean up one item. Don't repeat the card in text.",
+    {
+      id: { type: "integer" },
+      language: { type: "string", description: "Language code of the result, such as en or tr; leave out for the project's language." },
+    },
+    ["id"],
+  ),
+];
+
+export const FIND_TOOLS: ToolDefinition[] = [
+  defineTool(
+    FIND_IMPLEMENTATION,
+    "Find where one work item will be implemented in the project's code: repositories, folders and files, each with the reason, from a code search for the item's terms. It reads code with the user's permissions and never changes it. The result is a card the person can save to the work item as a comment. Use it when the user asks where something is or will be implemented.",
+    {
+      id: { type: "integer" },
+      repositories: { type: "array", items: { type: "string" }, description: "Only these repositories; leave out to search all." },
+    },
+    ["id"],
+  ),
+];
+
+export const ANALYZE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    ANALYZE_DELIVERY,
+    "Analyze how the delivery of one Feature (its stories, bugs, test cases and risks) or one backlog item (description against acceptance criteria, tasks, pull requests, test results and bugs) is going. Code counts the facts and the result is a card with an overall status, one verdict per area with the reasons, and next steps, which the person can save as a comment or into a rich-text field. Use it when the user asks how an item is going, for a delivery or status report of one item, or what is at risk. Don't repeat the card in text.",
+    { id: { type: "integer", description: "The Feature or backlog item" } },
+    ["id"],
+  ),
+];
+
+export const DESCRIBE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    DESCRIBE_PULL_REQUEST,
+    "Write the description of one pull request from its code changes and linked work items: what changed, the expected impact, whether it meets the acceptance criteria, what reviewers should check, and how to test it. Text people already wrote is kept and an earlier generated block is replaced. The result is a card the person applies with approval, so don't call update_pull_request_description yourself and don't repeat the description in text.",
+    { id: { type: "integer", description: "Pull request ID" } },
+    ["id"],
+  ),
+];
+
+export const RELEASE_NOTES_TOOLS: ToolDefinition[] = [
+  defineTool(
+    WRITE_RELEASE_NOTES,
+    "Write release notes for one sprint of a team: the features, stories and bugs completed in it, each in plain language for users, grouped by parent, with highlights; items tagged no-release-notes are left out. The result is a card where the person picks the entries and another sprint, copies the notes, or saves them to the wiki with approval. Use it for release notes or 'what did we ship'. Don't repeat the notes in text.",
+    {
+      sprint: { type: "string", description: "Sprint name or path, or current or previous; leave out for the current sprint" },
+      team: { type: "string", description: "Team name; leave out for the default team" },
+    },
+    [],
+  ),
+];

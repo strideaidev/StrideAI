@@ -1,0 +1,56 @@
+import type { ToolModule } from "../../assistant/toolkit";
+import { t } from "../../i18n";
+import {
+  ANALYZE_DELIVERY,
+  ANALYZE_TOOLS,
+  CHECK_TEST_COVERAGE,
+  COVERAGE_TOOLS,
+  DESCRIBE_PULL_REQUEST,
+  DESCRIBE_TOOLS,
+  ESTIMATE_TOOLS,
+  FIND_IMPLEMENTATION,
+  FIND_TOOLS,
+  IMPROVE_TOOLS,
+  IMPROVE_WORK_ITEM,
+  RELEASE_NOTES_TOOLS,
+  SUGGEST_ESTIMATE,
+  WRITE_RELEASE_NOTES,
+} from "./definitions";
+
+/** Each action's pipeline, loaded on first use so its prompts stay out of the page's first download. */
+const LOADERS: Record<string, () => Promise<ToolModule>> = {
+  [SUGGEST_ESTIMATE]: async () => (await import("../estimate/toolsEstimate")).estimateTools,
+  [CHECK_TEST_COVERAGE]: async () => (await import("../coverage/toolsCoverage")).coverageTools,
+  [IMPROVE_WORK_ITEM]: async () => (await import("../improve/toolsImprove")).improveTools,
+  [FIND_IMPLEMENTATION]: async () => (await import("../improve/toolsFind")).findTools,
+  [ANALYZE_DELIVERY]: async () => (await import("../analyze/toolsAnalyze")).analyzeTools,
+  [DESCRIBE_PULL_REQUEST]: async () => (await import("../prDescribe/toolsDescribe")).describeTools,
+  [WRITE_RELEASE_NOTES]: async () => (await import("../releaseNotes/toolsReleaseNotes")).releaseNotesTools,
+};
+const LABELS: Record<string, Parameters<typeof t>[0]> = {
+  [SUGGEST_ESTIMATE]: "toolEstimate",
+  [CHECK_TEST_COVERAGE]: "toolCoverage",
+  [IMPROVE_WORK_ITEM]: "toolImprove",
+  [FIND_IMPLEMENTATION]: "toolFind",
+  [ANALYZE_DELIVERY]: "toolAnalyze",
+  [DESCRIBE_PULL_REQUEST]: "toolDescribe",
+};
+
+export const oneClickTools: ToolModule = {
+  tools: [
+    ...ESTIMATE_TOOLS,
+    ...COVERAGE_TOOLS,
+    ...IMPROVE_TOOLS,
+    ...FIND_TOOLS,
+    ...ANALYZE_TOOLS,
+    ...DESCRIBE_TOOLS,
+    ...RELEASE_NOTES_TOOLS,
+  ],
+  label: (name, args) =>
+    name === WRITE_RELEASE_NOTES
+      ? t("toolReleaseNotes", { sprint: String(args.sprint ?? "") })
+      : LABELS[name]
+        ? t(LABELS[name], { id: String(args.id ?? "") })
+        : undefined,
+  run: async (ctx, name, args) => (LOADERS[name] ? (await LOADERS[name]()).run(ctx, name, args) : undefined),
+};

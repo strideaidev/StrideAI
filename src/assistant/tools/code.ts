@@ -114,7 +114,7 @@ async function runCodeTool(ctx: AgentContext, name: string, args: ToolArgs): Pro
 }
 
 /** Full file tree of the default branch, cached until a new commit lands on it. */
-async function repositoryTree(ctx: AgentContext, repo: GitRepository) {
+export async function repositoryTree(ctx: AgentContext, repo: GitRepository) {
   const head = await getBranchHead(ctx.project, repo);
   return listRepositoryItems(ctx.project, repo.id, "/", head);
 }

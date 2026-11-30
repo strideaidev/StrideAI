@@ -312,7 +312,10 @@ const result = (pointId: number, date: string, outcome: ExecResult["outcome"], r
     tool.cases,
   );
   check("tool: target from the iteration", tool.tracker?.target === addDays(now, 10), tool.tracker);
-  check("tool: brief", /2 of 2 test points executed, 1 passed, 1 failed/.test(tool.brief), tool.brief);
+  check("tool: brief", /2 of 2 test points executed, 1 passed, 1 failed/.test(tool.summary), tool.summary);
+  check("tool: the one-click line is the localized headline", /^2 of 2 test points run · 1 failing/.test(tool.brief), tool.brief);
+  const byId = JSON.parse(await executeTool(ctx, "get_test_execution", { id: 101 }));
+  check("tool: the one-click panel's id works like workItemId", byId.kind === "item" && byId.cases.length === 2, byId.error);
   check("tool: rejects half a suite", typeof JSON.parse(await executeTool(ctx, "get_test_execution", { planId: 5 })).error === "string");
 
   denyPoints = true;
@@ -322,7 +325,7 @@ const result = (pointId: number, date: string, outcome: ExecResult["outcome"], r
     stakeholder.access?.points === "denied" && stakeholder.testCases === 2 && stakeholder.cases.length === 2 && !stakeholder.tracker,
     stakeholder,
   );
-  check("tool: brief says why results are missing", /Basic access/.test(stakeholder.brief), stakeholder.brief);
+  check("tool: brief says why results are missing", /Basic access/.test(stakeholder.summary), stakeholder.summary);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

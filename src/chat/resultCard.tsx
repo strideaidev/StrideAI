@@ -11,6 +11,13 @@ import { timelineCards } from "../features/timeline/cardsTimeline";
 import { healthCards } from "../features/health/cardsHealth";
 import { intakeCards } from "../features/intake/cardsIntake";
 import { breakdownCards } from "../features/breakdown/cardsBreakdown";
+import { estimateCards } from "../features/estimate/cardsEstimate";
+import { coverageCards } from "../features/coverage/cardsCoverage";
+import { improveCards } from "../features/improve/cardsImprove";
+import { findCards } from "../features/improve/cardsFind";
+import { analyzeCards } from "../features/analyze/cardsAnalyze";
+import { describeCards } from "../features/prDescribe/cardsDescribe";
+import { releaseNotesCards } from "../features/releaseNotes/cardsReleaseNotes";
 import { visualizeCards } from "../features/visualize/cardsVisualize";
 import { wireframeCards } from "../features/wireframe/cardsWireframe";
 import { bulkCards } from "../features/bulk/cardsBulk";
@@ -34,6 +41,13 @@ const CARD_MODULES: readonly CardModule[] = [
   healthCards,
   intakeCards,
   breakdownCards,
+  estimateCards,
+  coverageCards,
+  improveCards,
+  findCards,
+  analyzeCards,
+  describeCards,
+  releaseNotesCards,
   visualizeCards,
   wireframeCards,
   bulkCards,

@@ -2,6 +2,8 @@ import { optionalId, optionalString, requireId, ToolArgs, ToolContext } from "..
 import { isDay } from "./execution";
 import { ExecutionSource, loadExecution } from "./loadExecution";
 import { buildReport, reportBrief } from "./report";
+import { executionHeadline } from "./executionStrip";
+import { t } from "../../i18n";
 
 function day(value: unknown, name: string): string | undefined {
   const text = optionalString(value);
@@ -20,7 +22,8 @@ export function executionSource(args: ToolArgs): ExecutionSource {
   }
   const list = Array.isArray(args.ids) ? args.ids.map(requireId).slice(0, 20) : [];
   if (list.length) return { kind: "items", ids: list };
-  return { kind: "items", ids: [requireId(args.workItemId)] };
+  // The one-click panel passes the open item as id.
+  return { kind: "items", ids: [requireId(args.workItemId ?? args.id)] };
 }
 
 export async function runTestExecutionTool(ctx: ToolContext, name: string, args: ToolArgs): Promise<unknown> {
@@ -31,5 +34,8 @@ export async function runTestExecutionTool(ctx: ToolContext, name: string, args:
     ...(day(args.targetDate, "target date") ? { target: day(args.targetDate, "target date") } : {}),
   });
   const report = buildReport(loaded);
-  return { ...report, brief: reportBrief(report) };
+  const status = report.tracker?.forecast.status;
+  const line = [executionHeadline(report), status === "onTrack" ? t("texOnTrack") : status === "atRisk" ? t("texAtRisk") : ""];
+  // brief is the line the one-click panel shows, in the reader's language; summary spells the forecast out for the model.
+  return { ...report, brief: line.filter(Boolean).join(" · "), summary: reportBrief(report) };
 }

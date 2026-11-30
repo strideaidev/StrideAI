@@ -102,6 +102,11 @@ export function PullRequestOverview({ project, id }: { project: AdoProject; id: 
         </span>
       </div>
       <div className="pr-risk-row pr-risk-actions">
+        {actions?.run && (
+          <button type="button" className="btn btn-small btn-primary" onClick={() => actions.run?.("describe_pull_request", { id })}>
+            {t("prDescribeButton")}
+          </button>
+        )}
         {actions && (
           <button type="button" className="btn btn-small" onClick={() => actions.ask(t("suggestThisReviewPrompt"))}>
             {t("riskReview")}

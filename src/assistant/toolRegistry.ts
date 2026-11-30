@@ -28,6 +28,7 @@ import { discoveryTools } from "../features/discovery/toolsDiscovery";
 import { impactTools } from "../features/impact/toolsImpact";
 import { groundingTools } from "../features/grounding/toolsGrounding";
 import { rewriteTools } from "../features/rewrite/toolsRewrite";
+import { oneClickTools } from "../features/oneClick/lazyTools";
 import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePacks/lazyTools";
 import { testExecutionTools } from "../features/testExecution/definitions";
 
@@ -54,6 +55,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   healthTools,
   intakeTools,
   breakdownTools,
+  oneClickTools,
   visualizeTools,
   wireframeTools,
   bulkTools,
