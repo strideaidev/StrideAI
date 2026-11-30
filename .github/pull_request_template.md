@@ -10,5 +10,5 @@
 
 - [ ] `npm run check` passes
 - [ ] New or changed behaviour has a test in `test/unit`
-- [ ] Text shown to people is in all five locales (`src/locales`)
+- [ ] Text shown to people is in every locale (`src/locales`)
 - [ ] No secrets, tokens, internal host names or personal data in code, tests or screenshots

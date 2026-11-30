@@ -84,7 +84,7 @@ export const SKILLS: Skill[] = [
       "- create_sprint creates an iteration with dates and adds it to the team.",
     ],
     match:
-      /sprint|stand-?up|daily|scrum|capacit|kapasite|günlük|burn-?down|roll-?over|carry over|iteration|iterasyon|triage|Kapazität|capacidad|capacité/i,
+      /sprint|stand-?up|daily|scrum|capacit|kapasite|günlük|burn-?down|roll-?over|carry over|iteration|iterasyon|triage|Kapazität|capacidad|capacité|capacità|pojemnoś|capacidade|kapacit|спринт|ёмкост|емкост|стендап|スプリント|キャパシティ|スタンドアップ|스프린트|스탠드업|衝刺|站立會議/i,
   },
   {
     id: "estimation",
@@ -95,7 +95,8 @@ export const SKILLS: Skill[] = [
       "- For a confidence vote (fist of five, 'are we confident in this sprint or PI plan'), call start_planning_poker with kind confidence and a topic.",
       "- When asked to discuss revealed votes, explain what the low and high voters may see differently from their notes and the work item, and suggest questions to settle it. When asked to save an agreed estimate, call update_work_item with the field the session used.",
     ],
-    match: /poker|estimat|sizing|fist of five|confiden|tahmin|puanla|güven oy|schätz|estim|confian|vertrauen/i,
+    match:
+      /poker|estimat|sizing|fist of five|confiden|tahmin|puanla|güven oy|schätz|estim|confian|vertrauen|stima|szacow|odhad|оцен|見積|ポーカー|추정|포커|估算|估計/i,
   },
   {
     id: "safe",
@@ -111,7 +112,7 @@ export const SKILLS: Skill[] = [
       "- To set up a PI with its sprints, call create_pi with the name, start date, number and length of sprints, and the teams; the user sees the dates before approving.",
     ],
     match:
-      /\bPIs?\b|planning interval|program increment|\bSAFe\b|\bART\b|release train|\btrain\b|WSJF|cost of delay|\bROAM|risk (board|register)|objective|program board|hedefler|\btren\b|priorit|öncelik/i,
+      /\bPIs?\b|planning interval|program increment|\bSAFe\b|\bART\b|release train|\btrain\b|WSJF|cost of delay|\bROAM|risk (board|register)|objective|program board|hedefler|\btren\b|priorit|öncelik|priorytet|приоритет|優先|우선순위|릴리스 트레인|リリース トレイン|發行列車/i,
   },
   {
     id: "backlog",
@@ -136,7 +137,7 @@ export const SKILLS: Skill[] = [
       "- For velocity, cycle time, lead time, throughput, work in progress, or when something will be done, call get_flow_metrics. Use forecastParentId for an epic or feature, forecastItems for a number of items, and forecastDate for how much fits by a date. Present forecasts as ranges with their confidence, never as promises, and mention they assume the team keeps its recent pace.",
     ],
     match:
-      /history|who changed|changed by|stuck|time in|how long|refine|backlog|readiness|quality|health|\blens|INVEST|definition of ready|\bgrade|\bscore\b|impact|affect|ripple|re-?test|safe to (change|move|remove)|Gesundheit|Auswirkung|santé|salud|sağlı[kğ]|etki|depend|blocker|blocking|velocity|cycle time|lead time|throughput|\bWIP\b|forecast|when will|\bpredict(ion)?s?\b|geçmiş|kim değiştir|takıl|iyileştir|bağımlı|engel|hız|ne zaman|Verlauf|Abhängig|Prognose|historique|dépendan|prévision|historial|dependenc|pronóstico/i,
+      /history|who changed|changed by|stuck|time in|how long|refine|backlog|readiness|quality|health|\blens|INVEST|definition of ready|\bgrade|\bscore\b|impact|affect|ripple|re-?test|safe to (change|move|remove)|Gesundheit|Auswirkung|santé|salud|sağlı[kğ]|etki|depend|blocker|blocking|velocity|cycle time|lead time|throughput|\bWIP\b|forecast|when will|\bpredict(ion)?s?\b|geçmiş|kim değiştir|takıl|iyileştir|bağımlı|engel|hız|ne zaman|Verlauf|Abhängig|Prognose|historique|dépendan|prévision|historial|dependenc|pronóstico|storico|dipendenz|previsione|historia|zależnoś|prognoz|histórico|dependênci|previsão|závislost|истори|зависимост|прогноз|бэклог|履歴|依存|予測|バックログ|이력|종속성|예측|백로그|歷程|相依|預測|待辦項目/i,
   },
   {
     id: "charts",
@@ -149,7 +150,7 @@ export const SKILLS: Skill[] = [
       "- For burnup, release progress, 'will we make it', and scope creep, call get_burnup (rootId for an epic or feature, or a flat query). For cumulative flow, bottlenecks, and growing work in progress, call get_cumulative_flow. The chat draws these charts; explain the forecast, its range, and what changed instead of repeating the numbers. Only offer a burnup, burndown, or cumulative flow chart you can draw: when a chart tool answers notEnoughHistory, tell the person plainly that there isn't enough history yet, offer the current numbers or a list instead, and don't offer that chart again in this chat.",
     ],
     match:
-      /timeline|gantt|roadmap|schedul|what[- ]if|slip|\blate\b|overdue|delay|deadline|\bKPI|tile|metric|ratio|percent|%|burn-?up|cumul|kumulativ|kümülatif|\bCFD\b|bottleneck|chart|graph|visual|scope creep|make it|zaman çizelgesi|yol haritası|gecik|kutucuk|metrik|oran|grafik|çizelge|Zeitleiste|Zeitplan|Diagramm|Kachel|chronologie|feuille de route|graphique|tuile|cronograma|línea de tiempo|hoja de ruta|gráfic|mosaico/i,
+      /timeline|gantt|roadmap|schedul|what[- ]if|slip|\blate\b|overdue|delay|deadline|\bKPI|tile|metric|ratio|percent|%|burn-?up|cumul|kumulativ|kümülatif|\bCFD\b|bottleneck|chart|graph|visual|scope creep|make it|zaman çizelgesi|yol haritası|gecik|kutucuk|metrik|oran|grafik|çizelge|Zeitleiste|Zeitplan|Diagramm|Kachel|chronologie|feuille de route|graphique|tuile|cronograma|línea de tiempo|hoja de ruta|gráfic|mosaico|grafico|tabella di marcia|ritard|wykres|harmonogram|oś czasu|opóźni|roteiro|atras|časov|zpožd|график|диаграмм|дорожн|задерж|グラフ|チャート|タイムライン|ロードマップ|ガント|차트|그래프|타임라인|로드맵|간트|圖表|時間軸|路線圖|甘特/i,
   },
   {
     id: "documents",
@@ -160,7 +161,7 @@ export const SKILLS: Skill[] = [
       "- For reports and documents (status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, test reports) or anything the user wants as Word, PDF, Excel, or a wiki page, call create_document with the matching template. Write each section's text yourself, and give sections a source for tables, key figures, and charts; never type numbers or item lists into the text. For a retrospective, use what the team said in this chat for what went well, what to improve, and actions. The user downloads or saves the document from its card, so don't call save_wiki_page for it.",
     ],
     match:
-      /document|report|\bword\b|\bpdf|excel|docx|xlsx|spreadsheet|sprint review|retro|release notes|notes de version|notas de (la )?versión|requirements? (doc|spec)|traceab|belge|doküman|rapor|gereksinim|sürüm not|Bericht|Dokument|rapport|informe|documento/i,
+      /document|report|\bword\b|\bpdf|excel|docx|xlsx|spreadsheet|sprint review|retro|release notes|notes de version|notas de (la )?versión|requirements? (doc|spec)|traceab|belge|doküman|rapor|gereksinim|sürüm not|Bericht|Dokument|rapport|informe|documento|rapporto|raport|relatório|zpráv|документ|отчет|отчёт|ドキュメント|レポート|報告書|문서|보고서|報告/i,
   },
   {
     id: "queries",
@@ -170,7 +171,7 @@ export const SKILLS: Skill[] = [
       "- Queries for a dashboard, a chart, or the team go under Shared Queries (for example Shared Queries/Dashboards); My Queries can't be added to dashboards. A query with the same name in that folder is updated. You can't create Azure DevOps dashboards or widgets: after saving, give the links and say how to add them (open the query, then Charts > Add to dashboard, or add a Query Tile or Chart for Work Items widget and pick the shared query), or offer metric tiles pinned to a StrideAI board, which the StrideAI Visual widget shows on any dashboard.",
     ],
     match:
-      /save.{0,20}quer|saved quer|shared quer|my quer|dashboard|widget|sorgu.{0,12}kaydet|kayıtlı sorgu|pano|gösterge|Abfrage speichern|requête|consulta guardada|tableau de bord|panel/i,
+      /save.{0,20}quer|saved quer|shared quer|my quer|dashboard|widget|sorgu.{0,12}kaydet|kayıtlı sorgu|pano|gösterge|Abfrage speichern|requête|consulta guardada|tableau de bord|panel|query salvat|zapytani|pulpit|painel|dotaz|řídicí panel|дашборд|панель мониторинга|クエリ|ダッシュボード|쿼리|대시보드|查詢|儀表板/i,
   },
   {
     id: "tests",
@@ -191,7 +192,7 @@ export const SKILLS: Skill[] = [
       "- Only call set_test_outcomes when the user tells you the results. For automated test failures in a pipeline run, use get_test_results.",
     ],
     match:
-      /\btest (plan|suite|case|run|result|point|outcome)|\btests\b|\bQA\b|pass rate|suite|outcome|\btest (senaryo|plan|vaka|sonu|koşu)|\btestler|Testfäll|Testplan|Testsamml|prueba|cas de test|plans? de test/i,
+      /\btest (plan|suite|case|run|result|point|outcome)|\btests\b|\bQA\b|pass rate|suite|outcome|\btest (senaryo|plan|vaka|sonu|koşu)|\btestler|Testfäll|Testplan|Testsamml|prueba|cas de test|plans? de test|caso di test|casi di test|piano di test|przypad\w* testow|plan testów|testy|caso de teste|plano de teste|testes|testovací|тест|テスト|테스트|測試/i,
   },
   {
     id: "pullrequests",
@@ -204,7 +205,7 @@ export const SKILLS: Skill[] = [
       "- When asked to explain a pull request's risk, use the risk reasons the user gives, check the changed files and diffs that caused them, and say what to test or check before merging.",
     ],
     match:
-      /pull request|\bPRs?\b|!\d+|(?<!sprint )review|merge|reviewer|\bdiffs?\b|çekme iste|incele|birleştir|Pull-Request|Überprüf|révision|revisión/i,
+      /pull request|\bPRs?\b|!\d+|(?<!sprint )review|merge|reviewer|\bdiffs?\b|çekme iste|incele|birleştir|Pull-Request|Überprüf|révision|revisión|richiesta pull|revisione|żądanie ściągnięcia|przegląd|revisão|revize|žádost o přijetí|запрос на вытягивание|ревью|プル ?リクエスト|レビュー|끌어오기 요청|리뷰|검토|提取要求|審查|檢閱/i,
   },
   {
     id: "code",
@@ -230,7 +231,7 @@ export const SKILLS: Skill[] = [
       "- Keep code changes small and focused, follow the repository's existing style, never commit secrets or credentials, use edit for existing files and add only for new files, and never commit directly to the default branch. create_branch creates a branch for a work item without changing files.",
     ],
     match:
-      /repo|\bcode|\bkod|\bfiles?\b|dosya|folder|klasör|branch|\bdal\b|\bcommits?\b|implement|implément|refactor|function|\bclass\b|method|uygula|geliştir|düzelt|Umsetzung|umsetzen|Datei|fichier|código|archivo|\brama\b|Zweig|branche|playwright|selenium|cypress|pytest|xunit|nunit|jest|scaffold|pseudocode|pseudo-?code|generat\w* (?:the )?(?:tests?|scripts?|code)|\bscripts?\b/i,
+      /repo|\bcode|\bkod|\bfiles?\b|dosya|folder|klasör|branch|\bdal\b|\bcommits?\b|implement|implément|refactor|function|\bclass\b|method|uygula|geliştir|düzelt|Umsetzung|umsetzen|Datei|fichier|código|archivo|\brama\b|Zweig|branche|playwright|selenium|cypress|pytest|xunit|nunit|jest|scaffold|pseudocode|pseudo-?code|generat\w* (?:the )?(?:tests?|scripts?|code)|\bscripts?\b|codice|ramo|gałąź|plik|arquivo|kód|soubor|větev|код|файл|ветк|コード|ファイル|ブランチ|実装|코드|파일|분기|브랜치|구현|程式碼|檔案|分支|實作/i,
   },
   {
     id: "pipelines",
@@ -260,7 +261,7 @@ export const SKILLS: Skill[] = [
       "- For reliability questions (how stable is this pipeline, what keeps failing), call get_pipeline_health. For unstable or intermittent tests, call find_flaky_tests.",
     ],
     match:
-      /pipeline|\bbuild|deploy|\breleases?\b(?! notes)|\bapprovals\b|approve (the |this )?(deploy|release|run|stage)|\bCI\b|\bCD\b|yaml|\bstage|flaky|\bagent|derleme|dağıtım|yayın|onay|Bereitstell|Freigabe|déploi|despliegue|compilación|aprobaci/i,
+      /pipeline|\bbuild|deploy|\breleases?\b(?! notes)|\bapprovals\b|approve (the |this )?(deploy|release|run|stage)|\bCI\b|\bCD\b|yaml|\bstage|flaky|\bagent|derleme|dağıtım|yayın|onay|Bereitstell|Freigabe|déploi|despliegue|compilación|aprobaci|rilascio|distribuzion|potok|wdroż|kompilacj|implantaç|nasazen|sestaven|конвейер|развертыван|развёртыван|сборк|パイプライン|デプロイ|ビルド|파이프라인|배포|빌드|管線|部署|組建/i,
   },
   {
     id: "wiki",
@@ -273,7 +274,7 @@ export const SKILLS: Skill[] = [
       "- Use save_wiki_page for summaries, release notes, sprint reviews, retrospectives, and decisions the user wants to keep. Choose a clear path such as /Release notes/2026-11-07 and use mode append to add to an existing page.",
     ],
     match:
-      /wiki|documentation|\bdocs\b|onboard|process|convention|guideline|polic(y|ies)|standard|architecture|what did we decide|according to|runbook|\bSOP\b|how (do|does) (we|the team)|release notes|changelog|what changed|what's new|süreç|kılavuz|dokümantasyon|sürüm not|Dokumentation|Versionshinweis|notes de version|notas de (la )?versión/i,
+      /wiki|documentation|\bdocs\b|onboard|process|convention|guideline|polic(y|ies)|standard|architecture|what did we decide|according to|runbook|\bSOP\b|how (do|does) (we|the team)|release notes|changelog|what changed|what's new|süreç|kılavuz|dokümantasyon|sürüm not|Dokumentation|Versionshinweis|notes de version|notas de (la )?versión|documentazione|dokumentacj|documentação|dokumentac|вики|документац|手順|위키|說明文件/i,
   },
   {
     id: "security",
@@ -286,7 +287,7 @@ export const SKILLS: Skill[] = [
       "- To track alerts as work, call create_security_bugs with alerts copied from get_security_overview (repository, key, title, severity, kind, package, CVE, file, line, and a short fix); it skips alerts that already have a bug.",
     ],
     match:
-      /secur|vulnerab|\bCVE|secret|leak|credential|password|exposed|\bSAST|sarif|güvenlik|zafiyet|sızıntı|şifre|gizli bilgi|Sicherheit|Schwachstelle|Geheimnis|sécurité|seguridad|vulnerabil/i,
+      /secur|vulnerab|\bCVE|secret|leak|credential|password|exposed|\bSAST|sarif|güvenlik|zafiyet|sızıntı|şifre|gizli bilgi|Sicherheit|Schwachstelle|Geheimnis|sécurité|seguridad|vulnerabil|sicurezza|bezpieczeń|podatnoś|segurança|bezpečnost|zranitel|безопасност|уязвим|секрет|парол|セキュリティ|脆弱性|パスワード|보안|취약|암호|安全性|弱點|漏洞|密碼/i,
   },
   {
     id: "screenshots",
@@ -297,7 +298,8 @@ export const SKILLS: Skill[] = [
       "- To report a bug from screenshots: describe the problem, write clear repro steps, expected and actual results, check for duplicates with find_similar_work_items, create the bug with create_work_items, then call attach_images_to_work_item with the new bug's ID so the screenshots are kept on it.",
       "- Screenshots from earlier messages are no longer visible to you; only their names remain. Ask the user to paste them again if you need them.",
     ],
-    match: /screenshot|screen shot|\bimage|picture|ekran görüntü|resim|Bildschirmfoto|capture d'écran|captura/i,
+    match:
+      /screenshot|screen shot|\bimage|picture|ekran görüntü|resim|Bildschirmfoto|capture d'écran|captura|schermata|immagine|zrzut ekranu|imagem|snímek obrazovky|obrázek|скриншот|снимок экрана|изображен|スクリーンショット|画像|스크린샷|이미지|螢幕擷取|截圖|圖片/i,
   },
   {
     id: "intake",
@@ -311,7 +313,7 @@ export const SKILLS: Skill[] = [
       "- To break an existing work item down into children, read it with get_work_item, then call draft_breakdown with the new child items in outline order (each parent before its own children, the type deciding the level). It shows as an outline the user edits and creates with one approval, so don't repeat the items in text and don't call create_work_items yourself.",
     ],
     match:
-      /draft_breakdown|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento/i,
+      /draft_breakdown|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento|note della riunione|verbale|notatki ze spotkania|notas da reunião|poznámky ze schůzky|заметки|протокол|議事録|会議メモ|회의록|會議記錄|會議紀錄/i,
   },
   {
     id: "visualize",
@@ -325,7 +327,7 @@ export const SKILLS: Skill[] = [
       "- For a mockup, wireframe, sketch of a screen, page, form, or dialog, call draft_wireframe with a screen spec: one screen per page or state, regions (header, nav, sidebar, content, footer), and components (heading, text, button, input, select, checkbox, table with columns, list with items, card, image, tabs, badge, link, chart). Draw only what the story asks for; mark inferred elements with a note. Keep it low-fidelity: layout and labels, not visual design. The card renders the screens and can attach one to a work item (attach_wireframe) after approval; don't describe each element in text. For changes, call draft_wireframe again with the full updated spec.",
     ],
     match:
-      /diagram|flowchart|flow chart|sequence diagram|state (diagram|machine)|class diagram|\bER\b|entity.relationship|mermaid|mind ?map|user journey|\bvisuali[sz]e\b|draw|sketch|wireframe|mock-?up|screen design|\bUI\b|diyagram|akış şeması|çiz|taslak ekran|Diagramm|zeichne|Ablauf|Entwurf|diagramme|dessine|maquette|diagrama|dibuja|boceto|maqueta/i,
+      /diagram|flowchart|flow chart|sequence diagram|state (diagram|machine)|class diagram|\bER\b|entity.relationship|mermaid|mind ?map|user journey|\bvisuali[sz]e\b|draw|sketch|wireframe|mock-?up|screen design|\bUI\b|diyagram|akış şeması|çiz|taslak ekran|Diagramm|zeichne|Ablauf|Entwurf|diagramme|dessine|maquette|diagrama|dibuja|boceto|maqueta|diagramma|disegna|narysuj|schemat|desenhe|esboço|nakresli|schéma|нарисуй|схем|макет|ダイアグラム|フローチャート|ワイヤーフレーム|다이어그램|순서도|와이어프레임|流程圖|線框/i,
   },
   {
     id: "bulk",
@@ -338,7 +340,7 @@ export const SKILLS: Skill[] = [
       "- Prefer comments over field changes when the instruction is advisory ('tell each item what is missing'), and fields when it is a fix ('set the priority', 'translate the titles').",
     ],
     match:
-      /\b(all|every|each) (the )?(items?|stories|bugs|tasks|work items)\b|in bulk|bulk|mass[- ]update|for each item|across the (sprint|backlog)|translate (the )?(titles|items)|retag|re-tag|tüm (öğe|iş)|toplu|alle (Elemente|Storys)|massen|tous les éléments|en masse|todos los elementos|masiv[oa]/i,
+      /\b(all|every|each) (the )?(items?|stories|bugs|tasks|work items)\b|in bulk|bulk|mass[- ]update|for each item|across the (sprint|backlog)|translate (the )?(titles|items)|retag|re-tag|tüm (öğe|iş)|toplu|alle (Elemente|Storys)|massen|tous les éléments|en masse|todos los elementos|masiv[oa]|tutti gli elementi|in blocco|wszystkie elementy|zbiorczo|masowo|todos os itens|em massa|všechny položky|hromadn|все элементы|массов|一括|일괄|批次/i,
   },
   {
     id: "discovery",
@@ -351,7 +353,7 @@ export const SKILLS: Skill[] = [
       "- The card lets the user choose questions and send them to Intake for work items; when that message arrives, draft spikes or tasks for open questions and stories for known needs.",
     ],
     match:
-      /what do we know|what (should|do) we (need to )?(know|find out|learn)|explore|exploration|discovery|unknowns|open questions|de-?risk|before we (build|start)|scope out|keşfet|neleri bil|açık sorular|erkunden|offene Fragen|was wissen wir|explorer|questions ouvertes|que sait-on|explorar|preguntas abiertas|qué sabemos/i,
+      /what do we know|what (should|do) we (need to )?(know|find out|learn)|explore|exploration|discovery|unknowns|open questions|de-?risk|before we (build|start)|scope out|keşfet|neleri bil|açık sorular|erkunden|offene Fragen|was wissen wir|explorer|questions ouvertes|que sait-on|explorar|preguntas abiertas|qué sabemos|cosa sappiamo|domande aperte|co wiemy|otwarte pytania|o que sabemos|perguntas em aberto|co víme|otevřené otázky|что мы знаем|открытые вопросы|未解決|미해결|我們知道什麼|未解決的問題/i,
   },
   ...ROLE_SKILLS,
 ];
