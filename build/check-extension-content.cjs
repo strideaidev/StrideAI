@@ -5,11 +5,22 @@ const assert = require("node:assert/strict");
 
 const root = fs.realpathSync(path.resolve(process.argv[2] || "."));
 // The separate licence listing (License Manager for Azure DevOps AI) ships from the same trees when its manifest is present.
+// Hub icon names that Azure DevOps' own icon font draws (checked on dev.azure.com). A name outside its font, such as
+// Trophy2, leaves the menu entry with a blank icon and no error, so new hub icons must be checked there and added here.
+const DRAWN_HUB_ICONS = new Set(["Chat", "People", "TestPlan", "ViewDashboard", "Group", "Ribbon"]);
 const manifests = ["vss-extension.json", "vss-extension-dev.json", "vss-extension-licences.json"].filter(
   (name, index) => index < 2 || fs.existsSync(path.join(root, name)),
 );
 for (const name of manifests) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
+  for (const hub of manifest.contributions || []) {
+    const inMenu = hub.type === "ms.vss-web.hub" && (hub.targets || []).some((target) => target.startsWith("."));
+    if (inMenu)
+      assert.ok(
+        DRAWN_HUB_ICONS.has(hub.properties?.iconName),
+        `Menu icon Azure DevOps cannot draw: ${hub.id} uses ${hub.properties?.iconName}`,
+      );
+  }
   for (const entry of manifest.files) {
     assert.ok(/^(dist|taskdist|images)(\/|$)/.test(entry.path), `Unexpected packaged tree: ${entry.path}`);
     inspect(path.resolve(root, entry.path));

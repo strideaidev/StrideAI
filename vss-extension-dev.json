@@ -334,7 +334,7 @@
       "properties": {
         "name": "Maturity",
         "order": 5,
-        "iconName": "Trophy2",
+        "iconName": "Ribbon",
         "uri": "dist/maturity.html"
       }
     },
