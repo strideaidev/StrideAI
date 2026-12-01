@@ -1269,6 +1269,7 @@ export function ChatApp(): React.JSX.Element {
   const turns = active ? toTurns(active.messages) : [];
   if (live && (!turns.length || turns[turns.length - 1].kind === "user")) turns.push({ kind: "assistant", key: "live", messages: [] });
   const lastUserTurn = turns.map((turn) => turn.kind).lastIndexOf("user");
+  const memoryTarget = project ? { projectId: project.id, userName } : undefined;
   const results = new Map<string, string>();
   active?.messages.forEach((message) => {
     if (message.role === "tool") results.set((message as ToolMessage).tool_call_id, message.content);
@@ -1709,6 +1710,12 @@ export function ChatApp(): React.JSX.Element {
                                     last={index === turns.length - 1 && editFrom === undefined}
                                     canAsk={canAsk && !runningId && !active.shared?.ended}
                                     onRegenerate={runningId || active.shared ? undefined : regenerate}
+                                    question={
+                                      index > 0 && turns[index - 1].kind === "user"
+                                        ? (turns[index - 1] as { text: string }).text
+                                        : undefined
+                                    }
+                                    memory={memoryTarget}
                                   />
                                 ),
                               )}

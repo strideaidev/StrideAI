@@ -13,6 +13,15 @@ import { fuse, rankSemantic, searchWikiIndex, wikiVectors } from "../../src/feat
 import { buildPages, wikiIndex } from "../../src/features/wikiSearch/wikiIndex";
 import { KnowledgeTab } from "../../src/features/grounding/knowledgeTab";
 import { setLanguage } from "../../src/i18n";
+import {
+  isMemoryPath,
+  MEMORY_BOOST,
+  memoryEntry,
+  memoryPagePath,
+  pagesRead,
+  rankBoost,
+  recordFeedback,
+} from "../../src/features/teamMemory/teamMemory";
 
 (globalThis as any).document = { documentElement: { lang: "en" } };
 (globalThis as any).window = { setTimeout, clearTimeout };
@@ -26,6 +35,58 @@ function check(name: string, condition: unknown, detail?: unknown) {
     console.log(`FAIL ${name}`, detail === undefined ? "" : JSON.stringify(detail).slice(0, 600));
   }
 }
+
+// Team memory: pages under /StrideAI Memory, written through the approval card; feedback stays in this browser.
+const store = new Map<string, string>();
+(globalThis as any).localStorage = {
+  getItem: (key: string) => store.get(key) ?? null,
+  setItem: (key: string, value: string) => void store.set(key, value),
+  removeItem: (key: string) => void store.delete(key),
+};
+check(
+  "memory: page path from the question, without characters wiki names can't hold",
+  memoryPagePath("How do we roll back? (prod/eu) #3") === "/StrideAI Memory/How do we roll back (prod eu) 3" &&
+    memoryPagePath("x".repeat(200)).length < 100 &&
+    memoryPagePath("???", new Date("2026-12-01T10:00:00Z")) === "/StrideAI Memory/Answer of 2026-12-01" &&
+    isMemoryPath("/StrideAI Memory/x") &&
+    !isMemoryPath("/StrideAI Memorya"),
+);
+const entry = memoryEntry({
+  question: "How do we roll back?",
+  answer: "Run the rollback stage.",
+  sources: [{ title: "Deployment", url: "https://dev.azure.com/o/p/_wiki/wikis/w?pagePath=/Deployment" }],
+  savedBy: "Ada",
+  date: new Date("2026-12-01T10:00:00Z"),
+});
+check(
+  "memory: entry has the question, answer, sources and who saved it",
+  entry.startsWith("## How do we roll back?\n\nRun the rollback stage.") &&
+    entry.includes("- [Deployment](https://dev.azure.com/") &&
+    entry.includes("Ada") &&
+    entry.includes("2026-12-01"),
+  entry,
+);
+const read = pagesRead([
+  { name: "read_wiki_page", result: JSON.stringify({ path: "/Deploy-Guide", url: "https://dev.azure.com/o/p/_wiki/a" }) },
+  { name: "read_wiki_page", result: JSON.stringify({ error: "Page /x was not found." }) },
+  { name: "read_wiki_page", result: JSON.stringify({ path: "/Evil", url: "javascript:alert(1)" }) },
+  { name: "search_wiki", result: JSON.stringify({ path: "/Other", url: "https://dev.azure.com/o/p/_wiki/b" }) },
+]);
+check("memory: sources are the pages the answer read, https only", read.length === 1 && read[0].title === "Deploy Guide", read);
+recordFeedback("p1", ["/A", "/B"], 1);
+recordFeedback("p1", ["/A"], 1);
+recordFeedback("p1", ["/B"], -1);
+for (let index = 0; index < 6; index++) recordFeedback("p1", ["/C"], -1);
+const boost = rankBoost("p1");
+check(
+  "feedback: thumbs nudge pages, capped, per project; team memory ranks a little higher",
+  boost("/A") > 1.1 &&
+    boost("/B") === 1 &&
+    boost("/C") > 0.75 &&
+    boost("/C") < 0.8 &&
+    rankBoost("p2")("/A") === 1 &&
+    boost("/StrideAI Memory/x") === MEMORY_BOOST,
+);
 
 // Vectors: quantized unit vectors keep their cosine similarity closely enough to rank.
 const a = [0.3, -0.5, 0.8, 0.1];
@@ -205,6 +266,18 @@ const urls: string[] = [];
     "search: lexical finds the deployment page and reports no semantics",
     lexical.hits[0]?.title === "Deployment" && lexical.semantic === false && !lexical.semanticProblem,
     lexical,
+  );
+  const wide = await searchWikiIndex(project, index!, "how do we roll back a deployment", { alternatives: ["buddy"] });
+  const first = wide.hits[0]?.docId.replace(/^wiki:/, "") || "";
+  const second = wide.hits.find((hit) => hit.docId.replace(/^wiki:/, "") !== first)?.docId.replace(/^wiki:/, "") || "";
+  const boosted = await searchWikiIndex(project, index!, "how do we roll back a deployment", {
+    alternatives: ["buddy"],
+    boost: (path) => (path === second ? 100 : 1),
+  });
+  check(
+    "search: a boost moves a page up",
+    !!second && boosted.hits[0]?.docId === `wiki:${second}`,
+    boosted.hits.map((hit) => hit.docId),
   );
   check(
     "search: alternatives widen the lexical side",

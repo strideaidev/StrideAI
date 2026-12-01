@@ -3,6 +3,7 @@ import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
@@ -17,6 +18,7 @@ export const tr: Messages = {
   ...DELIVERY_TRACK_MESSAGES.tr,
   ...MATURITY_MESSAGES.tr,
   ...REAL_TIME_MESSAGES.tr,
+  ...TEAM_MEMORY_MESSAGES.tr,
   ...COVERAGE_MESSAGES.tr,
   ...TEST_REPORT_MESSAGES.tr,
   ...TEST_RUN_MESSAGES.tr,

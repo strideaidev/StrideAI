@@ -39,8 +39,47 @@ check(
 );
 check("settings: default off", normalizeGrounding(undefined).enabled === false);
 check(
-  "tokenize: lower-case, stop words out, light plural folding, accents",
-  tokenize("The Deployments are done via Pipelines; Übergabe").join() === "deployment,via,pipeline,ubergabe",
+  "tokenize: lower-case, stop words out, word and stem, accents",
+  tokenize("The Deployments are done via Pipelines; Übergabe").join() === "deployments,deploy,via,pipelines,pipelin,ubergabe,ubergab",
+);
+check(
+  "tokenize: word forms meet at one stem",
+  ["deployment", "deployed", "deploying"].every((word) => tokenize(word).includes("deploy")) &&
+    tokenize("Dağıtımları").includes(tokenize("dağıtım")[0]) &&
+    tokenize("Bereitstellungen").includes("bereitstell") &&
+    tokenize("bereitstellung").includes("bereitstell"),
+);
+check(
+  "tokenize: every script has terms; Chinese, Japanese and Korean as character pairs",
+  tokenize("развернуть приложение").length >= 2 &&
+    tokenize("部署流程").join() === "部署,署流,流程" &&
+    tokenize("デプロイ").join() === "デプ,プロ,ロイ" &&
+    tokenize("배포 절차").join() === "배포,절차" &&
+    tokenize("Wdrożenie").includes("wdrozenie") &&
+    tokenize("API를").join() === "api,를",
+);
+check(
+  "search: finds Russian and Chinese pages",
+  search(
+    chunkDocument({
+      id: "wiki:/ru",
+      kind: "wiki",
+      title: "Развертывание",
+      url: "u",
+      text: "Откат приложения выполняется через конвейер.",
+    }).concat(chunkDocument({ id: "wiki:/zh", kind: "wiki", title: "部署", url: "v", text: "回滚步骤在发布管道中执行。" })),
+    "回滚",
+  )[0]?.docId === "wiki:/zh" &&
+    search(
+      chunkDocument({
+        id: "wiki:/ru",
+        kind: "wiki",
+        title: "Развертывание",
+        url: "u",
+        text: "Откат приложения выполняется через конвейер.",
+      }),
+      "откат приложений",
+    )[0]?.docId === "wiki:/ru",
 );
 
 const doc = {
