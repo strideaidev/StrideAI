@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.89.1
+
+- **The StrideAI box matches dark themes.** In an Azure DevOps dark theme, the box on a work item's Details tab showed a near-black background. It now shows the form's own background, like the fields around it.
+
 ## 0.89
 
 - **StrideAI Licences is now License Manager for Azure DevOps AI.** The licence listing (0.89.1) has a clearer name on the Marketplace and in Organization settings, where the page is now called **License Manager**. Nothing else changed, and installs keep working.
