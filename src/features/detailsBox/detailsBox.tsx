@@ -77,8 +77,18 @@ export function DetailsBox(): React.JSX.Element {
   }, [project, focus, features?.detailsBox]);
 
   const onReport = React.useCallback((id: number, report: ExecutionReport) => {
-    const total = report.counts.total - report.counts.notApplicable;
-    setTests({ id, tests: { total, passed: report.counts.passed } });
+    // Test points that couldn't be read leave Tested unknown rather than "no tests".
+    if (report.access.points !== "ok" && !report.cases.some((testCase) => testCase.points.length)) return;
+    const points = report.cases.flatMap((testCase) =>
+      testCase.points
+        .filter((point) => point.outcome !== "notApplicable")
+        .map((point) => ({
+          testCaseId: testCase.id,
+          passed: point.outcome === "passed",
+          ...(point.lastRunId ? { runId: point.lastRunId } : {}),
+        })),
+    );
+    setTests({ id, tests: { points } });
   }, []);
 
   // The form gives the group the height it asks for; ask again whenever the content's height changes, including when a

@@ -130,6 +130,11 @@ export interface TestRun {
   unanalyzedTests?: number;
   notApplicableTests?: number;
   webAccessUrl?: string;
+  completedDate?: string;
+}
+
+export async function getTestRun(project: AdoProject, runId: number): Promise<TestRun> {
+  return request<TestRun>(projectApi(project, `test/runs/${runId}?api-version=7.1`));
 }
 
 export interface TestResult {

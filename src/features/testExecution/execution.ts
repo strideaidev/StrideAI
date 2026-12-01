@@ -40,6 +40,8 @@ export interface ExecPoint {
   outcome: OutcomeGroup;
   /** When its test case was created, YYYY-MM-DD; scope before that day leaves it out. */
   addedOn?: string;
+  /** The test run of its latest result, when it has one. */
+  lastRunId?: number;
 }
 
 /** One recorded result of a point. */

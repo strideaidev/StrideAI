@@ -215,6 +215,14 @@ export async function downloadBuildArtifact(
   return bytes;
 }
 
+/** The commits a run brought in since the run before it (the first page, newest first). */
+export async function getBuildChanges(project: AdoProject, buildId: number, top = 100): Promise<string[]> {
+  const result = await request<{ value?: { id?: string }[] }>(
+    projectApi(project, `build/builds/${buildId}/changes?$top=${top}&api-version=7.1`),
+  );
+  return (result.value || []).map((change) => change.id || "").filter(Boolean);
+}
+
 export async function getChangesBetweenBuilds(
   project: AdoProject,
   fromBuildId: number,

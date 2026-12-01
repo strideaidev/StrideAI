@@ -39,6 +39,8 @@ export interface PointView {
   configuration?: string;
   tester?: string;
   outcome: OutcomeGroup;
+  /** The test run of its latest result, when it has one. */
+  lastRunId?: number;
   results: { date: string; outcome: OutcomeGroup; runId: number; resultId?: number; runBy?: string; bugs?: number[] }[];
 }
 
@@ -104,6 +106,7 @@ function caseViews(points: readonly ExecPoint[], results: readonly ExecResult[],
       ...(point.configuration ? { configuration: point.configuration } : {}),
       ...(point.tester ? { tester: point.tester } : {}),
       outcome: point.outcome,
+      ...(point.lastRunId ? { lastRunId: point.lastRunId } : {}),
       results: (byPoint.get(point.id) || []).slice(0, RESULTS_PER_POINT).map((result) => ({
         date: result.date,
         outcome: result.outcome,

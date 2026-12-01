@@ -13,6 +13,8 @@ export interface PullRequest {
   sourceRefName: string;
   targetRefName: string;
   repository: { id: string; name: string };
+  /** The commit the merge made on the target branch, once completed. */
+  lastMergeCommit?: { commitId?: string };
   reviewers?: { id: string; displayName: string; vote: number; isRequired?: boolean }[];
 }
 

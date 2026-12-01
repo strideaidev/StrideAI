@@ -9444,6 +9444,43 @@ body[data-mode="box"] #root {
 .dtrack-missing a {
   color: var(--ai-accent);
 }
+.dtrack-stage button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.dtrack-shown {
+  box-shadow: 0 0 0 1px currentColor;
+}
+.dtrack-warn {
+  color: var(--ai-warning-text);
+}
+.dtrack-proof {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+  list-style: none;
+  font-size: 12px;
+}
+.dtrack-proof li {
+  overflow-wrap: anywhere;
+}
+.dtrack-proof a {
+  color: var(--ai-accent);
+}
+.dtrack-meta {
+  color: var(--ai-muted);
+}
 
 /* Delivery and Catch me up cards. */
 .dlv,
