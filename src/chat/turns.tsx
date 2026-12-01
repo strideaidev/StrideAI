@@ -11,7 +11,20 @@ import { copyText } from "../lib/clipboard";
 import { documentTitle } from "../features/intake/documents";
 import { Conversation } from "../assistant/conversations";
 import { followUps } from "../assistant/explore";
-import { IconCheck, IconClose, IconCopy, IconExternal, IconImage, IconInfo, IconRetry, IconSpark } from "./icons";
+import {
+  IconBookmark,
+  IconCheck,
+  IconClose,
+  IconCopy,
+  IconExternal,
+  IconImage,
+  IconInfo,
+  IconRetry,
+  IconSpark,
+  IconThumbDown,
+  IconThumbUp,
+} from "./icons";
+import { memoryEntry, memoryPagePath, pagesRead, recordFeedback } from "../features/teamMemory/teamMemory";
 import { Markdown } from "./markdown";
 import { MessageKey, t } from "../i18n";
 import { safeHref } from "../lib/safeUrl";
@@ -207,6 +220,84 @@ interface AssistantTurnProps {
   /** False while another chat is answering, the usage limit is reached, or a shared chat has ended. */
   canAsk: boolean;
   onRegenerate?: () => void;
+  /** The question this answer replies to, for saving it to team memory. */
+  question?: string;
+  /** The project and person, for team memory and feedback; absent where those don't apply. */
+  memory?: { projectId: string; userName: string };
+}
+
+/** Thumbs up or down on an answer, and saving it to team memory through the usual approval card. */
+function MemoryActions({
+  calls,
+  answer,
+  question,
+  memory,
+}: {
+  calls: { name: string; result?: string }[];
+  answer: string;
+  question?: string;
+  memory: { projectId: string; userName: string };
+}): React.JSX.Element {
+  const actions = React.useContext(CardActionsContext);
+  const [vote, setVote] = React.useState<1 | -1 | 0>(0);
+  const pages = pagesRead(calls);
+  const give = (value: 1 | -1) => {
+    if (vote) return;
+    recordFeedback(
+      memory.projectId,
+      pages.map((page) => page.path),
+      value,
+    );
+    setVote(value);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={`icon-button small ${vote === 1 ? "active" : ""}`}
+        title={t("feedbackUp")}
+        aria-label={t("feedbackUp")}
+        aria-pressed={vote === 1}
+        disabled={!!vote}
+        onClick={() => give(1)}
+      >
+        <IconThumbUp size={15} />
+      </button>
+      <button
+        type="button"
+        className={`icon-button small ${vote === -1 ? "active" : ""}`}
+        title={t("feedbackDown")}
+        aria-label={t("feedbackDown")}
+        aria-pressed={vote === -1}
+        disabled={!!vote}
+        onClick={() => give(-1)}
+      >
+        <IconThumbDown size={15} />
+      </button>
+      {question && actions?.propose && (
+        <button
+          type="button"
+          className="icon-button small"
+          title={t("memorySave")}
+          aria-label={t("memorySave")}
+          onClick={() =>
+            actions.propose?.("save_wiki_page", {
+              path: memoryPagePath(question),
+              content: memoryEntry({ question, answer, sources: pages, savedBy: memory.userName }),
+              mode: "append",
+            })
+          }
+        >
+          <IconBookmark size={15} />
+        </button>
+      )}
+      {vote !== 0 && pages.length > 0 && (
+        <span className="hint" role="status">
+          {t(vote === 1 ? "feedbackNotedUp" : "feedbackNotedDown")}
+        </span>
+      )}
+    </>
+  );
 }
 
 /** Where the answer came from: model, destination, skills, steps, sources, and cost. Nothing here leaves the browser. */
@@ -305,6 +396,8 @@ export function AssistantTurn({
   last,
   canAsk,
   onRegenerate,
+  question,
+  memory,
 }: AssistantTurnProps): React.JSX.Element {
   const actions = React.useContext(CardActionsContext);
   const [why, setWhy] = React.useState(false);
@@ -325,6 +418,9 @@ export function AssistantTurn({
   );
   const followTool = [...cardTools].reverse().find((name) => followUps(name).length);
   const next = choices.length ? choices : followTool ? followUps(followTool) : [];
+  const calls = assistantMessages.flatMap((message) =>
+    (message.tool_calls || []).map((call) => ({ name: call.function.name, result: results.get(call.id) })),
+  );
   const waiting = assistantMessages.some((message) => (message.tool_calls || []).some((call) => pendingIds.has(call.id)));
   let cardCount = 0;
   return (
@@ -375,6 +471,7 @@ export function AssistantTurn({
         {!live && fullText && (
           <div className="message-actions">
             <CopyButton text={fullText} />
+            {memory && <MemoryActions calls={calls} answer={fullText} question={question} memory={memory} />}
             {last && onRegenerate && (
               <button
                 type="button"

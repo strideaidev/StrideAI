@@ -197,7 +197,13 @@ export async function searchWikiIndex(
   project: AdoProject,
   index: WikiIndex,
   query: string,
-  options: { top?: number; alternatives?: string[]; embedding?: ModelTarget } = {},
+  options: {
+    top?: number;
+    alternatives?: string[];
+    embedding?: ModelTarget;
+    /** A factor per page path, such as team memory and this person's feedback; 1 leaves a page where it ranks. */
+    boost?: (path: string) => number;
+  } = {},
 ): Promise<WikiSearchResult> {
   const top = options.top || 8;
   const pool = Math.max(40, top * 5);
@@ -220,6 +226,11 @@ export async function searchWikiIndex(
     }
   }
   // Fused scores are tiny fractions; scaled so they read like the lexical ones.
-  const fused = lists.length === 1 ? lists[0] : fuse(lists).map((entry) => ({ index: entry.index, score: entry.score * 1000 }));
+  let fused = lists.length === 1 ? lists[0] : fuse(lists).map((entry) => ({ index: entry.index, score: entry.score * 1000 }));
+  const boost = options.boost;
+  if (boost)
+    fused = fused
+      .map((entry) => ({ index: entry.index, score: entry.score * boost(index.chunks[entry.index].docId.replace(/^wiki:/, "")) }))
+      .sort((a, b) => b.score - a.score);
   return { hits: toHits(index.chunks, fused, phrasings.join(" "), top), semantic, semanticProblem };
 }

@@ -167,3 +167,16 @@ export const IconLock = icon(
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
   </>,
 );
+export const IconThumbUp = icon(
+  <>
+    <path d="M7 10v11" />
+    <path d="M7 10l4-7a2.5 2.5 0 0 1 3 3l-1 4h5.5a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />
+  </>,
+);
+export const IconThumbDown = icon(
+  <>
+    <path d="M17 14V3" />
+    <path d="M17 14l-4 7a2.5 2.5 0 0 1-3-3l1-4H5.5a2 2 0 0 1-2-2.4l1.5-7A2 2 0 0 1 7 3h13a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1z" />
+  </>,
+);
+export const IconBookmark = icon(<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" />);

@@ -68,21 +68,9 @@ export interface Chunk {
   tokens: string[];
 }
 
-const STOP = new Set(
-  "the a an and or of to in on for with by is are was were be been it its this that these those as at from into about than then so if not no we our you your they their i me my he she his her do does did done can could should would will may might must have has had which who whom what when where why how all any each more most other some such only own same too very s t just also".split(
-    " ",
-  ),
-);
+import { fold, tokenize } from "./tokens";
 
-export function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .split(/[^a-z0-9ğüşıöç]+/)
-    .filter((token) => token.length > 1 && !STOP.has(token))
-    .map((token) => (token.length > 5 && token.endsWith("s") ? token.slice(0, -1) : token));
-}
+export { tokenize };
 
 /** Splits Markdown into chunks of about CHUNK_TARGET characters along headings and paragraphs, keeping the heading path. */
 export function chunkDocument(document: SourceDocument): Chunk[] {
@@ -205,7 +193,9 @@ export function search(chunks: Chunk[], query: string, top = 6): Hit[] {
 /** Up to ~600 characters around the first matching term, on sentence boundaries where possible. */
 export function excerpt(text: string, terms: string[], max = 600): string {
   if (text.length <= max) return text;
-  const lower = text.toLowerCase();
+  // Terms are folded (accents off), so the text is searched folded too when that keeps every position in place.
+  const folded = fold(text);
+  const lower = folded.length === text.length ? folded : text.toLowerCase();
   let at = -1;
   for (const term of terms) {
     const index = lower.indexOf(term);

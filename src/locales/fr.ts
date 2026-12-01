@@ -3,6 +3,7 @@ import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
@@ -17,6 +18,7 @@ export const fr: Messages = {
   ...DELIVERY_TRACK_MESSAGES.fr,
   ...MATURITY_MESSAGES.fr,
   ...REAL_TIME_MESSAGES.fr,
+  ...TEAM_MEMORY_MESSAGES.fr,
   ...COVERAGE_MESSAGES.fr,
   ...TEST_REPORT_MESSAGES.fr,
   ...TEST_RUN_MESSAGES.fr,
