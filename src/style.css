@@ -7990,6 +7990,16 @@ body[data-mode="box"] #root {
   background: transparent;
 }
 
+/* The work item form's page doesn't declare a color scheme. When the box's root declares dark, the browser paints
+   an opaque near-black backdrop behind the frame, so the form's own surface no longer shows through. The root keeps
+   the page's scheme, and the box's own controls still get the dark scheme from body. */
+:root.theme-dark:has(body[data-mode="box"]) {
+  color-scheme: normal;
+}
+:root.theme-dark body[data-mode="box"] {
+  color-scheme: dark;
+}
+
 .details-box {
   display: flex;
   flex-direction: column;
