@@ -1,6 +1,6 @@
 // The licence usage page's own words. Only this page loads them.
 const en = {
-  title: "Licence usage",
+  title: "License Manager for Azure DevOps AI",
   hint: "Who holds a paid access level and when they last signed in. Nothing here changes or removes a licence: the page shows where money could be saved, and an organization owner decides.",
   unusedFor: "Unused for",
   days: "{n} days",
@@ -31,7 +31,7 @@ const en = {
   email: "Email the owner",
   csv: "Download CSV",
   refresh: "Refresh",
-  server: "Licence usage needs Azure DevOps Services. On Azure DevOps Server, access levels are managed in the administration console.",
+  server: "License Manager needs Azure DevOps Services. On Azure DevOps Server, access levels are managed in the administration console.",
   noAccess: "Azure DevOps did not list the organization's users. Project Collection Administrators can see licence usage.",
   capped: "Showing the first 5,000 people.",
   active: "Active",
@@ -46,7 +46,7 @@ const en = {
   message:
     "Hello,\n\nIn {org}, {count} paid access levels have not been used for {days} days or more ({never} of them never signed in). Moving them to Stakeholder would save about {month} a month ({year} a year).\n\n{list}\n\nNothing has been changed. If you agree, change these people to Stakeholder in Organization settings > Users, or remove them from the group rule that gives them access.",
   emailBody:
-    "Hello,\n\nIn {org}, {count} paid access levels have not been used for {days} days or more. Moving them to Stakeholder would save about {month} a month. The full list is on the StrideAI Licence usage page in Organization settings.\n\nNothing has been changed.",
+    "Hello,\n\nIn {org}, {count} paid access levels have not been used for {days} days or more. Moving them to Stakeholder would save about {month} a month. The full list is on the License Manager page in Organization settings.\n\nNothing has been changed.",
   listLine: "- {name} ({level}), last sign-in {last}",
   more: "…and {n} more",
 };

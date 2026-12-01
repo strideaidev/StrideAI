@@ -7,7 +7,7 @@
 # After the upload it creates the GitHub Release v<version> with the very same .vsix and its SHA-256 checksum, so the
 # file on the Releases page is byte for byte the one on the Marketplace. Untick "Publish to the Marketplace" to make
 # only the GitHub Release (for example when the Marketplace already has this version).
-# "Which listing" picks StrideAI (vss-extension.json) or the separate read-only StrideAI Licences listing
+# "Which listing" picks StrideAI (vss-extension.json) or the separate read-only licence listing (License Manager for Azure DevOps AI)
 # (vss-extension-licences.json, its own GitHub Release licences-v<version>). Each listing needs its own Trusted
 # Publishing policy entry if the publisher page scopes policies per extension.
 name: Publish to Marketplace

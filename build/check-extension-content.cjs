@@ -4,7 +4,7 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 
 const root = fs.realpathSync(path.resolve(process.argv[2] || "."));
-// The separate StrideAI Licences listing ships from the same trees when its manifest is present.
+// The separate licence listing (License Manager for Azure DevOps AI) ships from the same trees when its manifest is present.
 const manifests = ["vss-extension.json", "vss-extension-dev.json", "vss-extension-licences.json"].filter(
   (name, index) => index < 2 || fs.existsSync(path.join(root, name)),
 );

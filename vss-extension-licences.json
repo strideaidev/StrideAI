@@ -2,9 +2,9 @@
   "manifestVersion": 1,
   "id": "strideai-licences",
   "publisher": "strideai",
-  "version": "0.89.0",
-  "name": "StrideAI Licences",
-  "description": "See which paid Azure DevOps access levels nobody has used for 30, 60 or 90 days and what they cost. Read only: it never changes or removes an access level.",
+  "version": "0.89.1",
+  "name": "License Manager for Azure DevOps AI",
+  "description": "Read-only license manager for Azure DevOps. See which paid Azure DevOps access levels nobody has used for 30, 60 or 90 days and what they cost. Read only: it never changes or removes an access level.",
   "public": true,
   "categories": ["Azure Boards"],
   "tags": ["Licences", "Licenses", "Access levels", "Cost control", "Savings", "Users", "Basic", "Test Plans", "Stakeholder", "Administration"],
@@ -71,7 +71,7 @@
       "type": "ms.vss-web.hub",
       "targets": ["ms.vss-admin-web.collection-admin-hub-group"],
       "properties": {
-        "name": "Licence usage",
+        "name": "License Manager",
         "order": 100,
         "iconName": "Money",
         "uri": "dist/licences.html"
