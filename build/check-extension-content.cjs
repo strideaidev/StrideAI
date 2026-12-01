@@ -13,6 +13,12 @@ const manifests = ["vss-extension.json", "vss-extension-dev.json", "vss-extensio
 );
 for (const name of manifests) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
+  // The Marketplace lists categories in its own fixed order (Azure Pipelines before Azure Boards) and files the listing
+  // under the first one, whatever order the manifest uses. Leaving Azure Pipelines out keeps the listings under Azure Boards.
+  if (manifest.categories) {
+    assert.ok(manifest.categories.includes("Azure Boards"), `${name} must list the Azure Boards category`);
+    assert.ok(!manifest.categories.includes("Azure Pipelines"), `${name} would be filed under Azure Pipelines`);
+  }
   for (const hub of manifest.contributions || []) {
     const inMenu = hub.type === "ms.vss-web.hub" && (hub.targets || []).some((target) => target.startsWith("."));
     if (inMenu)

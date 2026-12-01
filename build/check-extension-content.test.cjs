@@ -63,3 +63,19 @@ test("menu hubs must use an icon that Azure DevOps can draw", () =>
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Menu icon Azure DevOps cannot draw: hub uses Trophy2/);
   }));
+
+test("listings stay under Azure Boards: no Azure Pipelines category", () =>
+  fixture((root, check) => {
+    fs.renameSync(path.join(root, "tasks"), path.join(root, "taskdist"));
+    const write = (categories) =>
+      fs.writeFileSync(
+        path.join(root, "vss-extension.json"),
+        JSON.stringify({ categories, files: [{ path: "dist" }, { path: "taskdist/Task" }] }),
+      );
+    write(["Azure Boards", "Azure Repos", "Azure Test Plans"]);
+    assert.equal(check().status, 0);
+    write(["Azure Boards", "Azure Pipelines"]);
+    assert.notEqual(check().status, 0);
+    write(["Azure Repos"]);
+    assert.notEqual(check().status, 0);
+  }));
