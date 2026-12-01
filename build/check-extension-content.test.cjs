@@ -44,3 +44,22 @@ test("release content rejects symlinked parents even when the target stays insid
     }
     assert.notEqual(check().status, 0);
   }));
+
+test("menu hubs must use an icon that Azure DevOps can draw", () =>
+  fixture((root, check) => {
+    fs.renameSync(path.join(root, "tasks"), path.join(root, "taskdist"));
+    const write = (iconName) =>
+      fs.writeFileSync(
+        path.join(root, "vss-extension.json"),
+        JSON.stringify({
+          files: [{ path: "dist" }, { path: "taskdist/Task" }],
+          contributions: [{ id: "hub", type: "ms.vss-web.hub", targets: [".group"], properties: { iconName } }],
+        }),
+      );
+    write("Ribbon");
+    assert.equal(check().status, 0);
+    write("Trophy2");
+    const result = check();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Menu icon Azure DevOps cannot draw: hub uses Trophy2/);
+  }));
