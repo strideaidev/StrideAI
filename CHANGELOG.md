@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.89.1
+
+- **The StrideAI box matches dark themes.** In an Azure DevOps dark theme, the box on a work item's Details tab showed a near-black background. It now shows the form's own background, like the fields around it.
+
 ## 0.89
 
 - **StrideAI Licences, a separate read-only listing.** It adds **Licence usage** to **Organization settings**: everyone with a paid access level, when they last signed in, who has not used it for 30, 60 or 90 days or never, and what moving them to Stakeholder would save each month and year at prices you set. It never changes or removes an access level; it prepares a note for the organization owner to copy or email, and a CSV. It is its own Marketplace extension because reading licences needs a permission StrideAI does not ask for. Azure DevOps Services only.
