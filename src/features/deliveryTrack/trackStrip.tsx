@@ -39,6 +39,7 @@ const REASONS: Record<UnknownReason, MessageKey> = {
   access: "dtrackWhyAccess",
   noSizeField: "dtrackWhySize",
   tests: "dtrackWhyTests",
+  history: "dtrackWhyHistory",
 };
 
 /** The most proof lines shown under one stage. */
@@ -88,8 +89,14 @@ export function proofText(proof: Proof): string {
       return `${t("dtrackPfDeployed", { environment: proof.environment })} (${proof.source})`;
     case "tests":
       return t("dtrackPfTests", { passed: proof.passed, total: proof.total });
+    case "prLinked":
+      return t("dtrackPfPrLinked", { id: proof.id });
     case "staleTests":
-      return t("dtrackPfStale", { count: proof.count, date: day(proof.since) });
+      return proof.since
+        ? t("dtrackPfStale", { count: proof.count, date: day(proof.since) })
+        : t("dtrackPfNotDeployed", { count: proof.count });
+    case "undatedTests":
+      return t("dtrackPfUndated", { count: proof.count });
     case "board":
       return t("dtrackPfBoard", { column: proof.column });
   }
@@ -154,6 +161,7 @@ function StageProof({ project, stage, many }: { project: AdoProject; stage: Stag
     <ul className="dtrack-proof" id={`dtrack-proof-${stage.id}`}>
       <li className="dtrack-meta">{t(HINTS[stage.id])}</li>
       {stage.status === "unknown" && <li>{t(stage.reason ? REASONS[stage.reason] : "dtrackUnknown")}</li>}
+      {stage.status === "partial" && stage.reason && <li>{t("dtrackSomeUnknown", { why: t(REASONS[stage.reason]) })}</li>}
       {shown.map((proof, index) => (
         <ProofLine key={index} project={project} proof={proof} showItem={many} />
       ))}

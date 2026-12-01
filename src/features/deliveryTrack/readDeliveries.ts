@@ -67,8 +67,10 @@ function buildInfo(build: Build, linked: boolean): Omit<BuildInfo, "stages"> {
   };
 }
 
-async function stagesOf(project: AdoProject, buildId: number) {
-  const records = await getBuildTimeline(project, buildId).catch(() => []);
+/** A build's deployment stages, or undefined when its timeline can't be read. */
+async function stagesOf(project: AdoProject, buildId: number): Promise<BuildInfo["stages"] | undefined> {
+  const records = await getBuildTimeline(project, buildId).catch(() => undefined);
+  if (!records) return undefined;
   return records
     .filter((record) => record.type === "Stage" && isDeployStage(record.name || record.identifier || ""))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
@@ -79,13 +81,19 @@ async function stagesOf(project: AdoProject, buildId: number) {
     }));
 }
 
-export type DeliveredItem = ItemDelivery & { reach: Reach[]; verdict: VerdictPart[] };
+export type DeliveredItem = ItemDelivery & {
+  reach: Reach[];
+  verdict: VerdictPart[];
+  /** Every successful deployment (stage or release environment), not one per environment, oldest first. */
+  deployments: { at?: string }[];
+};
 
 export interface ReadDeliveries {
   items: DeliveredItem[];
   /** Some pull requests, builds or releases couldn't be read with this person's access. */
   partial: boolean;
-  /** The items with a linked pull request, build or release that couldn't be read. */
+  /** The items with a linked pull request, build, deployment stages or release that couldn't be read, or whose run
+   * after the merge couldn't be looked for. */
   unread: Set<number>;
 }
 
@@ -138,6 +146,8 @@ export async function readDeliveries(project: AdoProject, items: readonly WorkIt
   // No build linked to a merged change: a run on the target branch after the merge carries it, but only when the run
   // is proven to hold the merge commit (it ran on it, or lists it among its changes). Otherwise nothing is assumed.
   const found = new Map<string, Omit<BuildInfo, "stages"> | undefined>();
+  /** Lookups that couldn't be done: listing the runs failed, or a change list couldn't be read before a carrier. */
+  const failed = new Set<string>();
   const lookups: { key: string; repositoryId: string; branch: string; after: string; commit: string }[] = [];
   for (const item of items) {
     if (links.get(item.id)!.builds.some((buildId) => builds.has(buildId))) continue;
@@ -158,17 +168,25 @@ export async function readDeliveries(project: AdoProject, items: readonly WorkIt
       minTime: lookup.after,
       top: 50,
     }).catch(missed);
-    const after = (runs || [])
+    if (!runs) {
+      failed.add(lookup.key);
+      return;
+    }
+    const after = runs
       .filter((run) => (run.queueTime || run.startTime || "") >= lookup.after)
       .sort((a, b) => (a.queueTime || "").localeCompare(b.queueTime || ""));
     const commit = lookup.commit.toLowerCase();
     let carrier = after.find((run) => (run.sourceVersion || "").toLowerCase() === commit);
     for (const run of after.slice(0, MAX_CHANGE_CHECKS)) {
       if (carrier) break;
-      const changes = await getBuildChanges(project, run.id).catch(() => [] as string[]);
-      if (changes.some((id) => id.toLowerCase() === commit)) carrier = run;
+      const changes = await getBuildChanges(project, run.id).catch(missed);
+      if (!changes) failed.add(lookup.key);
+      else if (changes.some((id) => id.toLowerCase() === commit)) carrier = run;
     }
-    if (carrier) found.set(lookup.key, { ...buildInfo(carrier, false), url: buildUrl(project, carrier) });
+    if (carrier) {
+      failed.delete(lookup.key);
+      found.set(lookup.key, { ...buildInfo(carrier, false), url: buildUrl(project, carrier) });
+    }
   });
 
   const allBuildIds = [...new Set([...builds.keys(), ...[...found.values()].filter(Boolean).map((build) => build!.id)])].slice(
@@ -176,7 +194,11 @@ export async function readDeliveries(project: AdoProject, items: readonly WorkIt
     MAX_BUILDS,
   );
   const stages = new Map<number, BuildInfo["stages"]>();
-  await mapLimit(allBuildIds, 6, async (buildId) => stages.set(buildId, await stagesOf(project, buildId)));
+  await mapLimit(allBuildIds, 6, async (buildId) => {
+    const read = await stagesOf(project, buildId);
+    if (read) stages.set(buildId, read);
+    else partial = true;
+  });
 
   const releaseIds = [...new Set([...releaseLinks.values()].flat())].slice(0, MAX_RELEASES);
   const releases = new Map<number, ReleaseInfo>();
@@ -200,6 +222,10 @@ export async function readDeliveries(project: AdoProject, items: readonly WorkIt
   const delivered = items.map((item) => {
     const own = links.get(item.id)!;
     const ownReleases = releaseLinks.get(item.id) || [];
+    const lookupKeys = own.pullRequests
+      .map((prId) => prs.get(prId))
+      .map((pr) => (pr?.closed ? `${pr.repositoryId}|${pr.target}|${pr.closed}` : ""))
+      .filter(Boolean);
     if (
       own.pullRequests.some((prId) => !prs.has(prId)) ||
       own.builds.some((buildId) => !builds.has(buildId)) ||
@@ -235,7 +261,14 @@ export async function readDeliveries(project: AdoProject, items: readonly WorkIt
         .sort((a, b) => (a.finished || "9").localeCompare(b.finished || "9")),
       releases: ownReleases.map((releaseId) => releases.get(releaseId)).filter((release): release is ReleaseInfo => !!release),
     };
-    return { ...entry, reach: reachOf(entry), verdict: verdict(entry) };
+    // Builds whose deployment stages couldn't be read, or a run after the merge that couldn't be looked for.
+    if (entry.builds.some((build) => !stages.has(build.id)) || (!linkedBuilds.length && lookupKeys.some((key) => failed.has(key))))
+      unread.add(item.id);
+    const deployments = [...entry.builds.flatMap((build) => build.stages), ...entry.releases.flatMap((release) => release.environments)]
+      .filter((run) => run.result === "succeeded")
+      .map((run) => (run.at ? { at: run.at } : {}))
+      .sort((a, b) => (a.at || "9").localeCompare(b.at || "9"));
+    return { ...entry, reach: reachOf(entry), verdict: verdict(entry), deployments };
   });
   return { items: delivered, partial, unread };
 }

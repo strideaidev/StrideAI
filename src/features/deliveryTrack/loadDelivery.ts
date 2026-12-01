@@ -5,9 +5,9 @@ import { AgentContext, requireId, stateCategories, ToolArgs } from "../../assist
 import { getBugType, getWorkItem, getWorkItemsMany, getWorkItemsWithRelations, WorkItem } from "../../platform/ado";
 import { descendantIds } from "../detailsBox/loadRollup";
 import { environmentColumns, VerdictPart } from "./delivered";
-import { DeliveredItem, readDeliveries } from "./readDeliveries";
+import { DeliveredItem as ReadItem, readDeliveries } from "./readDeliveries";
 
-export type { DeliveredItem } from "./readDeliveries";
+export type DeliveredItem = Omit<ReadItem, "deployments">;
 
 export const MAX_DELIVERY_ITEMS = 40;
 
@@ -54,7 +54,10 @@ export async function getDelivery(ctx: AgentContext, args: ToolArgs): Promise<De
     }
   }
 
-  const { items: delivered, partial } = await readDeliveries(project, items);
+  const read = await readDeliveries(project, items);
+  const partial = read.partial;
+  // The track's per-deployment list isn't part of the card's answer.
+  const delivered = read.items.map(({ deployments: _deployments, ...item }) => item);
 
   const environments = environmentColumns(delivered);
   const reached = (name: string) =>

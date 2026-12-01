@@ -4,13 +4,15 @@
 import {
   AdoProject,
   getFieldDefinitions,
-  getTestRun,
   getWorkItem,
   getWorkItemsMany,
   getWorkItemsWithRelations,
   getWorkItemUpdates,
+  listRunResultsWithBugs,
   listWorkItemTypes,
   personName,
+  PointResult,
+  testRunUrl,
   WorkItem,
   WorkItemUpdate,
 } from "../../platform/ado";
@@ -122,7 +124,9 @@ export async function loadTrack(
           categoryOf: categoryIn(item.fields["System.WorkItemType"]),
           ...(sizeField ? { sizeField } : {}),
           testCases,
-          ...(delivery ? { delivery: { pullRequests: delivery.pullRequests, reach: delivery.reach } } : {}),
+          ...(delivery
+            ? { delivery: { pullRequests: delivery.pullRequests, reach: delivery.reach, deployments: delivery.deployments } }
+            : {}),
           deliveryUnread: !deliveries || deliveries.unread.has(item.id),
         });
       }),
@@ -131,17 +135,25 @@ export async function loadTrack(
   };
 }
 
-/** Adds the date and link of each point's latest test run, read once per run. */
+/**
+ * Adds when each point's latest result was recorded (its own result in its latest run, not the run's end) and the
+ * run's link, reading each run's results once. A point whose result can't be found stays undated.
+ */
 export async function datePoints(project: AdoProject, points: readonly TestPointProof[]): Promise<TestPointProof[]> {
   const runIds = [...new Set(points.map((point) => point.runId).filter((id): id is number => !!id))].slice(0, MAX_RUNS);
-  const runs = new Map<number, { at?: string; url?: string }>();
+  const dates = new Map<string, string>();
   await mapLimit(runIds, 6, async (runId) => {
-    const run = await getTestRun(project, runId).catch(() => undefined);
-    if (run)
-      runs.set(runId, { ...(run.completedDate ? { at: run.completedDate } : {}), ...(run.webAccessUrl ? { url: run.webAccessUrl } : {}) });
+    const results = await listRunResultsWithBugs(project, runId).catch(() => [] as PointResult[]);
+    for (const result of results) {
+      const pointId = Number(result.testPoint?.id);
+      const key = `${runId}|${pointId}`;
+      if (pointId && result.completedDate && (!dates.has(key) || result.completedDate > dates.get(key)!))
+        dates.set(key, result.completedDate);
+    }
   });
   return points.map((point) => {
-    const run = point.runId ? runs.get(point.runId) : undefined;
-    return { ...point, ...(run?.at ? { at: run.at } : {}), ...(run?.url ? { runUrl: run.url } : {}) };
+    if (!point.runId) return point;
+    const at = point.pointId ? dates.get(`${point.runId}|${point.pointId}`) : undefined;
+    return { ...point, ...(at ? { at } : {}), runUrl: testRunUrl(project, point.runId) };
   });
 }

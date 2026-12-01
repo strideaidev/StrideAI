@@ -166,6 +166,47 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
       testedStage.proofs[1].key === "staleTests",
     testedStage,
   );
+  const notDeployed = deliveryTrack({
+    level: "requirement",
+    root: { id: 1, category: "Resolved", proof: described },
+    items: [story({ category: "Resolved", testCaseIds: [5], changeDeployedAt: "notDeployed" })],
+    tests: { points: [{ testCaseId: 5, passed: true, runId: 90, at: "2026-11-21T09:00:00Z" }] },
+  });
+  check(
+    "track: a pass while the latest change isn't deployed doesn't count",
+    notDeployed.stages[7].status === "open" &&
+      notDeployed.stages[7].proofs[0].key === "staleTests" &&
+      !("since" in notDeployed.stages[7].proofs[0] && notDeployed.stages[7].proofs[0].since),
+    notDeployed.stages[7],
+  );
+  const undated = deliveryTrack({
+    level: "requirement",
+    root: { id: 1, category: "Resolved", proof: described },
+    items: [story({ category: "Resolved", testCaseIds: [5], changeDeployedAt: "2026-11-20T10:00:00Z" })],
+    tests: { points: [{ testCaseId: 5, passed: true, runId: 90 }] },
+  });
+  check(
+    "track: a pass with no date can't be placed after the deployment: shown as undated, not counted",
+    undated.stages[7].status === "open" && undated.stages[7].proofs[0].key === "undatedTests",
+    undated.stages[7],
+  );
+  const someUnread = deliveryTrack({
+    level: "portfolio",
+    root: { id: 10, category: "InProgress", proof: described },
+    items: [
+      story({ id: 11, proof: proven(["refined", "inReview"]) }),
+      story({ id: 12, proof: proven(["refined"]), unknown: { inReview: "access" } }),
+    ],
+  });
+  check(
+    "track: an item that can't be read stays in the total, so the stage isn't done",
+    someUnread.stages[5].status === "partial" &&
+      someUnread.stages[5].done === 1 &&
+      someUnread.stages[5].total === 2 &&
+      someUnread.stages[5].reason === "access" &&
+      someUnread.stages[5].missing.length === 0,
+    someUnread.stages[5],
+  );
   check(
     "track: test results not read yet are unknown",
     deliveryTrack({ level: "requirement", root: { id: 1, category: "Resolved", proof: described }, items: [story()] }).stages[7].status ===
@@ -325,7 +366,47 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
     changeDeployedAt({
       pullRequests: [{ id: 1, title: "", status: "completed", target: "main", created: "2026-11-01", closed: "2026-11-10T00:00:00Z" }],
       reach: [{ name: "Test", result: "succeeded", at: "2026-11-09T00:00:00Z", source: "" }],
-    }) === undefined,
+    }) === "notDeployed",
+  );
+  check(
+    "proof: a later deployment to an environment reached before counts, not only the first one there",
+    changeDeployedAt({
+      pullRequests: [{ id: 1, title: "", status: "completed", target: "main", created: "2026-11-01", closed: "2026-11-10T00:00:00Z" }],
+      reach: [{ name: "Test", result: "succeeded", at: "2026-11-09T00:00:00Z", source: "" }],
+      deployments: [{ at: "2026-11-09T00:00:00Z" }, { at: "2026-11-12T00:00:00Z" }],
+    }) === "2026-11-12T00:00:00Z",
+  );
+  check(
+    "proof: nothing merged leaves no cutoff",
+    changeDeployedAt({ pullRequests: [], reach: [{ name: "Test", result: "succeeded", at: "2026-11-09T00:00:00Z", source: "" }] }) ===
+      undefined,
+  );
+  const unreadCases = itemProof({ ...facts, testCases: new Map() });
+  check(
+    "proof: test cases that couldn't be read don't prove Tests ready; it is unknown",
+    !unreadCases.proof.testsReady && unreadCases.unknown?.testsReady === "access",
+    unreadCases,
+  );
+  const noHistory = itemProof({ ...facts, relations: [], delivery: { pullRequests: [], reach: [] }, history: undefined });
+  check(
+    "proof: without the history, Done and In progress are unknown, never taken from the state now",
+    !noHistory.proof.done && noHistory.unknown?.done === "history" && noHistory.unknown?.inProgress === "history",
+    noHistory,
+  );
+  const noMove = itemProof({ ...facts, history: [history[0], history[1]] });
+  check("proof: done now with no move in the history is unknown", !noMove.proof.done && noMove.unknown?.done === "history", noMove);
+  const prUnread = itemProof({
+    ...facts,
+    category: "InProgress",
+    history: [],
+    relations: [{ rel: "ArtifactLink", url: "vstfs:///Git/PullRequestId/p%2Fr%2F42" }],
+    delivery: undefined,
+    deliveryUnread: true,
+  });
+  check(
+    "proof: a linked pull request whose details can't be read still proves the start",
+    prUnread.proof.inProgress?.[0].key === "prLinked" && prUnread.unknown?.inReview === "access",
+    prUnread.proof,
   );
 }
 
@@ -567,8 +648,10 @@ const relations: Record<number, unknown[]> = {
   // Merged with no build linked: the run after the merge counts only because its changes hold the merge commit.
   203: [{ rel: "ArtifactLink", url: "vstfs:///Git/PullRequestId/p%2Fr%2F33" }],
 };
+let failTimelines = false;
 (globalThis as any).fetch = async (url: string) => {
   const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
+  if (failTimelines && url.includes("/timeline")) return json({ message: "No access" }, 403);
   if (url.includes("workitemtypecategories")) return json({ defaultWorkItemType: { name: "Bug" } });
   if (url.includes("backlogconfiguration")) return json({ requirementBacklog: { workItemTypes: [{ name: "User Story" }] } });
   if (url.includes("workitemtypes"))
@@ -770,6 +853,14 @@ const relations: Record<number, unknown[]> = {
     "load track: the run after a merge counts only with the merge commit in its changes",
     deployed.status === "done" && deployed.proofs[0]?.key === "deploy" && deployed.proofs[0].source === "shop-ci 20261129.1",
     deployed,
+  );
+  failTimelines = true;
+  const noStages = deliveryTrack((await loadTrack(ctx.project, 203, "requirement")).input);
+  failTimelines = false;
+  check(
+    "load track: a run whose deployment stages can't be read leaves Deployed unknown, not missing",
+    noStages.stages[6].status === "unknown" && noStages.stages[6].reason === "access",
+    noStages.stages[6],
   );
   const portfolio = await loadTrack(ctx.project, 200, "portfolio", [
     { id: 201, category: "Completed" },

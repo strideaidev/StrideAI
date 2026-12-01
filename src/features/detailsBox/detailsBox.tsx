@@ -15,6 +15,7 @@ import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
 import { BoxButtons, shownBoxActions, shownMoreActions } from "./boxButtons";
 import type { ExecutionReport } from "../testExecution/report";
+import type { ExecPoint } from "../testExecution/execution";
 import { lastLook, noteVisit } from "../deliveryTrack/catchUp";
 import { TrackSection } from "../deliveryTrack/trackStrip";
 import type { TrackInput, TrackTests } from "../deliveryTrack/track";
@@ -76,18 +77,17 @@ export function DetailsBox(): React.JSX.Element {
     };
   }, [project, focus, features?.detailsBox]);
 
-  const onReport = React.useCallback((id: number, report: ExecutionReport) => {
+  const onReport = React.useCallback((id: number, report: ExecutionReport, all: readonly ExecPoint[]) => {
     // Test points that couldn't be read leave Tested unknown rather than "no tests".
-    if (report.access.points !== "ok" && !report.cases.some((testCase) => testCase.points.length)) return;
-    const points = report.cases.flatMap((testCase) =>
-      testCase.points
-        .filter((point) => point.outcome !== "notApplicable")
-        .map((point) => ({
-          testCaseId: testCase.id,
-          passed: point.outcome === "passed",
-          ...(point.lastRunId ? { runId: point.lastRunId } : {}),
-        })),
-    );
+    if (report.access.points !== "ok" && !all.length) return;
+    const points = all
+      .filter((point) => point.outcome !== "notApplicable")
+      .map((point) => ({
+        pointId: point.id,
+        testCaseId: point.testCaseId,
+        passed: point.outcome === "passed",
+        ...(point.lastRunId ? { runId: point.lastRunId } : {}),
+      }));
     setTests({ id, tests: { points } });
   }, []);
 

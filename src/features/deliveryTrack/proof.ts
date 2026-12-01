@@ -45,8 +45,8 @@ export interface ItemFacts {
   sizeField?: string;
   /** Linked test cases that could be read: their title and state category. */
   testCases?: ReadonlyMap<number, { title: string; category: string }>;
-  /** Where its change went, from the delivery reader. */
-  delivery?: { pullRequests: PrFact[]; reach: Reach[] };
+  /** Where its change went, from the delivery reader; deployments lists every successful one, not one per environment. */
+  delivery?: { pullRequests: PrFact[]; reach: Reach[]; deployments?: { at?: string }[] };
   /** A linked pull request, build or release couldn't be read with this person's access. */
   deliveryUnread?: boolean;
 }
@@ -102,15 +102,22 @@ export function shapedProof(fields: Record<string, unknown>, history?: readonly 
   ];
 }
 
-/** When the item's latest change first reached an environment: the first success at or after its last merge. */
-export function changeDeployedAt(delivery: ItemFacts["delivery"]): string | undefined {
+/**
+ * When the item's latest change first reached an environment: the first successful deployment at or after its last
+ * merge, from every deployment (not one per environment, which would hide a later one to the same place). "notDeployed"
+ * when it was merged and nothing deployed it since; undefined when nothing was merged, so there is no change to date.
+ */
+export function changeDeployedAt(delivery: ItemFacts["delivery"]): string | "notDeployed" | undefined {
   if (!delivery) return undefined;
   const merged = delivery.pullRequests
     .filter((pr) => pr.status === "completed" && pr.closed)
     .reduce<string>((latest, pr) => (pr.closed! > latest ? pr.closed! : latest), "");
-  return delivery.reach
-    .filter((entry) => entry.result === "succeeded" && entry.at && entry.at >= merged)
-    .reduce<string | undefined>((first, entry) => (!first || entry.at! < first ? entry.at : first), undefined);
+  if (!merged) return undefined;
+  const deployments = delivery.deployments || delivery.reach.filter((entry) => entry.result === "succeeded");
+  const first = deployments
+    .filter((entry) => entry.at && entry.at >= merged)
+    .reduce<string | undefined>((earliest, entry) => (!earliest || entry.at! < earliest ? entry.at : earliest), undefined);
+  return first || "notDeployed";
 }
 
 export function itemProof(facts: ItemFacts): TrackItem {
@@ -136,18 +143,20 @@ export function itemProof(facts: ItemFacts): TrackItem {
       set("estimated", [{ key: "size", value: size, ...item, ...when(lastChange(history, facts.sizeField)) }]);
   }
 
-  // Tests ready: test cases linked with Tested By, leaving removed ones out.
+  // Tests ready: test cases linked with Tested By that could be read and aren't removed. Links to cases that couldn't
+  // be read leave the stage unknown when nothing else proves it.
   const cases = testCaseIds(facts.relations);
   set(
     "testsReady",
     cases
-      .filter((caseId) => lower(facts.testCases?.get(caseId)?.category) !== "removed")
+      .filter((caseId) => facts.testCases?.has(caseId) && lower(facts.testCases.get(caseId)!.category) !== "removed")
       .map((caseId) => {
         const title = facts.testCases?.get(caseId)?.title;
         const added = linkAdded(history, (relation) => new RegExp(`/workitems/${caseId}$`, "i").test(relation.url));
         return { key: "testCase" as const, id: caseId, ...(title ? { title } : {}), ...item, ...when(added) };
       }),
   );
+  if (!proof.testsReady && cases.some((caseId) => !facts.testCases?.has(caseId))) unknown.testsReady = "access";
 
   // In progress: the history shows a move into an in-progress or resolved state, or a branch, commit or pull request
   // is linked. A pull request only shows here when nothing else proves the start, since In review lists it anyway.
@@ -172,7 +181,17 @@ export function itemProof(facts: ItemFacts): TrackItem {
   const prs = facts.delivery?.pullRequests || [];
   if (!started.length)
     for (const pr of [...prs].sort((a, b) => a.created.localeCompare(b.created)).slice(0, 1)) started.push(prProof(pr, id));
+  // A linked pull request proves the start even when its details can't be read.
+  if (!started.length)
+    for (const prId of links.pullRequests.slice(0, 1))
+      started.push({
+        key: "prLinked",
+        id: prId,
+        ...item,
+        ...when(linkAdded(history, (relation) => new RegExp(`/${prId}$`).test(decodeSafe(relation.url)))),
+      });
   set("inProgress", started);
+  if (!proof.inProgress && !history) unknown.inProgress = "history";
 
   // In review: a pull request that is open for review (not a draft) or completed. Abandoned ones don't count.
   set(
@@ -199,9 +218,11 @@ export function itemProof(facts: ItemFacts): TrackItem {
 
   // Done: the item is done now, with the move into that state from its history.
   if (lower(facts.category) === "completed") {
+    // Only a recorded move (or creation) in that state proves it; without one in the history it can't be told.
     const moves = movesInto(history, ["Completed"], facts.categoryOf);
     const last = moves[moves.length - 1];
-    set("done", [last ? movedProof(last, id) : { key: "moved", state: String(fields[STATE] ?? ""), ...item }]);
+    if (last) set("done", [movedProof(last, id)]);
+    else unknown.done = "history";
   }
 
   const column = typeof fields[BOARD_COLUMN] === "string" ? (fields[BOARD_COLUMN] as string) : "";

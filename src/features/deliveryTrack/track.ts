@@ -10,8 +10,9 @@ export type StageId = (typeof STAGES)[number];
 /** done: every item has proof; partial: some have; open: none has; unknown: it can't be read or told here. */
 export type StageStatus = "done" | "partial" | "open" | "unknown";
 
-/** Why a stage is unknown: no access to what proves it, no size field in the process, or test results unread. */
-export type UnknownReason = "access" | "noSizeField" | "tests";
+/** Why a stage is unknown: no access to what proves it, no size field in the process, test results unread, or the
+ * item's history unread or without the record. */
+export type UnknownReason = "access" | "noSizeField" | "tests" | "history";
 
 interface ProofBase {
   /** The work item the record belongs to. */
@@ -32,9 +33,11 @@ export type Proof = ProofBase &
     | { key: "branch"; name: string }
     | { key: "commit"; id: string }
     | { key: "pr"; id: number; title: string; status: "active" | "completed" | "abandoned"; draft?: boolean; target: string }
+    | { key: "prLinked"; id: number }
     | { key: "deploy"; environment: string; source: string }
     | { key: "tests"; passed: number; total: number; runs: { id: number; url?: string }[] }
-    | { key: "staleTests"; count: number; since: string }
+    | { key: "staleTests"; count: number; since?: string }
+    | { key: "undatedTests"; count: number }
     | { key: "board"; column: string }
   );
 
@@ -50,11 +53,16 @@ export interface TrackItem {
   board?: Proof;
   /** Test cases linked to it with Tested By, to match test points to it. */
   testCaseIds?: number[];
-  /** When its latest change first reached an environment: a pass before that tested an older change. */
+  /**
+   * When its latest change first reached an environment: a pass before that tested an older change. "notDeployed" when
+   * its latest change was merged and not deployed since, so no pass can have tested it there yet.
+   */
   changeDeployedAt?: string;
 }
 
 export interface TestPointProof {
+  /** The test point, to find its own result in its latest run. */
+  pointId?: number;
   testCaseId: number;
   passed: boolean;
   runId?: number;
@@ -103,6 +111,7 @@ export interface Track {
 }
 
 const MISSING_SHOWN = 5;
+export const NOT_DEPLOYED = "notDeployed";
 const finished = (item: Pick<TrackItem, "category">) => item.category.toLowerCase() === "completed";
 
 /** Text with its HTML tags and spaces removed, to tell an empty or placeholder field from a written one. */
@@ -116,46 +125,58 @@ export function hasText(value: unknown, minimum = 10): boolean {
   return text.length >= minimum;
 }
 
+/**
+ * Every item counts in the total, also the ones that can't be told: a stage is done only when every item is proven.
+ * Items that can't be told make it partial when some are proven, and unknown when none is and none is known missing.
+ */
 function countStage(id: StageId, items: readonly TrackItem[]): Stage {
   const base = { id, done: 0, total: items.length, missing: [] as number[], proofs: [] as Proof[] };
   if (!items.length) return { ...base, status: "open" };
-  const known = items.filter((item) => !item.unknown?.[id]);
-  if (!known.length) return { ...base, status: "unknown", reason: items[0].unknown![id] };
-  const proven = known.filter((item) => item.proof[id]?.length);
-  const missing = known.filter((item) => !item.proof[id]?.length).map((item) => item.id);
+  const proven = items.filter((item) => item.proof[id]?.length);
+  const unknown = items.filter((item) => !item.proof[id]?.length && item.unknown?.[id]);
+  const missing = items.filter((item) => !item.proof[id]?.length && !item.unknown?.[id]).map((item) => item.id);
+  const status: StageStatus = proven.length === items.length ? "done" : proven.length ? "partial" : missing.length ? "open" : "unknown";
   return {
     ...base,
-    status: proven.length === known.length ? "done" : proven.length ? "partial" : "open",
+    status,
     done: proven.length,
-    total: known.length,
     missing: missing.slice(0, MISSING_SHOWN),
     proofs: proven.flatMap((item) => item.proof[id]!),
+    ...(unknown.length ? { reason: unknown[0].unknown![id] } : {}),
   };
 }
 
 /**
- * Tested: the test points' latest results passed, and (when the change was deployed) after the item's latest change
- * reached an environment. A pass recorded before that tested an older change, so it doesn't count and is shown.
+ * Tested: the test points' latest results passed, and after the latest change of the item they test reached an
+ * environment. A pass before that tested an older change (stale), and a pass while the latest change isn't deployed
+ * can't have tested it there (stale too). A pass with no date can't be placed against the deployment (undated); both
+ * are shown, neither counts. With no merge to date against, a pass counts.
  */
 function testedStage(tests: TrackTests | undefined, items: readonly TrackItem[]): Stage {
   const base = { id: "tested" as const, done: 0, total: 0, missing: [] as number[], proofs: [] as Proof[] };
   if (!tests) return { ...base, status: "unknown", reason: "tests" };
   const points = tests.points;
   if (!points.length) return { ...base, status: "open" };
+  // Per test case, the strictest cutoff among the items it tests: not deployed beats any date, a later date an earlier.
   const since = new Map<number, string>();
   for (const item of items)
     if (item.changeDeployedAt)
       for (const id of item.testCaseIds || []) {
         const known = since.get(id);
-        if (!known || item.changeDeployedAt > known) since.set(id, item.changeDeployedAt);
+        const cutoff = item.changeDeployedAt;
+        if (!known || cutoff === NOT_DEPLOYED || (known !== NOT_DEPLOYED && cutoff > known)) since.set(id, cutoff);
       }
   const fresh: TestPointProof[] = [];
-  const stale: { since: string }[] = [];
+  const stale: { since?: string }[] = [];
+  let undated = 0;
   for (const point of points) {
     if (!point.passed) continue;
     const after = since.get(point.testCaseId);
-    if (after && !(point.at && point.at >= after)) stale.push({ since: after });
-    else fresh.push(point);
+    if (!after) fresh.push(point);
+    else if (after === NOT_DEPLOYED) stale.push({});
+    else if (!point.at) undated++;
+    else if (point.at >= after) fresh.push(point);
+    else stale.push({ since: after });
   }
   const runs = new Map<number, { id: number; url?: string }>();
   for (const point of fresh) if (point.runId) runs.set(point.runId, { id: point.runId, ...(point.runUrl ? { url: point.runUrl } : {}) });
@@ -166,12 +187,11 @@ function testedStage(tests: TrackTests | undefined, items: readonly TrackItem[])
   const proofs: Proof[] = [];
   if (fresh.length)
     proofs.push({ key: "tests", passed: fresh.length, total: points.length, runs: [...runs.values()], ...(last ? { at: last } : {}) });
-  if (stale.length)
-    proofs.push({
-      key: "staleTests",
-      count: stale.length,
-      since: stale.reduce((latest, entry) => (entry.since > latest ? entry.since : latest), ""),
-    });
+  // Passes from before the deployment (with its date), and passes while the latest change isn't deployed (no date).
+  const dated = stale.filter((entry) => entry.since).map((entry) => entry.since!);
+  if (dated.length) proofs.push({ key: "staleTests", count: dated.length, since: dated.reduce((last, at) => (at > last ? at : last), "") });
+  if (stale.length > dated.length) proofs.push({ key: "staleTests", count: stale.length - dated.length });
+  if (undated) proofs.push({ key: "undatedTests", count: undated });
   return {
     ...base,
     status: fresh.length === points.length ? "done" : fresh.length ? "partial" : "open",

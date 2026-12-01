@@ -1,4 +1,4 @@
-import { AdoProject, JSON_HEADERS, projectApi, request } from "./core";
+import { AdoProject, collectionUrl, JSON_HEADERS, projectApi, request } from "./core";
 
 export interface TestPlan {
   id: number;
@@ -130,11 +130,6 @@ export interface TestRun {
   unanalyzedTests?: number;
   notApplicableTests?: number;
   webAccessUrl?: string;
-  completedDate?: string;
-}
-
-export async function getTestRun(project: AdoProject, runId: number): Promise<TestRun> {
-  return request<TestRun>(projectApi(project, `test/runs/${runId}?api-version=7.1`));
 }
 
 export interface TestResult {
@@ -249,6 +244,11 @@ export interface PointResult {
   testPoint?: { id?: string | number };
   testCase?: { id?: string | number };
   associatedBugs?: { id?: string | number }[];
+}
+
+/** The run's page in the web portal. */
+export function testRunUrl(project: AdoProject, runId: number): string {
+  return `${collectionUrl(project)}${encodeURIComponent(project.name)}/_testManagement/runs?_a=runCharts&runId=${runId}`;
 }
 
 /** The results of one run, with their linked bugs. */
