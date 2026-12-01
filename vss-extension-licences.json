@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "strideai-licences",
   "publisher": "strideai",
-  "version": "0.89.1",
+  "version": "0.89.2",
   "name": "License Manager for Azure DevOps AI",
   "description": "Read-only license manager for Azure DevOps. See which paid Azure DevOps access levels nobody has used for 30, 60 or 90 days and what they cost. Read only: it never changes or removes an access level.",
   "public": true,
@@ -13,6 +13,14 @@
       "path": "overview-licences.md"
     }
   },
+  "screenshots": [
+    {
+      "path": "images/licences/unused.png"
+    },
+    {
+      "path": "images/licences/everyone.png"
+    }
+  ],
   "branding": {
     "color": "#124a40",
     "theme": "dark"
@@ -62,6 +70,10 @@
     },
     {
       "path": "images/strideai-icon.png",
+      "addressable": true
+    },
+    {
+      "path": "images/licences",
       "addressable": true
     }
   ],
