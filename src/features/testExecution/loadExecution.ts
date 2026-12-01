@@ -224,6 +224,7 @@ function toPoint(raw: {
   configuration?: string;
   tester?: string;
   outcome?: string;
+  lastRunId?: number;
 }): ExecPoint | undefined {
   if (!raw.testCaseId || !raw.planId) return undefined;
   return {
@@ -237,6 +238,7 @@ function toPoint(raw: {
     ...(raw.configuration ? { configuration: raw.configuration } : {}),
     ...(raw.tester ? { tester: raw.tester } : {}),
     outcome: outcomeGroup(raw.outcome),
+    ...(raw.lastRunId ? { lastRunId: raw.lastRunId } : {}),
   };
 }
 
@@ -320,6 +322,7 @@ export async function loadExecution(project: AdoProject, source: ExecutionSource
               configuration: point.configuration?.name,
               tester: point.assignedTo?.displayName,
               outcome: point.outcome,
+              lastRunId: num(point.lastTestRun?.id),
             }),
           )
           .filter((point): point is ExecPoint => !!point);

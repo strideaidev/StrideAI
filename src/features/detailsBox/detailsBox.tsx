@@ -15,6 +15,7 @@ import { RollupBar } from "./rollupBar";
 import { TestsSection } from "../testExecution/testsSection";
 import { BoxButtons, shownBoxActions, shownMoreActions } from "./boxButtons";
 import type { ExecutionReport } from "../testExecution/report";
+import type { ExecPoint } from "../testExecution/execution";
 import { lastLook, noteVisit } from "../deliveryTrack/catchUp";
 import { TrackSection } from "../deliveryTrack/trackStrip";
 import type { TrackInput, TrackTests } from "../deliveryTrack/track";
@@ -76,9 +77,18 @@ export function DetailsBox(): React.JSX.Element {
     };
   }, [project, focus, features?.detailsBox]);
 
-  const onReport = React.useCallback((id: number, report: ExecutionReport) => {
-    const total = report.counts.total - report.counts.notApplicable;
-    setTests({ id, tests: { total, passed: report.counts.passed } });
+  const onReport = React.useCallback((id: number, report: ExecutionReport, all: readonly ExecPoint[]) => {
+    // Test points that couldn't be read leave Tested unknown rather than "no tests".
+    if (report.access.points !== "ok" && !all.length) return;
+    const points = all
+      .filter((point) => point.outcome !== "notApplicable")
+      .map((point) => ({
+        pointId: point.id,
+        testCaseId: point.testCaseId,
+        passed: point.outcome === "passed",
+        ...(point.lastRunId ? { runId: point.lastRunId } : {}),
+      }));
+    setTests({ id, tests: { points } });
   }, []);
 
   // The form gives the group the height it asks for; ask again whenever the content's height changes, including when a

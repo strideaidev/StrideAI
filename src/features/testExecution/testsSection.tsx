@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import { ExecutionStrip } from "./executionStrip";
 import { loadExecution } from "./loadExecution";
 import { buildReport, ExecutionReport } from "./report";
+import type { ExecPoint } from "./execution";
 
 type Loaded = { id: number; report?: ExecutionReport; error?: string };
 
@@ -22,7 +23,8 @@ export function TestsSection({
   onOpen: () => void;
   onRun?: () => void;
   /** Hands the report to the rest of the box, so the delivery track doesn't read the same test points again. */
-  onReport?: (id: number, report: ExecutionReport) => void;
+  /** The report, and every test point it read (the report shows only some). */
+  onReport?: (id: number, report: ExecutionReport, points: readonly ExecPoint[]) => void;
 }): React.JSX.Element | null {
   const [loaded, setLoaded] = React.useState<Loaded>();
   const reported = React.useRef(onReport);
@@ -36,7 +38,7 @@ export function TestsSection({
         if (!active) return;
         const report = buildReport(data);
         setLoaded({ id, report });
-        reported.current?.(id, report);
+        reported.current?.(id, report, data.points);
       })
       .catch((reason: unknown) => active && setLoaded({ id, error: plainError(reason) }));
     return () => {

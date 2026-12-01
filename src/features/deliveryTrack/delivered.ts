@@ -11,6 +11,7 @@ export interface PrInfo {
   draft?: boolean;
   created: string;
   closed?: string;
+  url?: string;
 }
 
 export type RunResult = "succeeded" | "failed" | "inProgress" | "notStarted" | "canceled" | "skipped";
@@ -32,6 +33,7 @@ export interface BuildInfo {
   linked: boolean;
   /** Its deployment stages: the environments it reached. */
   stages: StageRun[];
+  url?: string;
 }
 
 export interface ReleaseInfo {
@@ -39,6 +41,7 @@ export interface ReleaseInfo {
   name: string;
   pipeline: string;
   environments: StageRun[];
+  url?: string;
 }
 
 export interface ItemDelivery {
@@ -58,6 +61,7 @@ export interface Reach {
   at?: string;
   /** The build or release that got it there. */
   source: string;
+  url?: string;
 }
 
 export type VerdictPart =
@@ -117,27 +121,29 @@ const later = (a?: string, b?: string) => (!a ? b : !b ? a : a > b ? a : b);
 /** Each environment the item's builds and releases reached: the first success there, or else the latest attempt. */
 export function reachOf(item: Pick<ItemDelivery, "builds" | "releases">): Reach[] {
   const reach = new Map<string, Reach>();
-  const add = (name: string, run: StageRun, source: string) => {
+  const add = (name: string, run: StageRun, source: string, url?: string) => {
     const key = name.toLowerCase();
     const known = reach.get(key);
+    const link = url ? { url } : {};
     if (!known) {
-      reach.set(key, { name, result: run.result, ...(run.at ? { at: run.at } : {}), source });
+      reach.set(key, { name, result: run.result, ...(run.at ? { at: run.at } : {}), source, ...link });
       return;
     }
     if (run.result === "succeeded") {
       if (known.result !== "succeeded")
-        reach.set(key, { name: known.name, result: "succeeded", ...(run.at ? { at: run.at } : {}), source });
-      else if (run.at && earlier(known.at, run.at) === run.at && run.at !== known.at) reach.set(key, { ...known, at: run.at, source });
+        reach.set(key, { name: known.name, result: "succeeded", ...(run.at ? { at: run.at } : {}), source, ...link });
+      else if (run.at && earlier(known.at, run.at) === run.at && run.at !== known.at)
+        reach.set(key, { name: known.name, result: known.result, at: run.at, source, ...link });
     } else if (known.result !== "succeeded" && later(known.at, run.at) === run.at && run.at !== known.at)
-      reach.set(key, { name: known.name, result: run.result, at: run.at, source });
+      reach.set(key, { name: known.name, result: run.result, at: run.at, source, ...link });
   };
   for (const build of item.builds)
     for (const stage of build.stages)
-      if (stage.result !== "skipped") add(environmentName(stage.name), stage, `${build.pipeline} ${build.number}`);
+      if (stage.result !== "skipped") add(environmentName(stage.name), stage, `${build.pipeline} ${build.number}`, build.url);
   for (const release of item.releases)
     for (const environment of release.environments)
       if (environment.result !== "notStarted" && environment.result !== "skipped")
-        add(environment.name, environment, `${release.pipeline} ${release.name}`);
+        add(environment.name, environment, `${release.pipeline} ${release.name}`, release.url);
   return [...reach.values()].sort((a, b) => (a.at || "9").localeCompare(b.at || "9"));
 }
 
