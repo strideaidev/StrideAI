@@ -149,6 +149,7 @@ check(
 
 const listing = JSON.parse(fs.readFileSync(path.join(__dirname, "../../vss-extension-licences.json"), "utf8")) as {
   id: string;
+  name: string;
   targets: { id: string }[];
   scopes: string[];
   contributions: { targets: string[]; properties: { uri: string } }[];
@@ -157,6 +158,7 @@ const main = JSON.parse(fs.readFileSync(path.join(__dirname, "../../vss-extensio
 check(
   "listing: its own extension, read-only scope, Organization settings only",
   listing.id === "strideai-licences" &&
+    listing.name === "License Manager for Azure DevOps AI" &&
     JSON.stringify(listing.scopes) === JSON.stringify(["vso.memberentitlementmanagement"]) &&
     listing.targets.map((target) => target.id).join() === "Microsoft.VisualStudio.Services" &&
     listing.contributions.length === 1 &&

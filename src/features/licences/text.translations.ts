@@ -3,7 +3,7 @@ import type en from "./text.en";
 type Text = Record<keyof typeof en, string>;
 
 const cs: Text = {
-  title: "Využití licencí",
+  title: "License Manager for Azure DevOps AI",
   hint: "Kdo má placenou úroveň přístupu a kdy se naposledy přihlásil. Zde se žádná licence nemění ani neodebírá: stránka ukazuje, kde lze ušetřit, a rozhoduje vlastník organizace.",
   unusedFor: "Nepoužito po dobu",
   days: "{n} dní",
@@ -50,13 +50,13 @@ const cs: Text = {
   message:
     "Dobrý den,\n\nV {org} se {count} placených úrovní přístupu nepoužívá {days} dní nebo déle ({never} z nich se nikdy nepřihlásilo). Převedení na Stakeholder by ušetřilo asi {month} měsíčně ({year} ročně).\n\n{list}\n\nNic nebylo změněno. Pokud souhlasíte, převeďte tyto lidi na Stakeholder v Nastavení organizace > Uživatelé, nebo je odeberte z pravidla skupiny, které jim dává přístup.",
   emailBody:
-    "Dobrý den,\n\nV {org} se {count} placených úrovní přístupu nepoužívá {days} dní nebo déle. Převedení na Stakeholder by ušetřilo asi {month} měsíčně. Úplný seznam je na stránce StrideAI Využití licencí v Nastavení organizace.\n\nNic nebylo změněno.",
+    "Dobrý den,\n\nV {org} se {count} placených úrovní přístupu nepoužívá {days} dní nebo déle. Převedení na Stakeholder by ušetřilo asi {month} měsíčně. Úplný seznam je na stránce License Manager v Nastavení organizace.\n\nNic nebylo změněno.",
   listLine: "- {name} ({level}), poslední přihlášení {last}",
   more: "…a dalších {n}",
 };
 
 const de: Text = {
-  title: "Lizenznutzung",
+  title: "License Manager for Azure DevOps AI",
   hint: "Wer eine kostenpflichtige Zugriffsebene hat und wann sich die Person zuletzt angemeldet hat. Hier wird keine Lizenz geändert oder entfernt: Die Seite zeigt, wo sich Geld sparen lässt, und ein Organisationsbesitzer entscheidet.",
   unusedFor: "Ungenutzt seit",
   days: "{n} Tagen",
@@ -105,13 +105,13 @@ const de: Text = {
   message:
     "Hallo,\n\nIn {org} wurden {count} kostenpflichtige Zugriffsebenen seit {days} Tagen oder länger nicht genutzt ({never} davon haben sich nie angemeldet). Eine Umstellung auf Stakeholder würde etwa {month} pro Monat sparen ({year} pro Jahr).\n\n{list}\n\nEs wurde nichts geändert. Wenn Sie zustimmen, stellen Sie diese Personen unter Organisationseinstellungen > Benutzer auf Stakeholder um oder entfernen Sie sie aus der Gruppenregel, die ihnen den Zugriff gibt.",
   emailBody:
-    "Hallo,\n\nIn {org} wurden {count} kostenpflichtige Zugriffsebenen seit {days} Tagen oder länger nicht genutzt. Eine Umstellung auf Stakeholder würde etwa {month} pro Monat sparen. Die vollständige Liste steht auf der StrideAI-Seite Lizenznutzung in den Organisationseinstellungen.\n\nEs wurde nichts geändert.",
+    "Hallo,\n\nIn {org} wurden {count} kostenpflichtige Zugriffsebenen seit {days} Tagen oder länger nicht genutzt. Eine Umstellung auf Stakeholder würde etwa {month} pro Monat sparen. Die vollständige Liste steht auf der Seite License Manager in den Organisationseinstellungen.\n\nEs wurde nichts geändert.",
   listLine: "- {name} ({level}), letzte Anmeldung {last}",
   more: "…und {n} weitere",
 };
 
 const es: Text = {
-  title: "Uso de licencias",
+  title: "License Manager for Azure DevOps AI",
   hint: "Quién tiene un nivel de acceso de pago y cuándo inició sesión por última vez. Aquí no se cambia ni se quita ninguna licencia: la página muestra dónde se podría ahorrar y un propietario de la organización decide.",
   unusedFor: "Sin usar durante",
   days: "{n} días",
@@ -160,13 +160,13 @@ const es: Text = {
   message:
     "Hola:\n\nEn {org}, {count} niveles de acceso de pago llevan {days} días o más sin usarse ({never} de ellos nunca iniciaron sesión). Pasarlos a Stakeholder ahorraría unos {month} al mes ({year} al año).\n\n{list}\n\nNo se ha cambiado nada. Si está de acuerdo, cambie a estas personas a Stakeholder en Configuración de la organización > Usuarios, o quítelas de la regla de grupo que les da acceso.",
   emailBody:
-    "Hola:\n\nEn {org}, {count} niveles de acceso de pago llevan {days} días o más sin usarse. Pasarlos a Stakeholder ahorraría unos {month} al mes. La lista completa está en la página Uso de licencias de StrideAI, en Configuración de la organización.\n\nNo se ha cambiado nada.",
+    "Hola:\n\nEn {org}, {count} niveles de acceso de pago llevan {days} días o más sin usarse. Pasarlos a Stakeholder ahorraría unos {month} al mes. La lista completa está en la página License Manager, en Configuración de la organización.\n\nNo se ha cambiado nada.",
   listLine: "- {name} ({level}), último inicio de sesión {last}",
   more: "…y {n} más",
 };
 
 const fr: Text = {
-  title: "Utilisation des licences",
+  title: "License Manager for Azure DevOps AI",
   hint: "Qui a un niveau d'accès payant et quand cette personne s'est connectée pour la dernière fois. Rien ici ne modifie ni ne retire une licence : la page montre où économiser, et un propriétaire de l'organisation décide.",
   unusedFor: "Inutilisé depuis",
   days: "{n} jours",
@@ -215,13 +215,13 @@ const fr: Text = {
   message:
     "Bonjour,\n\nDans {org}, {count} niveaux d'accès payants n'ont pas été utilisés depuis {days} jours ou plus ({never} d'entre eux ne se sont jamais connectés). Les passer en Stakeholder économiserait environ {month} par mois ({year} par an).\n\n{list}\n\nRien n'a été modifié. Si vous êtes d'accord, passez ces personnes en Stakeholder dans Paramètres de l'organisation > Utilisateurs, ou retirez-les de la règle de groupe qui leur donne l'accès.",
   emailBody:
-    "Bonjour,\n\nDans {org}, {count} niveaux d'accès payants n'ont pas été utilisés depuis {days} jours ou plus. Les passer en Stakeholder économiserait environ {month} par mois. La liste complète se trouve sur la page Utilisation des licences de StrideAI, dans Paramètres de l'organisation.\n\nRien n'a été modifié.",
+    "Bonjour,\n\nDans {org}, {count} niveaux d'accès payants n'ont pas été utilisés depuis {days} jours ou plus. Les passer en Stakeholder économiserait environ {month} par mois. La liste complète se trouve sur la page License Manager, dans Paramètres de l'organisation.\n\nRien n'a été modifié.",
   listLine: "- {name} ({level}), dernière connexion {last}",
   more: "…et {n} de plus",
 };
 
 const it: Text = {
-  title: "Uso delle licenze",
+  title: "License Manager for Azure DevOps AI",
   hint: "Chi ha un livello di accesso a pagamento e quando ha effettuato l'ultimo accesso. Qui nessuna licenza viene modificata o rimossa: la pagina mostra dove si può risparmiare e decide un proprietario dell'organizzazione.",
   unusedFor: "Non usate da",
   days: "{n} giorni",
@@ -270,13 +270,13 @@ const it: Text = {
   message:
     "Ciao,\n\nIn {org}, {count} livelli di accesso a pagamento non vengono usati da {days} giorni o più ({never} di questi non hanno mai effettuato l'accesso). Passarli a Stakeholder farebbe risparmiare circa {month} al mese ({year} all'anno).\n\n{list}\n\nNon è stato cambiato nulla. Se sei d'accordo, passa queste persone a Stakeholder in Impostazioni organizzazione > Utenti, oppure toglile dalla regola di gruppo che dà loro l'accesso.",
   emailBody:
-    "Ciao,\n\nIn {org}, {count} livelli di accesso a pagamento non vengono usati da {days} giorni o più. Passarli a Stakeholder farebbe risparmiare circa {month} al mese. L'elenco completo è nella pagina Uso delle licenze di StrideAI, in Impostazioni organizzazione.\n\nNon è stato cambiato nulla.",
+    "Ciao,\n\nIn {org}, {count} livelli di accesso a pagamento non vengono usati da {days} giorni o più. Passarli a Stakeholder farebbe risparmiare circa {month} al mese. L'elenco completo è nella pagina License Manager, in Impostazioni organizzazione.\n\nNon è stato cambiato nulla.",
   listLine: "- {name} ({level}), ultimo accesso {last}",
   more: "…e altri {n}",
 };
 
 const ja: Text = {
-  title: "ライセンスの利用状況",
+  title: "License Manager for Azure DevOps AI",
   hint: "有料のアクセス レベルを持つ人と、最後にサインインした日時です。ここではライセンスを変更も削除もしません。節約できる箇所を示し、判断は組織の所有者が行います。",
   unusedFor: "未使用期間",
   days: "{n} 日",
@@ -324,13 +324,13 @@ const ja: Text = {
   message:
     "こんにちは。\n\n{org} では、{count} 件の有料アクセス レベルが {days} 日以上使われていません (うち {never} 件は一度もサインインしていません)。Stakeholder に変更すると、月に約 {month} (年に {year}) 節約できます。\n\n{list}\n\nまだ何も変更していません。同意いただける場合は、組織の設定 > ユーザーでこれらの人を Stakeholder に変更するか、アクセスを与えているグループ ルールから外してください。",
   emailBody:
-    "こんにちは。\n\n{org} では、{count} 件の有料アクセス レベルが {days} 日以上使われていません。Stakeholder に変更すると、月に約 {month} 節約できます。全一覧は組織の設定にある StrideAI のライセンスの利用状況ページにあります。\n\nまだ何も変更していません。",
+    "こんにちは。\n\n{org} では、{count} 件の有料アクセス レベルが {days} 日以上使われていません。Stakeholder に変更すると、月に約 {month} 節約できます。全一覧は組織の設定にある License Manager ページにあります。\n\nまだ何も変更していません。",
   listLine: "- {name} ({level})、最終サインイン {last}",
   more: "…ほか {n} 人",
 };
 
 const ko: Text = {
-  title: "라이선스 사용 현황",
+  title: "License Manager for Azure DevOps AI",
   hint: "유료 액세스 수준을 가진 사람과 마지막 로그인 시각입니다. 여기서는 라이선스를 변경하거나 제거하지 않습니다. 절약할 수 있는 곳을 보여 주고, 결정은 조직 소유자가 합니다.",
   unusedFor: "미사용 기간",
   days: "{n}일",
@@ -376,13 +376,13 @@ const ko: Text = {
   message:
     "안녕하세요.\n\n{org}에서 유료 액세스 수준 {count}개가 {days}일 이상 사용되지 않았습니다(그중 {never}개는 한 번도 로그인하지 않음). Stakeholder로 바꾸면 매월 약 {month}(연 {year})를 절약할 수 있습니다.\n\n{list}\n\n아무것도 변경하지 않았습니다. 동의하시면 조직 설정 > 사용자에서 이 사람들을 Stakeholder로 바꾸거나, 액세스를 주는 그룹 규칙에서 제외해 주세요.",
   emailBody:
-    "안녕하세요.\n\n{org}에서 유료 액세스 수준 {count}개가 {days}일 이상 사용되지 않았습니다. Stakeholder로 바꾸면 매월 약 {month}를 절약할 수 있습니다. 전체 목록은 조직 설정의 StrideAI 라이선스 사용 현황 페이지에 있습니다.\n\n아무것도 변경하지 않았습니다.",
+    "안녕하세요.\n\n{org}에서 유료 액세스 수준 {count}개가 {days}일 이상 사용되지 않았습니다. Stakeholder로 바꾸면 매월 약 {month}를 절약할 수 있습니다. 전체 목록은 조직 설정의 License Manager 페이지에 있습니다.\n\n아무것도 변경하지 않았습니다.",
   listLine: "- {name} ({level}), 마지막 로그인 {last}",
   more: "…외 {n}명",
 };
 
 const pl: Text = {
-  title: "Wykorzystanie licencji",
+  title: "License Manager for Azure DevOps AI",
   hint: "Kto ma płatny poziom dostępu i kiedy ostatnio się zalogował. Tu żadna licencja nie jest zmieniana ani usuwana: strona pokazuje, gdzie można zaoszczędzić, a decyduje właściciel organizacji.",
   unusedFor: "Nieużywane od",
   days: "{n} dni",
@@ -430,13 +430,13 @@ const pl: Text = {
   message:
     "Dzień dobry,\n\nW {org} {count} płatnych poziomów dostępu nie było używanych od {days} dni lub dłużej ({never} z nich nigdy się nie zalogowało). Zmiana na Stakeholder zaoszczędziłaby około {month} miesięcznie ({year} rocznie).\n\n{list}\n\nNic nie zostało zmienione. Jeśli się zgadzasz, zmień te osoby na Stakeholder w Ustawieniach organizacji > Użytkownicy lub usuń je z reguły grupy, która daje im dostęp.",
   emailBody:
-    "Dzień dobry,\n\nW {org} {count} płatnych poziomów dostępu nie było używanych od {days} dni lub dłużej. Zmiana na Stakeholder zaoszczędziłaby około {month} miesięcznie. Pełna lista jest na stronie Wykorzystanie licencji StrideAI w Ustawieniach organizacji.\n\nNic nie zostało zmienione.",
+    "Dzień dobry,\n\nW {org} {count} płatnych poziomów dostępu nie było używanych od {days} dni lub dłużej. Zmiana na Stakeholder zaoszczędziłaby około {month} miesięcznie. Pełna lista jest na stronie License Manager w Ustawieniach organizacji.\n\nNic nie zostało zmienione.",
   listLine: "- {name} ({level}), ostatnie logowanie {last}",
   more: "…i {n} więcej",
 };
 
 const pt: Text = {
-  title: "Uso de licenças",
+  title: "License Manager for Azure DevOps AI",
   hint: "Quem tem um nível de acesso pago e quando entrou pela última vez. Nada aqui altera ou remove uma licença: a página mostra onde economizar, e um proprietário da organização decide.",
   unusedFor: "Sem uso há",
   days: "{n} dias",
@@ -483,13 +483,13 @@ const pt: Text = {
   message:
     "Olá,\n\nEm {org}, {count} níveis de acesso pagos não são usados há {days} dias ou mais ({never} deles nunca entraram). Passá-los para Stakeholder economizaria cerca de {month} por mês ({year} por ano).\n\n{list}\n\nNada foi alterado. Se concordar, mude essas pessoas para Stakeholder em Configurações da organização > Usuários, ou retire-as da regra de grupo que lhes dá acesso.",
   emailBody:
-    "Olá,\n\nEm {org}, {count} níveis de acesso pagos não são usados há {days} dias ou mais. Passá-los para Stakeholder economizaria cerca de {month} por mês. A lista completa está na página Uso de licenças do StrideAI, em Configurações da organização.\n\nNada foi alterado.",
+    "Olá,\n\nEm {org}, {count} níveis de acesso pagos não são usados há {days} dias ou mais. Passá-los para Stakeholder economizaria cerca de {month} por mês. A lista completa está na página License Manager, em Configurações da organização.\n\nNada foi alterado.",
   listLine: "- {name} ({level}), último acesso {last}",
   more: "…e mais {n}",
 };
 
 const ru: Text = {
-  title: "Использование лицензий",
+  title: "License Manager for Azure DevOps AI",
   hint: "У кого платный уровень доступа и когда человек входил в последний раз. Здесь ни одна лицензия не меняется и не удаляется: страница показывает, где можно сэкономить, а решает владелец организации.",
   unusedFor: "Не используется",
   days: "{n} дней",
@@ -537,13 +537,13 @@ const ru: Text = {
   message:
     "Здравствуйте!\n\nВ {org} {count} платных уровней доступа не используются {days} дней или дольше ({never} из них ни разу не входили). Перевод на Stakeholder сэкономит около {month} в месяц ({year} в год).\n\n{list}\n\nНичего не изменено. Если вы согласны, переведите этих людей на Stakeholder в разделе «Параметры организации > Пользователи» или исключите их из группового правила, которое даёт им доступ.",
   emailBody:
-    "Здравствуйте!\n\nВ {org} {count} платных уровней доступа не используются {days} дней или дольше. Перевод на Stakeholder сэкономит около {month} в месяц. Полный список есть на странице StrideAI «Использование лицензий» в параметрах организации.\n\nНичего не изменено.",
+    "Здравствуйте!\n\nВ {org} {count} платных уровней доступа не используются {days} дней или дольше. Перевод на Stakeholder сэкономит около {month} в месяц. Полный список есть на странице «License Manager» в параметрах организации.\n\nНичего не изменено.",
   listLine: "- {name} ({level}), последний вход {last}",
   more: "…и ещё {n}",
 };
 
 const tr: Text = {
-  title: "Lisans kullanımı",
+  title: "License Manager for Azure DevOps AI",
   hint: "Kimin ücretli bir erişim düzeyi olduğu ve en son ne zaman oturum açtığı. Burada hiçbir lisans değiştirilmez veya kaldırılmaz: sayfa nerede tasarruf edilebileceğini gösterir, kararı bir kuruluş sahibi verir.",
   unusedFor: "Kullanılmama süresi",
   days: "{n} gün",
@@ -590,13 +590,13 @@ const tr: Text = {
   message:
     "Merhaba,\n\n{org} içinde {count} ücretli erişim düzeyi {days} gün veya daha uzun süredir kullanılmıyor ({never} tanesi hiç oturum açmadı). Bunları Stakeholder'a geçirmek ayda yaklaşık {month} (yılda {year}) tasarruf sağlar.\n\n{list}\n\nHiçbir şey değiştirilmedi. Uygun görürseniz bu kişileri Kuruluş ayarları > Kullanıcılar bölümünde Stakeholder'a geçirin ya da onlara erişim veren grup kuralından çıkarın.",
   emailBody:
-    "Merhaba,\n\n{org} içinde {count} ücretli erişim düzeyi {days} gün veya daha uzun süredir kullanılmıyor. Bunları Stakeholder'a geçirmek ayda yaklaşık {month} tasarruf sağlar. Tam liste, Kuruluş ayarlarındaki StrideAI Lisans kullanımı sayfasında.\n\nHiçbir şey değiştirilmedi.",
+    "Merhaba,\n\n{org} içinde {count} ücretli erişim düzeyi {days} gün veya daha uzun süredir kullanılmıyor. Bunları Stakeholder'a geçirmek ayda yaklaşık {month} tasarruf sağlar. Tam liste, Kuruluş ayarlarındaki License Manager sayfasında.\n\nHiçbir şey değiştirilmedi.",
   listLine: "- {name} ({level}), son oturum açma {last}",
   more: "…ve {n} kişi daha",
 };
 
 const zh: Text = {
-  title: "许可证使用情况",
+  title: "License Manager for Azure DevOps AI",
   hint: "谁拥有付费访问级别，以及他们最后一次登录的时间。这里不会更改或移除任何许可证：页面只显示可以节省的地方，由组织所有者决定。",
   unusedFor: "未使用时长",
   days: "{n} 天",
@@ -642,7 +642,7 @@ const zh: Text = {
   message:
     "你好，\n\n在 {org} 中，有 {count} 个付费访问级别已 {days} 天或更久未使用（其中 {never} 个从未登录）。将它们改为 Stakeholder 每月约可节省 {month}（每年 {year}）。\n\n{list}\n\n尚未做任何更改。如果你同意，请在“组织设置 > 用户”中将这些人改为 Stakeholder，或将他们从授予访问权限的组规则中移除。",
   emailBody:
-    "你好，\n\n在 {org} 中，有 {count} 个付费访问级别已 {days} 天或更久未使用。将它们改为 Stakeholder 每月约可节省 {month}。完整列表在组织设置中的 StrideAI 许可证使用情况页面。\n\n尚未做任何更改。",
+    "你好，\n\n在 {org} 中，有 {count} 个付费访问级别已 {days} 天或更久未使用。将它们改为 Stakeholder 每月约可节省 {month}。完整列表在组织设置中的 License Manager 页面。\n\n尚未做任何更改。",
   listLine: "- {name}（{level}），最后登录 {last}",
   more: "…还有 {n} 人",
 };

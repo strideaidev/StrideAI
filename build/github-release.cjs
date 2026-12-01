@@ -9,7 +9,7 @@ const path = require("path");
 const cwd = path.resolve(__dirname, "..");
 const outDir = path.join(cwd, "out");
 // MANIFEST picks the listing: vss-extension.json (StrideAI, tag v<version>) or vss-extension-licences.json (StrideAI
-// Licences, tag licences-v<version>, never marked as the latest release so the StrideAI badge and download stay put).
+// Licences listing (License Manager for Azure DevOps AI), tag licences-v<version>, never marked as the latest release so the StrideAI badge and download stay put).
 const manifestFile = process.env.MANIFEST || "vss-extension.json";
 const { id, name: title, publisher, version } = JSON.parse(fs.readFileSync(path.join(cwd, manifestFile), "utf8"));
 const main = id === "strideai";
@@ -39,11 +39,11 @@ function changelogSection() {
 
 const name = path.basename(vsix);
 const licencesNotes = [
-  "StrideAI Licences adds a read-only **Licence usage** page to Organization settings: paid access levels nobody has used for 30, 60 or 90 days, and what they cost. It never changes or removes an access level.",
+  `${title} adds a read-only **License Manager** page to Organization settings: paid access levels nobody has used for 30, 60 or 90 days, and what they cost. It never changes or removes an access level.`,
   "",
   "## Install",
   "",
-  `- Install StrideAI Licences from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=${publisher}.${id}). This release's \`.vsix\` is the same file. Azure DevOps Services only.`,
+  `- Install ${title} from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=${publisher}.${id}). This release's \`.vsix\` is the same file. Azure DevOps Services only.`,
   `- **Check the download:** \`sha256sum -c ${name}.sha256\` (macOS: \`shasum -a 256 -c ${name}.sha256\`).`,
 ].join("\n");
 const notes = main ? strideNotes() : licencesNotes;

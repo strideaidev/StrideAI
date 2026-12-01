@@ -1,6 +1,6 @@
-# StrideAI Licences: find paid access levels nobody uses
+# License Manager for Azure DevOps AI: find paid access levels nobody uses
 
-**See where your Azure DevOps organization pays for access nobody uses.** StrideAI Licences adds a **Licence usage** page to **Organization settings**. It lists everyone with a paid access level (Basic, or Basic + Test Plans), when they last signed in, and what the unused ones cost each month and each year.
+**See where your Azure DevOps organization pays for access nobody uses.** License Manager for Azure DevOps AI adds a **License Manager** page to **Organization settings**. It lists everyone with a paid access level (Basic, or Basic + Test Plans), when they last signed in, and what the unused ones cost each month and each year.
 
 ## Read only, by design
 
@@ -17,10 +17,10 @@
 
 ## Who can use it
 
-Install it from the Marketplace into your organization, then open **Organization settings > Licence usage**. Reading member entitlements needs the same rights as the **Users** page: Project Collection Administrators, or people with access to user management. Others see a short note instead of the list.
+Install it from the Marketplace into your organization, then open **Organization settings > License Manager**. Reading member entitlements needs the same rights as the **Users** page: Project Collection Administrators, or people with access to user management. Others see a short note instead of the list.
 
 Azure DevOps Services only. Azure DevOps Server manages access levels in its own administration console.
 
 ## Open source
 
-StrideAI Licences is part of [StrideAI](https://github.com/strideaidev/StrideAI), free and open source under the MIT licence. Questions and ideas are welcome in [GitHub Discussions](https://github.com/strideaidev/StrideAI/discussions).
+License Manager for Azure DevOps AI is part of [StrideAI](https://github.com/strideaidev/StrideAI), free and open source under the MIT licence. Questions and ideas are welcome in [GitHub Discussions](https://github.com/strideaidev/StrideAI/discussions).
