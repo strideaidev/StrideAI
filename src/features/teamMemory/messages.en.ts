@@ -17,6 +17,7 @@ const en = {
   feedbackSettingsNone: "No rated answers yet",
   feedbackReset: "Reset my ratings",
   feedbackResetDone: "Reset",
+  feedbackStorageBlocked: "This browser didn't let StrideAI save it, for example in a private window or when storage is full.",
 };
 
 export default en;

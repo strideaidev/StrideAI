@@ -27,7 +27,6 @@ const MAX_VOTES = 3;
 /** How much one vote moves a page in search. */
 const STEP = 0.07;
 const MAX_RATINGS = 500;
-const MAX_PAGES_PER_RATING = 20;
 
 const empty = (): Store => ({ version: 2, ratings: {} });
 
@@ -49,7 +48,7 @@ function isRating(value: unknown): value is Rating {
 function read(projectId: string): Store {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(globalThis.localStorage?.getItem(KEY(projectId)) || "null");
+    parsed = JSON.parse(storage()?.getItem(KEY(projectId)) || "null");
   } catch {
     return empty();
   }
@@ -67,12 +66,25 @@ function read(projectId: string): Store {
   return { version: 2, ratings };
 }
 
-function write(projectId: string, store: Store): void {
+/** The browser's storage, or undefined where the page may not use it (some private windows and sandboxes throw). */
+function storage(): Storage | undefined {
   try {
-    if (Object.keys(store.ratings).length) globalThis.localStorage?.setItem(KEY(projectId), JSON.stringify(store));
-    else globalThis.localStorage?.removeItem(KEY(projectId));
+    return globalThis.localStorage || undefined;
   } catch {
-    // Private windows and full storage: feedback is a convenience, answers stay the same.
+    return undefined;
+  }
+}
+
+/** Saves the store; false when the browser refused (no storage, or storage full), so the caller can say so. */
+function write(projectId: string, store: Store): boolean {
+  const local = storage();
+  if (!local) return false;
+  try {
+    if (Object.keys(store.ratings).length) local.setItem(KEY(projectId), JSON.stringify(store));
+    else local.removeItem(KEY(projectId));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -82,12 +94,12 @@ export function ratingOf(projectId: string, answerId: string): Vote | 0 {
 }
 
 /**
- * Rates an answer by the wiki pages it read, replacing any earlier rating of the same answer; 0 takes the rating back.
- * An answer that read no pages has nothing to rate.
+ * Rates an answer by every wiki page it read, replacing any earlier rating of the same answer; 0 takes the rating
+ * back. An answer that read no pages has nothing to rate. Returns false when the browser didn't let it be saved.
  */
-export function rateAnswer(projectId: string, answerId: string, pages: string[], vote: Vote | 0, now = Date.now()): void {
+export function rateAnswer(projectId: string, answerId: string, pages: string[], vote: Vote | 0, now = Date.now()): boolean {
   const store = read(projectId);
-  const unique = [...new Set(pages)].slice(0, MAX_PAGES_PER_RATING);
+  const unique = [...new Set(pages)];
   if (vote && unique.length) store.ratings[answerId] = { vote, pages: unique, at: now };
   else delete store.ratings[answerId];
   const entries = Object.entries(store.ratings);
@@ -95,7 +107,7 @@ export function rateAnswer(projectId: string, answerId: string, pages: string[],
     entries.sort((a, b) => a[1].at - b[1].at);
     store.ratings = Object.fromEntries(entries.slice(-MAX_RATINGS));
   }
-  write(projectId, store);
+  return write(projectId, store);
 }
 
 /** How many answers this person rated in the project, for Settings. */
@@ -103,13 +115,9 @@ export function ratedAnswers(projectId: string): number {
   return Object.keys(read(projectId).ratings).length;
 }
 
-/** Forgets every rating this person gave in the project. */
-export function clearFeedback(projectId: string): void {
-  try {
-    globalThis.localStorage?.removeItem(KEY(projectId));
-  } catch {
-    // Nothing to clear when storage is unavailable.
-  }
+/** Forgets every rating this person gave in the project; false when the browser didn't let it. */
+export function clearFeedback(projectId: string): boolean {
+  return write(projectId, empty());
 }
 
 /** Each rated page's net votes, at most MAX_VOTES either way. */

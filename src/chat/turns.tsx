@@ -256,7 +256,15 @@ function MemoryActions({
   const answerId = memory.answerId && firstRead && pages.length ? `${memory.answerId}:${firstRead}` : undefined;
   return (
     <>
-      {answerId && <Thumbs projectId={memory.projectId} answerId={answerId} pages={pages.map((page) => page.path)} />}
+      {answerId && (
+        // Keyed by answer: the same turn position in another conversation is another answer with its own rating.
+        <Thumbs
+          key={`${memory.projectId}|${answerId}`}
+          projectId={memory.projectId}
+          answerId={answerId}
+          pages={pages.map((page) => page.path)}
+        />
+      )}
       {question && actions?.propose && (
         <button
           type="button"
@@ -287,7 +295,10 @@ export function Thumbs({ projectId, answerId, pages }: { projectId: string; answ
   const [said, setSaid] = React.useState<MessageKey>();
   const press = (value: Vote) => {
     const next = vote === value ? 0 : value;
-    rateAnswer(projectId, answerId, pages, next);
+    if (!rateAnswer(projectId, answerId, pages, next)) {
+      setSaid("feedbackStorageBlocked");
+      return;
+    }
     setVote(next);
     setSaid(next === 1 ? "feedbackNotedUp" : next === -1 ? "feedbackNotedDown" : "feedbackRemoved");
   };

@@ -8,11 +8,11 @@ import { clearFeedback, ratedAnswers } from "./feedback";
  */
 export function FeedbackSettings({ projectId }: { projectId: string }): React.JSX.Element {
   const [count, setCount] = React.useState(() => ratedAnswers(projectId));
-  const [reset, setReset] = React.useState(false);
+  const [result, setResult] = React.useState<"done" | "failed">();
   const clear = () => {
-    clearFeedback(projectId);
+    const cleared = clearFeedback(projectId);
     setCount(ratedAnswers(projectId));
-    setReset(true);
+    setResult(cleared ? "done" : "failed");
   };
   return (
     <>
@@ -21,9 +21,14 @@ export function FeedbackSettings({ projectId }: { projectId: string }): React.JS
       <div className="cache-row">
         <span>{count ? t("feedbackSettingsCount", { count }) : t("feedbackSettingsNone")}</span>
         <span className="spacer" />
-        {reset && (
+        {result === "done" && (
           <span className="status ok" role="status">
             {t("feedbackResetDone")}
+          </span>
+        )}
+        {result === "failed" && (
+          <span className="status error" role="alert">
+            {t("feedbackStorageBlocked")}
           </span>
         )}
         <button type="button" className="btn" disabled={!count} onClick={clear}>

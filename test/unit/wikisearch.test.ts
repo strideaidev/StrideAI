@@ -135,8 +135,30 @@ check(
     /<button[^>]*disabled/.test(emptySettingsHtml),
   settingsHtml,
 );
+const manyPages = Array.from({ length: 25 }, (_, index) => `/Page-${index}`);
+rateAnswer("p7", "many", manyPages, 1);
+check("feedback: every page an answer read is rated, however many", pageScores("p7").size === 25 && pageScores("p7").get("/Page-24") === 1);
+const realStorage = (globalThis as any).localStorage;
+(globalThis as any).localStorage = {
+  getItem: realStorage.getItem,
+  setItem: () => {
+    throw new Error("QuotaExceededError");
+  },
+  removeItem: () => {
+    throw new Error("SecurityError");
+  },
+};
+const blockedRate = rateAnswer("p1", "blocked", ["/A"], 1);
+const blockedClear = clearFeedback("p1");
+(globalThis as any).localStorage = undefined;
+const noStorageRate = rateAnswer("p1", "blocked", ["/A"], 1);
+(globalThis as any).localStorage = realStorage;
+check(
+  "feedback: a browser that refuses storage is reported, not shown as saved",
+  blockedRate === false && blockedClear === false && noStorageRate === false && ratedAnswers("p1") === 8,
+);
 clearFeedback("p1");
-check("feedback: reset forgets this project's ratings only", ratedAnswers("p1") === 0 && ratedAnswers("p3") === 500);
+check("feedback: reset forgets this project's ratings only", ratedAnswers("p1") === 0 && clearFeedback("p6") && ratedAnswers("p3") === 500);
 rateAnswer("p1", "c1:a1:call_1", ["/Deploy-Guide"], -1);
 const thumbsHtml = renderToStaticMarkup(
   React.createElement(Thumbs, { projectId: "p1", answerId: "c1:a1:call_1", pages: ["/Deploy-Guide"] }),

@@ -21,6 +21,7 @@ const cs: Text = {
   feedbackSettingsNone: "Zatím žádné hodnocené odpovědi",
   feedbackReset: "Obnovit moje hodnocení",
   feedbackResetDone: "Obnoveno",
+  feedbackStorageBlocked: "Tento prohlížeč to StrideAI nedovolil uložit, například v anonymním okně nebo při plném úložišti.",
 };
 
 const de: Text = {
@@ -42,6 +43,8 @@ const de: Text = {
   feedbackSettingsNone: "Noch keine bewerteten Antworten",
   feedbackReset: "Meine Bewertungen zurücksetzen",
   feedbackResetDone: "Zurückgesetzt",
+  feedbackStorageBlocked:
+    "Dieser Browser hat StrideAI das Speichern nicht erlaubt, zum Beispiel in einem privaten Fenster oder bei vollem Speicher.",
 };
 
 const es: Text = {
@@ -63,6 +66,8 @@ const es: Text = {
   feedbackSettingsNone: "Aún no hay respuestas valoradas",
   feedbackReset: "Restablecer mis valoraciones",
   feedbackResetDone: "Restablecido",
+  feedbackStorageBlocked:
+    "Este navegador no dejó que StrideAI lo guardara, por ejemplo en una ventana privada o con el almacenamiento lleno.",
 };
 
 const fr: Text = {
@@ -84,6 +89,8 @@ const fr: Text = {
   feedbackSettingsNone: "Aucune réponse évaluée pour l'instant",
   feedbackReset: "Réinitialiser mes évaluations",
   feedbackResetDone: "Réinitialisé",
+  feedbackStorageBlocked:
+    "Ce navigateur n'a pas laissé StrideAI l'enregistrer, par exemple dans une fenêtre privée ou quand le stockage est plein.",
 };
 
 const it: Text = {
@@ -105,6 +112,8 @@ const it: Text = {
   feedbackSettingsNone: "Ancora nessuna risposta valutata",
   feedbackReset: "Reimposta le mie valutazioni",
   feedbackResetDone: "Reimpostato",
+  feedbackStorageBlocked:
+    "Questo browser non ha permesso a StrideAI di salvarlo, ad esempio in una finestra privata o con la memoria piena.",
 };
 
 const ja: Text = {
@@ -126,6 +135,7 @@ const ja: Text = {
   feedbackSettingsNone: "評価した回答はまだありません",
   feedbackReset: "評価をリセット",
   feedbackResetDone: "リセットしました",
+  feedbackStorageBlocked: "このブラウザーでは StrideAI が保存できませんでした（プライベートウィンドウや保存容量がいっぱいの場合など）。",
 };
 
 const ko: Text = {
@@ -147,6 +157,7 @@ const ko: Text = {
   feedbackSettingsNone: "아직 평가한 답변이 없습니다",
   feedbackReset: "내 평가 초기화",
   feedbackResetDone: "초기화됨",
+  feedbackStorageBlocked: "이 브라우저에서 StrideAI가 저장하지 못했습니다(예: 비공개 창이거나 저장 공간이 가득 찬 경우).",
 };
 
 const pl: Text = {
@@ -168,6 +179,7 @@ const pl: Text = {
   feedbackSettingsNone: "Brak ocenionych odpowiedzi",
   feedbackReset: "Zresetuj moje oceny",
   feedbackResetDone: "Zresetowano",
+  feedbackStorageBlocked: "Ta przeglądarka nie pozwoliła StrideAI tego zapisać, na przykład w oknie prywatnym lub przy pełnej pamięci.",
 };
 
 const pt: Text = {
@@ -189,6 +201,7 @@ const pt: Text = {
   feedbackSettingsNone: "Nenhuma resposta avaliada ainda",
   feedbackReset: "Redefinir minhas avaliações",
   feedbackResetDone: "Redefinido",
+  feedbackStorageBlocked: "Este navegador não deixou o StrideAI salvar, por exemplo em uma janela privada ou com o armazenamento cheio.",
 };
 
 const ru: Text = {
@@ -210,6 +223,7 @@ const ru: Text = {
   feedbackSettingsNone: "Оценённых ответов пока нет",
   feedbackReset: "Сбросить мои оценки",
   feedbackResetDone: "Сброшено",
+  feedbackStorageBlocked: "Этот браузер не позволил StrideAI сохранить это, например в приватном окне или при заполненном хранилище.",
 };
 
 const tr: Text = {
@@ -231,6 +245,7 @@ const tr: Text = {
   feedbackSettingsNone: "Henüz değerlendirilmiş yanıt yok",
   feedbackReset: "Değerlendirmelerimi sıfırla",
   feedbackResetDone: "Sıfırlandı",
+  feedbackStorageBlocked: "Bu tarayıcı StrideAI'ın kaydetmesine izin vermedi, örneğin gizli pencerede ya da depolama dolu olduğunda.",
 };
 
 const zh: Text = {
@@ -252,6 +267,7 @@ const zh: Text = {
   feedbackSettingsNone: "尚未評價任何回答",
   feedbackReset: "重設我的評價",
   feedbackResetDone: "已重設",
+  feedbackStorageBlocked: "這個瀏覽器不允許 StrideAI 儲存，例如在無痕視窗中或儲存空間已滿時。",
 };
 
 export const TEAM_MEMORY_MESSAGES = { en, cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };
