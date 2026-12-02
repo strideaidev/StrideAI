@@ -627,6 +627,7 @@ export const ja: Messages = {
   memoryHint:
     "StrideAI はこのプロジェクトに関する有用な情報を記憶し、プロジェクト データをこのブラウザーにキャッシュするため、少ない検索で素早く応答できます。キャッシュされたデータはバックグラウンドで自動的に更新され、新しいコミットがあるとコードは再読み込みされ、古いエントリは自動的に削除されます。",
   notesTitle: "リリース ノート：{sprint}",
+  memoryNotesTitle: "記憶したメモ ({count})",
   notesEmpty: "メモはまだありません。チームの規約など、覚えておいてほしいことを StrideAI に伝えてください。",
   forgetNote: "このメモを削除",
   forgetAllNotes: "すべてのメモを削除",

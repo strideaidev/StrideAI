@@ -642,6 +642,7 @@ export const it: Messages = {
   memoryHint:
     "StrideAI ricorda informazioni utili su questo progetto e memorizza nella cache di questo browser i dati del progetto, così risponde più velocemente con meno ricerche. I dati nella cache si aggiornano in background, il codice viene riletto quando arrivano nuovi commit e le voci obsolete vengono rimosse automaticamente.",
   notesTitle: "Note di rilascio: {sprint}",
+  memoryNotesTitle: "Note ricordate ({count})",
   notesEmpty: "Nessuna nota. Chiedi a StrideAI di ricordare qualcosa, ad esempio una convenzione del team.",
   forgetNote: "Dimentica questa nota",
   forgetAllNotes: "Dimentica tutte le note",

@@ -616,6 +616,7 @@ export const ko: Messages = {
   memoryHint:
     "StrideAI는 이 프로젝트에 대한 유용한 사실을 기억하고 프로젝트 데이터를 이 브라우저에 캐시하여 더 적은 조회로 더 빠르게 답합니다. 캐시된 데이터는 백그라운드에서 자동으로 새로 고쳐지고, 새 커밋이 도착하면 코드를 다시 읽으며, 오래된 항목은 자동으로 제거됩니다.",
   notesTitle: "릴리스 노트: {sprint}",
+  memoryNotesTitle: "기억한 메모 ({count})",
   notesEmpty: "아직 메모가 없습니다. 팀 규칙처럼 기억할 내용을 StrideAI에 요청하세요.",
   forgetNote: "이 메모 지우기",
   forgetAllNotes: "모든 메모 지우기",

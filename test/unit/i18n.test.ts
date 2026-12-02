@@ -54,6 +54,8 @@ check(
     toLanguage("nl-NL") === undefined,
 );
 check("variables are filled in", t("toolReadItem", { id: 42 }, "de").includes("42"));
+// The remembered notes heading in Settings > Memory once shared its key with the release notes card and showed "{sprint}".
+check("the memory notes heading fills in its count", t("memoryNotesTitle", { count: 3 }, "en") === "Remembered notes (3)");
 
 void (async () => {
   check("German shows in English until it is loaded", t("newChat", undefined, "de") === t("newChat", undefined, "en"));

@@ -631,6 +631,7 @@ export const pl: Messages = {
   memoryHint:
     "StrideAI zapamiętuje przydatne fakty o tym projekcie i przechowuje dane projektu w pamięci podręcznej tej przeglądarki, dzięki czemu odpowiada szybciej i z mniejszą liczbą wyszukiwań. Dane w pamięci podręcznej odświeżają się w tle, kod jest odczytywany ponownie po pojawieniu się nowych commitów, a stare wpisy są usuwane automatycznie.",
   notesTitle: "Informacje o wydaniu: {sprint}",
+  memoryNotesTitle: "Zapamiętane notatki ({count})",
   notesEmpty: "Brak notatek. Poproś StrideAI o zapamiętanie czegoś, na przykład konwencji zespołu.",
   forgetNote: "Zapomnij tę notatkę",
   forgetAllNotes: "Zapomnij wszystkie notatki",
