@@ -540,6 +540,7 @@ export const en = {
   memoryHint:
     "StrideAI remembers useful facts about this project and caches project data in this browser, so it answers faster with fewer lookups. Cached data refreshes itself in the background, code is re-read when new commits arrive, and old entries are removed automatically.",
   notesTitle: "Release notes: {sprint}",
+  memoryNotesTitle: "Remembered notes ({count})",
   notesEmpty: "No notes yet. Ask StrideAI to remember something, for example a team convention.",
   forgetNote: "Forget this note",
   forgetAllNotes: "Forget all notes",

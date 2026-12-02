@@ -598,7 +598,8 @@ export const zh: Messages = {
   memoryTitle: "記憶與快取",
   memoryHint:
     "StrideAI 會記住此專案的實用資訊，並將專案資料快取在此瀏覽器中，因此能以較少的查詢更快回答。快取資料會在背景自動重新整理，有新認可時會重新讀取程式碼，舊項目也會自動移除。",
-  notesTitle: "发布说明：{sprint}",
+  notesTitle: "版本資訊：{sprint}",
+  memoryNotesTitle: "已記住的備註 ({count})",
   notesEmpty: "目前還沒有備註。請要求 StrideAI 記住某些事，例如小組慣例。",
   forgetNote: "忘記此備註",
   forgetAllNotes: "忘記所有備註",
