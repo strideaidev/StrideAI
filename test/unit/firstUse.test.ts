@@ -119,6 +119,7 @@ async function coreTools() {
   const names = pairs.flatMap(({ onPage }) => onPage.tools.map((tool) => tool.function.name));
   const unanswered: string[] = [];
   const notLoaded: string[] = [];
+  const stalled: string[] = [];
   for (const { onPage } of pairs) {
     for (const tool of onPage.tools) {
       const name = tool.function.name;
@@ -128,14 +129,16 @@ async function coreTools() {
           (value) => (value === undefined ? "unanswered" : "ran"),
           (error: Error) => (error.message === TOOL_CODE_UNAVAILABLE ? "not loaded" : "ran"),
         ),
-        pause(3000).then(() => "ran"),
+        pause(3000).then(() => "stalled"),
       ]);
       if (outcome === "unanswered") unanswered.push(name);
       if (outcome === "not loaded") notLoaded.push(name);
+      if (outcome === "stalled") stalled.push(name);
     }
   }
   check(`first use: the code of all ${names.length} core tools loads`, names.length > 60 && !notLoaded.length, notLoaded);
   check("first use: every core tool is handled by its module", !unanswered.length, unanswered);
+  check("first use: no core tool is left without an answer or an error", !stalled.length, stalled);
 
   const viaAgent = JSON.parse(await executeTool(agentCtx, "get_work_item", { id: 101 }));
   check("first use through the agent: a read tool reaches Azure DevOps", !/failed to download/.test(JSON.stringify(viaAgent)), viaAgent);
