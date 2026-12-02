@@ -5,8 +5,19 @@ import { findTeam } from "../../assistant/toolkit";
 import { AppEnvContext } from "../../platform/appEnv";
 import { CardActionsContext, CardModule, LinksContext } from "../../chat/cards";
 import { getLanguage, MessageKey, t } from "../../i18n";
-import { DECKS, PokerSession, SealedVote, summarizeVotes } from "./poker";
-import { castVote, changeSession, closeSession, deleteVotes, loadPoker, revealVotes } from "./pokerStore";
+import { DECKS, inviteSessions, PokerSession, SealedVote, summarizeVotes } from "./poker";
+import { IconClose } from "../../chat/icons";
+import {
+  castVote,
+  changeSession,
+  closeSession,
+  deleteVotes,
+  dismissedInvites,
+  dismissInvite,
+  loadPoker,
+  POKER_CHANGED,
+  revealVotes,
+} from "./pokerStore";
 
 export const pokerCards: CardModule = {
   tools: ["start_planning_poker"],
@@ -396,34 +407,35 @@ function PokerCard({ sessionId }: { sessionId: string }): React.JSX.Element | nu
 /** Open sessions in the project, shown above the chat so teammates can join. */
 export function PokerInvites(): React.JSX.Element | null {
   const env = React.useContext(AppEnvContext);
-  const [sessions, setSessions] = React.useState<PokerSession[]>([]);
+  const [loaded, setLoaded] = React.useState<{ sessions: PokerSession[]; at: number }>({ sessions: [], at: 0 });
   const [open, setOpen] = React.useState<string>();
+  const [dismissed, setDismissed] = React.useState<string[]>(() => (env ? dismissedInvites(env.project.id) : []));
   React.useEffect(() => {
     if (!env) return undefined;
     let active = true;
     let timer = 0;
     const tick = async () => {
-      const week = Date.now() - 7 * 86_400_000;
+      window.clearTimeout(timer);
       const { sessions: list } = await loadPoker(env.project.id).catch(() => ({ sessions: [] as PokerSession[] }));
-      if (active)
-        setSessions(
-          list
-            .filter((session) => !session.closed && Date.parse(session.createdAt) > week)
-            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-            .slice(0, 3),
-        );
-      if (active) timer = window.setTimeout(() => void tick(), 60_000);
+      if (!active) return;
+      setLoaded({ sessions: list, at: Date.now() });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void tick(), 60_000);
     };
+    const changed = () => void tick();
     void tick();
+    window.addEventListener(POKER_CHANGED, changed);
     return () => {
       active = false;
       window.clearTimeout(timer);
+      window.removeEventListener(POKER_CHANGED, changed);
     };
   }, [env]);
-  if (!sessions.length) return null;
+  const shown = inviteSessions(loaded.sessions, { now: loaded.at, dismissed, open });
+  if (!env || !shown.length) return null;
   return (
     <div className="poker-invites">
-      {sessions.map((session) => (
+      {shown.map((session) => (
         <div key={session.id} className="poker-invite">
           <div className="poker-invite-row">
             <span className="grow">
@@ -439,6 +451,18 @@ export function PokerInvites(): React.JSX.Element | null {
               onClick={() => setOpen(open === session.id ? undefined : session.id)}
             >
               {open === session.id ? t("pokerHide") : t("pokerJoin")}
+            </button>
+            <button
+              type="button"
+              className="icon-button small"
+              aria-label={t("close")}
+              title={t("close")}
+              onClick={() => {
+                if (open === session.id) setOpen(undefined);
+                setDismissed(dismissInvite(env.project.id, session.id));
+              }}
+            >
+              <IconClose size={14} />
             </button>
           </div>
           {open === session.id && <PokerCard sessionId={session.id} />}

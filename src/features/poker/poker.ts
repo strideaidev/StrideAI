@@ -178,6 +178,32 @@ export function cleanSession(raw: unknown): PokerSession | undefined {
   };
 }
 
+/** Ended by the facilitator, or every item already has an agreed value. */
+export function sessionFinished(session: PokerSession): boolean {
+  return !!session.closed || session.items.every((item) => !!item.agreed);
+}
+
+/**
+ * The sessions to invite this person to above the chat: open ones from the last week, newest first, leaving out
+ * finished ones and the ones they closed. The one they have open stays until it ends, so its last steps can be done.
+ */
+export function inviteSessions(
+  sessions: PokerSession[],
+  options: { now: number; dismissed?: readonly string[]; open?: string },
+): PokerSession[] {
+  const week = options.now - 7 * 86_400_000;
+  return sessions
+    .filter(
+      (session) =>
+        !session.closed &&
+        (session.id === options.open || !sessionFinished(session)) &&
+        !options.dismissed?.includes(session.id) &&
+        Date.parse(session.createdAt) > week,
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 3);
+}
+
 export function cleanVote(raw: unknown): SealedVote | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const value = raw as Record<string, unknown>;

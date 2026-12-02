@@ -2,6 +2,7 @@ import { executeTool } from "../../src/assistant/agent";
 import {
   cleanSession,
   cleanVote,
+  inviteSessions,
   newKeys,
   openVote,
   PokerSession,
@@ -9,7 +10,15 @@ import {
   summarizeVotes,
   votePayload,
 } from "../../src/features/poker/poker";
-import { castVote, changeSession, closeSession, loadPoker, revealVotes } from "../../src/features/poker/pokerStore";
+import {
+  castVote,
+  changeSession,
+  closeSession,
+  dismissedInvites,
+  dismissInvite,
+  loadPoker,
+  revealVotes,
+} from "../../src/features/poker/pokerStore";
 import { assessPullRequest, PullRequestFacts } from "../../src/features/pullRequests/prRisk";
 import { store, user } from "../stubs/sdkPoker.js";
 
@@ -412,6 +421,18 @@ const vote = (userId: string, name: string, value: string, note?: string) => ({ 
       !after.votes.some((item) => item.sessionId === id) &&
       ![...store.keys()].some((name) => name.includes(`strideai-poker-keys|${id}`)),
   );
+
+  const ended = after.sessions.find((item) => item.id === id) as PokerSession;
+  const now = Date.parse(ended.createdAt) + 60_000;
+  const open: PokerSession = { ...ended, id: "open1", closed: false, items: [{ ...ended.items[0], agreed: undefined }] };
+  const agreed: PokerSession = { ...ended, id: "agreed1", closed: false, items: ended.items.map((item) => ({ ...item, agreed: "5" })) };
+  const old: PokerSession = { ...open, id: "old1", createdAt: new Date(now - 8 * 86_400_000).toISOString() };
+  const invites = (options: { dismissed?: string[]; open?: string }) =>
+    inviteSessions([ended, open, agreed, old], { now, ...options }).map((item) => item.id);
+  check("invites leave out ended, fully agreed and week-old sessions", invites({}).join() === "open1", invites({}));
+  check("an invite this person opened stays until the session ends", invites({ open: "agreed1" }).sort().join() === "agreed1,open1");
+  check("a closed invite stays closed", invites({ dismissed: dismissInvite("p1", "open1") }).length === 0);
+  check("closed invites are kept per project", dismissedInvites("p1").includes("open1") && !dismissedInvites("p2").length);
 
   const confidenceVote = JSON.parse(
     await executeTool(ctx, "start_planning_poker", { title: "PI 3", kind: "confidence", topic: "PI 3 plan" }),
