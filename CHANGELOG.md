@@ -2,6 +2,12 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.90
+
+- **Wiki search in every language.** AI search now finds pages written in Russian, Chinese, Japanese and Korean, which it could not read before, and matches word forms in all 13 languages: "deployed" finds "deployment", "dağıtımları" finds "dağıtım". Exact words still rank first. No model, download or new service is involved.
+- **Team memory.** The bookmark button under an answer saves it to a wiki page under **/StrideAI Memory**, with the pages it used as sources and who saved it, after the usual approval. Everyone's StrideAI then finds those answers and ranks them a little higher. When you correct StrideAI or ask it to remember something, it offers the same save. Memory pages are ordinary wiki pages: Azure DevOps permissions and history apply, and anyone can edit or delete them.
+- **Thumbs up or down on answers.** A thumbs up moves the wiki pages that answer used a little higher in your own searches, a thumbs down a little lower. It stays in your browser.
+
 ## 0.89.1
 
 - **The StrideAI box matches dark themes.** In an Azure DevOps dark theme, the box on a work item's Details tab showed a near-black background. It now shows the form's own background, like the fields around it.
