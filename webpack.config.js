@@ -86,7 +86,23 @@ const web = {
     page("widget-config.html", "widget", "widget-config"),
   ],
   // Code the pages share goes into common files the browser caches once for every page.
-  optimization: { splitChunks: { chunks: "all" } },
+  optimization: {
+    splitChunks: {
+      chunks: "all",
+      cacheGroups: {
+        // React and the Azure DevOps SDK in one file for every page. Left to itself webpack wrote the SDK and React's core
+        // into a separate, identical file for each page family, so the same code shipped six times and was cached six times.
+        // The menu action stays out: it only needs the SDK and must not download React.
+        framework: {
+          test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler|azure-devops-extension-sdk)[\\/]/,
+          name: "framework",
+          chunks: (chunk) => chunk.name !== "action",
+          enforce: true,
+          priority: 20,
+        },
+      },
+    },
+  },
 };
 
 // The scripts a page needs before it can show anything; a production build that grows past this fails instead of slowing every page down.

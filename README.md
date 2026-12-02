@@ -108,6 +108,7 @@ You need Node.js 24 and npm 11.
 | `npm test -- skills i18n` | Runs only the named test suites from [test/unit](test/unit) |
 | `npm run build` | Builds the extension into `dist/` and the pipeline tasks into `taskdist/` |
 | `npm run package:dev` | Builds a private test package (`strideai-free-dev`) into `out/` |
+| `npm run images` | Shrinks new screenshots under `images/` to about a third of their size (needs `pngquant`); the package check fails when images outgrow their budget |
 | `npm run own-publisher -- --publisher <id>` | Moves the extension to your own Marketplace publisher ([guide](docs/self-publishing.md)) |
 
 [docs/architecture.md](docs/architecture.md) explains how the code is organised: the agent loop, tools and skills, guardrails, and the layers. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.

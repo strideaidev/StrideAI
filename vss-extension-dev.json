@@ -821,7 +821,19 @@
       "addressable": true
     },
     {
-      "path": "images",
+      "path": "images/strideai-icon.png",
+      "addressable": true
+    },
+    {
+      "path": "images/hub-icon.png",
+      "addressable": true
+    },
+    {
+      "path": "images/overview",
+      "addressable": true
+    },
+    {
+      "path": "images/widgets",
       "addressable": true
     },
     {
