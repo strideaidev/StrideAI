@@ -16,14 +16,15 @@ export const WRITE_TOOLS: ReadonlySet<string> = new Set(Object.keys(WRITE_ACTION
 export function approvedAction(name: string, output: string): { kind: ActionKind; count: number } | undefined {
   const kind = WRITE_ACTIONS[name];
   if (!kind) return undefined;
-  let result: { error?: unknown; created?: unknown[]; updatedCount?: number };
+  let result: { error?: unknown; created?: unknown[]; updatedCount?: number; moved?: number };
   try {
     result = JSON.parse(output) as typeof result;
   } catch {
     return undefined;
   }
-  if (name === "create_work_items" || name === "create_security_bugs")
+  if (name === "create_work_items" || name === "create_security_bugs" || name === "create_backlog")
     return Array.isArray(result.created) && result.created.length ? { kind, count: result.created.length } : undefined;
+  if (name === "recycle_backlog_items" && typeof result.moved === "number") return result.moved ? { kind, count: result.moved } : undefined;
   if (name === "update_work_items" || name === "reschedule_work_items")
     return result.updatedCount ? { kind, count: result.updatedCount } : undefined;
   return result.error ? undefined : { kind, count: 1 };

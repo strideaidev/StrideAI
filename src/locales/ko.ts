@@ -4,6 +4,7 @@ import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
@@ -15,6 +16,7 @@ export const ko: Messages = {
   ...MATURITY_MESSAGES.ko,
   ...REAL_TIME_MESSAGES.ko,
   ...TEAM_MEMORY_MESSAGES.ko,
+  ...BACKLOG_DESIGN_MESSAGES.ko,
   ...COVERAGE_MESSAGES.ko,
   ...TEST_REPORT_MESSAGES.ko,
   ...TEST_RUN_MESSAGES.ko,

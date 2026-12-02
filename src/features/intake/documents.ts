@@ -11,7 +11,7 @@ export const MAX_DOCUMENT_CHARS = 40_000;
 /** Larger files are refused before they are read. */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 /** Only the first pages of a longer PDF are read. */
-export const MAX_PDF_PAGES = 100;
+export const MAX_PDF_PAGES = 250;
 export const DOCUMENT_TYPES = [".docx", ".pdf", ".vtt", ".srt", ".md", ".txt", ".csv"];
 
 export function isDocumentFile(file: { name: string; type?: string }): boolean {

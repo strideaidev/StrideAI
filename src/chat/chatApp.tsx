@@ -767,6 +767,7 @@ export function ChatApp(): React.JSX.Element {
     const startedAt = Date.now();
     try {
       ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
+      ctx.documents = documentsInPlay(base.messages);
       const output = await executeTool(ctx, tool, args);
       if (controller.signal.aborted) return;
       current = commit({ ...current, messages: [...current.messages, { role: "tool", tool_call_id: callId, content: output }] });
@@ -785,6 +786,17 @@ export function ChatApp(): React.JSX.Element {
   };
   const runOneClickRef = React.useRef(runOneClick);
   runOneClickRef.current = runOneClick;
+  /** One model call for a card, such as rewriting one item in the Backlog designer; it counts towards usage. */
+  const completeForCard = async (system: string, user: string): Promise<string> => {
+    if (!online || !project || !configured || limitStopped) throw new Error(limitStopped ? limitMessage : t("errNoModel"));
+    const route = routeModel(allowedOptions, allowedChoice, [{ role: "user", content: user.slice(0, 2000) }], undefined);
+    const model =
+      (allowedChoice === AUTO_MODEL && allowedOptions.find((option) => option.ready && option.tier === "smart")) || route?.option;
+    if (!model || !model.ready) throw new Error(t("errNoModel"));
+    return callModel(model, system, user);
+  };
+  const completeRef = React.useRef(completeForCard);
+  completeRef.current = completeForCard;
 
   const online = useOnline();
   const secretSettings = settings.shared.safety.secrets;
@@ -934,6 +946,7 @@ export function ChatApp(): React.JSX.Element {
       ask: (text) => sendRef.current(text, [], []),
       propose: (tool, args) => proposeRef.current(tool, args),
       run: (tool, args) => void runOneClickRef.current(tool, args),
+      complete: (system, user) => completeRef.current(system, user),
     }),
     [],
   );

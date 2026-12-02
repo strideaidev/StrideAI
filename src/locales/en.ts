@@ -6,6 +6,7 @@ import deliveryTrackMessages from "../features/deliveryTrack/messages.en";
 import maturityMessages from "../features/maturity/messages.en";
 import realTimeMessages from "../features/realTime/messages.en";
 import teamMemoryMessages from "../features/teamMemory/messages.en";
+import backlogDesignMessages from "../features/backlogDesign/messages.en";
 import coverageMessages from "../features/coverage/messages.en";
 import testReportMessages from "../features/testReport/messages.en";
 import testRunMessages from "../features/testRun/messages.en";
@@ -20,6 +21,7 @@ export const en = {
   ...maturityMessages,
   ...realTimeMessages,
   ...teamMemoryMessages,
+  ...backlogDesignMessages,
   ...coverageMessages,
   ...testReportMessages,
   ...testRunMessages,

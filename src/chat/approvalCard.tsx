@@ -404,6 +404,44 @@ export function ApprovalCard({
         </div>
       </>
     );
+  } else if (action.name === "create_backlog") {
+    const counts = (action.args.counts && typeof action.args.counts === "object" ? action.args.counts : {}) as {
+      byType?: Record<string, number>;
+      created?: number;
+      updated?: number;
+    };
+    const created = Number(counts.created || 0);
+    const updated = Number(counts.updated || 0);
+    title = t("backlogApproveTitle", { source: value("title") });
+    verb = t("backlogApproveVerb", { count: created + updated });
+    body = (
+      <div className="approval-fields">
+        <ul className="bd-approve-list">
+          {Object.entries(counts.byType || {}).map(([type, count]) => (
+            <li key={type}>
+              <strong>{count}</strong> {type}
+            </li>
+          ))}
+          {updated > 0 && <li>{t("backlogApproveUpdates", { count: updated })}</li>}
+        </ul>
+        <p className="hint">{action.args.applySprints ? t("backlogApproveSprints") : t("backlogApproveNoSprints")}</p>
+        <p className="hint">{t("backlogApprovePrecheck")}</p>
+      </div>
+    );
+  } else if (action.name === "recycle_backlog_items") {
+    const ids = (Array.isArray(action.args.ids) ? action.args.ids : []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0);
+    title = t("backlogRecycleApproveTitle", { count: ids.length });
+    verb = t("backlogRecycleApproveVerb", { count: ids.length });
+    body = (
+      <div className="approval-ids">
+        <span className="approval-ids-label">{t("backlogRecycleApproveHint")}</span>
+        {ids.slice(0, 80).map((id) => (
+          <a key={id} href={links?.workItemUrl(id)} target="_blank" rel="noopener noreferrer">
+            #{id}
+          </a>
+        ))}
+      </div>
+    );
   } else if (action.name === "create_work_items") {
     let items: ReturnType<typeof readNewItems> = [];
     let problem = "";

@@ -37,6 +37,7 @@ const SUITES = {
   teammates: "sdkModels",
   health: "sdkModels",
   intake: "sdkModels",
+  backlogDesign: "sdkModels",
   visualize: "sdkModels",
   wireframe: "sdkModels",
   bulk: "sdkModels",

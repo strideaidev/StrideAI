@@ -14,6 +14,7 @@ import { catchUpCards } from "../features/deliveryTrack/cardsCatchUp";
 import { maturityCards } from "../features/maturity/cardsMaturity";
 import { healthCards } from "../features/health/cardsHealth";
 import { intakeCards } from "../features/intake/cardsIntake";
+import { backlogDesignCards } from "../features/backlogDesign/cardsBacklogDesign";
 import { breakdownCards } from "../features/breakdown/cardsBreakdown";
 import { estimateCards } from "../features/estimate/cardsEstimate";
 import { coverageCards } from "../features/coverage/cardsCoverage";
@@ -50,6 +51,7 @@ const CARD_MODULES: readonly CardModule[] = [
   securityCards,
   healthCards,
   intakeCards,
+  backlogDesignCards,
   breakdownCards,
   estimateCards,
   coverageCards,

@@ -9,7 +9,7 @@ export * from "./builds";
 export * from "./releases";
 export * from "./testPlans";
 export * from "./git";
-export type { DateRange, IterationDates, IterationNode, TeamArea, TeamCapacity, TeamIteration, TeamMember } from "./teams";
+export type { DateRange, IterationDates, IterationNode, TeamArea, TeamCapacity, TeamDefaults, TeamIteration, TeamMember } from "./teams";
 export {
   addTeamIteration,
   createIterationNode,
@@ -18,6 +18,7 @@ export {
   getTeamAreas,
   getTeamCapacity,
   getTeamDaysOff,
+  getTeamDefaults,
   invalidateTeamIterations,
   listIterationNodes,
   listMyTeams,

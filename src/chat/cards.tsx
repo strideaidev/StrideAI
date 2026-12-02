@@ -16,6 +16,8 @@ export interface CardActions {
   propose?(tool: string, args: Record<string, unknown>): void;
   /** Runs a tool that only reads, such as a one-click action, and shows its card without asking the model. */
   run?(tool: string, args: Record<string, unknown>): void;
+  /** One model call without tools, for a card that edits its own result (it counts towards usage). */
+  complete?(system: string, user: string): Promise<string>;
 }
 
 export const CardActionsContext = React.createContext<CardActions | undefined>(undefined);
