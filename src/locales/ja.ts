@@ -1485,7 +1485,11 @@ export const ja: Messages = {
   intakeUnknownType: "選択したすべての項目に、このプロジェクトの種類を選択してください。",
   intakeEditHint: "ここで編集するか、変更内容を StrideAI に伝えてください。作成時にも承認が求められます。",
   intakeProposed: "項目は下で承認を待っています。",
-  attachFiles: "スクリーンショット、ドキュメント、会議の文字起こしを添付 (.docx、.pdf、.vtt、.srt、.md、.txt、.csv)",
+  attachFiles:
+    "ファイルを添付: PDF、Word (.docx)、会議の文字起こし (.vtt、.srt)、スクリーンショット、.md、.txt、.csv。SharePoint や OneDrive のファイルは先にダウンロードしてください。ここにドラッグして添付することもできます。",
+  composerAttachHint:
+    "クリップのボタンで PDF、Word、会議の文字起こし、スクリーンショットを添付するか、ここにドラッグしてください。SharePoint や OneDrive のファイルは先にダウンロードしてください。",
+  composerDropHint: "PDF、Word、文字起こし、スクリーンショットをドロップして添付",
   documentLimit: "1 つのメッセージに添付できるドキュメントは {count} 件までです。",
   documentEmpty: "読み取れるテキストがないドキュメントがあったため、除外しました。",
   documentChars: "{count} 文字",

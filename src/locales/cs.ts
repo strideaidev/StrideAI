@@ -1475,7 +1475,11 @@ export const cs: Messages = {
   intakeUnknownType: "Pro každou vybranou položku zvolte typ z tohoto projektu.",
   intakeEditHint: "Upravte to zde nebo řekněte StrideAI, co změnit. Vytvoření i tak vyžaduje vaše schválení.",
   intakeProposed: "Položky čekají na vaše schválení níže.",
-  attachFiles: "Připojte snímky obrazovky, dokumenty nebo přepisy schůzek (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Připojit soubory: PDF, Word (.docx), přepisy schůzek (.vtt, .srt), snímky obrazovky, .md, .txt nebo .csv. Soubory ze SharePointu nebo OneDrivu nejdřív stáhněte. Soubory sem můžete také přetáhnout.",
+  composerAttachHint:
+    "Připojte PDF, Word, přepisy schůzek nebo snímky obrazovky sponkou, nebo je sem přetáhněte. Soubory ze SharePointu nebo OneDrivu nejdřív stáhněte.",
+  composerDropHint: "Pusťte sem PDF, Word, přepisy nebo snímky obrazovky a připojte je",
   documentLimit: "Ke zprávě můžete připojit nejvýše {count} dokumentů.",
   documentEmpty: "Jeden dokument neobsahoval čitelný text a byl vynechán.",
   documentChars: "Znaky: {count}",

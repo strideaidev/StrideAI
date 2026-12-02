@@ -2,7 +2,7 @@ import * as React from "react";
 import { AdoProject, listProjectTeams, listPullRequests, listTeamMembers, personName, PullRequest, searchWorkItems } from "../platform/ado";
 import { ChatImage } from "../assistant/chatClient";
 import { t } from "../i18n";
-import { IconClose, IconGrid, IconImage, IconSend, IconStop } from "./icons";
+import { IconClose, IconGrid, IconImage, IconPaperclip, IconSend, IconStop } from "./icons";
 import {
   ChatDocument,
   DOCUMENT_TYPES,
@@ -313,6 +313,11 @@ export function Composer({
         void addFiles(Array.from(event.dataTransfer.files));
       }}
     >
+      {dragging && onDocuments && (
+        <div className="composer-drop-hint" aria-hidden="true">
+          {t("composerDropHint")}
+        </div>
+      )}
       {open && (
         <div className="autocomplete" role="listbox" aria-label={t("autocompleteLabel")}>
           {suggestions.map((suggestion, position) => (
@@ -394,7 +399,7 @@ export function Composer({
           disabled={!enabled || running}
           onClick={() => fileRef.current?.click()}
         >
-          <IconImage size={18} />
+          {onDocuments ? <IconPaperclip size={18} /> : <IconImage size={18} />}
         </button>
         <input
           ref={fileRef}

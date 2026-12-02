@@ -1421,7 +1421,11 @@ export const de: Messages = {
   intakeUnknownType: "Wählt für jedes ausgewählte Element einen Typ aus diesem Projekt.",
   intakeEditHint: "Hier bearbeiten oder StrideAI sagen, was sich ändern soll. Das Erstellen fragt weiterhin nach Freigabe.",
   intakeProposed: "Die Elemente warten unten auf eure Freigabe.",
-  attachFiles: "Screenshots, Dokumente oder Besprechungstranskripte anhängen (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Dateien anhängen: PDF, Word (.docx), Besprechungstranskripte (.vtt, .srt), Screenshots, .md, .txt oder .csv. Laden Sie Dateien aus SharePoint oder OneDrive zuerst herunter. Sie können Dateien auch hierher ziehen.",
+  composerAttachHint:
+    "Hängen Sie PDF, Word, Besprechungstranskripte oder Screenshots mit der Büroklammer an oder ziehen Sie sie hierher. Laden Sie Dateien aus SharePoint oder OneDrive zuerst herunter.",
+  composerDropHint: "PDF, Word, Transkripte oder Screenshots hier ablegen, um sie anzuhängen",
   documentLimit: "Pro Nachricht können bis zu {count} Dokumente angehängt werden.",
   documentEmpty: "Ein Dokument enthielt keinen lesbaren Text und wurde weggelassen.",
   documentChars: "{count} Zeichen",

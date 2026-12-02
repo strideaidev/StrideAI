@@ -68,6 +68,7 @@ import {
   IconClose,
   IconEdit,
   IconComment,
+  IconPaperclip,
   IconPlus,
   IconPullRequest,
   IconRetry,
@@ -1987,6 +1988,11 @@ export function ChatApp(): React.JSX.Element {
                             onExplore={() => setExploreOpen(!exploreOpen)}
                             exploreOpen={exploreOpen}
                           />
+                          {configured && !limitStopped && !active?.shared && !active?.messages.length && (
+                            <p className="composer-note composer-hint">
+                              <IconPaperclip size={12} /> {t("composerAttachHint")}
+                            </p>
+                          )}
                           <p className="composer-note">{t("composerNote")}</p>
                         </div>
                       </>

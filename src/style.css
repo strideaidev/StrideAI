@@ -2488,6 +2488,23 @@ form.setup-card {
   border-color: var(--ai-accent);
 }
 
+.composer-drop-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: inherit;
+  background: var(--ai-bg);
+  color: var(--ai-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
 .composer-row {
   display: flex;
   align-items: flex-end;
@@ -3029,6 +3046,14 @@ form.setup-card {
   color: var(--ai-muted);
   font-size: 12px;
   text-align: center;
+}
+
+.composer-hint svg {
+  vertical-align: -2px;
+}
+
+.composer-hint + .composer-note {
+  margin-top: 2px;
 }
 
 /* Settings */
