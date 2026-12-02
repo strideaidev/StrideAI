@@ -209,9 +209,12 @@ function testedStage(tests: TrackTests | undefined, items: readonly TrackItem[])
   const stale: { since?: string }[] = [];
   let undated = 0;
   let held = 0;
+  // A test case linked another way (Related, child, Tests) has no owner here: it counts only when every item started,
+  // or for a Story or Bug, when it did.
+  const everyStarted = items.every(isStarted);
   for (const point of points) {
     if (!point.passed) continue;
-    if (owners.get(point.testCaseId) === false) {
+    if (owners.get(point.testCaseId) === false || (!owners.has(point.testCaseId) && !everyStarted)) {
       held++;
       continue;
     }

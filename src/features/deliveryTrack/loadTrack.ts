@@ -18,7 +18,7 @@ import {
 } from "../../platform/ado";
 import { mapLimit } from "../../lib/async";
 import { guessCategory, POINT_FIELDS, RollupItem } from "../../lib/rollup";
-import { itemProof, Revision, shapedProof, stateSince } from "./proof";
+import { History, itemProof, shapedProof, stateSince } from "./proof";
 import { readDeliveries } from "./readDeliveries";
 import { testCaseIds, TestPointProof, TrackInput } from "./track";
 
@@ -36,13 +36,17 @@ export interface LoadedTrack {
 }
 
 /** All of an item's revisions, oldest first, as the proof rules read them; undefined when they can't be read. */
-export async function readHistory(project: AdoProject, id: number): Promise<Revision[] | undefined> {
+export async function readHistory(project: AdoProject, id: number): Promise<History | undefined> {
   try {
     const updates: WorkItemUpdate[] = [];
+    let truncated = true;
     for (let page = 0; page < MAX_UPDATE_PAGES; page++) {
       const batch = await getWorkItemUpdates(project, id, page * 200);
       updates.push(...batch);
-      if (batch.length < 200) break;
+      if (batch.length < 200) {
+        truncated = false;
+        break;
+      }
     }
     // The changed-date field holds when a change was made (revisedDate is when it was replaced by the next one). Link
     // changes are listed as separate updates of the same revision without it, so they take their revision's date.
@@ -51,7 +55,7 @@ export async function readHistory(project: AdoProject, id: number): Promise<Revi
       const changed = update.fields?.["System.ChangedDate"]?.newValue;
       if (typeof update.rev === "number" && typeof changed === "string" && !dates.has(update.rev)) dates.set(update.rev, changed);
     }
-    return updates.map((update) => {
+    const revisions: History = updates.map((update) => {
       const own = update.fields?.["System.ChangedDate"]?.newValue;
       const changed = typeof own === "string" ? own : typeof update.rev === "number" ? dates.get(update.rev) : undefined;
       const by = personName(update.fields?.["System.ChangedBy"]?.newValue) || update.revisedBy?.displayName;
@@ -65,6 +69,8 @@ export async function readHistory(project: AdoProject, id: number): Promise<Revi
         ...(update.relations?.added ? { added: update.relations.added } : {}),
       };
     });
+    if (truncated) revisions.truncated = true;
+    return revisions;
   } catch {
     return undefined;
   }
@@ -95,7 +101,7 @@ export async function loadTrack(
     level === "requirement" ? [root] : ids.length ? await getWorkItemsWithRelations(project, ids.slice(0, MAX_TRACK_ITEMS)) : [];
   const caseIds = [...new Set(items.flatMap((item) => testCaseIds(item.relations)))];
 
-  const histories = new Map<number, Revision[] | undefined>();
+  const histories = new Map<number, History | undefined>();
   const [deliveries, cases] = await Promise.all([
     readDeliveries(project, items).catch(() => undefined),
     caseIds.length
