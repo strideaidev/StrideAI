@@ -254,7 +254,18 @@ export function Composer({
     }
     try {
       const read = await Promise.all(files.slice(0, room).map(readDocument));
-      const added = read.filter((file) => file.text.trim()).map((file) => toChatDocument(file.name, file.text, undefined, file));
+      const kept = read.filter((file) => file.text.trim());
+      const added = kept.map((file) => toChatDocument(file.name, file.text, undefined, file));
+      // The chat keeps the first part of a long file; a backlog design reads all of it, from this browser.
+      added.forEach((document, index) => {
+        // A long document keeps its full text in this browser for Backlog design, which reads all of it.
+        if (document.chars > document.text.length && document.fence) {
+          const { fence } = document;
+          void import(/* webpackChunkName: "backlog-text" */ "../features/backlogDesign/draftStore")
+            .then(({ saveFullText }) => saveFullText(fence, kept[index].text))
+            .catch(() => undefined);
+        }
+      });
       if (added.length < read.length) onError(t("documentEmpty"));
       onDocuments([...documents, ...added]);
       if (files.length > room) onError(t("documentLimit", { count: MAX_DOCUMENTS }));

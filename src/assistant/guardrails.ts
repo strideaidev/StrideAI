@@ -98,6 +98,19 @@ export function assessRisk(name: string, args: ToolArgs): RiskAssessment {
       if (items >= 20) raise("medium", "riskCreatesMany", { count: items });
       break;
     }
+    case "create_backlog": {
+      const counts = (args.counts && typeof args.counts === "object" ? args.counts : {}) as { created?: number; updated?: number };
+      const items = Number(counts.created || 0);
+      if (items >= 20) raise("medium", "riskCreatesMany", { count: items });
+      if (Number(counts.updated || 0) > 0) {
+        undoable = true;
+        raise("medium", "riskChangesItems", { count: Number(counts.updated) });
+      }
+      break;
+    }
+    case "recycle_backlog_items":
+      raise(count(args.ids) >= BULK_HIGH ? "high" : "medium", "riskRecyclesItems", { count: count(args.ids) });
+      break;
     case "commit_changes": {
       const branch = String(args.branch ?? "").trim();
       raise("medium", "riskCommits", { branch });

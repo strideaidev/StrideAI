@@ -88,7 +88,7 @@ const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a
   );
 
   // Approved changes are counted per kind, and failures are not counted.
-  const COUNTED_BY_RESULT = ["create_work_items", "update_work_items", "reschedule_work_items", "create_security_bugs"];
+  const COUNTED_BY_RESULT = ["create_work_items", "update_work_items", "reschedule_work_items", "create_security_bugs", "create_backlog"];
   check(
     "every write tool has an action kind",
     [...WRITE_TOOLS].every((name) => approvedAction(name, '{"ok":true}') !== undefined || COUNTED_BY_RESULT.includes(name)),

@@ -134,7 +134,7 @@ export async function addWorkItemComment(project: AdoProject, id: number, markdo
 }
 
 export interface WorkItemLink {
-  rel: "parent" | "tests" | "related" | "sharedSteps";
+  rel: "parent" | "tests" | "related" | "sharedSteps" | "predecessor";
   id: number;
 }
 
@@ -149,7 +149,11 @@ const LINK_TYPES: Record<WorkItemLink["rel"], string> = {
   tests: "Microsoft.VSTS.Common.TestedBy-Reverse",
   related: "System.LinkTypes.Related",
   sharedSteps: "Microsoft.VSTS.TestCase.SharedStepReferencedBy-Reverse",
+  predecessor: "System.LinkTypes.Dependency-Reverse",
 };
+
+/** The relation name Azure DevOps uses for a link kind, for links added after both items exist. */
+export const linkTypeName = (rel: WorkItemLink["rel"]): string => LINK_TYPES[rel];
 
 async function fieldOperations(project: AdoProject, fields: Record<string, unknown>): Promise<unknown[]> {
   const definitions = await getFieldDefinitions(project).catch(() => new Map<string, FieldDefinition>());
@@ -160,7 +164,15 @@ async function fieldOperations(project: AdoProject, fields: Record<string, unkno
   }));
 }
 
-export async function createWorkItem(project: AdoProject, item: NewWorkItem): Promise<SavedWorkItem> {
+/**
+ * Creates a work item. With validateOnly, Azure DevOps checks the fields against the process rules and creates
+ * nothing, so a whole set can be checked before the first item exists.
+ */
+export async function createWorkItem(
+  project: AdoProject,
+  item: NewWorkItem,
+  options: { validateOnly?: boolean } = {},
+): Promise<SavedWorkItem> {
   const links = (item.links || []).map((link) => ({
     op: "add",
     path: "/relations/-",
@@ -174,11 +186,14 @@ export async function createWorkItem(project: AdoProject, item: NewWorkItem): Pr
       type,
       item.fields,
       async (fields) =>
-        request<WorkItem>(`${apiUrl(project, `workitems/$${encodeURIComponent(type)}`)}?api-version=7.0`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json-patch+json" },
-          body: JSON.stringify([...(await fieldOperations(project, fields)), ...links]),
-        }),
+        request<WorkItem>(
+          `${apiUrl(project, `workitems/$${encodeURIComponent(type)}`)}?api-version=7.0${options.validateOnly ? "&validateOnly=true" : ""}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json-patch+json" },
+            body: JSON.stringify([...(await fieldOperations(project, fields)), ...links]),
+          },
+        ),
     );
   } catch (error) {
     throw error instanceof WorkItemRuleError ? error : await explainCreateError(project, item, error);
@@ -375,6 +390,7 @@ export interface FieldDefinition {
   type?: string;
   description?: string;
   isIdentity?: boolean;
+  readOnly?: boolean;
 }
 
 /** All fields in the project keyed by lower-case reference name; adds type and description that the work item type API omits. */
@@ -387,6 +403,7 @@ export async function getFieldDefinitions(project: AdoProject): Promise<Map<stri
       type: field.type,
       description: field.description,
       isIdentity: field.isIdentity,
+      readOnly: field.readOnly,
     }));
   });
   return new Map(fields.map((field) => [field.referenceName.toLowerCase(), field]));
@@ -573,6 +590,11 @@ export async function addWorkItemRelation(
     headers: { "Content-Type": "application/json-patch+json" },
     body: JSON.stringify([{ op: "add", path: "/relations/-", value: { rel, url, ...(attributes ? { attributes } : {}) } }]),
   });
+}
+
+/** Moves a work item to the project's Recycle Bin, where it can be restored; it is not destroyed. */
+export async function recycleWorkItem(project: AdoProject, id: number): Promise<void> {
+  await request<unknown>(`${apiUrl(project, `workitems/${id}`)}?api-version=7.0`, { method: "DELETE" });
 }
 
 /** Uploads a file to work item tracking; attach it to an item with addWorkItemRelation("AttachedFile", url). */

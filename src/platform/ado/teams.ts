@@ -320,3 +320,27 @@ export async function getIterationDates(project: AdoProject): Promise<Map<string
   });
   return new Map(entries);
 }
+
+export interface TeamDefaults {
+  /** The area path new work items get on this team's backlog. */
+  defaultArea?: string;
+  /** Where the team shows bugs: with requirements, with tasks, or not on the backlogs. */
+  bugsBehavior?: "asRequirements" | "asTasks" | "off";
+}
+
+/** The team's default area and bug setting, for placing new items where the team will see them. */
+export async function getTeamDefaults(project: AdoProject, team: AdoTeam): Promise<TeamDefaults> {
+  return cached(`${project.id}|team|${team.id}|defaults`, { ttl: 6 * HOUR }, async () => {
+    const [fields, settings] = await Promise.all([
+      request<{ defaultValue?: string }>(teamApi(project, team, "work/teamsettings/teamfieldvalues?api-version=7.0")).catch(
+        () => undefined,
+      ),
+      request<{ bugsBehavior?: string }>(teamApi(project, team, "work/teamsettings?api-version=7.0")).catch(() => undefined),
+    ]);
+    const behavior = settings?.bugsBehavior;
+    return {
+      ...(fields?.defaultValue ? { defaultArea: fields.defaultValue } : {}),
+      ...(behavior === "asRequirements" || behavior === "asTasks" || behavior === "off" ? { bugsBehavior: behavior } : {}),
+    };
+  });
+}

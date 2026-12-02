@@ -24,6 +24,7 @@ import { catchUpTools } from "../features/deliveryTrack/definitions";
 import { maturityTools } from "../features/maturity/definitions";
 import { healthTools } from "../features/health/toolsHealth";
 import { intakeTools } from "../features/intake/toolsIntake";
+import { backlogDesignTools } from "../features/backlogDesign/toolsBacklogDesign";
 import { breakdownTools } from "../features/breakdown/toolsBreakdown";
 import { visualizeTools } from "../features/visualize/toolsVisualize";
 import { wireframeTools } from "../features/wireframe/definitions";
@@ -66,6 +67,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   securityTools,
   healthTools,
   intakeTools,
+  backlogDesignTools,
   breakdownTools,
   oneClickTools,
   visualizeTools,

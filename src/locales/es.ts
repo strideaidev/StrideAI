@@ -4,6 +4,7 @@ import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
@@ -19,6 +20,7 @@ export const es: Messages = {
   ...MATURITY_MESSAGES.es,
   ...REAL_TIME_MESSAGES.es,
   ...TEAM_MEMORY_MESSAGES.es,
+  ...BACKLOG_DESIGN_MESSAGES.es,
   ...COVERAGE_MESSAGES.es,
   ...TEST_REPORT_MESSAGES.es,
   ...TEST_RUN_MESSAGES.es,
