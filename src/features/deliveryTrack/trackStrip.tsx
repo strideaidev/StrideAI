@@ -9,7 +9,7 @@ import { getLanguage, MessageKey, t } from "../../i18n";
 import type { RollupItem } from "../../lib/rollup";
 import { friendlyError } from "../../chat/friendlyError";
 import { datePoints, loadTrack, LoadedTrack, MAX_TRACK_ITEMS } from "./loadTrack";
-import { deliveryTrack, Proof, Stage, StageId, Track, TrackInput, TrackTests, UnknownReason } from "./track";
+import { DELIVERY_STAGES, deliveryTrack, Proof, READY_STAGES, Stage, StageId, Track, TrackInput, TrackTests, UnknownReason } from "./track";
 
 const LABELS: Record<StageId, MessageKey> = {
   shaped: "dtrackShaped",
@@ -33,6 +33,19 @@ const HINTS: Record<StageId, MessageKey> = {
   deployed: "dtrackDeployedHint",
   tested: "dtrackTestedHint",
   done: "dtrackDoneHint",
+};
+
+/** What to do to reach each stage. */
+const HOWS: Record<StageId, MessageKey> = {
+  shaped: "dtrackHowShaped",
+  refined: "dtrackHowRefined",
+  estimated: "dtrackHowEstimated",
+  testsReady: "dtrackHowTestsReady",
+  inProgress: "dtrackHowInProgress",
+  inReview: "dtrackHowInReview",
+  deployed: "dtrackHowDeployed",
+  tested: "dtrackHowTested",
+  done: "dtrackHowDone",
 };
 
 const REASONS: Record<UnknownReason, MessageKey> = {
@@ -97,6 +110,8 @@ export function proofText(proof: Proof): string {
         : t("dtrackPfNotDeployed", { count: proof.count });
     case "undatedTests":
       return t("dtrackPfUndated", { count: proof.count });
+    case "heldTests":
+      return t("dtrackPfHeldTests", { count: proof.count });
     case "board":
       return t("dtrackPfBoard", { column: proof.column });
   }
@@ -155,11 +170,27 @@ function ItemLinks({ project, ids }: { project: AdoProject; ids: readonly number
 }
 
 /** The records behind one stage, or what is missing, or why it can't be told. */
-function StageProof({ project, stage, many }: { project: AdoProject; stage: Stage; many: boolean }): React.JSX.Element {
+function StageProof({
+  project,
+  stage,
+  many,
+  notStarted,
+}: {
+  project: AdoProject;
+  stage: Stage;
+  many: boolean;
+  /** The work hasn't started by its state, so delivery stages can't count yet. */
+  notStarted: boolean;
+}): React.JSX.Element {
   const shown = stage.proofs.slice(0, PROOF_SHOWN);
+  const held = (stage.held || []).slice(0, PROOF_SHOWN);
   return (
     <ul className="dtrack-proof" id={`dtrack-proof-${stage.id}`}>
       <li className="dtrack-meta">{t(HINTS[stage.id])}</li>
+      {notStarted && DELIVERY_STAGES.includes(stage.id) && stage.status !== "done" && (
+        <li className="dtrack-meta">{t("dtrackDeliveryRule")}</li>
+      )}
+      {(stage.status === "open" || stage.status === "partial") && <li className="dtrack-how">{t(HOWS[stage.id])}</li>}
       {stage.status === "unknown" && <li>{t(stage.reason ? REASONS[stage.reason] : "dtrackUnknown")}</li>}
       {stage.status === "partial" && stage.reason && <li>{t("dtrackSomeUnknown", { why: t(REASONS[stage.reason]) })}</li>}
       {shown.map((proof, index) => (
@@ -175,10 +206,81 @@ function StageProof({ project, stage, many }: { project: AdoProject; stage: Stag
           <ItemLinks project={project} ids={stage.missing} />
         </li>
       )}
+      {held.length > 0 && <li className="dtrack-warn">{t("dtrackHeld")}</li>}
+      {held.map((proof, index) => (
+        <ProofLine key={`held-${index}`} project={project} proof={proof} showItem={many} />
+      ))}
       {(stage.context || []).slice(0, PROOF_SHOWN).map((proof, index) => (
         <ProofLine key={`context-${index}`} project={project} proof={proof} showItem={many} />
       ))}
     </ul>
+  );
+}
+
+/** Where the item stands by its state: "New since 24 Nov 2026 · not started". */
+export function stateLine(track: Track): string {
+  const state = track.state ? (track.stateAt ? t("dtrackStateSince", { state: track.state, date: day(track.stateAt) }) : track.state) : "";
+  const phase =
+    track.phase === "done"
+      ? t("dtrackPhaseDone")
+      : track.started
+        ? t("dtrackStartedCount", { count: track.started.count, total: track.started.total })
+        : track.phase === "started"
+          ? t("dtrackPhaseStarted")
+          : t("dtrackPhaseNotStarted");
+  // "Done since …" already says it; the phase word would repeat it.
+  return [state, track.phase === "done" && state ? "" : phase].filter(Boolean).join(" · ");
+}
+
+/** One plain sentence on what is missing next, in its group: "Ready to start: 3 of 4. Missing: Tests ready." */
+function nextLine(track: Track): string {
+  const next = track.stages.find((stage) => stage.id === track.next);
+  if (!next) return "";
+  if (READY_STAGES.includes(next.id)) {
+    const done = track.stages.filter((stage) => READY_STAGES.includes(stage.id) && stage.status === "done").length;
+    return t("dtrackReadyMissing", { done, total: READY_STAGES.length, stage: stageLabel(next.id) });
+  }
+  return t("dtrackDeliveryWaiting", { stage: stageLabel(next.id) });
+}
+
+function StageButtons({
+  track,
+  ids,
+  open,
+  onToggle,
+}: {
+  track: Track;
+  ids: readonly StageId[];
+  open?: StageId;
+  onToggle: (id: StageId) => void;
+}): React.JSX.Element {
+  return (
+    <ol className="dtrack-stages">
+      {track.stages
+        .filter((stage) => ids.includes(stage.id))
+        .map((stage) => (
+          <li
+            key={stage.id}
+            className={`dtrack-stage dtrack-${stage.status}${stage.id === track.next ? " dtrack-next" : ""}${stage.id === open ? " dtrack-shown" : ""}`}
+            title={stageTitle(stage)}
+          >
+            <button
+              type="button"
+              aria-expanded={stage.id === open}
+              aria-controls={`dtrack-proof-${stage.id}`}
+              onClick={() => onToggle(stage.id)}
+            >
+              {stage.status === "done" ? <IconCheck size={11} /> : <i className="dtrack-dot" aria-hidden="true" />}
+              <span>{stageLabel(stage.id)}</span>
+              {stage.status === "partial" && stage.total > 1 && (
+                <small>
+                  {stage.done}/{stage.total}
+                </small>
+              )}
+            </button>
+          </li>
+        ))}
+    </ol>
   );
 }
 
@@ -205,43 +307,44 @@ export function TrackStrip({
   const [open, setOpen] = React.useState<StageId | undefined>(initialOpen);
   const next = track.stages.find((stage) => stage.id === track.next);
   const shown = track.stages.find((stage) => stage.id === open);
+  const toggle = (id: StageId) => setOpen((current) => (current === id ? undefined : id));
+  const notStarted = track.phase === "notStarted";
   return (
     <div className="dtrack">
       <div className="rollup-head">
         <strong>{t("dtrackTitle")}</strong>
-        <span>
-          {next
-            ? `${t("dtrackNext", { stage: stageLabel(next.id) })}${next.total > 1 ? ` · ${t("dtrackCount", { done: next.done, total: next.total })}` : ""}`
-            : track.gaps?.length
-              ? stageLabel("done")
-              : t("dtrackAllDone")}
-        </span>
+        <span>{stateLine(track)}</span>
       </div>
-      <ol className="dtrack-stages">
-        {track.stages.map((stage) => (
-          <li
-            key={stage.id}
-            className={`dtrack-stage dtrack-${stage.status}${stage.id === track.next ? " dtrack-next" : ""}${stage.id === open ? " dtrack-shown" : ""}`}
-            title={stageTitle(stage)}
-          >
-            <button
-              type="button"
-              aria-expanded={stage.id === open}
-              aria-controls={`dtrack-proof-${stage.id}`}
-              onClick={() => setOpen((current) => (current === stage.id ? undefined : stage.id))}
-            >
-              {stage.status === "done" ? <IconCheck size={11} /> : <i className="dtrack-dot" aria-hidden="true" />}
-              <span>{stageLabel(stage.id)}</span>
-              {stage.status === "partial" && stage.total > 1 && (
-                <small>
-                  {stage.done}/{stage.total}
-                </small>
-              )}
-            </button>
-          </li>
-        ))}
-      </ol>
-      {shown ? <StageProof project={project} stage={shown} many={!!many} /> : <small className="tex-legend">{t("dtrackOpenHint")}</small>}
+      {next && (
+        <p className="dtrack-next-line">
+          {nextLine(track)} <span className="dtrack-meta">{t(HOWS[next.id])}</span>
+        </p>
+      )}
+      {track.heldItems && track.heldItems.length > 0 && (
+        <small className="tex-legend dtrack-warn">
+          {many || !track.state ? (
+            <>
+              {t("dtrackHeldItems", { ids: "" })}
+              <ItemLinks project={project} ids={track.heldItems} />
+            </>
+          ) : (
+            t("dtrackHeldWarn", { state: track.state })
+          )}
+        </small>
+      )}
+      <div className="dtrack-group">
+        <small className="dtrack-group-name">{t("dtrackGroupReady")}</small>
+        <StageButtons track={track} ids={READY_STAGES} open={open} onToggle={toggle} />
+      </div>
+      <div className="dtrack-group">
+        <small className="dtrack-group-name">{t("dtrackGroupDelivery")}</small>
+        <StageButtons track={track} ids={DELIVERY_STAGES} open={open} onToggle={toggle} />
+      </div>
+      {shown ? (
+        <StageProof project={project} stage={shown} many={!!many} notStarted={notStarted} />
+      ) : (
+        <small className="tex-legend">{t("dtrackOpenHint")}</small>
+      )}
       {track.gaps && track.gaps.length > 0 && (
         <small className="tex-legend dtrack-warn">{t("dtrackGaps", { stages: track.gaps.map(stageLabel).join(", ") })}</small>
       )}

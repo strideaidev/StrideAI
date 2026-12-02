@@ -8,6 +8,7 @@ export const CRITERIA = "Microsoft.VSTS.Common.AcceptanceCriteria";
 export const REPRO = "Microsoft.VSTS.TCM.ReproSteps";
 const STATE = "System.State";
 const BOARD_COLUMN = "System.BoardColumn";
+const STATE_CHANGE_DATE = "Microsoft.VSTS.Common.StateChangeDate";
 
 /** One revision of a work item, as its updates list it. */
 export interface Revision {
@@ -38,7 +39,7 @@ export interface ItemFacts {
   fields: Record<string, unknown>;
   relations?: Relation[];
   /** Its revisions oldest first, or undefined when the history couldn't be read. */
-  history?: Revision[];
+  history?: History;
   /** The state category of a state of this item's type. */
   categoryOf: (state: string) => string;
   /** The process's size field, when it has one. */
@@ -86,6 +87,20 @@ function movesInto(history: readonly Revision[] | undefined, categories: readonl
     .map((revision) => ({ revision, state: revision.fields?.[STATE]?.newValue }))
     .filter((entry) => typeof entry.state === "string" && wanted.has(lower(categoryOf(entry.state as string))))
     .map((entry) => ({ ...entry, state: entry.state as string }));
+}
+
+/** A history that stopped at the page limit: its newest changes may be missing. */
+export type History = Revision[] & { truncated?: boolean };
+
+/**
+ * The item's state now and when it was set: from the history's last state change, or the process's state change date
+ * field when the history was cut short. Left out when neither can say.
+ */
+export function stateSince(fields: Record<string, unknown>, history?: History): { state?: string; stateAt?: string } {
+  const state = typeof fields[STATE] === "string" ? (fields[STATE] as string) : "";
+  const field = typeof fields[STATE_CHANGE_DATE] === "string" ? (fields[STATE_CHANGE_DATE] as string) : undefined;
+  const at = history && !history.truncated ? lastChange(history, STATE)?.at || field : field;
+  return { ...(state ? { state } : {}), ...(at ? { stateAt: at } : {}) };
 }
 
 /** Shaped: the root's description (or a bug's repro steps) has real text, with who wrote it and when. */
@@ -158,40 +173,41 @@ export function itemProof(facts: ItemFacts): TrackItem {
   );
   if (!proof.testsReady && cases.some((caseId) => !facts.testCases?.has(caseId))) unknown.testsReady = "access";
 
-  // In progress: the history shows a move into an in-progress or resolved state, or a branch, commit or pull request
-  // is linked. A pull request only shows here when nothing else proves the start, since In review lists it anyway.
+  // In progress: the history shows the move into an in-progress or resolved state (or the item was created in one).
+  // A linked branch, commit or pull request is shown with it, but never proves it: the state has to move.
   const links = artifactIds(facts.relations);
   const started: Proof[] = [];
+  const signs: Proof[] = [];
   const firstMove = movesInto(history, ["InProgress", "Resolved"], facts.categoryOf)[0];
   if (firstMove) started.push(movedProof(firstMove, id));
   for (const name of links.branches)
-    started.push({
+    signs.push({
       key: "branch",
       name,
       ...item,
       ...when(linkAdded(history, (relation) => decodeSafe(relation.url).endsWith(`GB${name}`))),
     });
   for (const commit of links.commits)
-    started.push({
+    signs.push({
       key: "commit",
       id: commit.slice(0, 8),
       ...item,
       ...when(linkAdded(history, (relation) => lower(decodeSafe(relation.url)).endsWith(commit))),
     });
   const prs = facts.delivery?.pullRequests || [];
-  if (!started.length)
-    for (const pr of [...prs].sort((a, b) => a.created.localeCompare(b.created)).slice(0, 1)) started.push(prProof(pr, id));
-  // A linked pull request proves the start even when its details can't be read.
-  if (!started.length)
+  for (const pr of [...prs].sort((a, b) => a.created.localeCompare(b.created)).slice(0, 1)) signs.push(prProof(pr, id));
+  // A linked pull request whose details can't be read is still shown.
+  if (!prs.length)
     for (const prId of links.pullRequests.slice(0, 1))
-      started.push({
+      signs.push({
         key: "prLinked",
         id: prId,
         ...item,
         ...when(linkAdded(history, (relation) => new RegExp(`/${prId}$`).test(decodeSafe(relation.url)))),
       });
   set("inProgress", started);
-  if (!proof.inProgress && !history) unknown.inProgress = "history";
+  const startedNow = ["inprogress", "resolved", "completed"].includes(lower(facts.category));
+  if (!proof.inProgress && !history && startedNow) unknown.inProgress = "history";
 
   // In review: a pull request that is open for review (not a draft) or completed. Abandoned ones don't count.
   set(
@@ -225,6 +241,22 @@ export function itemProof(facts: ItemFacts): TrackItem {
     else unknown.done = "history";
   }
 
+  // Delivery counts only once the state shows the work started. Until then what was found is held: shown, not counted.
+  const held: Partial<Record<StageId, Proof[]>> = {};
+  const context: Partial<Record<StageId, Proof[]>> = {};
+  if (!startedNow) {
+    // Also a start in the history when the item went back to its first state since: it isn't started now.
+    const found = [...(proof.inProgress || []), ...signs];
+    if (found.length) held.inProgress = found;
+    delete proof.inProgress;
+    delete unknown.inProgress;
+    for (const stage of ["inReview", "deployed"] as const) {
+      if (proof[stage]) held[stage] = proof[stage];
+      delete proof[stage];
+      delete unknown[stage];
+    }
+  } else if (signs.length) context.inProgress = signs;
+
   const column = typeof fields[BOARD_COLUMN] === "string" ? (fields[BOARD_COLUMN] as string) : "";
   const deployedAt = changeDeployedAt(facts.delivery);
   return {
@@ -234,6 +266,10 @@ export function itemProof(facts: ItemFacts): TrackItem {
     ...(Object.keys(unknown).length ? { unknown } : {}),
     ...(column ? { board: { key: "board", column, ...item, ...when(lastChange(history, BOARD_COLUMN)) } } : {}),
     ...(cases.length ? { testCaseIds: cases } : {}),
+    ...stateSince(fields, history),
+    started: startedNow,
+    ...(Object.keys(held).length ? { held } : {}),
+    ...(Object.keys(context).length ? { context } : {}),
     ...(deployedAt ? { changeDeployedAt: deployedAt } : {}),
   };
 }

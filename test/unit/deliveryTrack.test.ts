@@ -9,7 +9,7 @@ import { actionOn, actionsForLevel, BOX_ACTIONS, STUDIO_ACTIONS } from "../../sr
 import { DELIVERY_TRACK_MESSAGES } from "../../src/features/deliveryTrack/messages";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { artifactIds, deliveryTrack, hasText, Proof, StageId, TrackItem } from "../../src/features/deliveryTrack/track";
-import { changeDeployedAt, ItemFacts, itemProof, Revision, shapedProof } from "../../src/features/deliveryTrack/proof";
+import { changeDeployedAt, ItemFacts, itemProof, Revision, shapedProof, stateSince } from "../../src/features/deliveryTrack/proof";
 import { loadTrack } from "../../src/features/deliveryTrack/loadTrack";
 import {
   changesSince,
@@ -207,6 +207,66 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
       someUnread.stages[5].missing.length === 0,
     someUnread.stages[5],
   );
+  const fresh = deliveryTrack({
+    level: "requirement",
+    root: { id: 221, category: "Proposed", proof: described, state: "New", stateAt: "2026-11-24T09:00:00Z" },
+    items: [story({ id: 221, category: "Proposed", started: false, state: "New", proof: proven(["refined", "estimated"]) })],
+  });
+  check(
+    "track: a New story with criteria and size is not started, and Tests ready is what's missing",
+    fresh.phase === "notStarted" && fresh.state === "New" && fresh.next === "testsReady" && fresh.action === "tests",
+    fresh,
+  );
+  const heldTrack = deliveryTrack({
+    level: "requirement",
+    root: { id: 1, category: "Proposed", proof: described, state: "New" },
+    items: [
+      story({
+        category: "Proposed",
+        started: false,
+        testCaseIds: [5],
+        held: { inReview: [{ key: "pr", id: 9, title: "x", status: "completed", target: "main", item: 1 }] },
+      }),
+    ],
+    tests: { points: [{ testCaseId: 5, passed: true, at: "2026-11-21T09:00:00Z" }] },
+  });
+  check(
+    "track: work found on a story still New is flagged and its test passes don't count",
+    heldTrack.heldItems?.join() === "1" &&
+      heldTrack.stages[5].status === "open" &&
+      heldTrack.stages[5].held?.length === 1 &&
+      heldTrack.stages[7].status === "open" &&
+      heldTrack.stages[7].held?.[0].key === "heldTests",
+    heldTrack,
+  );
+  const unmapped = deliveryTrack({
+    level: "requirement",
+    root: { id: 1, category: "Proposed", proof: described, state: "New" },
+    items: [story({ category: "Proposed", started: false })],
+    tests: { points: [{ testCaseId: 77, passed: true, at: "2026-11-21T09:00:00Z" }] },
+  });
+  check(
+    "track: a pass of a test case linked another way doesn't count while the story is New",
+    unmapped.stages[7].status === "open" && unmapped.stages[7].held?.[0].key === "heldTests",
+    unmapped.stages[7],
+  );
+  const heldStrip = renderToStaticMarkup(
+    React.createElement(TrackStrip, {
+      project: { collectionUri: "https://x/", id: "p", name: "p" } as any,
+      track: heldTrack,
+      initialOpen: "inReview",
+    }),
+  );
+  check(
+    "strip: the state comes first, the groups are named, and held work is shown as not counted",
+    /New · not started/.test(heldStrip) &&
+      /Work found, but the state is still New/.test(heldStrip) &&
+      /Ready to start/.test(heldStrip) &&
+      /Delivery/.test(heldStrip) &&
+      /not counted until the work item/.test(heldStrip) &&
+      /count only once the work item/.test(heldStrip),
+    heldStrip,
+  );
   check(
     "track: test results not read yet are unknown",
     deliveryTrack({ level: "requirement", root: { id: 1, category: "Resolved", proof: described }, items: [story()] }).stages[7].status ===
@@ -360,7 +420,39 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
     relations: [{ rel: "ArtifactLink", url: "vstfs:///Git/Ref/p%2Fr%2FGBfeature%2Fcard" }],
     delivery: { pullRequests: [], reach: [] },
   });
-  check("proof: a linked branch proves the start", branchOnly.proof.inProgress?.[0].key === "branch", branchOnly.proof);
+  check(
+    "proof: a linked branch on a story still New doesn't prove the start; it is held and shown",
+    !branchOnly.proof.inProgress && branchOnly.started === false && branchOnly.held?.inProgress?.[0].key === "branch",
+    branchOnly,
+  );
+  const branchActive = itemProof({
+    ...facts,
+    category: "InProgress",
+    history: [],
+    relations: [{ rel: "ArtifactLink", url: "vstfs:///Git/Ref/p%2Fr%2FGBfeature%2Fcard" }],
+    delivery: { pullRequests: [], reach: [] },
+  });
+  check(
+    "proof: in progress without the move in its history: the branch is context, not proof",
+    !branchActive.proof.inProgress && branchActive.context?.inProgress?.[0].key === "branch",
+    branchActive,
+  );
+  const newWithPr = itemProof({
+    ...facts,
+    category: "Proposed",
+    fields: { ...facts.fields, "System.State": "New" },
+    history: [history[0]],
+  });
+  check(
+    "proof: a merged pull request and a deployment while the story is New are held, not counted",
+    !newWithPr.proof.inReview &&
+      !newWithPr.proof.deployed &&
+      newWithPr.held?.inReview?.length === 1 &&
+      newWithPr.held?.deployed?.length === 1 &&
+      newWithPr.state === "New" &&
+      newWithPr.stateAt === "2026-11-01T09:00:00Z",
+    newWithPr,
+  );
   check(
     "proof: a deployment before the latest merge doesn't count as the change's",
     changeDeployedAt({
@@ -395,6 +487,35 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
   );
   const noMove = itemProof({ ...facts, history: [history[0], history[1]] });
   check("proof: done now with no move in the history is unknown", !noMove.proof.done && noMove.unknown?.done === "history", noMove);
+  const backToNew = itemProof({
+    ...facts,
+    category: "Proposed",
+    history: [
+      ...history.slice(0, 3),
+      { by: "Cem", at: "2026-11-06T09:00:00Z", fields: { "System.State": { oldValue: "Active", newValue: "New" } } },
+    ],
+  });
+  check(
+    "proof: an item moved back to New holds its earlier start rather than counting it",
+    !backToNew.proof.inProgress && backToNew.held?.inProgress?.[0].key === "moved" && backToNew.stateAt === "2026-11-06T09:00:00Z",
+    backToNew,
+  );
+  const activeWithBranch = itemProof({
+    ...facts,
+    category: "InProgress",
+    relations: [...(facts.relations || []), { rel: "ArtifactLink", url: "vstfs:///Git/Ref/p%2Fr%2FGBfeature%2Fcard" }],
+  });
+  check(
+    "proof: a linked branch stays visible as context when the state move proves the start",
+    activeWithBranch.proof.inProgress?.[0].key === "moved" && activeWithBranch.context?.inProgress?.some((entry) => entry.key === "branch"),
+    activeWithBranch,
+  );
+  const cut = Object.assign([...history], { truncated: true });
+  check(
+    "proof: with a history cut short, the state date comes from the state change date field",
+    stateSince({ "System.State": "Closed", "Microsoft.VSTS.Common.StateChangeDate": "2026-12-01T00:00:00Z" }, cut).stateAt ===
+      "2026-12-01T00:00:00Z" && stateSince({ "System.State": "Closed" }, cut).stateAt === undefined,
+  );
   const prUnread = itemProof({
     ...facts,
     category: "InProgress",
@@ -404,8 +525,8 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
     deliveryUnread: true,
   });
   check(
-    "proof: a linked pull request whose details can't be read still proves the start",
-    prUnread.proof.inProgress?.[0].key === "prLinked" && prUnread.unknown?.inReview === "access",
+    "proof: a linked pull request whose details can't be read is shown with In progress, not counted",
+    !prUnread.proof.inProgress && prUnread.context?.inProgress?.[0].key === "prLinked" && prUnread.unknown?.inReview === "access",
     prUnread.proof,
   );
 }
@@ -891,7 +1012,11 @@ let failTimelines = false;
   );
   check(
     "strip: stages, next and its button",
-    /Delivery track/.test(strip) && /Next: Shaped/.test(strip) && /dtrack-next/.test(strip) && />Improve</.test(strip),
+    /Delivery track/.test(strip) &&
+      /Ready to start: 0 of 4\. Missing: Shaped\./.test(strip) &&
+      /Write a description/.test(strip) &&
+      /dtrack-next/.test(strip) &&
+      />Improve</.test(strip),
     strip,
   );
 
