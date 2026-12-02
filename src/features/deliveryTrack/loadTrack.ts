@@ -18,7 +18,7 @@ import {
 } from "../../platform/ado";
 import { mapLimit } from "../../lib/async";
 import { guessCategory, POINT_FIELDS, RollupItem } from "../../lib/rollup";
-import { itemProof, Revision, shapedProof } from "./proof";
+import { itemProof, Revision, shapedProof, stateSince } from "./proof";
 import { readDeliveries } from "./readDeliveries";
 import { testCaseIds, TestPointProof, TrackInput } from "./track";
 
@@ -111,7 +111,12 @@ export async function loadTrack(
   return {
     input: {
       level,
-      root: { id: root.id, category: categoryOf(root), proof: shapedProof(root.fields, histories.get(root.id), root.id) },
+      root: {
+        id: root.id,
+        category: categoryOf(root),
+        proof: shapedProof(root.fields, histories.get(root.id), root.id),
+        ...stateSince(root.fields, histories.get(root.id)),
+      },
       items: items.map((item) => {
         const delivery = delivered.get(item.id);
         return itemProof({

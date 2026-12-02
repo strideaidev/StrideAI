@@ -9481,6 +9481,24 @@ body[data-mode="box"] #root {
 .dtrack-meta {
   color: var(--ai-muted);
 }
+.dtrack-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dtrack-group-name {
+  min-width: 92px;
+  color: var(--ai-muted);
+  font-size: 11px;
+}
+.dtrack-next-line {
+  margin: 0;
+  font-size: 12.5px;
+}
+.dtrack-how {
+  font-weight: 600;
+}
 
 /* Delivery and Catch me up cards. */
 .dlv,
