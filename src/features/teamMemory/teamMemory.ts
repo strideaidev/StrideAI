@@ -4,7 +4,7 @@
 // index finds it like any page, Azure DevOps permissions and page history apply, and anyone can edit or delete it.
 // Saving goes through the usual approval card (save_wiki_page), so the model can't write memory on its own.
 //
-// Feedback (thumbs up or down on an answer) is personal: it nudges the pages that answer read, in this browser only.
+// Feedback (thumbs up or down on an answer) is personal and lives in feedback.ts.
 
 import { t } from "../../i18n";
 
@@ -53,58 +53,4 @@ export function pagesRead(calls: { name: string; result?: string }[]): (MemorySo
     }
   }
   return [...pages.values()];
-}
-
-// Personal feedback, per project, in this browser.
-
-const FEEDBACK_KEY = (projectId: string) => `strideai:wikiFeedback:${projectId}`;
-const MAX_VOTES = 3;
-const STEP = 0.07;
-const MAX_PAGES = 500;
-
-type Votes = Record<string, number>;
-
-function readVotes(projectId: string): Votes {
-  try {
-    const parsed = JSON.parse(globalThis.localStorage?.getItem(FEEDBACK_KEY(projectId)) || "{}") as unknown;
-    if (!parsed || typeof parsed !== "object") return {};
-    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, number] => Number.isFinite(entry[1])));
-  } catch {
-    return {};
-  }
-}
-
-/** Records a thumbs up (+1) or down (-1) for the pages an answer read; each page moves at most MAX_VOTES either way. */
-export function recordFeedback(projectId: string, paths: string[], vote: 1 | -1): void {
-  if (!paths.length) return;
-  const votes = readVotes(projectId);
-  for (const path of paths) {
-    const next = Math.max(-MAX_VOTES, Math.min(MAX_VOTES, (votes[path] || 0) + vote));
-    if (next) votes[path] = next;
-    else delete votes[path];
-  }
-  // The oldest entries go first when the list grows past its limit; object keys keep insertion order.
-  const kept = Object.entries(votes).slice(-MAX_PAGES);
-  try {
-    globalThis.localStorage?.setItem(FEEDBACK_KEY(projectId), JSON.stringify(Object.fromEntries(kept)));
-  } catch {
-    // Private windows and full storage: feedback is a convenience, the answer stays the same.
-  }
-}
-
-/** Clears this person's feedback for the project. */
-export function clearFeedback(projectId: string): void {
-  try {
-    globalThis.localStorage?.removeItem(FEEDBACK_KEY(projectId));
-  } catch {
-    // Nothing to clear when storage is unavailable.
-  }
-}
-
-/** Team memory a little above other pages, and this person's feedback at most about a fifth up or down. */
-export const MEMORY_BOOST = 1.15;
-
-export function rankBoost(projectId: string): (path: string) => number {
-  const votes = readVotes(projectId);
-  return (path) => (isMemoryPath(path) ? MEMORY_BOOST : 1) * (1 + STEP * (votes[path] || 0));
 }

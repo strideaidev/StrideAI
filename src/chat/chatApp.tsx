@@ -1753,7 +1753,7 @@ export function ChatApp(): React.JSX.Element {
                                         ? (turns[index - 1] as { text: string }).text
                                         : undefined
                                     }
-                                    memory={memoryTarget}
+                                    memory={memoryTarget && { ...memoryTarget, answerId: `${active.id}:${turn.key}` }}
                                   />
                                 ),
                               )}
