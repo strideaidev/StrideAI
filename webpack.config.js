@@ -110,8 +110,7 @@ const web = {
 // Lowered from 1 185 000 on 2026-11-30: the code that runs the SAFe, metrics, security, timeline, document, estimation and
 // wireframe tools now loads the first time one of them runs (see assistant/lazyModule.ts), and widgets and boards load
 // their cards the same way. New features follow that pattern: definitions and labels first, everything else on use.
-// Raised by 3 000 on 2026-12-02 for azure-devops-extension-sdk 5, which is 2 KB larger than 4.2 (its Entra sign-in bridge).
-const SIZE_BUDGET = 1_103_000;
+const SIZE_BUDGET = 1_100_000;
 const budget = (mode) =>
   mode === "production"
     ? {
