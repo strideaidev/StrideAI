@@ -200,19 +200,19 @@ const tr: Text = {
 };
 
 const zh: Text = {
-  rtimeTitle: "实际时间",
-  rtimeTool: "正在测量 #{id} 的实际时间",
-  rtimeToolSprint: "正在测量冲刺的实际时间",
-  rtimeStudioHint: "根据状态变更、拉取请求和生成计算每个阶段的工作小时数。",
-  rtimeStudioPrompt: "对 #{id} 使用 get_real_time，展示它实际花了多长时间以及时间花在了哪里。",
-  rtimeWidgetItem: "或工作项 ID",
-  rtimeWidgetHint: "显示团队的当前冲刺；输入 ID 时显示该 Story、Bug、Feature 或 Epic。",
-  realTimeFeatureTitle: "实际时间",
-  realTimeFeatureHint: "根据状态变更、链接的拉取请求和生成，在工作项和聊天中显示每个阶段的工作小时数。按人员的合计仅对项目管理员显示。",
-  realTimeHours: "工作时间",
-  realTimeHoursStart: "上班时间",
-  realTimeHoursEnd: "下班时间",
-  realTimeHoursHint: "实际用时只计算这些小时（按每个人的时区），且只计团队工作日。冲刺容量中的团队休息日不计入。",
+  rtimeTitle: "實際時間",
+  rtimeTool: "正在測量 #{id} 的實際時間",
+  rtimeToolSprint: "正在測量衝刺的實際時間",
+  rtimeStudioHint: "根據狀態變更、提取要求和組建計算每個階段的工作小時數。",
+  rtimeStudioPrompt: "對 #{id} 使用 get_real_time，展示它實際花了多長時間以及時間花在了哪裡。",
+  rtimeWidgetItem: "或工作項目 ID",
+  rtimeWidgetHint: "顯示小組的目前衝刺；輸入 ID 時顯示該 Story、Bug、Feature 或 Epic。",
+  realTimeFeatureTitle: "實際時間",
+  realTimeFeatureHint: "根據狀態變更、連結的提取要求和組建，在工作項目和聊天中顯示每個階段的工作小時數。按人員的合計僅對專案管理員顯示。",
+  realTimeHours: "工作時間",
+  realTimeHoursStart: "上班時間",
+  realTimeHoursEnd: "下班時間",
+  realTimeHoursHint: "實際用時只計算這些小時（按每個人的時區），且只計小組工作日。衝刺容量中的小組休息日不計入。",
 };
 
 export const REAL_TIME_MESSAGES = { en, cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };
