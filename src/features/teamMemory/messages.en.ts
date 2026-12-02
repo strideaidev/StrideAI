@@ -6,6 +6,7 @@ const en = {
   feedbackUp: "Good answer",
   feedbackDown: "Not helpful",
   feedbackNotedUp: "Thanks. The pages this answer read now rank a little higher for you.",
+  toolProductKnowledge: "Read what the project knows about {name}",
   feedbackNotedDown: "Thanks. The pages this answer read now rank a little lower for you.",
 };
 

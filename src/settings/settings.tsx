@@ -14,7 +14,7 @@ import {
 import { modelErrorLine } from "../assistant/modelErrors";
 import { CheckSetupCard } from "./diagnostics";
 import { FieldMapping } from "./fieldMapping";
-import { ActivityTab, RequestsCard } from "../features/governance/governanceUi";
+import { ActivityTab, RequestsCard } from "../features/governance/governanceAdmin";
 import { InsightsTab } from "../features/usage/insightsTab";
 import { TemplatesTab } from "../features/documents/templatesTab";
 import { Language, LANGUAGES, MessageKey, nativeName, t, toLanguage } from "../i18n";

@@ -122,6 +122,7 @@ import { ZoomControl } from "./zoomControl";
 import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
+import { scheduleKnowledgeUpdates } from "../features/productKnowledge/schedule";
 import { setEmbeddingSecretRules } from "../features/wikiSearch/semantic";
 import { rememberRecent } from "./favourites";
 import { ErrorBoundary } from "./errorBoundary";
@@ -799,6 +800,30 @@ export function ChatApp(): React.JSX.Element {
   completeRef.current = completeForCard;
 
   const online = useOnline();
+  // Product knowledge pages are updated in the background once an administrator turned them on: at most once a day per
+  // page, with a fast model, and only where this person may save wiki pages under the project's guardrails.
+  const callModelRef = React.useRef(callModel);
+  callModelRef.current = callModel;
+  const products = settings.shared.grounding.products;
+  const wikiMode = settings.shared.safety.modes.wikiPages;
+  const knowledgeModel =
+    products?.enabled && wikiOn && wikiMode !== "off" && (wikiMode !== "managers" || settings.canManage === true) && !limitStopped
+      ? allowedOptions.find((option) => option.ready && option.tier === "fast") || allowedOptions.find((option) => option.ready)
+      : undefined;
+  const productsKey = products?.enabled ? JSON.stringify(products) : "";
+  const contentLanguage = settings.shared.contentLanguage;
+  React.useEffect(() => {
+    if (!project || loading || !IS_HUB || !online || !knowledgeModel || !productsKey) return undefined;
+    return scheduleKnowledgeUpdates({
+      project,
+      products: JSON.parse(productsKey) as NonNullable<typeof products>,
+      userName,
+      contentLanguage,
+      complete: (system, user) => callModelRef.current(knowledgeModel, system, user),
+    });
+    // The model is chosen by reference; the schedule restarts only when it, the pages, or the project change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, loading, online, knowledgeModel?.ref, productsKey, userName, contentLanguage]);
   const secretSettings = settings.shared.safety.secrets;
   const secretRules = React.useMemo(
     () => (secretSettings.enabled ? [...BUILT_IN_RULES, ...customRules(secretSettings.custom)] : []),

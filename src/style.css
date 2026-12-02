@@ -10327,3 +10327,32 @@ body[data-mode="box"] #root {
 .bd-card .intake-actions {
   margin-top: 10px;
 }
+
+/* Product knowledge card in Settings > Knowledge */
+.pk-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.pk-picker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.pk-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px 8px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+}
+.pk-list li {
+  padding: 2px 0;
+}
+.pk-status a {
+  white-space: nowrap;
+}

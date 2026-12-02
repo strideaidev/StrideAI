@@ -300,16 +300,25 @@ export const SKILLS: Skill[] = [
   {
     id: "wiki",
     summary: "wiki: search, read, and save pages; release notes and changelogs between pipeline runs or dates",
-    tools: ["search_wiki", "list_wiki_pages", "read_wiki_page", "save_wiki_page", "get_release_changes", "search_sources"],
+    tools: [
+      "search_wiki",
+      "list_wiki_pages",
+      "read_wiki_page",
+      "save_wiki_page",
+      "get_release_changes",
+      "search_sources",
+      "get_product_knowledge",
+    ],
     guide: [
       "- For questions about processes, conventions, onboarding, or documentation, call search_sources first when the project has grounding sources (it returns the best passages with links), otherwise search the wiki with search_wiki: it searches the content of every page, in plain words, so give one or two alternative phrasings, then read the relevant pages with read_wiki_page before answering. Quote what you found and name the pages with links; say when the sources don't answer the question instead of guessing.",
       "- For a document whose content isn't in the project data, such as an SOP, runbook, policy, or onboarding guide, interview first: load the intake skill and call ask_intake_questions with the few questions that decide the content (audience, scope, steps, owners), then write the document with create_document using the answers and the grounding sources.",
       "- For release notes or a changelog, call get_release_changes (between two pipeline runs, or for a date range; default the last 14 days). Group the notes into new features, improvements, and fixes, written for end users, and link the work items and pull requests. Offer to save them with save_wiki_page.",
       "- Use save_wiki_page for summaries, release notes, sprint reviews, retrospectives, and decisions the user wants to keep. Choose a clear path such as /Release notes/2026-11-07 and use mode append to add to an existing page.",
+      "- For 'what is <product or area>' or 'what does team X deliver', call get_product_knowledge first; it reads the page StrideAI keeps from finished work. Answer from it with its link, and add search_work_items or search_wiki only for what it doesn't cover.",
       "- Team memory: pages under /StrideAI Memory hold answers and corrections people on the team approved. When the user corrects a fact about the project, or asks you to remember something, offer to save it there: save_wiki_page with path /StrideAI Memory/<the question in a few words>, mode append, and content made of a '## <question>' heading, the corrected answer, a 'Sources' list of the pages it rests on, and a line saying who asked and the date. Never save memory unless the user asks or agrees; the user approves every save.",
     ],
     match:
-      /wiki|team memory|remember|hafıza|hatırla|documentation|\bdocs\b|onboard|process|convention|guideline|polic(y|ies)|standard|architecture|what did we decide|according to|runbook|\bSOP\b|how (do|does) (we|the team)|release notes|changelog|what changed|what's new|süreç|kılavuz|dokümantasyon|sürüm not|Dokumentation|Versionshinweis|notes de version|notas de (la )?versión|documentazione|dokumentacj|documentação|dokumentac|вики|документац|手順|위키|說明文件/i,
+      /wiki|team memory|remember|what (is|are) (the )?[\w .-]+ (product|area|app|service|module)|what does (the )?[\w .-]+ (team )?(deliver|own|do|build|ship)|product knowledge|ürün bilgisi|ne (yapar|teslim)|hafıza|hatırla|documentation|\bdocs\b|onboard|process|convention|guideline|polic(y|ies)|standard|architecture|what did we decide|according to|runbook|\bSOP\b|how (do|does) (we|the team)|release notes|changelog|what changed|what's new|süreç|kılavuz|dokümantasyon|sürüm not|Dokumentation|Versionshinweis|notes de version|notas de (la )?versión|documentazione|dokumentacj|documentação|dokumentac|вики|документац|手順|위키|說明文件/i,
   },
   {
     id: "security",
