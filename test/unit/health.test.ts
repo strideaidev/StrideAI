@@ -46,7 +46,7 @@ function check(name: string, condition: unknown, detail?: unknown) {
 check(
   "built-in lenses have unique ids and criteria",
   new Set(BUILT_IN_LENSES.map((lens) => lens.id)).size === BUILT_IN_LENSES.length &&
-    BUILT_IN_LENSES.every((lens) => lens.criteria.length >= 5),
+    BUILT_IN_LENSES.every((lens) => lens.criteria.length >= 3),
 );
 check(
   "built-in criteria ids are unique per lens and weighted 1-3",
@@ -242,7 +242,9 @@ const toolCtx = { ...ctx, runTool: async () => "" };
   const noLens = (await healthTools.run(toolCtx, "check_backlog_health", { ids: [101] })) as { lenses?: unknown[]; next?: string };
   check(
     "check: without a lens returns the catalog",
-    Array.isArray(noLens.lenses) && noLens.lenses.length === BUILT_IN_LENSES.length - 1 && !!noLens.next,
+    Array.isArray(noLens.lenses) &&
+      noLens.lenses.length === BUILT_IN_LENSES.filter((lens) => lens.kind !== "quadrant").length - 1 &&
+      !!noLens.next,
     noLens,
   );
   const wrongLens = (await healthTools.run(toolCtx, "check_backlog_health", { ids: [101], lens: "ready" })) as {

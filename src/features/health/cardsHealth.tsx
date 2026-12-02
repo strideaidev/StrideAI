@@ -3,6 +3,7 @@ import { CardActionsContext, CardModule, Dict, ExternalLink, rows, SegmentBar, T
 import { BarChart, Tile, VisualCard } from "../../chat/charts";
 import { getLanguage, t } from "../../i18n";
 import type { CriterionScore, Grade, HealthSummary } from "./lenses";
+import { RadarChart } from "./radarChart";
 
 export const healthCards: CardModule = {
   tools: ["score_backlog_health"],
@@ -88,7 +89,10 @@ function HealthCard({ data }: { data: Dict }): React.JSX.Element {
           item.title,
           item.grade,
           item.percent,
-          ...lens.criteria.map((criterion) => item.scores.find((score) => score.criterion === criterion.id)?.score ?? 0),
+          ...lens.criteria.map((criterion) => {
+            const score = item.scores.find((entry) => entry.criterion === criterion.id);
+            return score?.na ? "n/a" : (score?.score ?? 0);
+          }),
           item.note,
         ]),
       ]}
@@ -123,16 +127,77 @@ function HealthCard({ data }: { data: Dict }): React.JSX.Element {
           label: t("healthGradeCount", { grade, count: summary.distribution[grade] }),
         }))}
       />
+      {items.length > 1 && lens.criteria.length >= 3 && (
+        <>
+          <div className="section-label">{t("healthAverageShape")}</div>
+          <RadarChart
+            axes={lens.criteria.map((criterion) => {
+              const entry = summary.criteria.find((value) => value.id === criterion.id);
+              return { id: criterion.id, label: criterion.name, value: ((entry?.percent ?? 0) / 100) * 3, na: entry?.applies === 0 };
+            })}
+            max={3}
+            target={2}
+            label={t("healthAverageShape")}
+            format={(value) => percentText((value / 3) * 100)}
+          />
+        </>
+      )}
+      {items.length > 1 && (
+        <>
+          <div className="section-label">{t("healthMatrix")}</div>
+          <div className="health-matrix-wrap">
+            <table className="health-matrix">
+              <thead>
+                <tr>
+                  <th />
+                  {lens.criteria.map((criterion) => (
+                    <th key={criterion.id} scope="col" title={criterion.name}>
+                      {criterion.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((item) => (
+                  <tr key={item.id}>
+                    <th scope="row" title={item.title}>
+                      #{item.id} {item.title}
+                    </th>
+                    {lens.criteria.map((criterion) => {
+                      const score = item.scores.find((entry) => entry.criterion === criterion.id);
+                      return score?.na ? (
+                        <td key={criterion.id} className="na" title={criterion.name}>
+                          –
+                        </td>
+                      ) : (
+                        <td
+                          key={criterion.id}
+                          title={`${criterion.name}: ${t("healthScoreOf", { score: score?.score ?? 0 })}`}
+                          style={{ background: SCORE_COLOR[score?.score ?? 0] }}
+                        >
+                          {score?.score ?? 0}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       {weakest.length > 0 && (
         <>
           <div className="section-label">{t("healthWeakest")}</div>
           <BarChart
-            rows={summary.criteria.map((criterion) => ({
-              label: criterion.name,
-              value: criterion.percent,
-              display: t("healthCriterionDisplay", { percent: criterion.percent, count: criterion.weakItems }),
-              color: criterion.percent >= 70 ? GRADE_COLOR.A : criterion.percent >= 50 ? GRADE_COLOR.C : GRADE_COLOR.D,
-            }))}
+            rows={summary.criteria
+              .filter((criterion) => criterion.applies !== 0)
+              .map((criterion) => ({
+                label: criterion.name,
+                value: criterion.percent,
+                display: t("healthCriterionDisplay", { percent: criterion.percent, count: criterion.weakItems }),
+                color: criterion.percent >= 70 ? GRADE_COLOR.A : criterion.percent >= 50 ? GRADE_COLOR.C : GRADE_COLOR.D,
+              }))}
             format={percentText}
             max={100}
           />
@@ -179,11 +244,15 @@ function HealthCard({ data }: { data: Dict }): React.JSX.Element {
                         <tr key={score.criterion}>
                           <th scope="row">{criterionName.get(score.criterion) || score.criterion}</th>
                           <td>
-                            <span className="health-dots" aria-label={t("healthScoreOf", { score: score.score })}>
-                              {[0, 1, 2].map((dot) => (
-                                <i key={dot} style={{ background: dot < score.score ? SCORE_COLOR[score.score] : undefined }} />
-                              ))}
-                            </span>
+                            {score.na ? (
+                              <span className="hint">–</span>
+                            ) : (
+                              <span className="health-dots" aria-label={t("healthScoreOf", { score: score.score })}>
+                                {[0, 1, 2].map((dot) => (
+                                  <i key={dot} style={{ background: dot < score.score ? SCORE_COLOR[score.score] : undefined }} />
+                                ))}
+                              </span>
+                            )}
                           </td>
                           <td className="health-evidence">{score.evidence}</td>
                         </tr>

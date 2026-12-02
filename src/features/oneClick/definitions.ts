@@ -10,6 +10,7 @@ export const WRITE_RELEASE_NOTES = "write_release_notes";
 export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
 export const INSPECT_BUG = "inspect_bug";
+export const CHECK_ITEM_QUALITY = "check_item_quality";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -103,5 +104,20 @@ export const RELEASE_NOTES_TOOLS: ToolDefinition[] = [
       team: { type: "string", description: "Team name; leave out for the default team" },
     },
     [],
+  ),
+];
+
+export const QUALITY_TOOLS: ToolDefinition[] = [
+  defineTool(
+    CHECK_ITEM_QUALITY,
+    "Quality Lens for one work item: judges its title, description and acceptance criteria against one public framework or team lens (INVEST, Six Cs, INCOSE characteristics, EARS patterns, SMART, Card-Conversation-Confirmation, MoSCoW fit, STRIDE threats, FURPS+, ISO/IEC 25010, SWOT, Testable, Ready and the team's own). Each criterion gets a score with the exact words from the item that show it, what is missing and a fix to paste in; code works out the score and how much each fix adds, and compares it with the item's last check. The result is a card with a radar chart, the evidence highlighted in the item's text and the fixes, which the person applies with one approval. Use it when the user asks how good, clear, ready or complete one item is, or to check one item with a named framework. For many items, use check_backlog_health. Don't repeat the card in text.",
+    {
+      id: { type: "integer", description: "The work item" },
+      lens: {
+        type: "string",
+        description: "Lens ID or name, such as invest or incose; leave out for the item's last lens or one that fits its level.",
+      },
+    },
+    ["id"],
   ),
 ];

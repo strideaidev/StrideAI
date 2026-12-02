@@ -43,6 +43,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   breakdown: IconGrid,
   impact: IconBranch,
   health: IconStar,
+  quality: IconStar,
   criteria: IconCheck,
   tests: IconBeaker,
   improve: IconEdit,

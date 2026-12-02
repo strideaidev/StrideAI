@@ -93,7 +93,7 @@ check(
   "lenses: Six Cs and MoSCoW fit are built in with weighted criteria",
   BUILT_IN_LENSES.some((lens) => lens.id === "six-cs" && lens.criteria.length === 6) &&
     BUILT_IN_LENSES.some((lens) => lens.id === "moscow-fit" && lens.criteria.length === 5) &&
-    BUILT_IN_LENSES.length === 7,
+    BUILT_IN_LENSES.length === 16,
 );
 const lenses = availableLenses({ lenses: [], hidden: ["moscow-fit"] });
 const html = renderToStaticMarkup(React.createElement(StudioPanel, { workItemId: 4312, lenses, disabled: false, onRun: () => undefined }));
@@ -360,7 +360,7 @@ check(
     "box: every button is a real action that fits its level",
     (["portfolio", "requirement", "task"] as const).every((level) =>
       BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
-    ) && ids("portfolio") === "analyze,delivery,breakdown,codeImpact",
+    ) && ids("portfolio") === "quality,analyze,delivery,breakdown",
   );
   check(
     "box: a bug gets its own set with Inspect bug first; Fix status shows once delivery exists",
@@ -387,7 +387,7 @@ check(
   check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
   check(
     "box: an area that is off drops its button",
-    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "delivery,breakdown,codeImpact",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "delivery,breakdown",
     ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }),
   );
   check(
@@ -607,8 +607,8 @@ check(
     "box buttons: none while the level loads, the level's set once loaded, the general set when unknown",
     ids("portfolio", false) === "" &&
       ids(undefined, false) === "" &&
-      ids("portfolio", true) === "analyze,delivery,breakdown,codeImpact" &&
-      ids(undefined, true) === "delivery,improve,criteria,health" &&
+      ids("portfolio", true) === "quality,analyze,delivery,breakdown" &&
+      ids(undefined, true) === "delivery,improve,criteria,quality" &&
       shownBoxActions(undefined, "portfolio", true).length === 0,
     [ids("portfolio", true), ids(undefined, true)],
   );

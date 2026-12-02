@@ -24,6 +24,7 @@ import {
   WorkItemLink,
   workItemUrl,
 } from "../../platform/ado";
+import { textMark } from "../../lib/textMark";
 import {
   AgentContext,
   brief,
@@ -150,6 +151,7 @@ async function runWorkItemTool(ctx: AgentContext, name: string, args: ToolArgs):
       const id = requireId(args.id);
       const fields = args.fields && typeof args.fields === "object" ? (args.fields as Record<string, unknown>) : {};
       if (!Object.keys(fields).length) throw new Error("No fields to update were provided.");
+      await refuseStale(project, id, args.unchanged);
       const updated = await updateWorkItem(project, id, fields);
       await rememberFieldValues(project, String(updated.fields["System.WorkItemType"] || ""), fields);
       return {
@@ -164,6 +166,23 @@ async function runWorkItemTool(ctx: AgentContext, name: string, args: ToolArgs):
     default:
       return undefined;
   }
+}
+
+/**
+ * A card that builds a field's new value from the text it read earlier (text added after what was there) passes
+ * `unchanged`: the mark of each such field as it was read. When a field was edited since, writing would replace that
+ * edit with the old text, so nothing is written and the person is told to read the item again.
+ */
+async function refuseStale(project: AdoProject, id: number, unchanged: unknown): Promise<void> {
+  if (!unchanged || typeof unchanged !== "object") return;
+  const marks = Object.entries(unchanged as Record<string, unknown>).filter(([, mark]) => typeof mark === "string");
+  if (!marks.length) return;
+  const current = await getWorkItem(project, id);
+  const edited = marks.filter(([field, mark]) => textMark(String(current.fields[field] ?? "")) !== mark).map(([field]) => field);
+  if (edited.length)
+    throw new Error(
+      `#${id} was edited after it was checked (${edited.join(", ")}), so nothing was written: the change would have replaced that edit. Check the item again and apply the fixes to its current text.`,
+    );
 }
 
 const READ_ONLY_FIELDS = new Set([
