@@ -2,6 +2,7 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
 import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
@@ -14,6 +15,7 @@ export const ja: Messages = {
   ...CAPACITY_MESSAGES.ja,
   ...DELIVERY_TRACK_MESSAGES.ja,
   ...MATURITY_MESSAGES.ja,
+  ...QUALITY_LENS_MESSAGES.ja,
   ...REAL_TIME_MESSAGES.ja,
   ...TEAM_MEMORY_MESSAGES.ja,
   ...BACKLOG_DESIGN_MESSAGES.ja,

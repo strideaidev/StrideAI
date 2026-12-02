@@ -94,6 +94,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     group: "check",
   },
   {
+    id: "quality",
+    label: "studioQuality",
+    description: "studioQualityHint",
+    prompt: "studioQualityPrompt",
+    skill: "backlog",
+    group: "check",
+    pipeline: "check_item_quality",
+  },
+  {
     id: "acceptanceEvidence",
     label: "studioAcceptance",
     description: "studioAcceptanceHint",
@@ -112,7 +121,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
     pipeline: "analyze_delivery",
   },
-  { id: "impact", label: "studioImpact", description: "studioImpactHint", prompt: "studioImpactPrompt", skill: "backlog", group: "check" },
+  {
+    id: "impact",
+    label: "studioImpact",
+    description: "studioImpactHint",
+    prompt: "studioImpactPrompt",
+    skill: "backlog",
+    group: "check",
+    pipeline: "assess_change_impact",
+  },
   {
     id: "breakdown",
     label: "studioBreakdown",
@@ -368,12 +385,12 @@ export function studioRequest(
 
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "bug" | "unknown", string[]> = {
-  portfolio: ["analyze", "delivery", "breakdown", "codeImpact"],
-  requirement: ["delivery", "codeImpact", "estimate", "tests"],
+  portfolio: ["quality", "analyze", "delivery", "breakdown"],
+  requirement: ["quality", "delivery", "codeImpact", "estimate"],
   task: ["improve", "find", "delivery", "impact"],
   /** Delivery shows the fix status: where the fix's pull requests, builds and environments went. */
   bug: ["inspectBug", "delivery", "tests", "improve"],
-  unknown: ["delivery", "improve", "criteria", "health"],
+  unknown: ["delivery", "improve", "criteria", "quality"],
 };
 
 /** The buttons for an item on `level`, leaving out actions whose area an admin turned off. */

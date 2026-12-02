@@ -16,6 +16,12 @@ export interface Lens {
   description: string;
   criteria: Criterion[];
   builtIn?: boolean;
+  /** "quadrant": the lens sorts findings into its criteria (SWOT) instead of scoring them. */
+  kind?: "quadrant";
+  /** A criterion may not apply to an item (a coverage lens such as STRIDE); it is then left out of the score. */
+  allowNa?: boolean;
+  /** Where the public framework comes from, shown with the lens. */
+  source?: string;
 }
 
 export interface HealthSettings {
@@ -32,12 +38,19 @@ export const MAX_ITEMS = 40;
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,40}$/;
 
-const lens = (id: string, name: string, description: string, criteria: [string, string, string, number][]): Lens => ({
+const lens = (
+  id: string,
+  name: string,
+  description: string,
+  criteria: [string, string, string, number][],
+  extra: Pick<Lens, "kind" | "allowNa" | "source"> = {},
+): Lens => ({
   id,
   name,
   description,
   builtIn: true,
   criteria: criteria.map(([cid, cname, ask, weight]) => ({ id: cid, name: cname, ask, weight })),
+  ...extra,
 });
 
 export const BUILT_IN_LENSES: Lens[] = [
@@ -100,6 +113,143 @@ export const BUILT_IN_LENSES: Lens[] = [
     ["blockers", "No open blockers", "Is nothing blocking the start, or is the blocker named with a plan?", 2],
     ["parent", "Linked to a goal", "Is it linked to a parent feature, epic, or objective?", 1],
   ]),
+  // Public frameworks, in StrideAI's own words. Only the frameworks' names and the names of their parts come from them.
+  lens(
+    "invest",
+    "INVEST",
+    "Is the story independent, negotiable, valuable, estimable, small and testable?",
+    [
+      [
+        "independent",
+        "Independent",
+        "Can it be built and released without waiting for another unfinished story, or are the dependencies named?",
+        2,
+      ],
+      ["negotiable", "Negotiable", "Does it state the need and leave the details of the solution open for the team to discuss?", 1],
+      ["valuable", "Valuable", "Does it say who gains what, so the value to a user or the business is clear?", 3],
+      ["estimable", "Estimable", "Is there enough detail, and no big unknown, for the team to size it?", 2],
+      ["small", "Small", "Is it small enough to finish within one sprint?", 2],
+      ["testable", "Testable", "Could a tester decide pass or fail from its acceptance criteria?", 3],
+    ],
+    { source: "Bill Wake, 2003" },
+  ),
+  lens(
+    "three-cs",
+    "Card, Conversation, Confirmation",
+    "Does the story have a short statement of the need, the agreed details, and the tests that confirm it?",
+    [
+      ["card", "Card", "Is there a short statement of the need that fits on a card: who, what and why?", 2],
+      ["conversation", "Conversation", "Are the open questions, decisions and details agreed with the team written down or linked?", 2],
+      ["confirmation", "Confirmation", "Are there acceptance tests that confirm when the story is done?", 3],
+    ],
+    { source: "Ron Jeffries, 2001" },
+  ),
+  lens(
+    "smart",
+    "SMART",
+    "Is the goal specific, measurable, achievable, relevant and time-bound?",
+    [
+      ["specific", "Specific", "Does it name exactly what will be achieved, and for whom?", 3],
+      ["measurable", "Measurable", "Is there a number, metric or check that shows the goal was reached?", 3],
+      ["achievable", "Achievable", "Is it realistic with the stated scope, people and constraints?", 2],
+      ["relevant", "Relevant", "Does it serve its parent, a product goal or a stated business need?", 2],
+      ["time-bound", "Time-bound", "Is there a date, sprint, release or deadline?", 1],
+    ],
+    { source: "George T. Doran, 1981" },
+  ),
+  lens(
+    "incose",
+    "INCOSE characteristics",
+    "Does the requirement have the characteristics of a well-formed requirement?",
+    [
+      ["necessary", "Necessary", "Would something be missing or broken if this requirement were removed?", 2],
+      ["appropriate", "Appropriate", "Is the detail right for this level, without design decisions that belong lower down?", 1],
+      ["unambiguous", "Unambiguous", "Can it be read only one way, without vague words such as fast, easy or user-friendly?", 3],
+      ["complete", "Complete", "Does it say everything needed, with no 'to be decided' and no missing conditions?", 3],
+      ["singular", "Singular", "Does each statement express one need, not several joined by and or or?", 2],
+      ["feasible", "Feasible", "Can it be built within known technology, cost and time limits?", 2],
+      ["verifiable", "Verifiable", "Can it be shown to be met by a test, demonstration, inspection or analysis?", 3],
+      ["correct", "Correct", "Does it match the stated need and its parent, with no contradictions?", 2],
+      ["conforming", "Conforming", "Does it follow the team's agreed template, terms and wording rules?", 1],
+    ],
+    { source: "INCOSE Guide to Writing Requirements" },
+  ),
+  lens(
+    "ears",
+    "EARS patterns",
+    "Are the requirement sentences written with the Easy Approach to Requirements Syntax?",
+    [
+      ["system", "Names the system", "Does each requirement say which system or component shall respond?", 2],
+      ["trigger", "Event trigger", "Where an event causes the behaviour, is the trigger written as 'When ...'?", 2],
+      ["state", "State or mode", "Where the behaviour depends on a state or mode, is it written as 'While ...'?", 1],
+      ["unwanted", "Unwanted behaviour", "Are failures and unwanted situations written as 'If ..., then ...' with the response?", 3],
+      ["optional", "Optional feature", "Where the behaviour applies only with a feature or setting, is it written as 'Where ...'?", 1],
+      ["response", "One response each", "Does each sentence state one response the system shall give?", 2],
+    ],
+    { allowNa: true, source: "Alistair Mavin and others, 2009" },
+  ),
+  lens(
+    "stride-threats",
+    "STRIDE threats",
+    "Does the item deal with each kind of security threat that applies to it?",
+    [
+      ["spoofing", "Spoofing", "Is it clear how users and systems prove who they are?", 3],
+      ["tampering", "Tampering", "Is data protected from unauthorised change, in transit and at rest?", 2],
+      ["repudiation", "Repudiation", "Are important actions logged so no one can deny them later?", 1],
+      ["disclosure", "Information disclosure", "Is sensitive or personal data kept from people who should not see it?", 3],
+      ["denial", "Denial of service", "Are limits, timeouts and protection against abuse considered?", 1],
+      ["elevation", "Elevation of privilege", "Is it clear who may do what, and are the permission checks stated?", 3],
+    ],
+    { allowNa: true, source: "Loren Kohnfelder and Praerit Garg, 1999" },
+  ),
+  lens(
+    "furps",
+    "FURPS+",
+    "Does the item cover the quality attributes that matter for it?",
+    [
+      ["functionality", "Functionality", "Are the features, capabilities and security needs described?", 3],
+      ["usability", "Usability", "Are ease of use, accessibility, help and look and feel covered where they matter?", 2],
+      ["reliability", "Reliability", "Are availability, failure handling, recovery and accuracy covered where they matter?", 2],
+      ["performance", "Performance", "Are speed, throughput, capacity and response times stated with numbers where they matter?", 2],
+      [
+        "supportability",
+        "Supportability",
+        "Are testing, configuration, maintenance, logging and translation covered where they matter?",
+        1,
+      ],
+      ["constraints", "Constraints (+)", "Are design, implementation, interface and physical limits named?", 1],
+    ],
+    { allowNa: true, source: "Robert Grady, 1992" },
+  ),
+  lens(
+    "iso-25010",
+    "ISO/IEC 25010 quality",
+    "Does the item cover the product quality characteristics that matter for it?",
+    [
+      ["functional", "Functional suitability", "Is the needed function complete, correct and fit for the task?", 3],
+      ["performance", "Performance efficiency", "Are time, resource and capacity needs stated where they matter?", 2],
+      ["compatibility", "Compatibility", "Is working with other systems, data and environments covered where it matters?", 1],
+      ["interaction", "Interaction capability", "Are learning, operating, accessibility and protection from user errors covered?", 2],
+      ["reliability", "Reliability", "Are availability, fault tolerance and recovery covered where they matter?", 2],
+      ["security", "Security", "Are confidentiality, integrity, accountability and authenticity covered where they matter?", 3],
+      ["maintainability", "Maintainability", "Is it meant to be easy to change, test and reuse?", 1],
+      ["flexibility", "Flexibility", "Are adapting, installing, scaling and moving to other environments covered where they matter?", 1],
+      ["safety", "Safety", "Where people, property or the environment could be harmed, are hazards and safe failure covered?", 2],
+    ],
+    { allowNa: true, source: "ISO/IEC 25010:2023" },
+  ),
+  lens(
+    "swot",
+    "SWOT",
+    "What are the item's strengths and weaknesses, and the opportunities and threats around it?",
+    [
+      ["strengths", "Strengths", "What is already good about the item: clear, valuable, well tested, well scoped?", 1],
+      ["weaknesses", "Weaknesses", "What is unclear, missing, too big or untestable in the item?", 1],
+      ["opportunities", "Opportunities", "What could the item gain or enable: reuse, more value, a simpler path?", 1],
+      ["threats", "Threats", "What outside the item could hurt it: dependencies, rules, deadlines, other teams?", 1],
+    ],
+    { kind: "quadrant", source: "Strategic planning practice" },
+  ),
 ];
 
 export function normalizeHealth(value: unknown): HealthSettings {
@@ -177,6 +327,17 @@ export function availableLenses(settings: HealthSettings): Lens[] {
   return result;
 }
 
+/** A lens by ID, name, or part of its name. */
+export function findLens(lenses: Lens[], wanted: string | undefined): Lens | undefined {
+  if (!wanted) return undefined;
+  const key = wanted.trim().toLowerCase();
+  return (
+    lenses.find((lens) => lens.id === key) ||
+    lenses.find((lens) => lens.name.toLowerCase() === key) ||
+    lenses.find((lens) => lens.name.toLowerCase().includes(key))
+  );
+}
+
 /** A slug for a new lens or criterion from its name. */
 export function slug(name: string): string {
   return name
@@ -202,6 +363,22 @@ export interface CriterionScore {
   /** 0 missing, 1 weak, 2 fair, 3 strong. */
   score: number;
   evidence: string;
+  /** The criterion does not apply to this item (only on lenses that allow it); it is left out of the score. */
+  na?: boolean;
+}
+
+/** Whether a raw score means "does not apply": "na", "n/a" or null with na set. */
+export function isNotApplicable(raw: unknown, flag?: unknown): boolean {
+  return flag === true || (typeof raw === "string" && /^\s*n\s*\/?\s*a\s*$/i.test(raw));
+}
+
+/** Weighted percentage of the criteria that apply; 0 when none do. */
+export function weightedPercent(criteria: Criterion[], scores: CriterionScore[]): number {
+  const weight = new Map(criteria.map((criterion) => [criterion.id, criterion.weight]));
+  const counted = scores.filter((entry) => !entry.na && weight.has(entry.criterion));
+  const total = counted.reduce((sum, entry) => sum + (weight.get(entry.criterion) || 0) * SCORE_MAX, 0);
+  const earned = counted.reduce((sum, entry) => sum + (weight.get(entry.criterion) || 0) * entry.score, 0);
+  return total ? Math.round((earned / total) * 100) : 0;
 }
 
 export interface ItemScore {
@@ -226,22 +403,22 @@ export function scoreItem(lens: Lens, id: number, rawScores: unknown, note: unkn
       .trim()
       .toLowerCase();
     if (!byId.has(criterionId) || seen.has(criterionId)) continue;
+    const na = !!lens.allowNa && isNotApplicable(entry.score, (raw as { na?: unknown }).na);
     const value = Number(entry.score);
     seen.set(criterionId, {
       criterion: criterionId,
-      score: Number.isFinite(value) ? Math.min(SCORE_MAX, Math.max(0, Math.round(value))) : 0,
+      score: !na && Number.isFinite(value) ? Math.min(SCORE_MAX, Math.max(0, Math.round(value))) : 0,
       evidence: String(entry.evidence || "")
         .trim()
         .slice(0, 300),
+      ...(na ? { na: true } : {}),
     });
   }
   // A criterion the model skipped counts as missing, so a partial answer can't inflate the grade.
   const scores = lens.criteria.map((criterion) => seen.get(criterion.id) || { criterion: criterion.id, score: 0, evidence: "" });
-  const total = lens.criteria.reduce((sum, criterion) => sum + criterion.weight * SCORE_MAX, 0);
-  const earned = scores.reduce((sum, entry) => sum + (byId.get(entry.criterion)?.weight || 0) * entry.score, 0);
-  const percent = total ? Math.round((earned / total) * 100) : 0;
+  const percent = weightedPercent(lens.criteria, scores);
   const weak = scores
-    .filter((entry) => entry.score <= 1)
+    .filter((entry) => !entry.na && entry.score <= 1)
     .sort((a, b) => (byId.get(b.criterion)?.weight || 0) - (byId.get(a.criterion)?.weight || 0) || a.score - b.score)
     .map((entry) => entry.criterion);
   return {
@@ -262,7 +439,7 @@ export interface HealthSummary {
   grade: Grade;
   distribution: Record<Grade, number>;
   /** Average score per criterion in percent, weakest first. */
-  criteria: { id: string; name: string; weight: number; percent: number; weakItems: number }[];
+  criteria: { id: string; name: string; weight: number; percent: number; weakItems: number; applies: number }[];
 }
 
 export function summarizeHealth(lens: Lens, items: ItemScore[]): HealthSummary {
@@ -271,7 +448,10 @@ export function summarizeHealth(lens: Lens, items: ItemScore[]): HealthSummary {
   const average = items.length ? Math.round(items.reduce((sum, item) => sum + item.percent, 0) / items.length) : 0;
   const criteria = lens.criteria
     .map((criterion) => {
-      const scores = items.map((item) => item.scores.find((entry) => entry.criterion === criterion.id)?.score ?? 0);
+      const scores = items
+        .map((item) => item.scores.find((entry) => entry.criterion === criterion.id))
+        .filter((entry) => !entry?.na)
+        .map((entry) => entry?.score ?? 0);
       const percent = scores.length ? Math.round((scores.reduce((sum, score) => sum + score, 0) / (scores.length * SCORE_MAX)) * 100) : 0;
       return {
         id: criterion.id,
@@ -279,9 +459,11 @@ export function summarizeHealth(lens: Lens, items: ItemScore[]): HealthSummary {
         weight: criterion.weight,
         percent,
         weakItems: scores.filter((score) => score <= 1).length,
+        applies: scores.length,
       };
     })
-    .sort((a, b) => a.percent - b.percent || b.weight - a.weight);
+    // Criteria that apply to no item go last: there is nothing to fix there.
+    .sort((a, b) => Number(!a.applies) - Number(!b.applies) || a.percent - b.percent || b.weight - a.weight);
   return { count: items.length, average, grade: gradeOf(average), distribution, criteria };
 }
 

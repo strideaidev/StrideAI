@@ -36,6 +36,7 @@ const SUITES = {
   redact: "sdkModels",
   teammates: "sdkModels",
   health: "sdkModels",
+  itemQuality: "sdkModels",
   intake: "sdkModels",
   backlogDesign: "sdkModels",
   productKnowledge: "sdkModels",

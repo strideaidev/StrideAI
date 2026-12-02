@@ -93,6 +93,37 @@ export interface ImpactedItem {
   /** Link distance from the changed item: 1 direct, 2 through one other item. */
   distance: number;
   url: string;
+  /** The item it was reached through, for items two steps away. */
+  from?: number;
+  /** How hard a change hits it, 1 to 5, worked out by impactLevel. */
+  level?: number;
+}
+
+/** How strongly each kind of link carries a change: work that depends on the item first, loose references last. */
+const LINK_WEIGHT: Record<RelationKind, number> = {
+  successor: 5,
+  child: 4,
+  testedBy: 4,
+  predecessor: 3,
+  tests: 3,
+  pullRequest: 3,
+  related: 2,
+  parent: 2,
+  duplicate: 2,
+  commit: 2,
+  branch: 2,
+  build: 2,
+  other: 1,
+};
+
+/** Impact 1 (barely touched) to 5 (breaks or must change): the link's weight, less for a second step, more for work in progress, less for finished work. */
+export function impactLevel(item: Pick<ImpactedItem, "via" | "distance" | "stateCategory">): number {
+  const category = (item.stateCategory || "").toLowerCase();
+  let level = LINK_WEIGHT[item.via] ?? 2;
+  if (item.distance > 1) level -= 1;
+  if (category === "inprogress" || category === "resolved") level += 1;
+  if (category === "completed" || category === "removed") level -= 2;
+  return Math.max(1, Math.min(5, level));
 }
 
 export interface ImpactRisk {

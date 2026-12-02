@@ -2,6 +2,7 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
 import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
@@ -14,6 +15,7 @@ export const cs: Messages = {
   ...CAPACITY_MESSAGES.cs,
   ...DELIVERY_TRACK_MESSAGES.cs,
   ...MATURITY_MESSAGES.cs,
+  ...QUALITY_LENS_MESSAGES.cs,
   ...REAL_TIME_MESSAGES.cs,
   ...TEAM_MEMORY_MESSAGES.cs,
   ...BACKLOG_DESIGN_MESSAGES.cs,

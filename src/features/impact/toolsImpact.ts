@@ -2,7 +2,7 @@ import { getWorkItemsWithRelations, personName, workItemUrl } from "../../platfo
 import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { AgentContext, ids as toIds, stateCategories, ToolArgs, ToolModule } from "../../assistant/toolkit";
 import { t } from "../../i18n";
-import { ArtifactRef, assessRisks, classifyLink, countByKind, ImpactedItem, ImpactReport, RelationKind } from "./impact";
+import { ArtifactRef, assessRisks, classifyLink, countByKind, ImpactedItem, impactLevel, ImpactReport, RelationKind } from "./impact";
 
 export const ASSESS_IMPACT = "assess_change_impact";
 const MAX_ITEMS = 120;
@@ -13,13 +13,14 @@ const TOOLS: ToolDefinition[] = [
     "Change impact of one or more work items: everything linked to them up to two steps away (parents, children, related items, predecessors and successors, test cases, pull requests, commits, branches, builds), grouped by link kind, with the risks that follow: items in progress that build on it, successors that depend on it, test cases to re-run, other teams' areas, other sprints, open pull requests. Use it when the user asks what a change affects, who else is impacted, what to re-test, or whether it is safe to change scope, dates, or behaviour. The card shows the graph; in text, explain the two or three risks that matter and what to do about them.",
     {
       ids: { type: "array", items: { type: "integer" }, description: "The work items being changed (up to 10)." },
+      id: { type: "integer", description: "One work item being changed, instead of ids." },
       change: {
         type: "string",
         description: "What is about to change, in one line, for example 'move to next sprint' or 'change the export format'.",
       },
       depth: { type: "integer", minimum: 1, maximum: 2, description: "How many link steps to follow; default 2." },
     },
-    ["ids"],
+    [],
   ),
 ];
 
@@ -28,9 +29,7 @@ export const impactTools: ToolModule = {
   label(name, args) {
     return name === ASSESS_IMPACT
       ? t("toolImpact", {
-          ids: toIds(args.ids, 10)
-            .map((id) => `#${id}`)
-            .join(", "),
+          ids: (args.id !== undefined ? toIds([args.id], 1) : toIds(args.ids, 10)).map((id) => `#${id}`).join(", "),
         })
       : undefined;
   },
@@ -40,12 +39,12 @@ export const impactTools: ToolModule = {
 };
 
 async function assess(ctx: AgentContext, args: ToolArgs): Promise<ImpactReport & { change: string; truncated: boolean; next: string }> {
-  const rootIds = toIds(args.ids, 10);
+  const rootIds = args.id !== undefined && args.ids === undefined ? toIds([args.id], 1) : toIds(args.ids, 10);
   if (!rootIds.length) throw new Error("Give at least one work item ID.");
   const depth = args.depth === 1 ? 1 : 2;
   const { project } = ctx;
   const states = await stateCategories(project);
-  const seen = new Map<number, { via: RelationKind; distance: number }>();
+  const seen = new Map<number, { via: RelationKind; distance: number; from?: number }>();
   const artifacts = new Map<string, ArtifactRef>();
   const fetched = new Map<number, Awaited<ReturnType<typeof getWorkItemsWithRelations>>[number]>();
   let frontier = rootIds;
@@ -72,7 +71,7 @@ async function assess(ctx: AgentContext, args: ToolArgs): Promise<ImpactReport &
           truncated = true;
           break;
         }
-        seen.set(classified.id, { via: classified.kind, distance: step + 1 });
+        seen.set(classified.id, { via: classified.kind, distance: step + 1, from: step > 0 ? item.id : undefined });
         next.push(classified.id);
       }
     }
@@ -96,21 +95,24 @@ async function assess(ctx: AgentContext, args: ToolArgs): Promise<ImpactReport &
     if (info.distance === 0) continue;
     const item = fetched.get(id);
     if (!item) continue;
+    const stateCategory = states.category(item.fields["System.WorkItemType"], item.fields["System.State"]);
     impacted.push({
       id,
       title: String(item.fields["System.Title"] || ""),
       type: String(item.fields["System.WorkItemType"] || ""),
       state: String(item.fields["System.State"] || ""),
-      stateCategory: states.category(item.fields["System.WorkItemType"], item.fields["System.State"]),
+      stateCategory,
       assignedTo: personName(item.fields["System.AssignedTo"]) || undefined,
       area: item.fields["System.AreaPath"] ? String(item.fields["System.AreaPath"]) : undefined,
       iteration: item.fields["System.IterationPath"] ? String(item.fields["System.IterationPath"]) : undefined,
       via: info.via,
       distance: info.distance,
       url: workItemUrl(project, id),
+      ...(info.from ? { from: info.from } : {}),
+      level: impactLevel({ via: info.via, distance: info.distance, stateCategory }),
     });
   }
-  impacted.sort((a, b) => a.distance - b.distance || a.via.localeCompare(b.via) || a.id - b.id);
+  impacted.sort((a, b) => a.distance - b.distance || (b.level ?? 0) - (a.level ?? 0) || a.via.localeCompare(b.via) || a.id - b.id);
   const artifactList = [...artifacts.values()];
   return {
     change: String(args.change || "")

@@ -2,6 +2,7 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
 import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
 import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
@@ -18,6 +19,7 @@ export const es: Messages = {
   ...CAPACITY_MESSAGES.es,
   ...DELIVERY_TRACK_MESSAGES.es,
   ...MATURITY_MESSAGES.es,
+  ...QUALITY_LENS_MESSAGES.es,
   ...REAL_TIME_MESSAGES.es,
   ...TEAM_MEMORY_MESSAGES.es,
   ...BACKLOG_DESIGN_MESSAGES.es,

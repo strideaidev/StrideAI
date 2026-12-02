@@ -3,6 +3,7 @@ import { Card, CardActionsContext, CardModule, Dict, ExternalLink, Pill, rows, t
 import { IconBranch } from "../../chat/icons";
 import { MessageKey, t } from "../../i18n";
 import type { ArtifactRef, ImpactedItem, ImpactReport, ImpactRisk, RelationKind } from "./impact";
+import { ImpactMap, LEVEL_COLORS } from "./impactMap";
 import { ASSESS_IMPACT } from "./toolsImpact";
 
 export const impactCards: CardModule = {
@@ -97,6 +98,7 @@ function ImpactCard({ data }: { data: Dict }): React.JSX.Element {
           </div>
         ))}
       </div>
+      <ImpactMap roots={roots.map((root) => root.id)} items={items} kindLabel={(item) => t(KIND_LABEL[item.via] || "impactOther")} />
       <div className="impact-risks">
         {risks.map((risk, index) => (
           <div key={index} className={`pi-verdict ${LEVEL_CLASS[risk.level]} impact-risk`}>
@@ -147,6 +149,15 @@ function ImpactCard({ data }: { data: Dict }): React.JSX.Element {
               className={`impact-item distance-${item.distance}`}
               style={{ "--type-color": typeColor(item.type) } as React.CSSProperties}
             >
+              {item.level ? (
+                <span
+                  className="impact-level"
+                  style={{ background: LEVEL_COLORS[Math.max(1, Math.min(5, item.level)) - 1] }}
+                  title={t("impactLevel", { level: item.level })}
+                >
+                  {item.level}
+                </span>
+              ) : null}
               <span className="impact-via">{t(KIND_LABEL[item.via])}</span>
               <ExternalLink href={item.url}>#{item.id}</ExternalLink>
               <span className="impact-title">{item.title}</span>

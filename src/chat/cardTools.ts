@@ -9,6 +9,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "apply_bulk_changes",
   "ask_intake_questions",
   "assess_change_impact",
+  "check_item_quality",
   "check_test_coverage",
   "check_backlog_quality",
   "compare_branches",

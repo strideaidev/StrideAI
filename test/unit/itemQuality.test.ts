@@ -1,0 +1,463 @@
+// Quality Lens: the public frameworks, "does not apply", the checks on the model's answer (quotes, scores, fixes), the
+// fields a fix writes, the stored checks, and the card.
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CARD_TOOLS, ResultCard } from "../../src/chat/resultCard";
+import { CardActionsContext } from "../../src/chat/cards";
+import { AnswerError } from "../../src/features/oneClick/modelJson";
+import {
+  appendCheck,
+  checkKey,
+  defaultLensId,
+  fixedFields,
+  fixesByGain,
+  fixHtml,
+  ItemCheck,
+  lastCheck,
+  lastLensOf,
+  locate,
+  parseQuality,
+  qualitySystemPrompt,
+  splitBySpans,
+} from "../../src/features/health/itemQuality";
+import { BUILT_IN_LENSES, findLens, scoreItem, summarizeHealth, weightedPercent } from "../../src/features/health/lenses";
+import { BOX_ACTIONS, boxActions, STUDIO_ACTIONS } from "../../src/features/studio/actions";
+import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
+import { oneClickTools } from "../../src/features/oneClick/lazyTools";
+import { setLanguage } from "../../src/i18n";
+import { AdoProject } from "../../src/platform/ado";
+import { ToolContext } from "../../src/assistant/toolkit";
+
+(globalThis as any).document = { documentElement: { lang: "en" } };
+(globalThis as any).DOMParser = class {
+  parseFromString(text: string) {
+    return { body: { textContent: text.replace(/<[^>]+>/g, "") } };
+  }
+};
+setLanguage("en");
+
+let failures = 0;
+function check(name: string, condition: unknown, detail?: unknown) {
+  if (condition) console.log(`ok   ${name}`);
+  else {
+    failures++;
+    console.log(`FAIL ${name}${detail === undefined ? "" : ` ${JSON.stringify(detail)}`}`);
+  }
+}
+
+const lensOf = (id: string) => BUILT_IN_LENSES.find((lens) => lens.id === id)!;
+const invest = lensOf("invest");
+const stride = lensOf("stride-threats");
+const swot = lensOf("swot");
+
+// ---- Frameworks ----
+const added = ["invest", "three-cs", "smart", "incose", "ears", "stride-threats", "furps", "iso-25010", "swot"];
+check(
+  "lenses: the public frameworks are built in, each with a source and at least three criteria",
+  added.every((id) => {
+    const lens = lensOf(id);
+    return lens && !!lens.source && lens.criteria.length >= 3 && lens.criteria.every((criterion) => criterion.weight >= 1);
+  }),
+  added.filter((id) => !lensOf(id)?.source),
+);
+check(
+  "lenses: ids are unique and found by id or name",
+  new Set(BUILT_IN_LENSES.map((lens) => lens.id)).size === BUILT_IN_LENSES.length &&
+    findLens(BUILT_IN_LENSES, "INVEST")?.id === "invest" &&
+    findLens(BUILT_IN_LENSES, "iso-25010")?.id === "iso-25010" &&
+    findLens(BUILT_IN_LENSES, "nothing like it") === undefined,
+);
+check(
+  "lenses: SWOT is a quadrant lens, STRIDE lets a criterion not apply",
+  swot.kind === "quadrant" && stride.allowNa === true && !invest.allowNa,
+);
+
+// ---- Does not apply ----
+const strideScores = [
+  { criterion: "spoofing", score: 3 },
+  { criterion: "tampering", score: 0 },
+  { criterion: "repudiation", score: "n/a" },
+  { criterion: "disclosure", score: 0, na: true },
+  { criterion: "denial", score: 3 },
+  { criterion: "elevation", score: 3 },
+];
+const strideItem = scoreItem(stride, 7, strideScores, "");
+check(
+  "n/a: left out of the score and of the weak list on a lens that allows it",
+  strideItem.scores.filter((entry) => entry.na).length === 2 &&
+    strideItem.percent === weightedPercent(stride.criteria, strideItem.scores) &&
+    strideItem.percent > 50 &&
+    strideItem.weak.join() === "tampering",
+  strideItem,
+);
+const investNa = scoreItem(invest, 7, [{ criterion: "small", score: "n/a", na: true }], "");
+check("n/a: ignored on a lens that does not allow it", !investNa.scores.some((entry) => entry.na) && investNa.percent === 0);
+const strideSummary = summarizeHealth(stride, [strideItem]);
+check(
+  "n/a: the summary counts how many items a criterion applied to",
+  strideSummary.criteria.find((entry) => entry.id === "repudiation")?.applies === 0 &&
+    strideSummary.criteria.find((entry) => entry.id === "tampering")?.applies === 1,
+  strideSummary.criteria,
+);
+
+// ---- The answer ----
+const item = {
+  title: "Export orders as CSV",
+  description: "As a finance clerk I want to export\n   the month's orders so that I can reconcile them. It should be fast.",
+  criteria: "Given 10 orders, when I export, then the file has 10 rows.",
+};
+check(
+  "locate: ignores case and line breaks, finds nothing for words that are not there",
+  !!locate(item.description, "i want to EXPORT the month's orders") && locate(item.description, "export the invoices") === undefined,
+);
+const answer = parseQuality(
+  {
+    summary: "Clear value, vague speed.",
+    criteria: [
+      { id: "valuable", score: 3, reason: "Says who gains what.", quotes: ["so that I can reconcile them"] },
+      {
+        id: "testable",
+        score: 1,
+        reason: "Speed has no number.",
+        quotes: ["It should be fast.", "responds in under two seconds"],
+        gap: "No measurable speed.",
+        fix: { field: "Acceptance Criteria", text: "- The export of 1,000 orders finishes in under 5 seconds\n- <b>No</b> timeouts" },
+      },
+      { id: "small", score: 2, reason: "Fits a sprint.", fix: { field: "description", text: "Limit the export to one month." } },
+      { id: "independent", score: 3, reason: "No dependency.", fix: { field: "description", text: "Not needed." } },
+      { id: "estimable", score: 9, reason: "Enough detail." },
+      { id: "made-up", score: 3 },
+    ],
+  },
+  invest,
+  item,
+);
+const testable = answer.criteria.find((entry) => entry.id === "testable")!;
+check(
+  "answer: quotes that are not in the item are dropped and counted, the rest are marked in their field",
+  answer.dropped === 1 &&
+    testable.evidence.join() === "It should be fast." &&
+    answer.spans.length === 2 &&
+    answer.spans.every((span) => span.field === "description") &&
+    item.description.slice(answer.spans[0].start, answer.spans[0].end).startsWith("so that"),
+  answer.spans,
+);
+check(
+  "answer: scores are clamped, unknown criteria ignored, missing ones scored 0, the percentage is computed here",
+  answer.criteria.length === invest.criteria.length &&
+    answer.criteria.find((entry) => entry.id === "estimable")?.score === 3 &&
+    answer.criteria.find((entry) => entry.id === "negotiable")?.score === 0 &&
+    answer.percent ===
+      weightedPercent(
+        invest.criteria,
+        answer.criteria.map((entry) => ({ criterion: entry.id, score: entry.score, evidence: "" })),
+      ) &&
+    ["A", "B", "C", "D"].includes(answer.grade),
+  answer.percent,
+);
+const gains = fixesByGain(answer.criteria);
+check(
+  "fixes: only below the top score, ordered by the points they add",
+  gains.map((entry) => entry.id).join() === "testable,small" &&
+    gains[0].gain > gains[1].gain &&
+    !answer.criteria.find((entry) => entry.id === "independent")?.fix &&
+    testable.fix?.field === "criteria",
+  gains.map((entry) => [entry.id, entry.gain]),
+);
+let half = "";
+try {
+  parseQuality({ criteria: [{ id: "small", score: 2 }] }, invest, item);
+} catch (error) {
+  half = error instanceof AnswerError ? "again" : "other";
+}
+check("answer: fewer than half the criteria scored is asked again", half === "again");
+const parts = splitBySpans(item.description, answer.spans, "description");
+check(
+  "evidence map: the text splits into plain and marked parts that add up to the source",
+  parts.map((part) => part.text).join("") === item.description && parts.filter((part) => part.criterion).length === 2,
+);
+
+const threat = parseQuality(
+  {
+    criteria: [
+      { id: "spoofing", score: 2 },
+      { id: "tampering", score: 1, fix: { field: "description", text: "Sign the file." } },
+      { id: "repudiation", score: "n/a", fix: { field: "description", text: "Nothing." } },
+      { id: "disclosure", score: 0, na: true },
+      { id: "denial", score: 3 },
+      { id: "elevation", score: 3 },
+    ],
+  },
+  stride,
+  item,
+);
+check(
+  "answer: a criterion that does not apply has no score, gain or fix",
+  threat.criteria.filter((entry) => entry.na).length === 2 &&
+    threat.criteria.filter((entry) => entry.na).every((entry) => entry.gain === 0 && !entry.fix && !entry.gap) &&
+    threat.percent ===
+      weightedPercent(
+        stride.criteria,
+        threat.criteria.map((entry) => ({ criterion: entry.id, score: entry.score, evidence: "", na: entry.na })),
+      ) &&
+    threat.percent > 0,
+  threat.percent,
+);
+
+const quadrants = parseQuality(
+  { summary: "Mixed.", quadrants: { strengths: ["Clear user"], weaknesses: ["No numbers", 5, ""], threats: ["a", "b", "c", "d", "e"] } },
+  swot,
+  item,
+);
+check(
+  "SWOT: four lists, capped, no score",
+  quadrants.quadrants?.strengths.length === 1 &&
+    quadrants.quadrants?.weaknesses.length === 1 &&
+    quadrants.quadrants?.opportunities.length === 0 &&
+    quadrants.quadrants?.threats.length === 4 &&
+    quadrants.criteria.length === 0,
+  quadrants.quadrants,
+);
+let empty = "";
+try {
+  parseQuality({ quadrants: {} }, swot, item);
+} catch (error) {
+  empty = error instanceof AnswerError ? "again" : "other";
+}
+check("SWOT: an empty answer is asked again", empty === "again");
+
+// ---- Prompt ----
+const prompt = qualitySystemPrompt(stride, "Turkish");
+check(
+  "prompt: names the criteria, the reply language and the n/a rule; quotes must be exact",
+  stride.criteria.every((criterion) => prompt.includes(criterion.id)) &&
+    prompt.includes("Turkish") &&
+    /n\/a|not apply/i.test(prompt) &&
+    /exact/i.test(prompt),
+);
+check("prompt: a lens without n/a doesn't offer it", !/"na"/.test(qualitySystemPrompt(invest, "English")));
+
+// ---- Applying fixes ----
+check(
+  "fix html: lists and paragraphs, with markup escaped",
+  fixHtml("Rules:\n- one <b>\n- two\nDone") === "<p>Rules:</p><ul><li>one &#60;b&#62;</li><li>two</li></ul><p>Done</p>",
+  fixHtml("Rules:\n- one <b>\n- two\nDone"),
+);
+const refs = { title: "System.Title", description: "System.Description", criteria: "Microsoft.VSTS.Common.AcceptanceCriteria" };
+const fields = fixedFields(
+  { description: "<div>Old</div>", criteria: "" },
+  [
+    { field: "description", text: "More." },
+    { field: "title", text: "A   better\ntitle" },
+    { field: "description", text: "- a" },
+  ],
+  refs,
+);
+check(
+  "fixes: added after what is there, the title replaced, untouched fields left out",
+  fields["System.Description"] === "<div>Old</div><p>More.</p><ul><li>a</li></ul>" &&
+    fields["System.Title"] === "A better title" &&
+    !(refs.criteria in fields),
+  fields,
+);
+
+// ---- Stored checks ----
+const mk = (key: string, at: number, percent = 50): ItemCheck => ({ key, at, percent, scores: {}, by: "A" });
+let checks: ItemCheck[] = [];
+for (const at of [1, 2, 3]) checks = appendCheck(checks, mk(checkKey(5, "invest"), at, at * 10));
+checks = appendCheck(checks, mk(checkKey(5, "smart"), 4));
+checks = appendCheck([...checks, { bad: true } as unknown as ItemCheck], mk(checkKey(6, "invest"), 5));
+check(
+  "history: two newest per item and lens, broken entries dropped",
+  checks.filter((entry) => entry.key === "5:invest").length === 2 && checks.length === 4,
+  checks,
+);
+check(
+  "history: the last check before now, and the lens last used on an item",
+  lastCheck(checks, "5:invest", 3)?.at === 2 && lastCheck(checks, "9:invest", 3) === undefined && lastLensOf(checks, 5) === "smart",
+);
+check(
+  "default lens: the one last used, else by level; bugs get the bug lens",
+  defaultLensId("requirement", false, undefined, BUILT_IN_LENSES) === "invest" &&
+    defaultLensId("requirement", false, "smart", BUILT_IN_LENSES) === "smart" &&
+    defaultLensId("requirement", false, "gone", BUILT_IN_LENSES) === "invest" &&
+    BUILT_IN_LENSES.some((lens) => lens.id === defaultLensId("portfolio", false, undefined, BUILT_IN_LENSES)) &&
+    BUILT_IN_LENSES.some((lens) => lens.id === defaultLensId("", true, undefined, BUILT_IN_LENSES)) &&
+    defaultLensId("", true, undefined, BUILT_IN_LENSES) !== "invest",
+);
+
+// ---- One click ----
+check(
+  "one click: Quality is the first button on stories, features and epics, and runs without the chat",
+  BOX_ACTIONS.requirement[0] === "quality" &&
+    BOX_ACTIONS.portfolio[0] === "quality" &&
+    boxActions("requirement", DEFAULT_FEATURES)[0]?.pipeline === "check_item_quality" &&
+    STUDIO_ACTIONS.filter((action) => action.id === "quality").length === 1 &&
+    oneClickTools.tools.some((tool) => tool.function.name === "check_item_quality") &&
+    oneClickTools.label("check_item_quality", { id: 12 })?.includes("#12") === true,
+);
+
+// ---- Card ----
+const data = {
+  item: { id: 12, title: item.title, url: "https://dev.azure.com/o/p/_workitems/edit/12" },
+  lens: { id: "invest", name: "INVEST", source: invest.source, criteria: invest.criteria },
+  lenses: [
+    { id: "invest", name: "INVEST" },
+    { id: "smart", name: "SMART" },
+  ],
+  ...answer,
+  target: 2,
+  previous: { at: Date.UTC(2026, 10, 20), percent: answer.percent - 12, scores: { valuable: 2, testable: 0 } },
+  text: item,
+  html: { description: "<div>d</div>", criteria: "<div>c</div>" },
+  refs,
+};
+const proposals: { tool: string; args: any }[] = [];
+const runs: { tool: string; args: any }[] = [];
+const html = renderToStaticMarkup(
+  React.createElement(
+    CardActionsContext.Provider,
+    {
+      value: {
+        ask: () => undefined,
+        propose: (tool: string, args: unknown) => proposals.push({ tool, args }),
+        run: (tool: string, args: unknown) => runs.push({ tool, args }),
+      } as any,
+    },
+    React.createElement(ResultCard, { name: "check_item_quality", content: JSON.stringify(data), collapsed: false }),
+  ),
+);
+check(
+  "card: radar with the earlier shape and the target, score, change, criteria, evidence marks, fixes, actions",
+  CARD_TOOLS.has("check_item_quality") &&
+    html.includes('class="radar"') &&
+    html.includes("radar-ghost") &&
+    html.includes("radar-target") &&
+    html.includes(`${answer.percent}%`) &&
+    html.includes("Up 12") &&
+    html.includes("Bill Wake") &&
+    (html.match(/<mark /g) || []).length === 2 &&
+    html.includes("ql-missing") &&
+    (html.match(/type="checkbox"/g) || []).length === 2 &&
+    html.includes("Check again") &&
+    (html.match(/ql-chip/g) || []).length === 2,
+  html.slice(0, 300),
+);
+const swotHtml = renderToStaticMarkup(
+  React.createElement(ResultCard, {
+    name: "check_item_quality",
+    content: JSON.stringify({ ...data, lens: { id: "swot", name: "SWOT", kind: "quadrant", criteria: [] }, ...quadrants }),
+    collapsed: false,
+  }),
+);
+check(
+  "card: SWOT shows the four quadrants and no radar or score",
+  (swotHtml.match(/ql-quadrant/g) || []).length === 4 && !swotHtml.includes('class="radar"') && swotHtml.includes("Clear user"),
+);
+check("card: nothing is written by showing it", proposals.length === 0 && runs.length === 0);
+
+// ---- The whole check against a stand-in for Azure DevOps ----
+const project: AdoProject = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
+const stored: Record<number, Record<string, unknown>> = {
+  12: {
+    "System.Title": item.title,
+    "System.WorkItemType": "User Story",
+    "System.State": "New",
+    "System.Description": `<p>${item.description}</p>`,
+    "Microsoft.VSTS.Common.AcceptanceCriteria": `<p>${item.criteria}</p>`,
+  },
+  13: {
+    "System.Title": "Export crashes",
+    "System.WorkItemType": "Bug",
+    "System.State": "New",
+    "Microsoft.VSTS.TCM.ReproSteps": "<p>Open Export and pick 0 customers. The page crashes.</p>",
+  },
+};
+const calls: string[] = [];
+(globalThis as any).fetch = async (input: string, init: RequestInit = {}) => {
+  const url = new URL(input);
+  const path = decodeURIComponent(url.pathname);
+  calls.push(`${init.method || "GET"} ${path}`);
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+  const one = /\/_apis\/wit\/workitems\/(\d+)$/i.exec(path);
+  if (one && stored[Number(one[1])]) return json({ id: Number(one[1]), rev: 1, fields: stored[Number(one[1])], relations: [] });
+  if (path.endsWith("/work/backlogconfiguration"))
+    return json({
+      portfolioBacklogs: [{ id: "f", name: "Features", rank: 2, workItemTypes: [{ name: "Feature" }] }],
+      requirementBacklog: { id: "r", name: "Stories", rank: 1, workItemTypes: [{ name: "User Story" }] },
+      taskBacklog: { id: "t", name: "Tasks", rank: 0, workItemTypes: [{ name: "Task" }] },
+    });
+  return json({ message: `unexpected ${path}` }, 404);
+};
+const prompts: { system: string; user: string }[] = [];
+/** The stand-in model scores the criteria the prompt names: testable weak with a fix, the rest strong. */
+const replyTo = (system: string) => ({
+  summary: "Clear value, vague speed.",
+  criteria: [...system.matchAll(/^- ([a-z0-9-]+) \(/gm)].map(([, id]) => ({
+    id,
+    score: id === "testable" ? 1 : 3,
+    reason: "Because.",
+    quotes: id === "valuable" ? ["so that I can reconcile them"] : [],
+    ...(id === "testable" ? { gap: "No number.", fix: { field: "criteria", text: "- Finishes in 5 seconds" } } : {}),
+  })),
+});
+const ctx = {
+  project,
+  instructions: { general: "", perType: {} },
+  userName: "Ada",
+  userId: "u1",
+  uiLanguage: "en",
+  contentLanguage: "",
+  runTool: async () => "",
+  complete: async (system: string, user: string) => {
+    prompts.push({ system, user });
+    return JSON.stringify(replyTo(system));
+  },
+} as unknown as ToolContext;
+
+(async () => {
+  const first = (await oneClickTools.run(ctx, "check_item_quality", { id: 12 })) as Record<string, any>;
+  check(
+    "check: a story gets INVEST, one model call, the item's own text and nothing written to Azure DevOps",
+    first.lens.id === "invest" &&
+      prompts.length === 1 &&
+      prompts[0].system.includes("independent") &&
+      prompts[0].user.includes("reconcile") &&
+      first.percent > 50 &&
+      first.criteria.length === invest.criteria.length &&
+      first.spans.length === 1 &&
+      first.html.description.includes("<p>") &&
+      first.refs.criteria === "Microsoft.VSTS.Common.AcceptanceCriteria" &&
+      first.lenses.length === BUILT_IN_LENSES.length &&
+      first.previous === undefined &&
+      calls.every((call) => call.startsWith("GET ")),
+    { lens: first.lens?.id, percent: first.percent, calls },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const again = (await oneClickTools.run(ctx, "check_item_quality", { id: 12 })) as Record<string, any>;
+  check(
+    "check: the second check carries the first one's scores for the earlier shape, and keeps the lens",
+    again.lens.id === "invest" && again.previous?.percent === first.percent && again.previous.scores.testable === 1,
+    again.previous,
+  );
+  const picked = (await oneClickTools.run(ctx, "check_item_quality", { id: 12, lens: "SMART" })) as Record<string, any>;
+  check("check: a named lens is used", picked.lens.id === "smart" && prompts[prompts.length - 1].system.includes("SMART"));
+  const bug = (await oneClickTools.run(ctx, "check_item_quality", { id: 13 })) as Record<string, any>;
+  check(
+    "check: a bug is read from its repro steps, and fixes go back there",
+    bug.lens.id !== "invest" &&
+      bug.text.description.includes("page crashes") &&
+      bug.refs.description === "Microsoft.VSTS.TCM.ReproSteps" &&
+      bug.html.criteria === undefined,
+    { lens: bug.lens?.id, refs: bug.refs, html: bug.html },
+  );
+  let missing = "";
+  await oneClickTools.run(ctx, "check_item_quality", { id: 999 }).catch((error: Error) => (missing = error.message));
+  check("check: a missing item is an error, not a made-up score", !!missing, missing);
+
+  if (failures) {
+    console.log(`\n${failures} failed`);
+    process.exit(1);
+  }
+  console.log("\nall passed");
+})();
