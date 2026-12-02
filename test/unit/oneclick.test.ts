@@ -25,7 +25,7 @@ import { estimateTools } from "../../src/features/estimate/toolsEstimate";
 import { estimateCards } from "../../src/features/estimate/cardsEstimate";
 import { parseEvaluation, parseTestCases, sharedStepsBlock, stillMissing } from "../../src/features/coverage/coverage";
 import { cleanTestParameters, testParameterFields, testStepsXml } from "../../src/platform/ado/workItems";
-import { readNewItems } from "../../src/assistant/tools/workItems";
+import { readNewItems } from "../../src/assistant/tools/shared";
 import { coverageTools } from "../../src/features/coverage/toolsCoverage";
 import { coverageCards } from "../../src/features/coverage/cardsCoverage";
 import { parseImprovement } from "../../src/features/improve/improve";

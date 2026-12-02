@@ -66,6 +66,7 @@ const SUITES = {
   maturity: "sdkModels",
   deliveryTrack: "sdkModels",
   stability: "sdkModels",
+  firstUse: "sdkModels",
 };
 
 const config = (sdk, names) => ({

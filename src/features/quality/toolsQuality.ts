@@ -43,7 +43,7 @@ import {
   ToolModule,
   resolvePipeline,
 } from "../../assistant/toolkit";
-import { resolveWiki } from "../../assistant/tools/wiki";
+import { resolveWiki } from "../../assistant/tools/shared";
 import { DEFAULT_LAYERS, POOL_TAG, REVIEW_TAG } from "../testpool/testpool";
 import type { RoleReport, RoleReportRunner } from "../rolePacks/report";
 import { runQualityAnalysis, stewardReportSnapshot } from "./analytics";
