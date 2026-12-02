@@ -20,7 +20,18 @@ import {
   qualitySystemPrompt,
   splitBySpans,
 } from "../../src/features/health/itemQuality";
-import { BUILT_IN_LENSES, findLens, scoreItem, summarizeHealth, weightedPercent } from "../../src/features/health/lenses";
+import {
+  availableLenses,
+  BUILT_IN_LENSES,
+  findLens,
+  normalizeHealth,
+  scoreItem,
+  summarizeHealth,
+  weightedPercent,
+} from "../../src/features/health/lenses";
+import { loadItemChecks, saveItemCheck } from "../../src/features/health/itemQualityStore";
+import { workItemTools } from "../../src/assistant/tools/workItems";
+import { textMark } from "../../src/lib/textMark";
 import { BOX_ACTIONS, boxActions, STUDIO_ACTIONS } from "../../src/features/studio/actions";
 import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 import { oneClickTools } from "../../src/features/oneClick/lazyTools";
@@ -70,6 +81,24 @@ check(
 check(
   "lenses: SWOT is a quadrant lens, STRIDE lets a criterion not apply",
   swot.kind === "quadrant" && stride.allowNa === true && !invest.allowNa,
+);
+
+const customized = normalizeHealth({
+  lenses: [
+    { ...swot, name: "Our SWOT" },
+    { ...stride, source: "  Our security guild  " },
+    { ...invest, kind: "radar", allowNa: "yes" },
+  ],
+});
+check(
+  "lenses: a customized built-in lens keeps its kind, its does-not-apply rule and its source; anything else is dropped",
+  customized.lenses[0].kind === "quadrant" &&
+    customized.lenses[1].allowNa === true &&
+    customized.lenses[1].source === "Our security guild" &&
+    customized.lenses[2].kind === undefined &&
+    customized.lenses[2].allowNa === undefined &&
+    availableLenses(customized).find((lens) => lens.id === "swot")?.kind === "quadrant",
+  customized.lenses.map((lens) => [lens.id, lens.kind, lens.allowNa, lens.source]),
 );
 
 // ---- Does not apply ----
@@ -451,6 +480,60 @@ const ctx = {
       bug.html.criteria === undefined,
     { lens: bug.lens?.id, refs: bug.refs, html: bug.html },
   );
+  // ---- Applying fixes never replaces an edit made after the check ----
+  const patches: string[] = [];
+  const plainFetch = (globalThis as any).fetch;
+  (globalThis as any).fetch = async (input: string, init: RequestInit = {}) => {
+    if ((init.method || "GET") !== "PATCH") return plainFetch(input, init);
+    patches.push(String(init.body));
+    return new Response(JSON.stringify({ id: 12, rev: 2, fields: stored[12] }), { status: 200 });
+  };
+  const descriptionNow = String(stored[12]["System.Description"]);
+  const change = { id: 12, fields: { "System.Description": `${descriptionNow}<p>More.</p>` } };
+  let stale = "";
+  await workItemTools
+    .run(ctx, "update_work_item", {
+      ...change,
+      unchanged: { "System.Description": textMark("<p>older text</p>") },
+    })
+    .catch((error: Error) => (stale = error.message));
+  check(
+    "apply: refused with nothing written when the field was edited after the check",
+    /edited after it was checked/.test(stale) && stale.includes("System.Description") && patches.length === 0,
+    { stale, patches },
+  );
+  await workItemTools.run(ctx, "update_work_item", {
+    ...change,
+    unchanged: { "System.Description": textMark(descriptionNow) },
+  });
+  check("apply: written when the field is still what the check read", patches.length === 1 && patches[0].includes("More."), patches);
+  check(
+    "apply: the mark changes with any edit and is short",
+    textMark("abc") !== textMark("abd") &&
+      textMark("abc") !== textMark("abc ") &&
+      textMark("abc") === textMark("abc") &&
+      textMark("x".repeat(50000)).length < 20,
+  );
+  (globalThis as any).fetch = plainFetch;
+
+  // ---- Checks saved at the same moment are all kept ----
+  const at = Date.now();
+  const mark = (id: number, offset: number): ItemCheck => ({
+    key: checkKey(id, "invest"),
+    at: at + offset,
+    percent: 50,
+    scores: {},
+    by: "A",
+  });
+  await Promise.all([saveItemCheck("p-race", mark(1, 1)), saveItemCheck("p-race", mark(2, 2))]);
+  await Promise.all([saveItemCheck("p-race", mark(3, 3)), saveItemCheck("p-race", mark(4, 4)), saveItemCheck("p-race", mark(5, 5))]);
+  const kept = (await loadItemChecks("p-race")).map((entry) => entry.key).sort();
+  check(
+    "history: checks saved at the same moment by different people are merged, none lost",
+    kept.join() === "1:invest,2:invest,3:invest,4:invest,5:invest",
+    kept,
+  );
+
   let missing = "";
   await oneClickTools.run(ctx, "check_item_quality", { id: 999 }).catch((error: Error) => (missing = error.message));
   check("check: a missing item is an error, not a made-up score", !!missing, missing);

@@ -31,9 +31,23 @@ export function getService() {
         if (!documents.has(key)) throw new Error("Document not found");
         return documents.get(key);
       },
+      // Like the real service: a write that carries an etag is refused when the stored document has moved on (-1 always
+      // writes), every write gives the document a new etag, and creating fails when the document exists.
       setDocument: async (collection, value, options) => {
-        documents.set(`${options.scopeType}:${value.id}`, value);
-        return value;
+        const key = `${options.scopeType}:${value.id}`;
+        const stored = documents.get(key);
+        if (stored && typeof value.__etag === "number" && value.__etag !== -1 && stored.__etag !== value.__etag)
+          throw new Error("The document has been modified (409)");
+        const saved = { ...value, __etag: ((stored && stored.__etag) || 0) + 1 };
+        documents.set(key, saved);
+        return saved;
+      },
+      createDocument: async (collection, value, options) => {
+        const key = `${options.scopeType}:${value.id}`;
+        if (documents.has(key)) throw new Error("The document already exists (409)");
+        const saved = { ...value, __etag: 1 };
+        documents.set(key, saved);
+        return saved;
       },
       getDocuments: async (collection, options) =>
         [...documents.entries()].filter(([key]) => key.startsWith(`${options.scopeType}:`)).map(([, value]) => value),

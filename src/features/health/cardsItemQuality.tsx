@@ -2,6 +2,7 @@ import * as React from "react";
 import { Card, CardActionsContext, CardModule, Dict, rows } from "../../chat/cards";
 import { IconRetry, IconSave, IconStar } from "../../chat/icons";
 import { getLanguage, MessageKey, t } from "../../i18n";
+import { textMark } from "../../lib/textMark";
 import { CHECK_ITEM_QUALITY } from "../oneClick/definitions";
 import { CriterionResult, Fix, FixField, fixedFields, fixesByGain, Quadrant, QUADRANTS, Span, splitBySpans } from "./itemQuality";
 import type { Grade } from "./lenses";
@@ -64,7 +65,13 @@ function ItemQualityCard({ data }: { data: Dict }): React.JSX.Element {
     const chosen: Fix[] = fixes.filter((entry) => picked[entry.id]).map((entry) => entry.fix!);
     const fields = fixedFields({ description: html.description || "", criteria: html.criteria || "" }, chosen, refs);
     if (!Object.keys(fields).length) return;
-    actions.propose("update_work_item", { id: item.id, fields });
+    // The new text is the text read at the check plus the fixes; the marks let the write refuse when it was edited since.
+    const unchanged = Object.fromEntries(
+      (["description", "criteria"] as const)
+        .filter((field) => refs[field] in fields)
+        .map((field) => [refs[field], textMark(html[field] || "")]),
+    );
+    actions.propose("update_work_item", { id: item.id, fields, unchanged });
     setProposed(true);
   };
   const chosenCount = fixes.filter((entry) => picked[entry.id]).length;

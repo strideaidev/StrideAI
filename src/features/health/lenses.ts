@@ -310,6 +310,10 @@ function cleanLens(raw: unknown): Lens | undefined {
       .trim()
       .slice(0, 300),
     criteria,
+    // A customized built-in lens keeps what makes it that lens: SWOT stays unscored, STRIDE keeps "does not apply".
+    ...(source.kind === "quadrant" ? { kind: "quadrant" as const } : {}),
+    ...(source.allowNa === true ? { allowNa: true } : {}),
+    ...(typeof source.source === "string" && source.source.trim() ? { source: source.source.trim().slice(0, 80) } : {}),
   };
 }
 

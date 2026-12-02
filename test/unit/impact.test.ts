@@ -10,6 +10,7 @@ import { CARD_TOOLS, ResultCard } from "../../src/chat/resultCard";
 import { CardActionsContext } from "../../src/chat/cards";
 import { assessRisks, classifyLink, countByKind, ImpactedItem, impactLevel } from "../../src/features/impact/impact";
 import { impactTools } from "../../src/features/impact/toolsImpact";
+import { outerAngles } from "../../src/features/impact/impactMap";
 import { watchConversation, watchTeammate } from "../../src/features/watch/watchFeed";
 import { parseTeammate } from "../../src/features/teammates/spec";
 import { setLanguage } from "../../src/i18n";
@@ -257,6 +258,21 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
       impactLevel({ via: "related", distance: 1, stateCategory: "Completed" }) === 1 &&
       impactLevel({ via: "successor", distance: 1, stateCategory: "Resolved" }) === 5 &&
       impactLevel({ via: "other", distance: 2, stateCategory: "" }) === 1,
+  );
+  // Four direct links, three second-step items under one of them: every dot gets its own place.
+  const fanned = outerAngles([0.5, 0.5, 0.5], 4);
+  const twoParents = outerAngles([0, 0, Math.PI / 2, Math.PI], 4);
+  const busy = outerAngles([0, 0, 0, 1, undefined, 2], 3);
+  const distinct = (angles: number[]) => new Set(angles.map((angle) => angle.toFixed(4))).size === angles.length;
+  check(
+    "map: items that share a parent each get their own place, inside the parent's share of the ring",
+    distinct(fanned) &&
+      fanned.every((angle) => Math.abs(angle - 0.5) < Math.PI / 4) &&
+      distinct(twoParents) &&
+      twoParents.slice(0, 2).every((angle) => Math.abs(angle) < Math.PI / 4) &&
+      distinct(busy) &&
+      busy.length === 6,
+    { fanned, twoParents, busy },
   );
   const single = (await impactTools.run(toolCtx, "assess_change_impact", { id: 100 })) as Record<string, any>;
   check(
