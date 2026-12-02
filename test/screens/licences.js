@@ -65,4 +65,6 @@ webpack(config, async (error, stats) => {
     await page.close();
   }
   await browser.close();
+  // Screenshots are most of the package: store them at about a third of the size a browser writes (needs pngquant).
+  require("../../build/shrink-images.cjs").shrink([target]);
 });

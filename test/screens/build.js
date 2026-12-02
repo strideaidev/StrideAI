@@ -5,6 +5,7 @@ const fs = require("fs");
 const { execFileSync } = require("child_process");
 const webpack = require("webpack");
 const base = require("../webpack.config");
+const { shrink } = require("../../build/shrink-images.cjs");
 
 const root = path.resolve(__dirname, "..", "..");
 const template = Array.isArray(base) ? base[0] : base;
@@ -49,6 +50,8 @@ webpack(config, (error, stats) => {
     crop(path.join(target, `${name}.png`));
     console.log(`images/overview/${name}.png`);
   }
+  // Screenshots are most of the package: store them at about a third of the size a browser writes (needs pngquant).
+  shrink([target]);
 });
 
 /** Cuts the empty page below the rendered content, keeping a small margin. */

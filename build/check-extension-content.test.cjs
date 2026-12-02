@@ -85,3 +85,17 @@ test("listings stay under Azure Boards: no Azure Pipelines category", () =>
     write(null);
     assert.notEqual(check().status, 0);
   }));
+
+test("packaged images stay inside the size budget", () =>
+  fixture((root, check) => {
+    fs.renameSync(path.join(root, "tasks"), path.join(root, "taskdist"));
+    fs.mkdirSync(path.join(root, "images", "overview"), { recursive: true });
+    const files = [{ path: "dist" }, { path: "taskdist/Task" }, { path: "images/overview" }];
+    fs.writeFileSync(path.join(root, "vss-extension.json"), JSON.stringify({ categories: ["Azure Boards"], files }));
+    fs.writeFileSync(path.join(root, "images", "overview", "small.png"), Buffer.alloc(200_000));
+    assert.equal(check().status, 0);
+    fs.writeFileSync(path.join(root, "images", "overview", "huge.png"), Buffer.alloc(10_000_000));
+    const result = check();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /over the 10 MB budget\. Run npm run images/);
+  }));
