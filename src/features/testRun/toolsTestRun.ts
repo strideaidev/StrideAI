@@ -2,7 +2,7 @@
 // a bug is filed as. record_test_results writes, after approval: one manual run per test plan with each result's
 // outcome and comment, the same way Test Plans records a run.
 import { optionalString, requireId, ToolArgs, ToolContext } from "../../assistant/toolkit";
-import { parseTestSteps } from "../../assistant/tools/workItems";
+import { parseTestSteps } from "../../assistant/tools/shared";
 import { AdoProject, getBugType, getWorkItemsMany, workItemUrl } from "../../platform/ado";
 import { ManualResult, recordManualRun } from "./manualRun";
 import { t } from "../../i18n";

@@ -2,7 +2,7 @@
 // Feature or Epic, or a team's sprint), each item's updates, the pull requests and builds linked to it, and the team's
 // working days. Project administrators get everyone's per-person totals; everyone else gets team totals and their own row.
 import { AgentContext, findTeam, optionalString, requireId, stateCategories, ToolArgs } from "../../assistant/toolkit";
-import { selectBacklogItems } from "../../assistant/tools/backlog";
+import { selectBacklogItems } from "../../assistant/tools/shared";
 import { mapLimit } from "../../lib/async";
 import {
   AdoProject,

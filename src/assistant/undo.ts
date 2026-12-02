@@ -1,7 +1,7 @@
 // Undo restores only what the approved change itself changed and nobody changed since, using snapshots taken just before and after it.
 import { AdoProject, findWikiPage, getWorkItemsMany, updateWorkItem, Wiki, writeWikiPage } from "../platform/ado";
 import { AgentContext, ToolArgs } from "./toolkit";
-import { pagePath, resolveWiki } from "./tools/wiki";
+import { pagePath, resolveWiki } from "./tools/shared";
 
 export type UndoRecord =
   | {

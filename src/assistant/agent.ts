@@ -52,6 +52,14 @@ export function toolLabel(name: string, args: ToolArgs): string {
   }
 }
 
+/**
+ * Starts downloading the core tools' code while the model is still writing its answer, so the first tool call does not
+ * wait for it. Best effort: if this download fails, the tool call downloads again and reports the problem itself.
+ */
+export function warmCoreTools(): void {
+  void import(/* webpackChunkName: "core-tools" */ "./tools/workItems").catch(() => undefined);
+}
+
 export async function executeTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<string> {
   try {
     const feature = ROLE_TOOL_FEATURES[name];

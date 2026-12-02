@@ -9,7 +9,7 @@ import {
   workItemUrl,
 } from "../../platform/ado";
 import { htmlToText, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
-import { parseTestSteps } from "../../assistant/tools/workItems";
+import { parseTestSteps } from "../../assistant/tools/shared";
 import { t } from "../../i18n";
 import { levelOf } from "../../lib/backlogLevels";
 import { CHECK_TEST_COVERAGE, COVERAGE_TOOLS } from "../oneClick/definitions";

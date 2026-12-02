@@ -1,52 +1,11 @@
 import { invalidateProcessCache } from "../../platform/ado";
 import { deleteNote, invalidate, saveNote } from "../../platform/cache";
-import { defineTool, ToolDefinition } from "../chatClient";
 import { AgentContext, optionalString, requireString, ToolArgs, ToolModule } from "../toolkit";
 import { buildProjectKnowledge } from "../prompt";
-import { t } from "../../i18n";
 
-const MEMORY_TOOLS: ToolDefinition[] = [
-  defineTool(
-    "remember",
-    "Save a short note for future conversations in this project, such as a team convention, which repository holds which product area, how the team uses a custom field, or a user preference. Saved on this browser; no approval needed.",
-    {
-      note: { type: "string", description: "One or two sentences, in English" },
-      topic: { type: "string", description: "Short label, for example Repositories, Conventions, Preferences" },
-      replaces: { type: "string", description: "ID of an existing note that this note updates" },
-    },
-    ["note"],
-  ),
-  defineTool(
-    "forget",
-    "Delete a saved note that is wrong or out of date, or when the user asks.",
-    {
-      id: { type: "string", description: "Note ID" },
-    },
-    ["id"],
-  ),
-  defineTool(
-    "refresh_project_data",
-    "Reload cached project data (work item types, states, fields, teams, sprints, repositories) from Azure DevOps. Use when the project knowledge looks out of date or the user says something changed.",
-    {
-      scope: { type: "string", enum: ["all", "process", "teams", "repositories"], description: "What to reload. Defaults to all." },
-    },
-  ),
-];
+import { DEFINITIONS } from "./definitions/memory";
 
-export const memoryTools: ToolModule = { tools: MEMORY_TOOLS, label: memoryToolLabel, run: runMemoryTool };
-
-function memoryToolLabel(name: string): string | undefined {
-  switch (name) {
-    case "remember":
-      return t("toolRemember");
-    case "forget":
-      return t("toolForget");
-    case "refresh_project_data":
-      return t("toolRefresh");
-    default:
-      return undefined;
-  }
-}
+export const memoryTools: ToolModule = { ...DEFINITIONS, run: runMemoryTool };
 
 async function runMemoryTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
   const { project } = ctx;
