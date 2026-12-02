@@ -1,4 +1,5 @@
-import { isMemoryPath, MEMORY_ROOT, rankBoost } from "../../features/teamMemory/teamMemory";
+import { rankBoost } from "../../features/teamMemory/feedback";
+import { isMemoryPath, MEMORY_ROOT } from "../../features/teamMemory/teamMemory";
 import { searchWikiIndex } from "../../features/wikiSearch/semantic";
 import { wikiIndex } from "../../features/wikiSearch/wikiIndex";
 import { t } from "../../i18n";

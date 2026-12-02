@@ -3,9 +3,10 @@ import { IconTrash } from "../chat/icons";
 import { getLanguage, t } from "../i18n";
 import { AdoProject } from "../platform/ado";
 import { errorText } from "../lib/errors";
+import { FeedbackSettings } from "../features/teamMemory/feedbackSettings";
 import { cacheStats, CacheStats, clearNotes, deleteNote, invalidate, listNotes, Note } from "../platform/cache";
 
-/** What the assistant learned (saved notes) and the cached project data, both stored in this browser. */
+/** What the assistant learned (saved notes), this person's search feedback and the cached project data, all stored in this browser. */
 export function MemoryCard({ project }: { project: AdoProject }): React.JSX.Element {
   const prefix = `${project.id}|`;
   const [notes, setNotes] = React.useState<Note[]>(() => listNotes(project.id));
@@ -76,6 +77,8 @@ export function MemoryCard({ project }: { project: AdoProject }): React.JSX.Elem
           {t("forgetAllNotes")}
         </button>
       )}
+
+      <FeedbackSettings key={project.id} projectId={project.id} />
 
       <h3 className="subheading">{t("cacheTitle")}</h3>
       <p className="hint">{t("cacheHint")}</p>
