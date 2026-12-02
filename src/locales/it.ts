@@ -1503,7 +1503,11 @@ export const it: Messages = {
   intakeUnknownType: "Scegli un tipo di questo progetto per ogni elemento selezionato.",
   intakeEditHint: "Modifica qui o indica a StrideAI che cosa cambiare. La creazione chiede comunque la tua approvazione.",
   intakeProposed: "Gli elementi sono in attesa della tua approvazione qui sotto.",
-  attachFiles: "Allega screenshot, documenti o trascrizioni di riunioni (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Allega file: PDF, Word (.docx), trascrizioni di riunioni (.vtt, .srt), screenshot, .md, .txt o .csv. Scarica prima i file da SharePoint o OneDrive. Puoi anche trascinare i file qui.",
+  composerAttachHint:
+    "Allega PDF, Word, trascrizioni di riunioni o screenshot con la graffetta, oppure trascinali qui. Scarica prima i file da SharePoint o OneDrive.",
+  composerDropHint: "Rilascia PDF, Word, trascrizioni o screenshot per allegarli",
   documentLimit: "Puoi allegare fino a {count} documenti per messaggio.",
   documentEmpty: "Un documento non conteneva testo leggibile ed è stato escluso.",
   documentChars: "{count} caratteri",

@@ -1491,7 +1491,11 @@ export const pl: Messages = {
   intakeUnknownType: "Wybierz typ z tego projektu dla każdego zaznaczonego elementu.",
   intakeEditHint: "Edytuj tutaj lub powiedz StrideAI, co zmienić. Tworzenie nadal wymaga Twojego zatwierdzenia.",
   intakeProposed: "Elementy oczekują na Twoje zatwierdzenie poniżej.",
-  attachFiles: "Dołącz zrzuty ekranu, dokumenty lub transkrypcje spotkań (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Dołącz pliki: PDF, Word (.docx), transkrypcje spotkań (.vtt, .srt), zrzuty ekranu, .md, .txt lub .csv. Pliki z SharePoint lub OneDrive najpierw pobierz. Możesz też przeciągnąć pliki tutaj.",
+  composerAttachHint:
+    "Dołącz PDF, Word, transkrypcje spotkań lub zrzuty ekranu spinaczem albo przeciągnij je tutaj. Pliki z SharePoint lub OneDrive najpierw pobierz.",
+  composerDropHint: "Upuść PDF, Word, transkrypcje lub zrzuty ekranu, aby je dołączyć",
   documentLimit: "Do jednej wiadomości możesz dołączyć maksymalnie {count} dokumentów.",
   documentEmpty: "Jeden z dokumentów nie zawierał czytelnego tekstu i został pominięty.",
   documentChars: "Znaki: {count}",

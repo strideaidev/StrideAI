@@ -1429,7 +1429,10 @@ export const zh: Messages = {
   intakeUnknownType: "請為每個選取的項目選擇此專案中的類型。",
   intakeEditHint: "在這裡編輯，或告訴 StrideAI 要變更什麼。建立時仍會要求您的核准。",
   intakeProposed: "這些項目正在下方等候您的核准。",
-  attachFiles: "附加螢幕擷取畫面、文件或會議逐字稿 (.docx、.pdf、.vtt、.srt、.md、.txt、.csv)",
+  attachFiles:
+    "附加檔案：PDF、Word (.docx)、會議逐字稿 (.vtt、.srt)、螢幕擷取畫面、.md、.txt 或 .csv。SharePoint 或 OneDrive 的檔案請先下載。也可以將檔案拖放到這裡。",
+  composerAttachHint: "使用迴紋針附加 PDF、Word、會議逐字稿或螢幕擷取畫面，或將檔案拖放到這裡。SharePoint 或 OneDrive 的檔案請先下載。",
+  composerDropHint: "將 PDF、Word、逐字稿或螢幕擷取畫面拖放到這裡即可附加",
   documentLimit: "每則訊息最多可附加 {count} 份文件。",
   documentEmpty: "有一份文件沒有可讀取的文字，因此已略過。",
   documentChars: "{count} 個字元",

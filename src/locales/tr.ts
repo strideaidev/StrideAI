@@ -1398,7 +1398,11 @@ export const tr: Messages = {
   intakeUnknownType: "Seçili her öğe için bu projeden bir tür seçin.",
   intakeEditHint: "Burada düzenleyin ya da StrideAI'ya neyi değiştireceğini söyleyin. Oluşturma yine onayınızı ister.",
   intakeProposed: "Öğeler aşağıda onayınızı bekliyor.",
-  attachFiles: "Ekran görüntüsü, belge veya toplantı dökümü ekleyin (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Dosya ekleyin: PDF, Word (.docx), toplantı dökümleri (.vtt, .srt), ekran görüntüleri, .md, .txt veya .csv. SharePoint veya OneDrive dosyalarını önce indirin. Dosyaları buraya sürükleyip bırakabilirsiniz de.",
+  composerAttachHint:
+    "PDF, Word, toplantı dökümü veya ekran görüntülerini ataçla ekleyin ya da buraya sürükleyin. SharePoint veya OneDrive dosyalarını önce indirin.",
+  composerDropHint: "Eklemek için PDF, Word, döküm veya ekran görüntülerini buraya bırakın",
   documentLimit: "Mesaj başına en fazla {count} belge ekleyebilirsiniz.",
   documentEmpty: "Bir belgede okunabilir metin yoktu ve dışarıda bırakıldı.",
   documentChars: "{count} karakter",

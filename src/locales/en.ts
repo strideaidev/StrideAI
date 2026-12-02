@@ -1390,7 +1390,11 @@ export const en = {
   intakeUnknownType: "Choose a type from this project for every selected item.",
   intakeEditHint: "Edit here or tell StrideAI what to change. Creating still asks for your approval.",
   intakeProposed: "The items are waiting for your approval below.",
-  attachFiles: "Attach screenshots, documents, or meeting transcripts (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Attach files: PDF, Word (.docx), meeting transcripts (.vtt, .srt), screenshots, .md, .txt or .csv. Download SharePoint or OneDrive files first. You can also drop files here.",
+  composerAttachHint:
+    "Attach PDF, Word, meeting transcripts or screenshots with the paperclip, or drop them here. Download SharePoint or OneDrive files first.",
+  composerDropHint: "Drop PDF, Word, transcripts or screenshots to attach them",
   documentLimit: "You can attach up to {count} documents per message.",
   documentEmpty: "A document had no readable text and was left out.",
   documentChars: "{count} characters",

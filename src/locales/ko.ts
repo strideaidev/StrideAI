@@ -1461,7 +1461,11 @@ export const ko: Messages = {
   intakeUnknownType: "선택한 모든 항목에 대해 이 프로젝트의 유형을 선택하세요.",
   intakeEditHint: "여기에서 편집하거나 StrideAI에 변경할 내용을 알려 주세요. 만들 때도 승인을 요청합니다.",
   intakeProposed: "항목이 아래에서 승인을 기다리고 있습니다.",
-  attachFiles: "스크린샷, 문서 또는 회의 대본 첨부(.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "파일 첨부: PDF, Word(.docx), 회의 대본(.vtt, .srt), 스크린샷, .md, .txt, .csv. SharePoint나 OneDrive 파일은 먼저 다운로드하세요. 파일을 여기로 끌어다 놓을 수도 있습니다.",
+  composerAttachHint:
+    "클립 버튼으로 PDF, Word, 회의 대본, 스크린샷을 첨부하거나 여기로 끌어다 놓으세요. SharePoint나 OneDrive 파일은 먼저 다운로드하세요.",
+  composerDropHint: "PDF, Word, 대본, 스크린샷을 놓아 첨부하세요",
   documentLimit: "메시지당 최대 {count}개의 문서를 첨부할 수 있습니다.",
   documentEmpty: "읽을 수 있는 텍스트가 없는 문서가 있어 제외했습니다.",
   documentChars: "{count}자",
