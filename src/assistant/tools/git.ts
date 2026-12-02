@@ -1,4 +1,3 @@
-import { t } from "../../i18n";
 import {
   addWorkItemRelation,
   branchArtifactUrl,
@@ -8,14 +7,12 @@ import {
   createBranch,
   createPullRequest,
   EMPTY_COMMIT,
-  FileChange,
   getBranchCommit,
   listCommits,
   listPullRequests,
   pullRequestUrl,
   pushChanges,
 } from "../../platform/ado";
-import { defineTool, ToolDefinition } from "../chatClient";
 import {
   AgentContext,
   defaultBranch,
@@ -29,112 +26,10 @@ import {
   ToolModule,
 } from "../toolkit";
 
-const repository = { type: "string", description: "Repository name." };
+import { DEFINITIONS } from "./definitions/git";
+import { readFileChanges } from "./shared";
 
-const TOOLS: ToolDefinition[] = [
-  defineTool(
-    "list_commits",
-    "List commits of a repository branch, optionally only those touching a file or folder, by an author, or in a date range. Use it for file history.",
-    {
-      repository,
-      branch: { type: "string", description: "Defaults to the default branch." },
-      path: { type: "string", description: "File or folder path." },
-      author: { type: "string" },
-      since: { type: "string", description: "YYYY-MM-DD" },
-      until: { type: "string", description: "YYYY-MM-DD" },
-      top: { type: "integer", description: "Maximum commits, default 20." },
-    },
-    ["repository"],
-  ),
-  defineTool(
-    "compare_branches",
-    "Compare two branches: commits and changed files that target has and base does not.",
-    {
-      repository,
-      base: { type: "string", description: "Base branch, for example main." },
-      target: { type: "string", description: "Branch to compare, for example feature/login." },
-    },
-    ["repository", "base", "target"],
-  ),
-  defineTool(
-    "create_branch",
-    "Create a branch, optionally linked to a work item. The user must approve it.",
-    {
-      repository,
-      name: { type: "string", description: "Branch name, for example feature/1234-login-timeout." },
-      from: { type: "string", description: "Source branch. Defaults to the default branch." },
-      workItemId: { type: "integer", description: "Work item to link the branch to." },
-    },
-    ["repository", "name"],
-  ),
-  defineTool(
-    "commit_changes",
-    "Commit file changes to a branch, creating the branch from baseBranch if it does not exist. Give the complete new content of each added or edited file. Up to 20 files. The user must approve it.",
-    {
-      repository,
-      branch: { type: "string", description: "Branch to commit to, for example feature/1234-login-timeout." },
-      baseBranch: { type: "string", description: "Branch to start from when branch does not exist. Defaults to the default branch." },
-      message: { type: "string", description: "Commit message in English." },
-      changes: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            path: { type: "string" },
-            action: { type: "string", enum: ["add", "edit", "delete"] },
-            content: { type: "string", description: "Complete new file content for add and edit." },
-          },
-          required: ["path", "action"],
-        },
-      },
-      workItemId: { type: "integer", description: "Work item to link a new branch to." },
-    },
-    ["repository", "branch", "message", "changes"],
-  ),
-  defineTool(
-    "create_pull_request",
-    "Create a pull request, optionally linked to work items. The user must approve it.",
-    {
-      repository,
-      source: { type: "string", description: "Source branch." },
-      target: { type: "string", description: "Target branch. Defaults to the default branch." },
-      title: { type: "string" },
-      description: { type: "string", description: "Markdown description: what changed, why, and how it was tested." },
-      workItemIds: { type: "array", items: { type: "integer" } },
-      draft: { type: "boolean" },
-    },
-    ["repository", "source", "title"],
-  ),
-];
-
-export const gitTools: ToolModule = {
-  tools: TOOLS,
-  writeTools: {
-    create_branch: "code",
-    commit_changes: "code",
-    create_pull_request: "code",
-  },
-  label,
-  run,
-};
-
-function label(name: string, args: ToolArgs): string | undefined {
-  const str = (key: string) => String(args[key] ?? "").trim();
-  switch (name) {
-    case "list_commits":
-      return t("toolListCommits", { repo: str("repository") });
-    case "compare_branches":
-      return t("toolCompareBranches", { base: str("base"), target: str("target") });
-    case "create_branch":
-      return t("toolCreateBranch", { name: str("name") });
-    case "commit_changes":
-      return t("toolCommitChanges", { count: Array.isArray(args.changes) ? args.changes.length : 0, branch: str("branch") });
-    case "create_pull_request":
-      return t("toolCreatePR", { title: str("title") });
-    default:
-      return undefined;
-  }
-}
+export const gitTools: ToolModule = { ...DEFINITIONS, run };
 
 async function run(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
   switch (name) {
@@ -228,28 +123,6 @@ async function newBranch(ctx: AgentContext, args: ToolArgs) {
   if (workItemId)
     await addWorkItemRelation(ctx.project, workItemId, "ArtifactLink", branchArtifactUrl(ctx.project, repo.id, name), { name: "Branch" });
   return { ok: true, repository: repo.name, branch: name, from, linkedWorkItem: workItemId, url: branchUrl(ctx.project, repo.name, name) };
-}
-
-const MAX_CHANGED_FILES = 20;
-
-const MAX_CHANGE_BYTES = 400_000;
-
-export function readFileChanges(args: ToolArgs): FileChange[] {
-  const raw = Array.isArray(args.changes) ? args.changes : [];
-  if (!raw.length) throw new Error("changes must contain at least one file.");
-  if (raw.length > MAX_CHANGED_FILES) throw new Error(`At most ${MAX_CHANGED_FILES} files can be changed in one commit.`);
-  const changes = raw.map((value, index) => {
-    const change = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-    const path = requireString(change.path, `changes[${index}].path`);
-    const action = change.action === "add" || change.action === "delete" ? change.action : change.action === "edit" ? "edit" : undefined;
-    if (!action) throw new Error(`changes[${index}].action must be add, edit, or delete.`);
-    const content = typeof change.content === "string" ? change.content : undefined;
-    if (action !== "delete" && content === undefined) throw new Error(`changes[${index}] needs the complete file content.`);
-    return { path: path.startsWith("/") ? path : `/${path}`, changeType: action, content } as FileChange;
-  });
-  if (changes.reduce((sum, change) => sum + (change.content?.length || 0), 0) > MAX_CHANGE_BYTES)
-    throw new Error("The changes are too large for one commit.");
-  return changes;
 }
 
 async function commitChanges(ctx: AgentContext, args: ToolArgs) {

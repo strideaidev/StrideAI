@@ -1,59 +1,10 @@
-import { getBranchHead, GitRepository, listRepositories, listRepositoryItems, readRepositoryFile, searchCode } from "../../platform/ado";
-import { defineTool, ToolDefinition } from "../chatClient";
+import { getBranchHead, listRepositories, readRepositoryFile, searchCode } from "../../platform/ado";
 import { AgentContext, optionalString, requireString, resolveRepository, ToolArgs, ToolModule } from "../toolkit";
-import { t } from "../../i18n";
 
-const MAX_FILE_LINES = 400;
+import { DEFINITIONS, MAX_FILE_LINES } from "./definitions/code";
+import { repositoryTree } from "./shared";
 
-const CODE_TOOLS: ToolDefinition[] = [
-  defineTool("list_repositories", "List the Git repositories in this project."),
-  defineTool(
-    "search_code",
-    "Search code in a repository. Returns matching file paths.",
-    {
-      repository: { type: "string", description: "Repository name" },
-      query: { type: "string", description: "Keywords, identifiers, or file names" },
-    },
-    ["repository", "query"],
-  ),
-  defineTool(
-    "list_files",
-    "List files and folders in a repository folder (recursive).",
-    {
-      repository: { type: "string", description: "Repository name" },
-      path: { type: "string", description: "Folder path, for example /src. Defaults to the root." },
-    },
-    ["repository"],
-  ),
-  defineTool(
-    "read_file",
-    "Read a file from a repository's default branch, with line numbers.",
-    {
-      repository: { type: "string", description: "Repository name" },
-      path: { type: "string", description: "File path, for example /src/app.ts" },
-      startLine: { type: "integer", description: "First line to read (1-based)" },
-    },
-    ["repository", "path"],
-  ),
-];
-
-export const codeTools: ToolModule = { tools: CODE_TOOLS, label: codeToolLabel, run: runCodeTool };
-
-function codeToolLabel(name: string, args: ToolArgs): string | undefined {
-  const str = (key: string) => String(args[key] ?? "").trim();
-  switch (name) {
-    case "list_repositories":
-      return t("toolListedRepos");
-    case "search_code":
-      return t("toolSearchedCode", { repo: str("repository"), query: str("query") });
-    case "list_files":
-      return t("toolBrowsed", { repo: str("repository"), path: str("path") && str("path") !== "/" ? ` ${str("path")}` : "" });
-    case "read_file":
-      return t("toolReadFile", { file: str("path").split("/").pop() || str("path"), repo: str("repository") });
-    default:
-      return undefined;
-  }
-}
+export const codeTools: ToolModule = { ...DEFINITIONS, run: runCodeTool };
 
 async function runCodeTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
   const { project } = ctx;
@@ -111,10 +62,4 @@ async function runCodeTool(ctx: AgentContext, name: string, args: ToolArgs): Pro
     default:
       return undefined;
   }
-}
-
-/** Full file tree of the default branch, cached until a new commit lands on it. */
-export async function repositoryTree(ctx: AgentContext, repo: GitRepository) {
-  const head = await getBranchHead(ctx.project, repo);
-  return listRepositoryItems(ctx.project, repo.id, "/", head);
 }

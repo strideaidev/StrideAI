@@ -547,6 +547,7 @@ export const tr: Messages = {
   memoryHint:
     "StrideAI bu proje hakkındaki yararlı bilgileri hatırlar ve proje verilerini bu tarayıcıda önbelleğe alır; böylece daha az sorguyla daha hızlı yanıt verir. Önbellek arka planda kendini yeniler, yeni commit geldiğinde kod yeniden okunur ve eski kayıtlar otomatik silinir.",
   notesTitle: "Sürüm notları: {sprint}",
+  memoryNotesTitle: "Hatırlanan notlar ({count})",
   notesEmpty: "Henüz not yok. StrideAI'dan bir şeyi hatırlamasını isteyin, örneğin bir takım kuralı.",
   forgetNote: "Bu notu unut",
   forgetAllNotes: "Tüm notları unut",

@@ -624,6 +624,7 @@ export const cs: Messages = {
   memoryHint:
     "StrideAI si pamatuje užitečná fakta o tomto projektu a ukládá data projektu do mezipaměti tohoto prohlížeče, takže odpovídá rychleji a s menším počtem dotazů. Data v mezipaměti se obnovují na pozadí, kód se znovu načte, když přijdou nová potvrzení, a staré záznamy se odebírají automaticky.",
   notesTitle: "Poznámky k vydání: {sprint}",
+  memoryNotesTitle: "Zapamatované poznámky ({count})",
   notesEmpty: "Zatím žádné poznámky. Požádejte StrideAI, aby si něco zapamatovalo, například týmovou konvenci.",
   forgetNote: "Zapomenout tuto poznámku",
   forgetAllNotes: "Zapomenout všechny poznámky",

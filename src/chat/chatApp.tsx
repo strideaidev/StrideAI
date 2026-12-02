@@ -9,7 +9,7 @@ import {
   listBacklogLevels,
   workItemUrl,
 } from "../platform/ado";
-import { executeTool, parseToolArgs, toolLabel, TOOLS, WRITE_TOOLS } from "../assistant/agent";
+import { executeTool, parseToolArgs, toolLabel, TOOLS, warmCoreTools, WRITE_TOOLS } from "../assistant/agent";
 import { runDecision } from "../assistant/approvals";
 import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
 import { AgentContext, ToolArgs } from "../assistant/toolkit";
@@ -571,6 +571,7 @@ export function ChatApp(): React.JSX.Element {
           secretRules,
         );
         let result: StreamResult;
+        warmCoreTools();
         for (;;) {
           try {
             result = await streamChat(model.target, request, tools, showStream, controller.signal, effort);

@@ -201,9 +201,9 @@ const zh: Text = {
   coverageTestData: "測試資料",
   coverageCovers: "涵蓋：{list}",
   coverageStillMissing: "仍未涵蓋：",
-  coverageSharedStep: "共享步骤 #{id}",
-  coverageParameters: "每行运行一次:",
-  coverageRuns: "运行 {count} 次",
+  coverageSharedStep: "共用步驟 #{id}",
+  coverageParameters: "每行執行一次:",
+  coverageRuns: "執行 {count} 次",
 };
 
 export const COVERAGE_MESSAGES = { en, cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };

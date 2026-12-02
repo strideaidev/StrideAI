@@ -1,7 +1,7 @@
 import { getFieldDefinitions, getWorkItemsMany, personName, workItemUrl } from "../../platform/ado";
 import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { AgentContext, htmlToText, optionalString, POINT_FIELDS, ToolArgs, ToolModule } from "../../assistant/toolkit";
-import { selectBacklogItems } from "../../assistant/tools/backlog";
+import { selectBacklogItems } from "../../assistant/tools/shared";
 import { t } from "../../i18n";
 import { availableLenses, HealthRun, ItemScore, Lens, MAX_ITEMS, previousRun, scoreItem, summarizeHealth } from "./lenses";
 import { loadRuns, saveRun } from "./healthStore";

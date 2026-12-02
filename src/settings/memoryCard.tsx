@@ -47,7 +47,7 @@ export function MemoryCard({ project }: { project: AdoProject }): React.JSX.Elem
     <section className="card">
       <h2>{t("memoryTitle")}</h2>
       <p className="hint">{t("memoryHint")}</p>
-      <h3 className="subheading">{t("notesTitle", { count: notes.length })}</h3>
+      <h3 className="subheading">{t("memoryNotesTitle", { count: notes.length })}</h3>
       {notes.length ? (
         <ul className="note-list">
           {notes.map((note) => (

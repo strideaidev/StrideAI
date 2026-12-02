@@ -10,7 +10,7 @@ import {
   workItemUrl,
 } from "../../platform/ado";
 import { htmlToText, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
-import { repositoryTree } from "../../assistant/tools/code";
+import { repositoryTree } from "../../assistant/tools/shared";
 import { t } from "../../i18n";
 import { levelOf } from "../../lib/backlogLevels";
 import { FIND_IMPLEMENTATION, FIND_TOOLS } from "../oneClick/definitions";
