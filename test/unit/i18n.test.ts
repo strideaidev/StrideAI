@@ -71,8 +71,12 @@ check(
     toLanguage("nl-NL") === undefined,
 );
 
-// The zh locale is Traditional Chinese (zh-TW). Simplified characters are not in Big5, the Traditional character set,
-// and a few Simplified words are spelled with characters both scripts share, so those are listed.
+// The zh locale is Traditional Chinese as written in Taiwan (zh-TW). Three checks find Simplified text:
+// 1. Big5 is Taiwan's character set, so a character outside it is Simplified (发, 说) or a variant Taiwan does not
+//    write (羣 for 群). Being in Big5 proves nothing by itself: many Simplified characters are old forms Big5 also holds.
+// 2. SIMPLIFIED_SHARED lists those shared characters that product text only ever uses in their Simplified sense.
+//    Shared characters Taiwan writes every day (准 in 核准, 台, 群, 里 in 里程碑, 干 in 干擾) are left out on purpose.
+// 3. MAINLAND_WORDS lists words spelled with everyday shared characters, and Mainland terms Taiwan words differently.
 const big5 = new Set<string>();
 const big5Decoder = new TextDecoder("big5");
 for (let lead = 0xa1; lead <= 0xf9; lead++)
@@ -80,7 +84,11 @@ for (let lead = 0xa1; lead <= 0xf9; lead++)
     if (trail > 0x7e && trail < 0xa1) continue;
     big5.add(big5Decoder.decode(new Uint8Array([lead, trail])));
   }
-const SIMPLIFIED_WORDS = ["复制", "修复", "价格", "用于", "合并", "每周", "刷新", "管道"];
+const SIMPLIFIED_SHARED = new Set("万与么于价优体儿几厂后听坏复圣宁并庄异怀惊愿扰据机极构柜气洁确离种网胜荐虫触赶适");
+const MAINLAND_WORDS = ["每周", "本周", "上周", "下周", "哪里", "里面", "刷新", "管道"];
+const isSimplified = (text: string): boolean =>
+  [...text].some((char) => SIMPLIFIED_SHARED.has(char) || (char >= "\u4e00" && char <= "\u9fff" && !big5.has(char))) ||
+  MAINLAND_WORDS.some((word) => text.includes(word));
 const texts = (value: unknown): string[] =>
   typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
 const ZH_TABLES: Record<string, unknown> = {
@@ -104,12 +112,16 @@ const ZH_TABLES: Record<string, unknown> = {
   testRun: TEST_RUN_MESSAGES.zh,
 };
 check("Big5 characters are known", big5.has("資") && big5.has("庫") && !big5.has("资") && !big5.has("库"), big5.size);
+check(
+  "the listed shared characters are all in Big5",
+  [...SIMPLIFIED_SHARED].every((char) => big5.has(char)),
+);
+for (const text of ["发布说明", "字体", "复制", "之后", "用于", "合并", "价格", "机器", "每周", "哪里", "羣組"])
+  check(`"${text}" is caught as not Traditional Chinese`, isSimplified(text));
+for (const text of ["版本資訊", "字體", "複製", "之後", "用於", "合併", "核准", "平台", "群組", "里程碑", "干擾", "每週", "Bug #42"])
+  check(`"${text}" passes as Traditional Chinese`, !isSimplified(text));
 for (const [name, table] of Object.entries(ZH_TABLES)) {
-  const simplified = texts(table).filter(
-    (text) =>
-      [...text].some((char) => char >= "\u4e00" && char <= "\u9fff" && !big5.has(char)) ||
-      SIMPLIFIED_WORDS.some((word) => text.includes(word)),
-  );
+  const simplified = texts(table).filter(isSimplified);
   check(`zh ${name}: Traditional Chinese only`, texts(table).length > 0 && !simplified.length, simplified.slice(0, 5));
 }
 check("variables are filled in", t("toolReadItem", { id: 42 }, "de").includes("42"));
