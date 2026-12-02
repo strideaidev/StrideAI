@@ -1223,7 +1223,8 @@ export const zh: Messages = {
   notesHighlights: "亮點",
   notesFixed: "已修復",
   notesOther: "其他更改",
-  notesWikiFolder: "版本資訊",
+  // The wiki folder release notes are saved in. Teams already have pages under this name, so it stays as first shipped.
+  notesWikiFolder: "发布说明",
   notesSprint: "衝刺",
   notesPick: "條目（{total} 個中的 {chosen} 個）",
   notesSkipped: "因帶有 no-release-notes 標籤而排除：{list}。",

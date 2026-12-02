@@ -86,6 +86,8 @@ for (let lead = 0xa1; lead <= 0xf9; lead++)
   }
 const SIMPLIFIED_SHARED = new Set("万与么于价优体儿几厂后听坏复圣宁并庄异怀惊愿扰据机极构柜气洁确离种网胜荐虫触赶适");
 const MAINLAND_WORDS = ["每周", "本周", "上周", "下周", "哪里", "里面", "刷新", "管道"];
+// Names saved outside the extension keep the spelling they first shipped with, or saved pages would be left behind.
+const STORED_NAMES = new Set([zh.notesWikiFolder]);
 const isSimplified = (text: string): boolean =>
   [...text].some((char) => SIMPLIFIED_SHARED.has(char) || (char >= "\u4e00" && char <= "\u9fff" && !big5.has(char))) ||
   MAINLAND_WORDS.some((word) => text.includes(word));
@@ -120,8 +122,9 @@ for (const text of ["发布说明", "字体", "复制", "之后", "用于", "合
   check(`"${text}" is caught as not Traditional Chinese`, isSimplified(text));
 for (const text of ["版本資訊", "字體", "複製", "之後", "用於", "合併", "核准", "平台", "群組", "里程碑", "干擾", "每週", "Bug #42"])
   check(`"${text}" passes as Traditional Chinese`, !isSimplified(text));
+check("zh release notes keep their wiki folder, where teams already have pages", zh.notesWikiFolder === "发布说明");
 for (const [name, table] of Object.entries(ZH_TABLES)) {
-  const simplified = texts(table).filter(isSimplified);
+  const simplified = texts(table).filter((text) => isSimplified(text) && !STORED_NAMES.has(text));
   check(`zh ${name}: Traditional Chinese only`, texts(table).length > 0 && !simplified.length, simplified.slice(0, 5));
 }
 check("variables are filled in", t("toolReadItem", { id: 42 }, "de").includes("42"));
