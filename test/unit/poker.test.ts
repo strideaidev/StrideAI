@@ -431,6 +431,15 @@ const vote = (userId: string, name: string, value: string, note?: string) => ({ 
     inviteSessions([ended, open, agreed, old], { now, ...options }).map((item) => item.id);
   check("invites leave out ended, fully agreed and week-old sessions", invites({}).join() === "open1", invites({}));
   check("an invite this person opened stays until the session ends", invites({ open: "agreed1" }).sort().join() === "agreed1,open1");
+  const newer = [1, 2, 3].map((n) => ({ ...open, id: `new${n}`, createdAt: new Date(now - n * 1000).toISOString() }));
+  const withNewer = inviteSessions([agreed, old, ...newer], { now, open: "agreed1" }).map((item) => item.id);
+  check("an opened invite keeps its place among newer ones", withNewer.includes("agreed1") && withNewer.length === 3, withNewer);
+  const oldOpened = inviteSessions([old], { now, open: "old1" }).map((item) => item.id);
+  check("an opened invite stays past the week", oldOpened.join() === "old1", oldOpened);
+  const realStorage = (globalThis as any).localStorage;
+  (globalThis as any).localStorage = undefined;
+  check("closing a second invite without storage keeps the first closed", dismissInvite("p3", "b", ["a"]).join() === "a,b");
+  (globalThis as any).localStorage = realStorage;
   check("a closed invite stays closed", invites({ dismissed: dismissInvite("p1", "open1") }).length === 0);
   check("closed invites are kept per project", dismissedInvites("p1").includes("open1") && !dismissedInvites("p2").length);
 

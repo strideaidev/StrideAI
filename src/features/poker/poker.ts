@@ -192,16 +192,13 @@ export function inviteSessions(
   options: { now: number; dismissed?: readonly string[]; open?: string },
 ): PokerSession[] {
   const week = options.now - 7 * 86_400_000;
-  return sessions
-    .filter(
-      (session) =>
-        !session.closed &&
-        (session.id === options.open || !sessionFinished(session)) &&
-        !options.dismissed?.includes(session.id) &&
-        Date.parse(session.createdAt) > week,
-    )
+  const shown = (session: PokerSession) => !session.closed && !options.dismissed?.includes(session.id);
+  const opened = sessions.find((session) => session.id === options.open && shown(session));
+  const others = sessions
+    .filter((session) => session !== opened && shown(session) && !sessionFinished(session) && Date.parse(session.createdAt) > week)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 3);
+    .slice(0, opened ? 2 : 3);
+  return opened ? [opened, ...others].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : others;
 }
 
 export function cleanVote(raw: unknown): SealedVote | undefined {

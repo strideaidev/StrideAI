@@ -117,8 +117,11 @@ export function dismissedInvites(projectId: string): string[] {
   }
 }
 
-export function dismissInvite(projectId: string, sessionId: string): string[] {
-  const next = [...dismissedInvites(projectId).filter((id) => id !== sessionId), sessionId].slice(-50);
+/** Adds the invite to the closed ones; `shown` keeps the page's own list when storage can't be read. */
+export function dismissInvite(projectId: string, sessionId: string, shown: readonly string[] = []): string[] {
+  const known = new Set([...dismissedInvites(projectId), ...shown]);
+  known.delete(sessionId);
+  const next = [...known, sessionId].slice(-50);
   try {
     localStorage.setItem(DISMISSED + projectId, JSON.stringify(next));
   } catch {

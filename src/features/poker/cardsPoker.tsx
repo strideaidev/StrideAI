@@ -414,10 +414,13 @@ export function PokerInvites(): React.JSX.Element | null {
     if (!env) return undefined;
     let active = true;
     let timer = 0;
+    let latest = 0;
     const tick = async () => {
       window.clearTimeout(timer);
+      // A change can start a new read while an older one is still loading; only the newest one counts.
+      const request = ++latest;
       const { sessions: list } = await loadPoker(env.project.id).catch(() => ({ sessions: [] as PokerSession[] }));
-      if (!active) return;
+      if (!active || request !== latest) return;
       setLoaded({ sessions: list, at: Date.now() });
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void tick(), 60_000);
@@ -459,7 +462,7 @@ export function PokerInvites(): React.JSX.Element | null {
               title={t("close")}
               onClick={() => {
                 if (open === session.id) setOpen(undefined);
-                setDismissed(dismissInvite(env.project.id, session.id));
+                setDismissed(dismissInvite(env.project.id, session.id, dismissed));
               }}
             >
               <IconClose size={14} />
