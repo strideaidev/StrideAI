@@ -2,7 +2,7 @@
 // each entry opens the StrideAI hub with the picked items (or the query) and the action, where the normal agent loop,
 // cards, and approvals take over. No model call, no data read, until the person is on the StrideAI page.
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds } from "azure-devops-extension-api";
+import { CommonServiceIds } from "../platform/hostServices";
 import { hubUrl, WORKBENCH_ACTION_IDS } from "../platform/deepLink";
 
 interface ActionContext {

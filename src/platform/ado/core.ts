@@ -1,5 +1,5 @@
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds, ILocationService, IProjectPageService } from "azure-devops-extension-api";
+import { CommonServiceIds, ILocationService, IProjectPageService } from "../hostServices";
 import { errorText } from "../../lib/errors";
 
 export interface AdoProject {
