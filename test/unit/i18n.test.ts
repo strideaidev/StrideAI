@@ -12,6 +12,23 @@ import { pl } from "../../src/locales/pl";
 import { pt } from "../../src/locales/pt";
 import { ru } from "../../src/locales/ru";
 import { zh } from "../../src/locales/zh";
+import { BACKLOG_DESIGN_MESSAGES } from "../../src/features/backlogDesign/messages";
+import backlogDesignerZh from "../../src/features/backlogDesign/ui/zh";
+import { CAPACITY_MESSAGES } from "../../src/features/capacity/messages";
+import { COVERAGE_MESSAGES } from "../../src/features/coverage/messages";
+import { DELIVERY_TRACK_MESSAGES } from "../../src/features/deliveryTrack/messages";
+import { CATCH_TEXT_TRANSLATIONS } from "../../src/features/deliveryTrack/text.translations";
+import { LICENCE_TEXT_TRANSLATIONS } from "../../src/features/licences/text.translations";
+import { MATURITY_MESSAGES } from "../../src/features/maturity/messages";
+import { MATURITY_TEXT_TRANSLATIONS } from "../../src/features/maturity/text.translations";
+import { ALL_PK_TEXTS } from "../../src/features/productKnowledge/texts";
+import { QUALITY_MESSAGES } from "../../src/features/quality/messagesData";
+import { REAL_TIME_MESSAGES } from "../../src/features/realTime/messages";
+import { TIME_TEXT_TRANSLATIONS } from "../../src/features/realTime/text.translations";
+import { TEAM_MEMORY_MESSAGES } from "../../src/features/teamMemory/messages";
+import { TEST_REPORT_MESSAGES } from "../../src/features/testReport/messages";
+import { REPORT_TEXT_TRANSLATIONS } from "../../src/features/testReport/text.translations";
+import { TEST_RUN_MESSAGES } from "../../src/features/testRun/messages";
 
 (globalThis as any).document = { documentElement: { lang: "en" } };
 
@@ -53,6 +70,48 @@ check(
     toLanguage("ja-JP") === "ja" &&
     toLanguage("nl-NL") === undefined,
 );
+
+// The zh locale is Traditional Chinese (zh-TW). Simplified characters are not in Big5, the Traditional character set,
+// and a few Simplified words are spelled with characters both scripts share, so those are listed.
+const big5 = new Set<string>();
+const big5Decoder = new TextDecoder("big5");
+for (let lead = 0xa1; lead <= 0xf9; lead++)
+  for (let trail = 0x40; trail <= 0xfe; trail++) {
+    if (trail > 0x7e && trail < 0xa1) continue;
+    big5.add(big5Decoder.decode(new Uint8Array([lead, trail])));
+  }
+const SIMPLIFIED_WORDS = ["复制", "修复", "价格", "用于", "合并", "每周", "刷新", "管道"];
+const texts = (value: unknown): string[] =>
+  typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
+const ZH_TABLES: Record<string, unknown> = {
+  locale: zh,
+  backlogDesign: BACKLOG_DESIGN_MESSAGES.zh,
+  backlogDesigner: backlogDesignerZh,
+  capacity: CAPACITY_MESSAGES.zh,
+  coverage: COVERAGE_MESSAGES.zh,
+  deliveryTrack: DELIVERY_TRACK_MESSAGES.zh,
+  catchUp: CATCH_TEXT_TRANSLATIONS.zh,
+  licences: LICENCE_TEXT_TRANSLATIONS.zh,
+  maturity: MATURITY_MESSAGES.zh,
+  maturityCard: MATURITY_TEXT_TRANSLATIONS.zh,
+  productKnowledge: ALL_PK_TEXTS.zh,
+  quality: QUALITY_MESSAGES.zh,
+  realTime: REAL_TIME_MESSAGES.zh,
+  realTimeCard: TIME_TEXT_TRANSLATIONS.zh,
+  teamMemory: TEAM_MEMORY_MESSAGES.zh,
+  testReport: TEST_REPORT_MESSAGES.zh,
+  testReportCard: REPORT_TEXT_TRANSLATIONS.zh,
+  testRun: TEST_RUN_MESSAGES.zh,
+};
+check("Big5 characters are known", big5.has("資") && big5.has("庫") && !big5.has("资") && !big5.has("库"), big5.size);
+for (const [name, table] of Object.entries(ZH_TABLES)) {
+  const simplified = texts(table).filter(
+    (text) =>
+      [...text].some((char) => char >= "\u4e00" && char <= "\u9fff" && !big5.has(char)) ||
+      SIMPLIFIED_WORDS.some((word) => text.includes(word)),
+  );
+  check(`zh ${name}: Traditional Chinese only`, texts(table).length > 0 && !simplified.length, simplified.slice(0, 5));
+}
 check("variables are filled in", t("toolReadItem", { id: 42 }, "de").includes("42"));
 // The remembered notes heading in Settings > Memory once shared its key with the release notes card and showed "{sprint}".
 check("the memory notes heading fills in its count", t("memoryNotesTitle", { count: 3 }, "en") === "Remembered notes (3)");

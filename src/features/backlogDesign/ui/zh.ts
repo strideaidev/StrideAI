@@ -53,7 +53,7 @@ const zh: typeof en = {
 
   backlogFlagUnverified: "它的引文不在文件中，請確認是否真的需要。",
   backlogFlagCopied: "大多是從文件複製的，請依它的層級重寫。",
-  backlogFlagLowFit: "文件對此的支持很薄弱。",
+  backlogFlagLowFit: "文件對此的支援很薄弱。",
   backlogFlagTooBig: "對一個衝刺來說太大，請拆分。",
   backlogFlagNoCriteria: "尚無驗收準則。",
   backlogFlagNeedsPerson: "{detail}：請選擇一位人員，或保持空白。",

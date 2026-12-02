@@ -178,16 +178,16 @@ const tr: Text = {
 
 const zh: Text = {
   matTitle: "成熟度",
-  matTool: "正在测量 {unit} 的成熟度",
-  matProject: "项目",
-  matPageHint: "根据过去 90 天的工作项、拉取请求和部署，显示团队、区域或产品的成熟度。数字由代码计算，而非 AI。",
-  matOff: "此项目已关闭成熟度评分。管理员可在“设置”>“功能”中开启。",
-  matWidgetArea: "或区域路径",
-  matWidgetTag: "或标记",
-  matWidgetHint: "选择其一：团队、区域路径或标记。都不选时衡量整个项目。",
-  matWidgetPipeline: "部署管道（用于交付）",
-  maturityFeatureTitle: "成熟度评分",
-  maturityFeatureHint: "成熟度页面和聊天工具：按团队、区域或标记显示待办事项、流动、可预测性、质量、交付和代码评审的评分。",
+  matTool: "正在測量 {unit} 的成熟度",
+  matProject: "專案",
+  matPageHint: "根據過去 90 天的工作項目、提取要求和部署，顯示小組、區域或產品的成熟度。數字由程式碼計算，而非 AI。",
+  matOff: "此專案已關閉成熟度評分。管理員可在[設定] > [功能]中開啟。",
+  matWidgetArea: "或區域路徑",
+  matWidgetTag: "或標籤",
+  matWidgetHint: "選擇其一：小組、區域路徑或標籤。都不選時衡量整個專案。",
+  matWidgetPipeline: "部署管線（用於交付）",
+  maturityFeatureTitle: "成熟度評分",
+  maturityFeatureHint: "成熟度頁面和聊天工具：按小組、區域或標籤顯示待辦項目、流動、可預測性、品質、交付和程式碼檢閱的評分。",
 };
 
 export const MATURITY_MESSAGES = { en, cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };
