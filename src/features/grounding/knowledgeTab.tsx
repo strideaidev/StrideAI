@@ -9,6 +9,7 @@ import type { Connection } from "../../settings/settingsStore";
 import { WikiIndexCard } from "../wikiSearch/wikiIndexCard";
 import { GroundingSettings } from "./grounding";
 import { SourceIndex, sourceIndex } from "./sources";
+import { ProductKnowledgeCard } from "../productKnowledge/knowledgeCard";
 
 /** Settings → Knowledge: which wiki pages and repository folders ground the answers, and the model behind AI wiki search. */
 export function KnowledgeTab({
@@ -183,6 +184,12 @@ export function KnowledgeTab({
           </ul>
         )}
       </section>
+      <ProductKnowledgeCard
+        project={project}
+        products={grounding.products}
+        canManage={canManage}
+        onChange={(products) => onChange({ ...grounding, products })}
+      />
     </>
   );
 }

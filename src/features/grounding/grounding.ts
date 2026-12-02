@@ -12,9 +12,37 @@ export interface GroundingSettings {
    * Without one, wiki search is lexical only, which still works with every provider and costs no tokens.
    */
   embedding?: { connectionId: string; model: string };
+  /** Product knowledge pages kept up to date from finished work items; off until an administrator turns it on. */
+  products?: ProductPages;
 }
 
+/** The product areas and teams that get a product knowledge page under /StrideAI Memory. */
+export interface ProductPages {
+  enabled: boolean;
+  /** Area paths, such as "Shop\\Checkout". */
+  areas: string[];
+  teams: { id: string; name: string }[];
+}
+
+export const MAX_PRODUCT_PAGES = 20;
+
 export const DEFAULT_GROUNDING: GroundingSettings = { enabled: false, wikiPaths: [], repoFolders: [] };
+
+function normalizeProducts(value: unknown): ProductPages | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const source = value as Partial<ProductPages>;
+  const areas = (Array.isArray(source.areas) ? source.areas : []).filter(
+    (area): area is string => typeof area === "string" && !!area.trim(),
+  );
+  const teams = (Array.isArray(source.teams) ? source.teams : [])
+    .filter((team) => team && typeof team.id === "string" && typeof team.name === "string" && team.id)
+    .map((team) => ({ id: team.id.slice(0, 64), name: team.name.slice(0, 120) }));
+  return {
+    enabled: source.enabled === true,
+    areas: [...new Set(areas.map((area) => area.trim().slice(0, 400)))].slice(0, MAX_PRODUCT_PAGES),
+    teams: teams.filter((team, index) => teams.findIndex((other) => other.id === team.id) === index).slice(0, MAX_PRODUCT_PAGES),
+  };
+}
 export const MAX_SOURCES = 300;
 export const MAX_SOURCE_CHARS = 60_000;
 export const MAX_TOTAL_CHARS = 3_000_000;
@@ -41,11 +69,13 @@ export function normalizeGrounding(value: unknown): GroundingSettings {
   const model = String(raw?.model || "")
     .trim()
     .slice(0, 120);
+  const products = normalizeProducts(source.products);
   return {
     enabled: source.enabled === true,
     wikiPaths: [...new Set(wikiPaths)],
     repoFolders,
     ...(connectionId && model ? { embedding: { connectionId, model } } : {}),
+    ...(products ? { products } : {}),
   };
 }
 

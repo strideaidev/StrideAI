@@ -32,6 +32,7 @@ import { bulkTools } from "../features/bulk/toolsBulk";
 import { discoveryTools } from "../features/discovery/toolsDiscovery";
 import { impactTools } from "../features/impact/toolsImpact";
 import { groundingTools } from "../features/grounding/toolsGrounding";
+import { productKnowledgeTools } from "../features/productKnowledge/toolsKnowledge";
 import { rewriteTools } from "../features/rewrite/toolsRewrite";
 import { oneClickTools } from "../features/oneClick/lazyTools";
 import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePacks/lazyTools";
@@ -53,6 +54,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   pipelineTools,
   backlogTools,
   wikiTools,
+  productKnowledgeTools,
   gitTools,
   pipelineInsightTools,
   timelineTools,

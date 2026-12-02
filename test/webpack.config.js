@@ -38,6 +38,7 @@ const SUITES = {
   health: "sdkModels",
   intake: "sdkModels",
   backlogDesign: "sdkModels",
+  productKnowledge: "sdkModels",
   visualize: "sdkModels",
   wireframe: "sdkModels",
   bulk: "sdkModels",
