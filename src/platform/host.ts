@@ -1,5 +1,5 @@
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds } from "azure-devops-extension-api";
+import { CommonServiceIds } from "./hostServices";
 import { configurationOrNothing } from "./sdkConfiguration";
 
 /** The work item or pull request the chat was opened from. */

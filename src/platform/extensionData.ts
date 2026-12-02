@@ -1,5 +1,5 @@
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds, IExtensionDataManager, IExtensionDataService } from "azure-devops-extension-api";
+import { CommonServiceIds, IExtensionDataManager, IExtensionDataService } from "./hostServices";
 
 let managerPromise: Promise<IExtensionDataManager> | undefined;
 

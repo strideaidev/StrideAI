@@ -3,7 +3,7 @@
 //   ?ids=4312,4313                    open the Workbench with these items picked
 //   ?query=<saved query id>           open the Workbench on a saved query
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds } from "azure-devops-extension-api";
+import { CommonServiceIds } from "./hostServices";
 
 export interface DeepLink {
   ids?: number[];
