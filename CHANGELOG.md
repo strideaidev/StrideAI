@@ -2,6 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.92
+
+- **The attach button shows what it takes.** The chat's attach button is now a paperclip, and its tooltip lists every kind of file it reads: PDF, Word (.docx), meeting transcripts (.vtt, .srt), screenshots, .md, .txt and .csv. A new chat shows the same as a hint under the message box, and dragging files over the box shows what can be dropped. SharePoint and OneDrive files need to be downloaded first, because links are not read.
+- **The Delivery track starts from the item's state.** The strip opens with the state and since when, for example "New since Nov 24, 2026 · not started", and splits the stages into **Ready to start** and **Delivery**. Delivery counts only after the state has moved: a branch, pull request, deployment or test pass found on an item that hasn't started is shown but not counted, with a warning. Each missing stage says what to do.
+- **One rating per answer, and a reset.** Thumbs up or down now counts once per answer, stays after a reload, and pressing the other thumb changes it or the same thumb takes it back. Thumbs show only on answers that read wiki pages. **Settings > Memory** shows how many answers you rated in the project and has **Reset my ratings**. Ratings still stay in your browser.
+- **Planning poker invites go away when the session is over.** An invite no longer shows once every item has an agreed value, disappears as soon as the session ends, and has a close button that is remembered for the project in this browser.
+
 ## 0.91
 
 - **A whole backlog from one document.** Attach a requirements document, a spec or meeting notes and ask StrideAI to design the backlog. It reads the whole document in several passes and designs epics, features, user stories with Gherkin acceptance criteria, tasks, bugs and test cases at your process's own levels (Agile, Scrum, CMMI and Basic). Items are written in the document's language, with estimates, dependencies and every field your work item types have, including custom fields, filled from the document where it says so. Nothing is copied over as it is. Text the document doesn't support is marked as an AI guess, and people fields are never picked by AI. No fields, areas or sprints are created, and the process isn't changed.
