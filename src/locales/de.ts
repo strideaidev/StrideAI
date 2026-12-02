@@ -553,6 +553,7 @@ export const de: Messages = {
   memoryHint:
     "StrideAI merkt sich nützliche Fakten über dieses Projekt und speichert Projektdaten in diesem Browser zwischen, damit es mit weniger Suchvorgängen schneller antwortet. Zwischengespeicherte Daten werden im Hintergrund aktualisiert, Code wird bei neuen Commits erneut gelesen, und alte Einträge werden automatisch entfernt.",
   notesTitle: "Release Notes: {sprint}",
+  memoryNotesTitle: "Gemerkte Notizen ({count})",
   notesEmpty: "Noch keine Notizen. Bitten Sie StrideAI, sich etwas zu merken, zum Beispiel eine Teamkonvention.",
   forgetNote: "Diese Notiz vergessen",
   forgetAllNotes: "Alle Notizen vergessen",
