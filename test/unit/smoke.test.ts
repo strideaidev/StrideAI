@@ -195,6 +195,7 @@ check(
       deliveryTrack: true,
       quickSums: false,
       taskTemplates: false,
+      sprintGoals: false,
       workStart: 9,
       workEnd: 17,
     }),

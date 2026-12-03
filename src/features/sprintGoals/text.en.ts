@@ -1,0 +1,46 @@
+// The Sprint goals words: the Goal tab, the line in the box, the widget and the draft card. They load with those, not
+// with the chat page.
+const en = {
+  featureTitle: "Sprint goals",
+  featureHint:
+    "A Goal tab on the sprint page, a line in the StrideAI box and a Sprint goal dashboard widget: one goal per team per sprint with the items that carry it, a progress ring, an outcome at the end and the history. AI can draft the goal from the sprint's items.",
+  off: "Sprint goals are turned off for this project. A project administrator can turn them on in StrideAI Settings > Features.",
+  noTeam: "This page needs a team. Open it from a team's sprint.",
+  noSprints: "This team has no sprints yet.",
+  sprint: "Sprint",
+  goalLabel: "Sprint goal",
+  noGoal: "No goal for this sprint yet.",
+  goalPlaceholder: "One outcome the team can say yes or no to at the end of the sprint",
+  edit: "Edit",
+  save: "Save",
+  cancel: "Cancel",
+  saved: "Saved.",
+  saveFailed: "The goal could not be saved: {error}",
+  loadFailed: "The sprint goal could not be read: {error}",
+  draft: "Draft with AI",
+  draftHint: "Opens StrideAI, which drafts a goal from this sprint's items. Nothing is saved until you save it there.",
+  linked: "Items that carry the goal",
+  linkHint: "Tick the items without which the goal is not reached. The ring follows them.",
+  noItems: "This sprint has no backlog items in the team's areas yet.",
+  progressItems: "{done} of {total} items done",
+  progressPoints: "{done} of {total} points done",
+  noLinked: "No items linked yet",
+  outcomeLabel: "How did it end?",
+  achieved: "Achieved",
+  partly: "Partly",
+  missed: "Missed",
+  unmarked: "Not marked",
+  notePlaceholder: "A line on why (optional)",
+  history: "Past sprints",
+  historyScore: "{achieved} of {marked} goals achieved",
+  historyNone: "No past sprint has a goal yet.",
+  boxLinked: "this item carries it",
+  widgetNoGoal: "No goal for the current sprint. Set one on the sprint's Goal tab.",
+  cardTitle: "Sprint goal draft: {sprint}",
+  cardSave: "Save as the sprint goal",
+  cardSaved: "Saved. It shows on the sprint's Goal tab, in the StrideAI box and on the widget.",
+  cardReplace: "This sprint already has a goal: “{text}”. Saving replaces it.",
+};
+
+export type GoalTextKey = keyof typeof en;
+export default en;

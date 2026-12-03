@@ -928,6 +928,19 @@ export function ChatApp(): React.JSX.Element {
     if (action.pipeline) void runOneClickRef.current(action.pipeline, { id: focus.id }, { title, studio: action.id, prompt });
     else sendRef.current(`${prompt}\n\n${t("panelBriefPrompt")}`, [], [], { title, studio: action.id });
   }, [focus, configured, levelsLoaded, limitStopped, online, settings.shared, backlogLevels]);
+  // A sprint's Goal tab sends the person here for the AI draft of that sprint's goal: it runs once, as soon as the model
+  // is known, like a Studio tile, and its card saves the goal.
+  const goalStarted = React.useRef(false);
+  React.useEffect(() => {
+    if (!IS_HUB || goalStarted.current || !deepLink?.goal || !configured || limitStopped || !online) return;
+    if (!settings.shared.features.sprintGoals) return;
+    goalStarted.current = true;
+    void runOneClickRef.current(
+      "draft_sprint_goal",
+      { goal: deepLink.goal },
+      { title: t("sprintGoalChatTitle"), studio: "sprintGoal", prompt: t("sprintGoalPrompt") },
+    );
+  }, [deepLink, configured, limitStopped, online, settings.shared]);
   // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle, and only for a person
   // who turned that on: duties come from files anyone with repository access can change, and they use this person's key.
   const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
@@ -1936,7 +1949,7 @@ export function ChatApp(): React.JSX.Element {
                             settings.shared.features.workbench &&
                             showWorkbench({
                               messages: active?.messages.length || 0,
-                              deepLink: !!deepLink,
+                              deepLink: !!(deepLink?.ids || deepLink?.query),
                               leftOpen: workbenchLeftOpen(),
                             }) && (
                               <ErrorBoundary>

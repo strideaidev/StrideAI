@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
 import { qualityToolMessages } from "../features/quality/toolMessages";
@@ -28,6 +29,7 @@ export const fr: Messages = {
   ...TEST_REPORT_MESSAGES.fr,
   ...TEST_RUN_MESSAGES.fr,
   ...TASK_TEMPLATE_MESSAGES.fr,
+  ...SPRINT_GOAL_MESSAGES.fr,
   ...ROLE_MESSAGES.fr,
   ...qualityToolMessages(QUALITY_MESSAGES.fr),
   ...DELIVERY_MESSAGES.fr,

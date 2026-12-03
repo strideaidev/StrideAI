@@ -70,6 +70,7 @@ const SUITES = {
   firstUse: "sdkModels",
   quickSums: "sdkModels",
   taskTemplates: "sdkModels",
+  sprintGoals: "sdkModels",
 };
 
 const config = (sdk, names) => ({

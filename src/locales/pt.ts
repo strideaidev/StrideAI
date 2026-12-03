@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Brazilian Portuguese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const pt: Messages = {
@@ -24,6 +25,7 @@ export const pt: Messages = {
   ...TEST_REPORT_MESSAGES.pt,
   ...TEST_RUN_MESSAGES.pt,
   ...TASK_TEMPLATE_MESSAGES.pt,
+  ...SPRINT_GOAL_MESSAGES.pt,
   rolesTitle: "Espaço de trabalho de qualidade e funções",
   rolesHint: "Evidências visuais do seu projeto. A IA explica os riscos; você aprova cada alteração.",
   rolesQuality: "Qualidade de QA",
