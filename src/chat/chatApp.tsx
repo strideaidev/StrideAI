@@ -9,7 +9,17 @@ import {
   listBacklogLevels,
   workItemUrl,
 } from "../platform/ado";
-import { executeTool, parseToolArgs, toolLabel, TOOLS, warmCoreTools, WRITE_TOOLS } from "../assistant/agent";
+import {
+  BROKEN_ARGS_OUTPUT,
+  brokenToolArgs,
+  executeTool,
+  repeatGuard,
+  parseToolArgs,
+  toolLabel,
+  TOOLS,
+  warmCoreTools,
+  WRITE_TOOLS,
+} from "../assistant/agent";
 import { runDecision } from "../assistant/approvals";
 import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
 import { AgentContext, ToolArgs } from "../assistant/toolkit";
@@ -34,9 +44,11 @@ import {
 } from "../assistant/chatClient";
 import { Composer, PromptChoice } from "./composer";
 import { ModelErrorBody } from "./modelErrorBody";
-import { ModelErrorNotice, modelErrorNotice } from "../assistant/modelErrors";
+import { ModelErrorNotice, modelErrorNotice, modelProblem, pause, retryWait } from "../assistant/modelErrors";
+import { turnError } from "./friendlyError";
 import {
   compactForRequest,
+  endsCutOff,
   Conversation,
   deleteConversation,
   initConversations,
@@ -47,6 +59,8 @@ import {
   sameFocus,
   saveConversation,
   settleToolCalls,
+  unfinished,
+  withoutCutOff,
   titleFrom,
 } from "../assistant/conversations";
 import {
@@ -266,6 +280,8 @@ export function ChatApp(): React.JSX.Element {
   const [streaming, setStreaming] = React.useState("");
   const [activeToolId, setActiveToolId] = React.useState<string>();
   const [error, setError] = React.useState<string | ModelErrorNotice>("");
+  /** True while a failed model call waits to be sent again. */
+  const [recovering, setRecovering] = React.useState(false);
   const [sidebarOpen, setSidebarOpen] = React.useState(() => window.innerWidth > 760);
   const [detectedLanguage, setDetectedLanguage] = React.useState<Language>(() => detectLanguage());
   const [focus, setFocus] = React.useState<AgentFocus>();
@@ -541,11 +557,35 @@ export function ChatApp(): React.JSX.Element {
     runningRef.current = start.id;
     setError("");
     let current = start;
+    const runRead = repeatGuard((name, args) => executeTool(ctx, name, args));
+    /** The text of an answer that broke off before a retry, kept in case every retry fails. */
+    let kept = "";
     // Reasoning models think less for lookups and short questions; reviews, plans, and writing keep their full thinking.
     const effort = (route.auto || classify(start.messages, ctx.focus?.kind)) === "simple" ? "low" : undefined;
     if (effort) trace.effort = effort;
     // A one-click tool the model calls (an estimate, a coverage check) asks the model it is talking to.
     ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
+    /** Counts what a model call used, also for a call whose answer was thrown away and asked for again. */
+    const spend = (result: StreamResult) => {
+      if (!result.usage) return;
+      const tokens = trace.tokens || { input: 0, output: 0 };
+      trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
+      if (!project) return;
+      void recordUsage(
+        project.id,
+        { id: userId, name: userName },
+        model.ref,
+        model.label,
+        result.usage,
+        meta.auto === "simple" && model.tier === "fast",
+        teamId,
+      )
+        .then((doc) => {
+          setMyUsage({ ...doc, models: { ...doc.models } });
+          readTeamUsage();
+        })
+        .catch(() => undefined);
+    };
     try {
       ctx.knowledge = await buildProjectKnowledge(ctx.project).catch(() => "");
       trace.knowledge = !!ctx.knowledge;
@@ -562,21 +602,50 @@ export function ChatApp(): React.JSX.Element {
           selectTools(teammateTools(allowedTools(TOOLS, settings.shared.safety, settings.canManage), ctx.teammate), skills),
           reading,
         );
-        const request = redactMessages(
-          [
-            { role: "system" as const, content: buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS }) },
-            ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
-            ...compactForRequest(start.shared ? forModel(current.messages) : current.messages),
-          ],
-          secretRules,
-        );
+        const system = buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS });
+        const sent = current.messages;
+        const buildRequest = (tight: boolean) =>
+          redactMessages(
+            [
+              { role: "system" as const, content: system },
+              ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
+              ...compactForRequest(start.shared ? forModel(sent) : sent, tight),
+            ],
+            secretRules,
+          );
+        let request = buildRequest(false);
+        kept = "";
         let result: StreamResult;
+        let retries = 0;
+        let empties = 0;
+        let tightened = false;
         warmCoreTools();
         for (;;) {
           try {
             result = await streamChat(model.target, request, tools, showStream, controller.signal, effort);
-            break;
+            // An empty answer is usually a hiccup, so the model is asked twice more before anyone is told.
+            if (result.content || result.toolCalls.length || empties++ >= 2) break;
+            spend(result);
           } catch (reason) {
+            if (controller.signal.aborted) throw reason;
+            // A conversation the model found too long goes once more with its older results cut much shorter.
+            if (!tightened && modelProblem(reason) === "tooLong") {
+              tightened = true;
+              request = buildRequest(true);
+              continue;
+            }
+            // Trouble that passes on its own (busy, rate limit, a dropped connection) gets the same model again first.
+            const wait = retryWait(reason, retries);
+            if (wait !== undefined) {
+              retries++;
+              kept = splitChoices(streamRef.current, true).text || kept;
+              showStream("");
+              setRecovering(true);
+              await pause(wait, controller.signal);
+              setRecovering(false);
+              if (controller.signal.aborted) throw reason;
+              continue;
+            }
             // Another approved model can answer when this one is rate-limited, overloaded, or unreachable.
             const next =
               reason instanceof ModelError && reason.retryable && !streamRef.current && !controller.signal.aborted
@@ -592,29 +661,11 @@ export function ChatApp(): React.JSX.Element {
               fallbackFrom: meta.fallbackFrom || model.label,
             };
             model = next;
+            retries = 0;
             trace.host = targetHost(model.target);
           }
         }
-        if (result.usage) {
-          const tokens = trace.tokens || { input: 0, output: 0 };
-          trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
-        }
-        if (project && result.usage) {
-          void recordUsage(
-            project.id,
-            { id: userId, name: userName },
-            model.ref,
-            model.label,
-            result.usage,
-            meta.auto === "simple" && model.tier === "fast",
-            teamId,
-          )
-            .then((doc) => {
-              setMyUsage({ ...doc, models: { ...doc.models } });
-              readTeamUsage();
-            })
-            .catch(() => undefined);
-        }
+        spend(result);
         showStream("");
         if (!result.content && !result.toolCalls.length) {
           setError(t("errorEmpty"));
@@ -634,6 +685,14 @@ export function ChatApp(): React.JSX.Element {
         const pending: PendingAction[] = [];
         const reads: { id: string; name: string; args: ToolArgs }[] = [];
         for (const call of result.toolCalls) {
+          // A call whose arguments broke off never runs or reaches a card: the model hears why and sends it again.
+          if (brokenToolArgs(call.function.arguments)) {
+            current = commit({
+              ...current,
+              messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: BROKEN_ARGS_OUTPUT }],
+            });
+            continue;
+          }
           const args = parseToolArgs(call.function.arguments);
           const blocked = WRITE_TOOLS.has(call.function.name)
             ? blockedBy(settings.shared.safety, call.function.name, settings.canManage)
@@ -657,7 +716,7 @@ export function ChatApp(): React.JSX.Element {
         const worker = async () => {
           while (next < reads.length && !controller.signal.aborted) {
             const call = reads[next++];
-            const output = await executeTool(ctx, call.name, call.args);
+            const output = await runRead(call.name, call.args);
             countSecrets(output);
             if (call.name === SEARCH_SOURCES) trace.sources = (trace.sources || 0) + countHits(output);
             if (controller.signal.aborted) return;
@@ -675,23 +734,26 @@ export function ChatApp(): React.JSX.Element {
       }
       setError(t("errorPaused"));
     } catch (reason) {
-      if (controller.signal.aborted) {
-        // A stopped answer keeps its text but not a half-written choices block.
-        const partial = splitChoices(streamRef.current, true).text;
-        if (partial)
-          commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
-      } else {
+      // An answer that was stopped or broke off keeps its text, but not a half-written choices block. One that broke
+      // off is marked, so Retry asks for it again instead of leaving half an answer behind.
+      const stopped = controller.signal.aborted;
+      const partial = splitChoices(streamRef.current, true).text || kept;
+      if (partial) {
+        const answer: ApiMessage = { role: "assistant", content: partial, meta: stopped ? meta : { ...meta, cutOff: true } };
+        commit(settleToolCalls({ ...current, messages: [...current.messages, answer] }));
+      }
+      if (!stopped)
         setError(
           modelErrorNotice(reason, {
             connection: model.connection.name,
             model: model.label,
             ownKey: !!settings.personalKeys[model.connection.id],
             canManage: settings.canManage !== false,
-          }) || errorText(reason),
+          }) || turnError(reason),
         );
-      }
     } finally {
       abortRef.current = undefined;
+      setRecovering(false);
       showStream("");
       setRunningId(undefined);
       runningRef.current = undefined;
@@ -1206,6 +1268,13 @@ export function ChatApp(): React.JSX.Element {
   const shareActive = (people: Contact[]) => shareChat(people, commit);
   const endShared = () => endSharedChat(commit);
 
+  /** Picks an answer up where it stopped: after an error, a reload, or an answer that broke off. */
+  const resume = () => {
+    if (!active || runningId || runningRef.current) return;
+    setError("");
+    void runAgent(endsCutOff(active) ? commit(withoutCutOff(active)) : settleToolCalls(active));
+  };
+
   const lastUserIndex = (conversation: Conversation) => conversation.messages.map((message) => message.role).lastIndexOf("user");
 
   /** Answers the latest question again; approvals it was waiting for are dropped. */
@@ -1329,7 +1398,7 @@ export function ChatApp(): React.JSX.Element {
   });
   const pendingIds = new Set([...(active?.pending || []).map((action) => action.toolCallId), ...(active?.shared?.waiting || [])]);
   const lastRole = active?.messages[active.messages.length - 1]?.role;
-  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool");
+  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool" || endsCutOff(active));
   const firstName = userName.split(" ")[0];
   const suggestions = SUGGESTIONS[ON_WORK_ITEM ? "workitem" : HOST_MODE === "pullrequest" ? "pullrequest" : "hub"];
   const teamPrompts = settings.shared.teamPrompts
@@ -1799,6 +1868,24 @@ export function ChatApp(): React.JSX.Element {
                               ) : null}
                             </div>
                           )}
+                          {recovering && (
+                            <div className="thread-inner error-wrap">
+                              <p className="recovering" role="status">
+                                {t("retrying")}
+                              </p>
+                            </div>
+                          )}
+                          {!error && !live && !runningId && active && unfinished(active) && (
+                            <div className="thread-inner error-wrap">
+                              <div className="unfinished" role="status">
+                                <span className="grow">{t("answerUnfinished")}</span>
+                                <button type="button" className="btn btn-ghost" onClick={resume}>
+                                  <IconRetry size={15} />
+                                  {t("continueAnswer")}
+                                </button>
+                              </div>
+                            </div>
+                          )}
                           {error && (
                             <div className="thread-inner error-wrap">
                               <div className="error-block" role="alert">
@@ -1809,14 +1896,7 @@ export function ChatApp(): React.JSX.Element {
                                   <ModelErrorBody notice={error} onOpen={openSettings} />
                                 )}
                                 {canRetry && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost"
-                                    onClick={() => {
-                                      setError("");
-                                      void runAgent(settleToolCalls(active as Conversation));
-                                    }}
-                                  >
+                                  <button type="button" className="btn btn-ghost" onClick={resume}>
                                     <IconRetry size={15} />
                                     {t("retry")}
                                   </button>

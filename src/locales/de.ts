@@ -139,6 +139,13 @@ export const de: Messages = {
   suggestPlanDetail: "Ein Repository erkunden und Schritte vorschlagen",
   suggestPlanPrompt: "Hilf mir bei der Planung der Umsetzung für Arbeitselement #",
   errorEmpty: "Das Modell hat eine leere Antwort geliefert. Versuchen Sie es erneut oder formulieren Sie um.",
+  errorTurn: "Beim Antworten ist etwas schiefgegangen. Ihr Chat ist gespeichert, Sie können es erneut versuchen.",
+  answerUnfinished: "Diese Antwort wurde nicht fertig.",
+  continueAnswer: "Fortsetzen",
+  pageCrashed:
+    "Etwas ist schiefgegangen und diese Seite wurde angehalten. Ihre Chats sind gespeichert. Laden Sie die Seite neu, um weiterzumachen.",
+  reloadPage: "Neu laden",
+  retrying: "Das hat nicht geklappt. Neuer Versuch…",
   errorPaused: "StrideAI hat nach mehreren Schritten pausiert. Bitten Sie es weiterzumachen, wenn Sie mehr brauchen.",
   keySaveFailed: "Ihr Schlüssel konnte nicht gespeichert werden: {error}",
   retry: "Erneut versuchen",

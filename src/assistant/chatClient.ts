@@ -1,4 +1,5 @@
 import type { SuspiciousPassage } from "../features/intake/documentSafety";
+import { errorText } from "../lib/errors";
 
 export type Provider = "azure" | "openai" | "anthropic" | "compatible";
 
@@ -56,6 +57,8 @@ export interface AnswerMeta {
   teammate?: string;
   /** How the answer came about, for the "Why this answer" panel. */
   trace?: AnswerTrace;
+  /** True for the kept beginning of an answer that broke off; Retry replaces it. */
+  cutOff?: boolean;
 }
 
 /** What happened during one turn: where the request went, what was loaded, and what it cost. */
@@ -171,6 +174,36 @@ export class ModelError extends Error {
 }
 
 const RETRYABLE_STATUS = new Set([0, 408, 409, 425, 429, 500, 502, 503, 504, 529]);
+
+/** A model that sends nothing for this long has lost its connection. Thinking models stay quiet for minutes, so it is generous. */
+export const streamLimits = { stallMs: 300_000 };
+
+/** Ends a model call that has gone silent, and tells that apart from the person pressing Stop. */
+function stallWatch(signal?: AbortSignal) {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  // Stop may have been pressed before this call began, as during the wait before a retry.
+  if (signal?.aborted) stop();
+  signal?.addEventListener("abort", stop);
+  let stalled = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    signal: controller.signal,
+    stalled: () => stalled,
+    /** Called whenever the model sends anything; the silence is counted from here. */
+    beat: () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        stalled = true;
+        controller.abort();
+      }, streamLimits.stallMs);
+    },
+    end: () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", stop);
+    },
+  };
+}
 
 interface ChatCompletionsResponse {
   model?: string;
@@ -397,13 +430,14 @@ async function readError(response: Response): Promise<string> {
 }
 
 /** Calls `onData` with each parsed `data:` payload of a server-sent event stream. */
-async function readEvents<T>(response: Response, onData: (data: T) => void): Promise<void> {
+async function readEvents<T>(response: Response, onData: (data: T) => void, beat: () => void): Promise<void> {
   const reader = (response.body as ReadableStream<Uint8Array>).getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    beat();
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split("\n");
     buffer = lines.pop() || "";
@@ -429,28 +463,32 @@ function withIds(calls: ToolCall[]): ToolCall[] {
     .map((call, index) => ({ ...call, id: call.id || `call_${Date.now()}_${index}` }));
 }
 
-async function readOpenAiStream(response: Response, onText: (text: string) => void): Promise<StreamResult> {
+async function readOpenAiStream(response: Response, onText: (text: string) => void, beat: () => void): Promise<StreamResult> {
   const calls: ToolCall[] = [];
   let content = "";
   let served: string | undefined;
   let usage: Usage | undefined;
-  await readEvents<StreamChunk>(response, (chunk) => {
-    if (chunk.error?.message) throw new Error(chunk.error.message);
-    if (chunk.model) served = chunk.model;
-    if (chunk.usage) usage = { input: chunk.usage.prompt_tokens || 0, output: chunk.usage.completion_tokens || 0 };
-    const delta = chunk.choices?.[0]?.delta;
-    if (!delta) return;
-    if (delta.content) {
-      content += delta.content;
-      onText(content);
-    }
-    for (const part of delta.tool_calls || []) {
-      const call = calls[part.index] || (calls[part.index] = { id: "", type: "function", function: { name: "", arguments: "" } });
-      if (part.id) call.id = part.id;
-      if (part.function?.name) call.function.name += part.function.name;
-      if (part.function?.arguments) call.function.arguments += part.function.arguments;
-    }
-  });
+  await readEvents<StreamChunk>(
+    response,
+    (chunk) => {
+      if (chunk.error?.message) throw new ModelError(chunk.error.message, 529, !content);
+      if (chunk.model) served = chunk.model;
+      if (chunk.usage) usage = { input: chunk.usage.prompt_tokens || 0, output: chunk.usage.completion_tokens || 0 };
+      const delta = chunk.choices?.[0]?.delta;
+      if (!delta) return;
+      if (delta.content) {
+        content += delta.content;
+        onText(content);
+      }
+      for (const part of delta.tool_calls || []) {
+        const call = calls[part.index] || (calls[part.index] = { id: "", type: "function", function: { name: "", arguments: "" } });
+        if (part.id) call.id = part.id;
+        if (part.function?.name) call.function.name += part.function.name;
+        if (part.function?.arguments) call.function.arguments += part.function.arguments;
+      }
+    },
+    beat,
+  );
   return { content, toolCalls: withIds(calls), served, usage };
 }
 
@@ -458,40 +496,44 @@ function anthropicInput(usage?: AnthropicUsage): number {
   return (usage?.input_tokens || 0) + (usage?.cache_creation_input_tokens || 0) + (usage?.cache_read_input_tokens || 0);
 }
 
-async function readAnthropicStream(response: Response, onText: (text: string) => void): Promise<StreamResult> {
+async function readAnthropicStream(response: Response, onText: (text: string) => void, beat: () => void): Promise<StreamResult> {
   const calls: ToolCall[] = [];
   let content = "";
   let served: string | undefined;
   let input = 0;
   let output = 0;
-  await readEvents<AnthropicEvent>(response, (event) => {
-    const index = event.index ?? 0;
-    if (event.type === "error") throw new ModelError(event.error?.message || "The model stopped with an error.", 529, !content);
-    if (event.type === "message_start") {
-      served = event.message?.model || served;
-      input = anthropicInput(event.message?.usage);
-      output = event.message?.usage?.output_tokens || 0;
-    }
-    if (event.type === "message_delta" && event.usage?.output_tokens) output = event.usage.output_tokens;
-    if (event.type === "content_block_start" && event.content_block?.type === "tool_use") {
-      calls[index] = {
-        id: event.content_block.id || "",
-        type: "function",
-        function: { name: event.content_block.name || "", arguments: "" },
-      };
-    }
-    if (event.type === "content_block_start" && event.content_block?.type === "text" && event.content_block.text) {
-      content += event.content_block.text;
-      onText(content);
-    }
-    if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
-      content += event.delta.text;
-      onText(content);
-    }
-    if (event.type === "content_block_delta" && event.delta?.type === "input_json_delta" && calls[index]) {
-      calls[index].function.arguments += event.delta.partial_json || "";
-    }
-  });
+  await readEvents<AnthropicEvent>(
+    response,
+    (event) => {
+      const index = event.index ?? 0;
+      if (event.type === "error") throw new ModelError(event.error?.message || "The model stopped with an error.", 529, !content);
+      if (event.type === "message_start") {
+        served = event.message?.model || served;
+        input = anthropicInput(event.message?.usage);
+        output = event.message?.usage?.output_tokens || 0;
+      }
+      if (event.type === "message_delta" && event.usage?.output_tokens) output = event.usage.output_tokens;
+      if (event.type === "content_block_start" && event.content_block?.type === "tool_use") {
+        calls[index] = {
+          id: event.content_block.id || "",
+          type: "function",
+          function: { name: event.content_block.name || "", arguments: "" },
+        };
+      }
+      if (event.type === "content_block_start" && event.content_block?.type === "text" && event.content_block.text) {
+        content += event.content_block.text;
+        onText(content);
+      }
+      if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
+        content += event.delta.text;
+        onText(content);
+      }
+      if (event.type === "content_block_delta" && event.delta?.type === "input_json_delta" && calls[index]) {
+        calls[index].function.arguments += event.delta.partial_json || "";
+      }
+    },
+    beat,
+  );
   return {
     content,
     toolCalls: withIds(
@@ -558,12 +600,14 @@ export async function streamChat(
   if (!target.model.trim()) throw new Error("Choose a model first.");
   if (!target.apiKey && keyRequired(target.provider)) throw new Error("Add an API key for this connection first.");
   const anthropic = target.provider === "anthropic";
+  const watch = stallWatch(signal);
   const send = async (): Promise<Response> => {
     const { url, init } = anthropic ? anthropicRequest(target, messages, tools) : openAiRequest(target, messages, tools, effort);
+    watch.beat();
     try {
-      return await fetch(url, { ...init, signal });
+      return await fetch(url, { ...init, signal: watch.signal });
     } catch (error) {
-      if (signal?.aborted) throw error;
+      if (signal?.aborted || watch.stalled()) throw error;
       throw new ModelError(
         `Could not reach ${new URL(url).host}. Check the endpoint and your network, and that the service accepts requests from a browser (CORS).`,
         0,
@@ -572,25 +616,34 @@ export async function streamChat(
     }
   };
   const sentEffort = !anthropic && !!effort && acceptsEffort(target);
-  let response = await send();
-  if (!response.ok) {
-    const message = await readError(response);
-    if (!(sentEffort && response.status === 400 && /reasoning[_ ]effort/i.test(message)))
-      throw new ModelError(message, response.status, RETRYABLE_STATUS.has(response.status));
-    refusesEffort.add(modelKey(target));
-    response = await send();
-    if (!response.ok) throw new ModelError(await readError(response), response.status, RETRYABLE_STATUS.has(response.status));
+  try {
+    let response = await send();
+    if (!response.ok) {
+      const message = await readError(response);
+      if (!(sentEffort && response.status === 400 && /reasoning[_ ]effort/i.test(message)))
+        throw new ModelError(message, response.status, RETRYABLE_STATUS.has(response.status));
+      refusesEffort.add(modelKey(target));
+      response = await send();
+      if (!response.ok) throw new ModelError(await readError(response), response.status, RETRYABLE_STATUS.has(response.status));
+    }
+    let result: StreamResult;
+    if (!response.body || !(response.headers.get("content-type") || "").includes("text/event-stream")) {
+      const json = (await response.json()) as ChatCompletionsResponse & AnthropicResponse;
+      result = anthropic ? fromAnthropicResponse(json) : fromOpenAiResponse(json);
+      if (result.content) onText(result.content);
+    } else {
+      result = await (anthropic ? readAnthropicStream(response, onText, watch.beat) : readOpenAiStream(response, onText, watch.beat));
+    }
+    if (!anthropic && result.served && REASONING_MODEL.test(result.served)) thinks.add(modelKey(target));
+    return { ...result, usage: result.usage || estimateUsage(messages, tools, result) };
+  } catch (error) {
+    // Stop is the person's own choice and a model error already says what happened; anything else broke on the way.
+    if (signal?.aborted || error instanceof ModelError) throw error;
+    if (watch.stalled()) throw new ModelError("The model stopped responding before it finished.", 408, true);
+    throw new ModelError(`The connection dropped while the model was answering (${errorText(error)}).`, 502, true);
+  } finally {
+    watch.end();
   }
-  let result: StreamResult;
-  if (!response.body || !(response.headers.get("content-type") || "").includes("text/event-stream")) {
-    const json = (await response.json()) as ChatCompletionsResponse & AnthropicResponse;
-    result = anthropic ? fromAnthropicResponse(json) : fromOpenAiResponse(json);
-    if (result.content) onText(result.content);
-  } else {
-    result = await (anthropic ? readAnthropicStream(response, onText) : readOpenAiStream(response, onText));
-  }
-  if (!anthropic && result.served && REASONING_MODEL.test(result.served)) thinks.add(modelKey(target));
-  return { ...result, usage: result.usage || estimateUsage(messages, tools, result) };
 }
 
 /** One short answer without tools, used to test a model. */

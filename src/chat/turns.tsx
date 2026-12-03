@@ -5,6 +5,7 @@ import { CardActionsContext } from "./cards";
 import { CARD_TOOLS } from "./cardTools";
 import { ResultCard } from "./lazyCard";
 import { PinTargetContext } from "./pinContext";
+import { friendlyText } from "./friendlyError";
 import { AnswerMeta, ApiMessage, ChatImage, ChatDocument } from "../assistant/chatClient";
 import { splitChoices } from "../assistant/choices";
 import { copyText } from "../lib/clipboard";
@@ -167,7 +168,7 @@ function ToolSteps({ message, results, pendingIds, activeToolId, live }: ToolSte
         else if (pendingIds.has(call.id)) state = "pending";
         else if (activeToolId === call.id || live) state = "running";
         return (
-          <div className={`tool-step ${state}`} key={call.id} title={parsed.error || undefined}>
+          <div className={`tool-step ${state}`} key={call.id} title={parsed.error ? friendlyText(new Error(parsed.error)) : undefined}>
             {state === "running" ? (
               <span className="spinner" />
             ) : state === "done" ? (
