@@ -7,6 +7,8 @@ import { AgentContext } from "../../src/assistant/toolkit";
 import { CARD_TOOLS } from "../../src/chat/cardTools";
 import { CardActionsContext } from "../../src/chat/cards";
 import { LANGUAGES, setLanguage } from "../../src/i18n";
+import { errorText } from "../../src/lib/errors";
+import { isMissingDocument } from "../../src/platform/extensionData";
 import { en as locale } from "../../src/locales/en";
 import { outlineToCreateItems, OutlineLevel, OutlineLine, TaskFieldsByType } from "../../src/features/breakdown/outline";
 import { boxActions, moreBoxActions, STUDIO_ACTIONS } from "../../src/features/studio/actions";
@@ -294,6 +296,37 @@ const template = (extra: Partial<TaskTemplate> = {}): TaskTemplate => ({
           return true;
         }
       })(),
+  );
+}
+
+// The data service rejects with its own object, not an Error (as seen in Azure DevOps Services).
+{
+  const missing = {
+    name: "TFS.WebApi.Exception",
+    status: 404,
+    responseText: JSON.stringify({
+      message: '%error="1660002";%:The collection does not exist',
+      typeKey: "DocumentCollectionDoesNotExistException",
+    }),
+  };
+  check(
+    "a collection that doesn't exist yet is 'nothing saved', not a failure",
+    isMissingDocument(missing) && isMissingDocument(new Error("Document not found (404)")),
+  );
+  check(
+    "another failure is not mistaken for it",
+    !isMissingDocument({ status: 500, responseText: "{}" }) && !isMissingDocument(new Error("offline")) && !isMissingDocument(undefined),
+  );
+  check(
+    "the host's error reads as its message, never [object Object]",
+    errorText(missing).includes("The collection does not exist") && errorText({ status: 503 }) === "Azure DevOps answered 503.",
+  );
+  check(
+    "errors and plain text read as before",
+    errorText(new Error("boom")) === "boom" &&
+      errorText("text") === "text" &&
+      errorText({ message: "said" }) === "said" &&
+      errorText({ responseText: "plain" }) === "plain",
   );
 }
 
