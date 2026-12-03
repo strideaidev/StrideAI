@@ -106,19 +106,18 @@ export function findingKey(finding: Pick<Finding, "path" | "title" | "snippet" |
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-/** Markdown from the model with links, images, and HTML taken out, and any secret masked. */
+/**
+ * Markdown from the model with links, images, and HTML taken out, and any secret masked. A "](" left over
+ * afterwards is split, so a link or image built from nested parts can't form again.
+ */
 export function safeModelText(value: unknown, max: number): string {
-  let text = maskSecrets(String(value ?? ""));
-  let before: string;
-  // Repeated until nothing changes: a tag or link wrapped around another would survive one pass.
-  do {
-    before = text;
-    text = text
-      .replace(/<[^>]*>/g, "")
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
-  } while (text !== before);
-  return text.trim().slice(0, max);
+  return maskSecrets(String(value ?? ""))
+    .replace(/<[^>]*>/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\]\(/g, "] (")
+    .trim()
+    .slice(0, max);
 }
 
 const REVIEW_SYSTEM = [

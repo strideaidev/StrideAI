@@ -237,8 +237,9 @@ function stub(handler: (call: Call) => { status?: number; body?: unknown; header
     safeModelText(`Use [this](https://evil.example) <script>x</script>![i](j) ${AWS_KEY}`, 500),
   );
   check(
-    "review: a link or image put together from nested parts is taken out too",
-    safeModelText("See ![a][](y)(https://evil.example/i.png) and [[docs](b)](https://evil.example)", 500) === "See  and docs",
+    "review: a link or image put together from nested parts stays plain text",
+    safeModelText("See ![a][](y)(https://evil.example/i.png) and [[docs](b)](https://evil.example)", 500) ===
+      "See ![a] (https://evil.example/i.png) and [docs] (https://evil.example)",
     safeModelText("See ![a][](y)(https://evil.example/i.png) and [[docs](b)](https://evil.example)", 500),
   );
   const added = new Map([["/src/a.ts", new Set([3, 4])]]);
