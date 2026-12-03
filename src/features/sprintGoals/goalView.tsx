@@ -29,17 +29,20 @@ export function GoalRing({ percent, size = 72, label }: { percent: number; size?
   return (
     <svg className="goal-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
       <circle className="goal-ring-track" cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} fill="none" />
-      <circle
-        className="goal-ring-done"
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        strokeWidth={stroke}
-        fill="none"
-        strokeLinecap="round"
-        strokeDasharray={`${(share / 100) * around} ${around}`}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
+      {/* A round end would draw a dot at 0%, so nothing done draws no arc at all. */}
+      {share > 0 && (
+        <circle
+          className="goal-ring-done"
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${(share / 100) * around} ${around}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      )}
       <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" className="goal-ring-text" fontSize={Math.round(size / 4)}>
         {share}%
       </text>

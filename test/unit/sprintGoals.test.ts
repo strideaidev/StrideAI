@@ -28,7 +28,7 @@ import {
   readDraft,
   SprintGoal,
 } from "../../src/features/sprintGoals/goals";
-import { GoalCard, GoalHistory, progressLine } from "../../src/features/sprintGoals/goalView";
+import { GoalCard, GoalHistory, GoalRing, progressLine } from "../../src/features/sprintGoals/goalView";
 import { loadGoalWidget } from "../../src/features/sprintGoals/goalWidget";
 import { SPRINT_GOAL_MESSAGES } from "../../src/features/sprintGoals/messages";
 import messagesEn from "../../src/features/sprintGoals/messages.en";
@@ -140,6 +140,12 @@ const item = (id: number, category: string, size?: number): GoalItem => ({
       progressLine(counted) === "2 of 4 items done" &&
       progressLine(none) === "No items linked yet",
   );
+}
+
+{
+  const ring = (percent: number) => renderToStaticMarkup(React.createElement(GoalRing, { percent, label: "ring" }));
+  check("nothing done draws no arc, not a dot", !ring(0).includes("goal-ring-done") && ring(0).includes("0%"));
+  check("some done draws the arc, and more than all is all", ring(40).includes("goal-ring-done") && ring(140).includes("100%"));
 }
 
 // Which sprint a page is about.
