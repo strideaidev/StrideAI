@@ -43,6 +43,21 @@ export function parseToolArgs(raw: string): ToolArgs {
   }
 }
 
+/** True when the model's arguments aren't a JSON object, as when the answer was cut short. Such a call must not run. */
+export function brokenToolArgs(raw: string): boolean {
+  try {
+    const parsed = JSON.parse(raw || "{}") as unknown;
+    return !parsed || typeof parsed !== "object";
+  } catch {
+    return true;
+  }
+}
+
+/** What the model hears about a call with broken arguments, so it sends the call again instead of running on nothing. */
+export const BROKEN_ARGS_OUTPUT = JSON.stringify({
+  error: "The arguments of this call were not valid JSON, so nothing ran. Send the call again with complete arguments.",
+});
+
 export function toolLabel(name: string, args: ToolArgs): string {
   switch (name) {
     case LOAD_SKILLS:

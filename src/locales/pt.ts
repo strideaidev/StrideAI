@@ -216,6 +216,8 @@ export const pt: Messages = {
   suggestPlanDetail: "Explorar um repositório e propor etapas",
   suggestPlanPrompt: "Ajude-me a planejar a implementação do item de trabalho #",
   errorEmpty: "O modelo retornou uma resposta vazia. Tente novamente ou reformule.",
+  errorTurn: "Algo deu errado ao responder. Seu chat está salvo, então você pode tentar novamente.",
+  retrying: "Não deu certo. Tentando novamente…",
   errorPaused: "O StrideAI pausou após várias etapas. Peça para ele continuar se precisar de mais.",
   keySaveFailed: "Não foi possível salvar sua chave: {error}",
   retry: "Tentar novamente",

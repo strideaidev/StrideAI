@@ -1,4 +1,15 @@
-import { streamChat, ApiMessage, ToolDefinition, ModelTarget, ModelError, listModels, canListModels } from "../../src/assistant/chatClient";
+import {
+  streamChat,
+  streamLimits,
+  ApiMessage,
+  ToolDefinition,
+  ModelTarget,
+  ModelError,
+  listModels,
+  canListModels,
+} from "../../src/assistant/chatClient";
+import { brokenToolArgs } from "../../src/assistant/agent";
+import { turnError } from "../../src/chat/friendlyError";
 import { classify, fallbackOptions, routeModel } from "../../src/assistant/router";
 import {
   activeChoice,
@@ -15,8 +26,8 @@ import {
   savePersonal,
 } from "../../src/settings/settingsStore";
 import { cost, loadUsage, monthKey, recordUsage, summarizeUsage } from "../../src/features/usage/usage";
-import { compactForRequest } from "../../src/assistant/conversations";
-import { modelErrorLine, modelErrorNotice, modelProblem } from "../../src/assistant/modelErrors";
+import { compactForRequest, Conversation, endsCutOff, withoutCutOff } from "../../src/assistant/conversations";
+import { modelErrorLine, modelErrorNotice, modelProblem, pause, retryWait } from "../../src/assistant/modelErrors";
 import { applyPreset, COMPATIBLE_PRESETS, matchingPreset } from "../../src/settings/presets";
 const { documents } = require("../stubs/sdkModels.js");
 
@@ -525,6 +536,123 @@ async function testErrors() {
     "connection tests show the plain message and the provider's words",
     modelErrorLine(rejected, "Anthropic", "Claude Sonnet") ===
       "Anthropic rejected the API key, so the model couldn't answer. (401 · invalid x-api-key)",
+  );
+  await testRecovery(target);
+}
+
+/** A stream of server-sent events that sends `first`, then breaks, or stays open until the request is aborted. */
+function brokenStream(first: string, then: "drop" | "silence"): Response {
+  const signal = captured[captured.length - 1].init?.signal;
+  const stream = new ReadableStream({
+    start(controller) {
+      if (first) controller.enqueue(new TextEncoder().encode(first));
+      if (then === "drop") controller.error(new TypeError("network error"));
+      else signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "text/event-stream" } });
+}
+
+async function testRecovery(target: ModelTarget) {
+  const hi: ApiMessage[] = [{ role: "user", content: "hi" }];
+  const ask = (signal?: AbortSignal) => streamChat(target, hi, [], () => undefined, signal).catch((error: unknown) => error);
+
+  reply = () => brokenStream('data: {"choices":[{"delta":{"content":"Hel"}}]}\n\n', "drop");
+  const dropped = await ask();
+  check(
+    "a connection that drops mid-answer is a retryable model error, not raw browser text",
+    dropped instanceof ModelError && dropped.retryable && modelProblem(dropped) === "busy",
+    String(dropped),
+  );
+  reply = () => sse([{ error: { message: "upstream exploded" } }]);
+  const reported = await ask();
+  check(
+    "an error inside an OpenAI stream is a retryable model error",
+    reported instanceof ModelError && reported.retryable,
+    String(reported),
+  );
+  reply = () => new Response("<html>Bad gateway</html>", { headers: { "content-type": "application/json" } });
+  const garbled = await ask();
+  check("an answer that isn't JSON is a retryable model error", garbled instanceof ModelError && garbled.retryable, String(garbled));
+
+  streamLimits.stallMs = 30;
+  reply = () => brokenStream("", "silence");
+  const silent = await ask();
+  check("a model that goes silent times out", modelProblem(silent) === "timeout" && (silent as ModelError).retryable, String(silent));
+  streamLimits.stallMs = 300_000;
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), 20);
+  const stopped = await ask(stop.signal);
+  check("Stop is not turned into a model error", !(stopped instanceof ModelError) && stop.signal.aborted, String(stopped));
+  // Stop pressed during the wait before a retry: the next call must not go out on a signal that can no longer stop it.
+  const sentBefore = captured.length;
+  reply = openAiStream;
+  const late = await ask(stop.signal);
+  check(
+    "a call that starts after Stop goes out already stopped",
+    captured.length > sentBefore && captured.slice(sentBefore).every((call) => call.init?.signal?.aborted),
+    String(late),
+  );
+
+  const waits = (error: unknown) => [0, 1, 2, 3].map((attempt) => retryWait(error, attempt));
+  check(
+    "a busy model is asked again three times, waiting longer each time",
+    String(waits(new ModelError("Overloaded", 529, true))) === "2000,6000,15000,",
+  );
+  check("a rate limit is retried", retryWait(new ModelError("Rate limit reached", 429, true), 0) === 2000);
+  check("a dropped connection is retried", retryWait(dropped, 0) === 2000);
+  check("an address that can't be reached gets one more try", String(waits(new ModelError("Could not reach x", 0, true))) === "2000,,,");
+  check("a used-up quota is never retried", retryWait(new ModelError("You exceeded your current quota", 429, true), 0) === undefined);
+  check("a rejected key is never retried", retryWait(new ModelError("invalid key", 401, false), 0) === undefined);
+  check("a too-long conversation is not simply sent again", retryWait(new ModelError("prompt is too long", 400, false), 0) === undefined);
+  check("an error that isn't the model's is not retried", retryWait(new Error("boom"), 0) === undefined);
+
+  const waiting = new AbortController();
+  const began = Date.now();
+  setTimeout(() => waiting.abort(), 10);
+  await pause(5000, waiting.signal);
+  check("Stop ends the wait before a retry", Date.now() - began < 1000);
+
+  check("cut-off arguments are broken", brokenToolArgs('{"ids":[1,'));
+  check("arguments that aren't an object are broken", brokenToolArgs('"text"') && brokenToolArgs("null"));
+  check("complete and empty arguments are fine", !brokenToolArgs('{"ids":[1]}') && !brokenToolArgs(""));
+
+  const long = "x".repeat(3000);
+  const history: ApiMessage[] = [1, 2, 3, 4].map((id) => ({ role: "tool" as const, tool_call_id: `c${id}`, content: long }));
+  const sizes = (tight: boolean) => compactForRequest(history, tight).map((message) => String(message.content).length);
+  check(
+    "a normal request keeps recent tool results whole",
+    sizes(false).every((size) => size === 3000),
+    sizes(false),
+  );
+  const tight = sizes(true);
+  check(
+    "a too-long conversation keeps only the last two results whole",
+    tight[0] < 500 && tight[1] < 500 && tight[2] === 3000 && tight[3] === 3000,
+    tight,
+  );
+
+  const meta = { ref: "r", model: "m", tier: "smart" as const };
+  const asked: ApiMessage = { role: "user", content: "hi" };
+  const chat = (last: ApiMessage): Conversation => ({ id: "c", title: "t", updatedAt: 1, messages: [asked, last] });
+  const cut = chat({ role: "assistant", content: "Hel", meta: { ...meta, cutOff: true } });
+  check("an answer that broke off is recognised", endsCutOff(cut) && !endsCutOff(chat({ role: "assistant", content: "Hello", meta })));
+  check("Retry drops only the broken-off answer", withoutCutOff(cut).messages.length === 1 && withoutCutOff(cut).messages[0] === asked);
+  const whole = chat({ role: "assistant", content: "Hello", meta });
+  check("a complete answer is never dropped", withoutCutOff(whole) === whole);
+
+  const fault = turnError(new TypeError("Cannot read properties of undefined (reading 'x')"));
+  check(
+    "a fault in the page reads as a plain sentence with the text under Details",
+    typeof fault === "object" && /saved/.test(fault.text) && /Cannot read/.test(fault.detail) && !/Cannot read/.test(fault.text),
+    fault,
+  );
+  check("StrideAI's own messages stay as written", turnError(new Error("Choose a model first.")) === "Choose a model first.");
+  const refused = turnError(new Error("Azure DevOps request failed (503): TF400733"));
+  check(
+    "an Azure DevOps outage reads as a plain sentence",
+    typeof refused === "object" && !/TF400733/.test(refused.text) && /503/.test(refused.detail),
+    refused,
   );
 }
 

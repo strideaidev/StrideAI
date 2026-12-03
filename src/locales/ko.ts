@@ -208,6 +208,8 @@ export const ko: Messages = {
   suggestPlanDetail: "리포지토리를 탐색하고 단계 제안",
   suggestPlanPrompt: "구현 계획을 도와주세요: 작업 항목 #",
   errorEmpty: "모델이 빈 응답을 반환했습니다. 다시 시도하거나 다르게 표현해 보세요.",
+  errorTurn: "답변하는 중 문제가 발생했습니다. 채팅은 저장되어 있으니 다시 시도해 보세요.",
+  retrying: "처리되지 않았습니다. 다시 시도하는 중…",
   errorPaused: "StrideAI가 여러 단계 후 일시 중지되었습니다. 더 필요하면 계속하라고 요청하세요.",
   keySaveFailed: "키를 저장할 수 없습니다: {error}",
   retry: "다시 시도",

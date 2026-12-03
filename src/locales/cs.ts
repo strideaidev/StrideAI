@@ -211,6 +211,8 @@ export const cs: Messages = {
   suggestPlanDetail: "Prozkoumat úložiště a navrhnout kroky",
   suggestPlanPrompt: "Pomozte mi naplánovat implementaci pracovní položky #",
   errorEmpty: "Model vrátil prázdnou odpověď. Zkuste to znovu nebo dotaz přeformulujte.",
+  errorTurn: "Při odpovídání se něco pokazilo. Váš chat je uložený, můžete to zkusit znovu.",
+  retrying: "Nepovedlo se to. Zkouším to znovu…",
   errorPaused: "StrideAI se po několika krocích pozastavilo. Pokud potřebujete víc, požádejte ho o pokračování.",
   keySaveFailed: "Klíč se nepodařilo uložit: {error}",
   retry: "Zkusit znovu",

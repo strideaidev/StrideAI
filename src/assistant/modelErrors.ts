@@ -38,6 +38,36 @@ export function modelProblem(error: unknown): ModelProblem | undefined {
   return "request";
 }
 
+/** Problems that pass on their own, so the same model is asked again before anyone is told. */
+const PASSING = new Set<ModelProblem>(["rateLimit", "busy", "timeout", "unreachable"]);
+const RETRY_WAITS = [2000, 6000, 15000];
+
+/**
+ * How long to wait before asking the same model again after `attempt` earlier retries; undefined when asking again would
+ * not help or the tries are used up. A key, quota, or request problem is never retried.
+ */
+export function retryWait(error: unknown, attempt: number): number | undefined {
+  const problem = modelProblem(error);
+  if (!problem || !PASSING.has(problem)) return undefined;
+  // An address that can't be reached is usually a wrong setting, so it gets one more try, not three.
+  return problem === "unreachable" && attempt > 0 ? undefined : RETRY_WAITS[attempt];
+}
+
+/** Waits, and ends early when the person presses Stop. */
+export function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
 const TEXT = {
   key: "modelErrKey",
   access: "modelErrAccess",

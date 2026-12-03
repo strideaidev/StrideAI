@@ -238,6 +238,17 @@ export function titleFrom(text: string): string {
   return line.length > 60 ? `${line.slice(0, 57)}…` : line;
 }
 
+/** True when the chat ends with the kept beginning of an answer that broke off. */
+export function endsCutOff(conversation: Conversation): boolean {
+  const last = conversation.messages[conversation.messages.length - 1];
+  return last?.role === "assistant" && !!last.meta?.cutOff;
+}
+
+/** The chat without a broken-off answer at its end, ready for that answer to be asked for again. */
+export function withoutCutOff(conversation: Conversation): Conversation {
+  return endsCutOff(conversation) ? { ...conversation, messages: conversation.messages.slice(0, -1) } : conversation;
+}
+
 /** Gives every tool call a result so the conversation stays valid for the model API. */
 export function settleToolCalls(conversation: Conversation): Conversation {
   const source = conversation.messages;
@@ -265,17 +276,21 @@ export function settleToolCalls(conversation: Conversation): Conversation {
   return { ...conversation, messages, pending: undefined };
 }
 
-/** Shortens older tool results so long chats stay within the model's context window. */
-export function compactForRequest(messages: ApiMessage[]): ApiMessage[] {
+/**
+ * Shortens older tool results so long chats stay within the model's context window. `tight` cuts much harder, for the
+ * second try after a model said the conversation was too long.
+ */
+export function compactForRequest(messages: ApiMessage[], tight = false): ApiMessage[] {
   const toolIndexes = messages.map((message, index) => (message.role === "tool" ? index : -1)).filter((index) => index >= 0);
-  const keep = new Set(toolIndexes.slice(-KEEP_FULL_TOOL_RESULTS));
+  const keep = new Set(toolIndexes.slice(tight ? -2 : -KEEP_FULL_TOOL_RESULTS));
+  const limit = tight ? 400 : 1200;
   let lastUser = -1;
   messages.forEach((message, index) => {
     if (message.role === "user") lastUser = index;
   });
   return messages.map((message, index) => {
-    if (message.role === "tool" && !keep.has(index) && message.content.length > 1200) {
-      return { ...message, content: `${message.content.slice(0, 1200)}…[older result shortened]` };
+    if (message.role === "tool" && !keep.has(index) && message.content.length > limit) {
+      return { ...message, content: `${message.content.slice(0, limit)}…[older result shortened]` };
     }
     if (message.role !== "user") return message;
     // Attached documents travel with the message in full while the conversation is about them; older ones are named only.

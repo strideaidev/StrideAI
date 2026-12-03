@@ -2330,6 +2330,12 @@ textarea.input,
   margin: 0;
 }
 
+.recovering {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ai-muted);
+}
+
 .model-error-fix {
   color: var(--ai-text);
 }
