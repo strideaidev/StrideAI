@@ -13,7 +13,9 @@ import { realTimeCards } from "../features/realTime/cardsRealTime";
 import { catchUpCards } from "../features/deliveryTrack/cardsCatchUp";
 import { maturityCards } from "../features/maturity/cardsMaturity";
 import { healthCards } from "../features/health/cardsHealth";
+import { itemQualityCards } from "../features/health/cardsItemQuality";
 import { intakeCards } from "../features/intake/cardsIntake";
+import { backlogDesignCards } from "../features/backlogDesign/cardsBacklogDesign";
 import { breakdownCards } from "../features/breakdown/cardsBreakdown";
 import { estimateCards } from "../features/estimate/cardsEstimate";
 import { coverageCards } from "../features/coverage/cardsCoverage";
@@ -33,6 +35,8 @@ import { rewriteCards } from "../features/rewrite/cardsRewrite";
 import { rolePackCards } from "../features/rolePacks/cardsRolePacks";
 import { testExecutionCards } from "../features/testExecution/executionView";
 import { testRunCards } from "../features/testRun/cardsTestRun";
+import { templateCards } from "../features/taskTemplates/cardsTemplates";
+import { goalCards } from "../features/sprintGoals/cardsGoal";
 
 /** Every card, grouped by feature. A new feature adds its module here. */
 const CARD_MODULES: readonly CardModule[] = [
@@ -49,7 +53,9 @@ const CARD_MODULES: readonly CardModule[] = [
   safeCards,
   securityCards,
   healthCards,
+  itemQualityCards,
   intakeCards,
+  backlogDesignCards,
   breakdownCards,
   estimateCards,
   coverageCards,
@@ -69,6 +75,8 @@ const CARD_MODULES: readonly CardModule[] = [
   rolePackCards,
   testExecutionCards,
   testRunCards,
+  templateCards,
+  goalCards,
 ];
 
 const MODULE_OF = new Map(CARD_MODULES.flatMap((entry) => entry.tools.map((tool) => [tool, entry] as const)));

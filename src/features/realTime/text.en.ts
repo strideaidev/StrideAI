@@ -30,7 +30,7 @@ const en = {
   now: "now",
   people: "By person",
   person: "Person",
-  peopleHidden: "Per-person totals are shown to project administrators only.",
+  peopleHidden: "You see your own row; other people's totals are shown to project administrators only.",
   notStarted: "{count} items have not started yet.",
   truncated: "{count} more items are not measured.",
   partial: "Some linked pull requests or builds could not be read with your access.",
@@ -39,6 +39,7 @@ const en = {
   open: "open",
   build: "Build finished {date}",
   empty: "Work on this has not started yet, so there is no real time to show.",
+  daysOff: "{count} team days off are not counted.",
 };
 
 export type TimeTextKey = keyof typeof en;

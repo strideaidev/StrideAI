@@ -10,6 +10,9 @@ export const WRITE_RELEASE_NOTES = "write_release_notes";
 export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
 export const INSPECT_BUG = "inspect_bug";
+export const CHECK_ITEM_QUALITY = "check_item_quality";
+export const APPLY_TASK_TEMPLATE = "apply_task_template";
+export const DRAFT_SPRINT_GOAL = "draft_sprint_goal";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -101,6 +104,48 @@ export const RELEASE_NOTES_TOOLS: ToolDefinition[] = [
     {
       sprint: { type: "string", description: "Sprint name or path, or current or previous; leave out for the current sprint" },
       team: { type: "string", description: "Team name; leave out for the default team" },
+    },
+    [],
+  ),
+];
+
+export const QUALITY_TOOLS: ToolDefinition[] = [
+  defineTool(
+    CHECK_ITEM_QUALITY,
+    "Quality Lens for one work item: judges its title, description and acceptance criteria against one public framework or team lens (INVEST, Six Cs, INCOSE characteristics, EARS patterns, SMART, Card-Conversation-Confirmation, MoSCoW fit, STRIDE threats, FURPS+, ISO/IEC 25010, SWOT, Testable, Ready and the team's own). Each criterion gets a score with the exact words from the item that show it, what is missing and a fix to paste in; code works out the score and how much each fix adds, and compares it with the item's last check. The result is a card with a radar chart, the evidence highlighted in the item's text and the fixes, which the person applies with one approval. Use it when the user asks how good, clear, ready or complete one item is, or to check one item with a named framework. For many items, use check_backlog_health. Don't repeat the card in text.",
+    {
+      id: { type: "integer", description: "The work item" },
+      lens: {
+        type: "string",
+        description: "Lens ID or name, such as invest or incose; leave out for the item's last lens or one that fits its level.",
+      },
+      fresh: {
+        type: "boolean",
+        description:
+          "Score again although nothing in the item has changed since its last check. Only when the person asks for a new score; otherwise the last result is kept, so the score doesn't move without an edit.",
+      },
+    },
+    ["id"],
+  ),
+];
+
+export const TEMPLATE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    APPLY_TASK_TEMPLATE,
+    "Show the task templates saved for one work item's type: sets of child items, such as the Dev, Test and Review tasks every story gets. The result is a card where the person picks a template, edits its child items and creates them with one approval. No model is asked. Don't list the items in text and don't call create_work_items yourself.",
+    { id: { type: "integer", description: "The work item the child items are added to" } },
+    ["id"],
+  ),
+];
+
+export const GOAL_TOOLS: ToolDefinition[] = [
+  defineTool(
+    DRAFT_SPRINT_GOAL,
+    "Draft a sprint goal for one team's sprint from the backlog items planned in it: one outcome the team can say yes or no to at the end, and the items that carry it. The result is a card where the person edits the goal, ticks the items and saves it; nothing is saved before that. Use it when the user asks for a sprint goal. Don't repeat the goal or the items in text.",
+    {
+      team: { type: "string", description: "Team name; leave out for the default team" },
+      sprint: { type: "string", description: "Sprint name or path; leave out for the current sprint" },
+      goal: { type: "string", description: "Set by the sprint's Goal tab; leave out" },
     },
     [],
   ),

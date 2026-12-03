@@ -7,6 +7,9 @@ const collection = (projectId: string) => `strideai-poker-${projectId}`;
 const KEYS = "strideai-poker-keys";
 
 const SHARED = { scopeType: "Default" };
+
+/** Sent on the page after a session changes, so the invites above the chat update at once. */
+export const POKER_CHANGED = "strideai-poker-changed";
 const PRIVATE = { scopeType: "User" };
 
 export async function loadPoker(projectId: string): Promise<{ sessions: PokerSession[]; votes: SealedVote[] }> {
@@ -34,7 +37,9 @@ export async function changeSession(
     const session = (await loadPoker(projectId)).sessions.find((item) => item.id === sessionId);
     if (!session) throw new Error(t("pokerGone"));
     try {
-      return cleanSession(await data.updateDocument(collection(projectId), apply(session), SHARED)) || session;
+      const saved = cleanSession(await data.updateDocument(collection(projectId), apply(session), SHARED)) || session;
+      globalThis.dispatchEvent?.(new Event(POKER_CHANGED));
+      return saved;
     } catch (error) {
       if (attempt >= 1) throw error;
     }
@@ -98,6 +103,31 @@ export async function revealVotes(projectId: string, sessionId: string): Promise
 export async function deleteVotes(projectId: string, ids: string[]): Promise<void> {
   const data = await extensionData();
   await Promise.all(ids.map((id) => data.deleteDocument(collection(projectId), id, SHARED).catch(() => undefined)));
+}
+
+const DISMISSED = "strideai-poker-dismissed-";
+
+/** Invites this person closed in this project, kept in this browser. */
+export function dismissedInvites(projectId: string): string[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(DISMISSED + projectId) || "[]") as unknown;
+    return Array.isArray(list) ? list.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Adds the invite to the closed ones; `shown` keeps the page's own list when storage can't be read. */
+export function dismissInvite(projectId: string, sessionId: string, shown: readonly string[] = []): string[] {
+  const known = new Set([...dismissedInvites(projectId), ...shown]);
+  known.delete(sessionId);
+  const next = [...known, sessionId].slice(-50);
+  try {
+    localStorage.setItem(DISMISSED + projectId, JSON.stringify(next));
+  } catch {
+    // Without storage the invite comes back next time.
+  }
+  return next;
 }
 
 export async function closeSession(projectId: string, sessionId: string): Promise<void> {

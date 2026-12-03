@@ -2,10 +2,15 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
 import { qualityToolMessages } from "../features/quality/toolMessages";
@@ -16,10 +21,15 @@ export const tr: Messages = {
   ...CAPACITY_MESSAGES.tr,
   ...DELIVERY_TRACK_MESSAGES.tr,
   ...MATURITY_MESSAGES.tr,
+  ...QUALITY_LENS_MESSAGES.tr,
   ...REAL_TIME_MESSAGES.tr,
+  ...TEAM_MEMORY_MESSAGES.tr,
+  ...BACKLOG_DESIGN_MESSAGES.tr,
   ...COVERAGE_MESSAGES.tr,
   ...TEST_REPORT_MESSAGES.tr,
   ...TEST_RUN_MESSAGES.tr,
+  ...TASK_TEMPLATE_MESSAGES.tr,
+  ...SPRINT_GOAL_MESSAGES.tr,
   ...ROLE_MESSAGES.tr,
   ...qualityToolMessages(QUALITY_MESSAGES.tr),
   ...DELIVERY_MESSAGES.tr,
@@ -126,6 +136,12 @@ export const tr: Messages = {
   suggestPlanDetail: "Depoyu incele ve adımlar öner",
   suggestPlanPrompt: "Şu iş öğesinin geliştirmesini planlamama yardım et: #",
   errorEmpty: "Model boş bir yanıt döndürdü. Tekrar deneyin veya farklı ifade edin.",
+  errorTurn: "Yanıt verilirken bir sorun oluştu. Sohbetiniz kaydedildi, tekrar deneyebilirsiniz.",
+  answerUnfinished: "Bu yanıt tamamlanmadı.",
+  continueAnswer: "Devam et",
+  pageCrashed: "Bir sorun oluştu ve bu sayfa durdu. Sohbetleriniz kaydedildi. Devam etmek için sayfayı yeniden yükleyin.",
+  reloadPage: "Yeniden yükle",
+  retrying: "Bu sefer olmadı. Tekrar deneniyor…",
   errorPaused: "StrideAI birkaç adımdan sonra durdu. Gerekirse devam etmesini isteyin.",
   keySaveFailed: "Anahtarınız kaydedilemedi: {error}",
   retry: "Tekrar dene",
@@ -543,6 +559,7 @@ export const tr: Messages = {
   memoryHint:
     "StrideAI bu proje hakkındaki yararlı bilgileri hatırlar ve proje verilerini bu tarayıcıda önbelleğe alır; böylece daha az sorguyla daha hızlı yanıt verir. Önbellek arka planda kendini yeniler, yeni commit geldiğinde kod yeniden okunur ve eski kayıtlar otomatik silinir.",
   notesTitle: "Sürüm notları: {sprint}",
+  memoryNotesTitle: "Hatırlanan notlar ({count})",
   notesEmpty: "Henüz not yok. StrideAI'dan bir şeyi hatırlamasını isteyin, örneğin bir takım kuralı.",
   forgetNote: "Bu notu unut",
   forgetAllNotes: "Tüm notları unut",
@@ -857,6 +874,9 @@ export const tr: Messages = {
   deskRunning: "Çalışıyor…",
   deskNote:
     "Görevler bir StrideAI sayfası açıkken tarayıcınızda, sizin modeliniz ve izinlerinizle çalışır; her değişiklik yine onay bekler. Kimse yokken çalışması için StrideAI Watch ve Checks pipeline görevlerini zamanlayın.",
+  deskAuto: "Zamanı gelen görevleri tarayıcımda kendiliğinden çalıştır, benim yapay zekâ modelim ve anahtarımla",
+  deskNoteManual:
+    "Görevler yalnızca Şimdi çalıştır'ı seçtiğinizde çalışır, çünkü depoyu değiştirebilen herkes onları değiştirebilir. Bir StrideAI sayfası açıkken zamanı gelen görevlerin kendiliğinden başlaması için yukarıdaki kutuyu açın; her değişiklik yine onay bekler.",
   deskChatTitle: "Masa · {teammate} · {task}",
   renderFailed: "Bu öğe ({what}) gösterilemedi.",
   renderFailedPart: "sayfa bölümü",
@@ -1391,7 +1411,11 @@ export const tr: Messages = {
   intakeUnknownType: "Seçili her öğe için bu projeden bir tür seçin.",
   intakeEditHint: "Burada düzenleyin ya da StrideAI'ya neyi değiştireceğini söyleyin. Oluşturma yine onayınızı ister.",
   intakeProposed: "Öğeler aşağıda onayınızı bekliyor.",
-  attachFiles: "Ekran görüntüsü, belge veya toplantı dökümü ekleyin (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Dosya ekleyin: PDF, Word (.docx), toplantı dökümleri (.vtt, .srt), ekran görüntüleri, .md, .txt veya .csv. SharePoint veya OneDrive dosyalarını önce indirin. Dosyaları buraya sürükleyip bırakabilirsiniz de.",
+  composerAttachHint:
+    "PDF, Word, toplantı dökümü veya ekran görüntülerini ataçla ekleyin ya da buraya sürükleyin. SharePoint veya OneDrive dosyalarını önce indirin.",
+  composerDropHint: "Eklemek için PDF, Word, döküm veya ekran görüntülerini buraya bırakın",
   documentLimit: "Mesaj başına en fazla {count} belge ekleyebilirsiniz.",
   documentEmpty: "Bir belgede okunabilir metin yoktu ve dışarıda bırakıldı.",
   documentChars: "{count} karakter",

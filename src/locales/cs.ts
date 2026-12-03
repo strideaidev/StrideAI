@@ -2,20 +2,30 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Czech. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const cs: Messages = {
   ...CAPACITY_MESSAGES.cs,
   ...DELIVERY_TRACK_MESSAGES.cs,
   ...MATURITY_MESSAGES.cs,
+  ...QUALITY_LENS_MESSAGES.cs,
   ...REAL_TIME_MESSAGES.cs,
+  ...TEAM_MEMORY_MESSAGES.cs,
+  ...BACKLOG_DESIGN_MESSAGES.cs,
   ...COVERAGE_MESSAGES.cs,
   ...TEST_REPORT_MESSAGES.cs,
   ...TEST_RUN_MESSAGES.cs,
+  ...TASK_TEMPLATE_MESSAGES.cs,
+  ...SPRINT_GOAL_MESSAGES.cs,
   rolesTitle: "Pracovní prostor kvality a rolí",
   rolesHint: "Vizuální důkazy z vašeho projektu. AI vysvětlí rizika, každou změnu schvalujete vy.",
   rolesQuality: "Kvalita QA",
@@ -205,6 +215,12 @@ export const cs: Messages = {
   suggestPlanDetail: "Prozkoumat úložiště a navrhnout kroky",
   suggestPlanPrompt: "Pomozte mi naplánovat implementaci pracovní položky #",
   errorEmpty: "Model vrátil prázdnou odpověď. Zkuste to znovu nebo dotaz přeformulujte.",
+  errorTurn: "Při odpovídání se něco pokazilo. Váš chat je uložený, můžete to zkusit znovu.",
+  answerUnfinished: "Tato odpověď nebyla dokončena.",
+  continueAnswer: "Pokračovat",
+  pageCrashed: "Něco se pokazilo a tato stránka se zastavila. Vaše chaty jsou uložené. Pokračujte po opětovném načtení.",
+  reloadPage: "Načíst znovu",
+  retrying: "Nepovedlo se to. Zkouším to znovu…",
   errorPaused: "StrideAI se po několika krocích pozastavilo. Pokud potřebujete víc, požádejte ho o pokračování.",
   keySaveFailed: "Klíč se nepodařilo uložit: {error}",
   retry: "Zkusit znovu",
@@ -620,6 +636,7 @@ export const cs: Messages = {
   memoryHint:
     "StrideAI si pamatuje užitečná fakta o tomto projektu a ukládá data projektu do mezipaměti tohoto prohlížeče, takže odpovídá rychleji a s menším počtem dotazů. Data v mezipaměti se obnovují na pozadí, kód se znovu načte, když přijdou nová potvrzení, a staré záznamy se odebírají automaticky.",
   notesTitle: "Poznámky k vydání: {sprint}",
+  memoryNotesTitle: "Zapamatované poznámky ({count})",
   notesEmpty: "Zatím žádné poznámky. Požádejte StrideAI, aby si něco zapamatovalo, například týmovou konvenci.",
   forgetNote: "Zapomenout tuto poznámku",
   forgetAllNotes: "Zapomenout všechny poznámky",
@@ -934,6 +951,9 @@ export const cs: Messages = {
   deskRunning: "Běží…",
   deskNote:
     "Povinnosti běží ve vašem prohlížeči, dokud je otevřená stránka StrideAI, s vaším modelem a vašimi oprávněními; každá změna i tak čeká na schválení. Pro práci, když nikdo není přítomen, naplánujte úlohy kanálu StrideAI Watch a Checks.",
+  deskAuto: "Spouštět splatné úkoly samy v mém prohlížeči, s mým modelem a klíčem AI",
+  deskNoteManual:
+    "Úkoly se spouštějí jen po volbě Spustit nyní, protože je může změnit každý, kdo může měnit repozitář. Zapněte políčko výše, aby splatné úkoly začínaly samy, dokud je otevřená stránka StrideAI; každá změna stále čeká na schválení.",
   deskChatTitle: "Pracovní stůl · {teammate} · {task}",
   renderFailed: "Tento prvek ({what}) nelze zobrazit.",
   renderFailedPart: "část stránky",
@@ -1468,7 +1488,11 @@ export const cs: Messages = {
   intakeUnknownType: "Pro každou vybranou položku zvolte typ z tohoto projektu.",
   intakeEditHint: "Upravte to zde nebo řekněte StrideAI, co změnit. Vytvoření i tak vyžaduje vaše schválení.",
   intakeProposed: "Položky čekají na vaše schválení níže.",
-  attachFiles: "Připojte snímky obrazovky, dokumenty nebo přepisy schůzek (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Připojit soubory: PDF, Word (.docx), přepisy schůzek (.vtt, .srt), snímky obrazovky, .md, .txt nebo .csv. Soubory ze SharePointu nebo OneDrivu nejdřív stáhněte. Soubory sem můžete také přetáhnout.",
+  composerAttachHint:
+    "Připojte PDF, Word, přepisy schůzek nebo snímky obrazovky sponkou, nebo je sem přetáhněte. Soubory ze SharePointu nebo OneDrivu nejdřív stáhněte.",
+  composerDropHint: "Pusťte sem PDF, Word, přepisy nebo snímky obrazovky a připojte je",
   documentLimit: "Ke zprávě můžete připojit nejvýše {count} dokumentů.",
   documentEmpty: "Jeden dokument neobsahoval čitelný text a byl vynechán.",
   documentChars: "Znaky: {count}",

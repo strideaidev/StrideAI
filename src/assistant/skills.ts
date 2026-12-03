@@ -75,7 +75,14 @@ export const SKILLS: Skill[] = [
   {
     id: "sprints",
     summary: "sprint status and health, daily stand-ups, team capacity, creating sprints, moving unfinished work to the next sprint",
-    tools: ["list_team_work_items", "get_team_capacity", "get_capacity_overview", "get_sprint_report", "create_sprint"],
+    tools: [
+      "list_team_work_items",
+      "get_team_capacity",
+      "get_capacity_overview",
+      "get_sprint_report",
+      "create_sprint",
+      "draft_sprint_goal",
+    ],
     guide: [
       "- Capacity questions (kapasite) mean the capacity configured in Azure Boards: call get_team_capacity. Its card shows the hours per person and days off, so say only who is over or under capacity and what to rebalance. If no capacity is configured, say so and offer to show the planned work instead.",
       "- For capacity across several teams or people, by Activity, or 'who is over capacity' questions, call get_capacity_overview (teams, myTeams or allTeams; sprint 'current', a date, or a path). Its card shows green and red bars per team, person and Activity with CSV, PDF and image downloads, so say only who or what is over, by how much, and what to rebalance.",
@@ -83,6 +90,7 @@ export const SKILLS: Skill[] = [
       "- For sprint status, health, progress, risks, or burndown, call get_sprint_report; its card shows the numbers and flags, so explain whether the sprint goal is at risk, why, and what to do today. For a daily stand-up (daily, günlük toplantı), call it with mode standup and write a short update per person: done since the last working day, in progress, and blockers, then only the risks that need action today.",
       "- Sprint rollover: find the sprint's unfinished items (get_sprint_report or run_query), get the next sprint's exact path, then call update_work_items once with System.IterationPath set to it. Include unfinished child tasks, leave completed and removed items, and list what will move before calling it.",
       "- create_sprint creates an iteration with dates and adds it to the team.",
+      "- When the user asks for a sprint goal, call draft_sprint_goal (team and sprint when they named them): its card holds the draft and the items that carry it, which the user edits and saves, so don't repeat them in text.",
     ],
     match:
       /sprint|stand-?up|daily|scrum|capacit|kapasite|günlük|burn-?down|roll-?over|carry over|iteration|iterasyon|triage|Kapazität|capacidad|capacité|capacità|pojemnoś|capacidade|kapacit|спринт|ёмкост|емкост|стендап|スプリント|キャパシティ|スタンドアップ|스프린트|스탠드업|衝刺|站立會議/i,
@@ -134,8 +142,10 @@ export const SKILLS: Skill[] = [
       "get_maturity",
       "improve_work_item",
       "analyze_delivery",
+      "check_item_quality",
     ],
     guide: [
+      "- For how good one work item is (clear, ready, complete, testable, secure) or checking one item with a named framework (INVEST, INCOSE, EARS, SMART, 3 Cs, MoSCoW, STRIDE, FURPS+, ISO 25010, SWOT, Six Cs), call check_item_quality with its ID and the lens. Its card shows the radar, the evidence and the fixes with their gain; say in one sentence what to fix first. For several items or a sprint, use Backlog Health instead.",
       "- For how one Feature or backlog item is going (a delivery or status report, what is at risk, is it ready to close), call analyze_delivery with its ID. Code counts stories, bugs, test results, risks and pull requests and its card shows the status, a verdict per area and next steps; add only what matters most in one sentence.",
       "- When the user asks to improve, refine or clean up one work item as a whole, call improve_work_item with its ID (and a language code when they name one): it judges title, description and acceptance criteria one by one and lists missing child items, and its card lets them apply each field and create the items. Use propose_rewrite instead for one field or a specific rewrite they describe.",
       "- For who changed what, when something happened, why an item is stuck, or time spent in a state, call get_work_item_history. Its card shows the timeline and the time per state, so explain why the item is stuck or slow and who can move it forward.",
@@ -300,15 +310,25 @@ export const SKILLS: Skill[] = [
   {
     id: "wiki",
     summary: "wiki: search, read, and save pages; release notes and changelogs between pipeline runs or dates",
-    tools: ["search_wiki", "list_wiki_pages", "read_wiki_page", "save_wiki_page", "get_release_changes", "search_sources"],
+    tools: [
+      "search_wiki",
+      "list_wiki_pages",
+      "read_wiki_page",
+      "save_wiki_page",
+      "get_release_changes",
+      "search_sources",
+      "get_product_knowledge",
+    ],
     guide: [
       "- For questions about processes, conventions, onboarding, or documentation, call search_sources first when the project has grounding sources (it returns the best passages with links), otherwise search the wiki with search_wiki: it searches the content of every page, in plain words, so give one or two alternative phrasings, then read the relevant pages with read_wiki_page before answering. Quote what you found and name the pages with links; say when the sources don't answer the question instead of guessing.",
       "- For a document whose content isn't in the project data, such as an SOP, runbook, policy, or onboarding guide, interview first: load the intake skill and call ask_intake_questions with the few questions that decide the content (audience, scope, steps, owners), then write the document with create_document using the answers and the grounding sources.",
       "- For release notes or a changelog, call get_release_changes (between two pipeline runs, or for a date range; default the last 14 days). Group the notes into new features, improvements, and fixes, written for end users, and link the work items and pull requests. Offer to save them with save_wiki_page.",
       "- Use save_wiki_page for summaries, release notes, sprint reviews, retrospectives, and decisions the user wants to keep. Choose a clear path such as /Release notes/2026-11-07 and use mode append to add to an existing page.",
+      "- For 'what is <product or area>' or 'what does team X deliver', call get_product_knowledge first; it reads the page StrideAI keeps from finished work. Answer from it with its link, and add search_work_items or search_wiki only for what it doesn't cover.",
+      "- Team memory: pages under /StrideAI Memory hold answers and corrections people on the team approved. When the user corrects a fact about the project, or asks you to remember something, offer to save it there: save_wiki_page with path /StrideAI Memory/<the question in a few words>, mode append, and content made of a '## <question>' heading, the corrected answer, a 'Sources' list of the pages it rests on, and a line saying who asked and the date. Never save memory unless the user asks or agrees; the user approves every save.",
     ],
     match:
-      /wiki|documentation|\bdocs\b|onboard|process|convention|guideline|polic(y|ies)|standard|architecture|what did we decide|according to|runbook|\bSOP\b|how (do|does) (we|the team)|release notes|changelog|what changed|what's new|süreç|kılavuz|dokümantasyon|sürüm not|Dokumentation|Versionshinweis|notes de version|notas de (la )?versión|documentazione|dokumentacj|documentação|dokumentac|вики|документац|手順|위키|說明文件/i,
+      /wiki|team memory|remember|what (is|are) (the )?[\w .-]+ (product|area|app|service|module)|what does (the )?[\w .-]+ (team )?(deliver|own|do|build|ship)|product knowledge|ürün bilgisi|ne (yapar|teslim)|hafıza|hatırla|documentation|\bdocs\b|onboard|process|convention|guideline|polic(y|ies)|standard|architecture|what did we decide|according to|runbook|\bSOP\b|how (do|does) (we|the team)|release notes|changelog|what changed|what's new|süreç|kılavuz|dokümantasyon|sürüm not|Dokumentation|Versionshinweis|notes de version|notas de (la )?versión|documentazione|dokumentacj|documentação|dokumentac|вики|документац|手順|위키|說明文件/i,
   },
   {
     id: "security",
@@ -339,15 +359,26 @@ export const SKILLS: Skill[] = [
     id: "intake",
     summary:
       "turning meeting notes, transcripts, attached documents, wiki pages, or a long request into a reviewed hierarchy of work items, with clarifying questions first",
-    tools: ["ask_intake_questions", "draft_work_items", "draft_breakdown"],
+    tools: [
+      "ask_intake_questions",
+      "draft_work_items",
+      "draft_breakdown",
+      "apply_task_template",
+      "design_backlog",
+      "create_backlog",
+      "recycle_backlog_items",
+    ],
     guide: [
+      "- For a whole requirements document, specification, PRD, or long transcript attached to the chat (or a long wiki page you read) where the user wants a backlog, use design_backlog, not draft_work_items: it reads the full document itself in several passes and designs epics, features, stories with Gherkin acceptance criteria, tasks, bugs, test cases, estimates, dependencies, sprints, and the project's own fields. Ask the intake questions first when scope, users, or priorities are unclear, then call design_backlog with the answers in guidance. Pass text only when nothing is attached. Never list the designed items in text; the designer card is the result.",
+      "- Use draft_work_items for short notes, an email, or a few items, where a light draft is enough.",
       "- When the user brings raw material (notes, a transcript, an attached document, a wiki page, an email, a long description) and wants work items from it, use Intake instead of creating items directly. First read everything (read_wiki_page or get_work_item when the source is in Azure DevOps). If something that changes the draft is open (scope, users, what to leave out, priorities), call ask_intake_questions with up to six questions, each with what you will assume if skipped; the answers come back as the next message. Skip the questions when the source is clear or the user asked for no questions.",
       "- Then call get_work_item_type_fields for the types you will use and call draft_work_items with the whole hierarchy: a goal level (Epic or Feature) when there are several themes, stories or bugs under it, tasks only when the source lists concrete steps. Put non-functional needs (performance, security, accessibility, compliance) in their own items. Each item gets a fit (how directly the source supports it) and the evidence sentence; an item you inferred rather than read gets a fit below 40.",
       "- The draft shows as a board the user edits and creates from, so don't repeat the items in text and don't call create_work_items yourself. When the user asks for changes, call draft_work_items again with the full updated draft.",
       "- To break an existing work item down into children, read it with get_work_item, then call draft_breakdown with the new child items in outline order (each parent before its own children, the type deciding the level). It shows as an outline the user edits and creates with one approval, so don't repeat the items in text and don't call create_work_items yourself.",
+      "- When the user asks for an item's usual, standard or template tasks, call apply_task_template with its ID: its card shows the templates the team saved for that type.",
     ],
     match:
-      /draft_breakdown|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento|note della riunione|verbale|notatki ze spotkania|notas da reunião|poznámky ze schůzky|заметки|протокол|議事録|会議メモ|회의록|會議記錄|會議紀錄/i,
+      /draft_breakdown|apply_task_template|task templates?|template tasks|Aufgabenvorlage|mod[èe]les? de t[âa]ches|plantillas? de tareas|görev şablon|modelli di attività|modelos? de tarefas|szablon\S* zadań|šablon\S* úkolů|шаблон\S* задач|タスク テンプレート|작업 템플릿|工作範本|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento|note della riunione|verbale|notatki ze spotkania|notas da reunião|poznámky ze schůzky|заметки|протокол|議事録|会議メモ|회의록|會議記錄|會議紀錄/i,
   },
   {
     id: "visualize",
@@ -424,6 +455,16 @@ export function matchedSkills(text: string): BuiltInSkillId[] {
   const toolNames = new Set(text.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []);
   const explicit = SKILLS.filter((skill) => skill.tools.some((name) => toolNames.has(name)));
   return (explicit.length ? explicit : SKILLS.filter((skill) => skill.match?.test(text))).map((skill) => skill.id as BuiltInSkillId);
+}
+
+/**
+ * The built-in skill that turns a tool off in this project, or undefined while it can run: a tool is off only when every
+ * built-in skill that offers it is off. Core tools and tools no skill lists stay on.
+ */
+export function skillTurningOff(tool: string, off: readonly string[]): BuiltInSkillId | undefined {
+  if (!off.length || CORE_TOOLS.has(tool)) return undefined;
+  const offering = SKILLS.filter((skill) => skill.tools.includes(tool));
+  return offering.length && offering.every((skill) => off.includes(skill.id)) ? (offering[0].id as BuiltInSkillId) : undefined;
 }
 
 /** The one-line summary of a built-in skill, for the Features switchboard. */

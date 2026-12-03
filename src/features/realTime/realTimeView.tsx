@@ -215,6 +215,7 @@ export function RealTimeCard({ data }: { data: RealTimeResult }): React.JSX.Elem
     data.truncated ? tt("truncated", { count: data.truncated }) : "",
     data.partial ? tt("partial") : "",
     data.peopleHidden ? tt("peopleHidden") : "",
+    data.calendar.daysOff?.length ? tt("daysOff", { count: data.calendar.daysOff.length }) : "",
   ].filter(Boolean);
   return (
     <VisualCard

@@ -2,7 +2,7 @@ import * as React from "react";
 import { AdoProject, listProjectTeams, listPullRequests, listTeamMembers, personName, PullRequest, searchWorkItems } from "../platform/ado";
 import { ChatImage } from "../assistant/chatClient";
 import { t } from "../i18n";
-import { IconClose, IconGrid, IconImage, IconSend, IconStop } from "./icons";
+import { IconClose, IconGrid, IconImage, IconPaperclip, IconSend, IconStop } from "./icons";
 import {
   ChatDocument,
   DOCUMENT_TYPES,
@@ -254,7 +254,18 @@ export function Composer({
     }
     try {
       const read = await Promise.all(files.slice(0, room).map(readDocument));
-      const added = read.filter((file) => file.text.trim()).map((file) => toChatDocument(file.name, file.text, undefined, file));
+      const kept = read.filter((file) => file.text.trim());
+      const added = kept.map((file) => toChatDocument(file.name, file.text, undefined, file));
+      // The chat keeps the first part of a long file; a backlog design reads all of it, from this browser.
+      added.forEach((document, index) => {
+        // A long document keeps its full text in this browser for Backlog design, which reads all of it.
+        if (document.chars > document.text.length && document.fence) {
+          const { fence } = document;
+          void import(/* webpackChunkName: "backlog-text" */ "../features/backlogDesign/draftStore")
+            .then(({ saveFullText }) => saveFullText(fence, kept[index].text))
+            .catch(() => undefined);
+        }
+      });
       if (added.length < read.length) onError(t("documentEmpty"));
       onDocuments([...documents, ...added]);
       if (files.length > room) onError(t("documentLimit", { count: MAX_DOCUMENTS }));
@@ -302,6 +313,11 @@ export function Composer({
         void addFiles(Array.from(event.dataTransfer.files));
       }}
     >
+      {dragging && onDocuments && (
+        <div className="composer-drop-hint" aria-hidden="true">
+          {t("composerDropHint")}
+        </div>
+      )}
       {open && (
         <div className="autocomplete" role="listbox" aria-label={t("autocompleteLabel")}>
           {suggestions.map((suggestion, position) => (
@@ -383,7 +399,7 @@ export function Composer({
           disabled={!enabled || running}
           onClick={() => fileRef.current?.click()}
         >
-          <IconImage size={18} />
+          {onDocuments ? <IconPaperclip size={18} /> : <IconImage size={18} />}
         </button>
         <input
           ref={fileRef}

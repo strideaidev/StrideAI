@@ -7,7 +7,7 @@ import { CARD_TOOLS } from "../../src/chat/cardTools";
 import { setLanguage } from "../../src/i18n";
 import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 import { unitFromArgs } from "../../src/features/maturity/definitions";
-import { unitKey } from "../../src/features/maturity/loadMaturity";
+import { changeSavedUnits, cleanSavedUnits, loadSavedUnits, unitKey } from "../../src/features/maturity/loadMaturity";
 import {
   assess,
   deliveryNumbers,
@@ -102,6 +102,24 @@ check("months: before", monthsBefore("2026-02", 3) === "2025-11" && monthsBefore
 let snapshots = withSnapshot([], { month: "2026-08", overall: 40, dimensions: { flow: 30 } });
 snapshots = withSnapshot(snapshots, { month: "2026-11", overall: 50, dimensions: {} });
 snapshots = withSnapshot(snapshots, { month: "2026-11", overall: 55, dimensions: {} });
+const cleaned = cleanSavedUnits([
+  { kind: "team", value: " Payments ", pipeline: "deploy" },
+  { kind: "TEAM", value: "x" },
+  { kind: "team", value: "payments" },
+  { kind: "tag", value: "" },
+  { kind: "project", value: "ignored" },
+  "junk",
+]);
+check(
+  "saved units: only well-formed, trimmed, no duplicates, project has no value",
+  JSON.stringify(cleaned) ===
+    JSON.stringify([
+      { kind: "team", value: "Payments", pipeline: "deploy" },
+      { kind: "project", value: "", pipeline: "" },
+    ]),
+  cleaned,
+);
+check("saved units: at most 20", cleanSavedUnits(Array.from({ length: 30 }, (_, i) => ({ kind: "tag", value: `p${i}` }))).length === 20);
 check("snapshots: one per month, newest wins", snapshots.length === 2 && snapshots[1].overall === 55, snapshots);
 const trend = trendOf(snapshots, "2026-11");
 check("trend: 3 months back where it exists", trend.length === 1 && trend[0].months === 3 && trend[0].overall === 40, trend);
@@ -266,6 +284,15 @@ let pipelineRuns: unknown[] = [];
 };
 
 (async () => {
+  await changeSavedUnits("p1", { kind: "team", value: "Payments", pipeline: "" }, true);
+  await changeSavedUnits("p1", { kind: "tag", value: "Product A", pipeline: "web-deploy" }, true);
+  const afterRemove = await changeSavedUnits("p1", { kind: "team", value: "payments", pipeline: "" }, false);
+  const reread = await loadSavedUnits("p1");
+  check(
+    "saved units: added and removed for the project, read back from shared data",
+    afterRemove.length === 1 && reread.length === 1 && reread[0].value === "Product A" && reread[0].pipeline === "web-deploy",
+    reread,
+  );
   const ctx: any = {
     project: { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" },
     instructions: { general: "", perType: {} },

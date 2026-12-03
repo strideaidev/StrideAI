@@ -249,6 +249,9 @@ export async function pathExists(project: AdoProject, repositoryId: string, path
   url.searchParams.set("path", path);
   url.searchParams.set("versionDescriptor.version", commitId);
   url.searchParams.set("versionDescriptor.versionType", "commit");
+  // Without $format=json Azure DevOps answers with the file's raw content, which isn't JSON.
+  url.searchParams.set("$format", "json");
+  url.searchParams.set("includeContent", "false");
   url.searchParams.set("api-version", "7.0");
   try {
     await request<unknown>(url.toString());

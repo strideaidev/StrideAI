@@ -2,20 +2,30 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Polish. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const pl: Messages = {
   ...CAPACITY_MESSAGES.pl,
   ...DELIVERY_TRACK_MESSAGES.pl,
   ...MATURITY_MESSAGES.pl,
+  ...QUALITY_LENS_MESSAGES.pl,
   ...REAL_TIME_MESSAGES.pl,
+  ...TEAM_MEMORY_MESSAGES.pl,
+  ...BACKLOG_DESIGN_MESSAGES.pl,
   ...COVERAGE_MESSAGES.pl,
   ...TEST_REPORT_MESSAGES.pl,
   ...TEST_RUN_MESSAGES.pl,
+  ...TASK_TEMPLATE_MESSAGES.pl,
+  ...SPRINT_GOAL_MESSAGES.pl,
   rolesTitle: "Obszar roboczy jakości i ról",
   rolesHint: "Wizualne dowody z Twojego projektu. AI wyjaśnia ryzyka, a Ty zatwierdzasz każdą zmianę.",
   rolesQuality: "Jakość QA",
@@ -206,6 +216,12 @@ export const pl: Messages = {
   suggestPlanDetail: "Przeanalizuj repozytorium i zaproponuj kroki",
   suggestPlanPrompt: "Pomóż mi zaplanować implementację elementu roboczego #",
   errorEmpty: "Model zwrócił pustą odpowiedź. Spróbuj ponownie lub sformułuj pytanie inaczej.",
+  errorTurn: "Coś poszło nie tak podczas odpowiadania. Czat jest zapisany, możesz spróbować ponownie.",
+  answerUnfinished: "Ta odpowiedź nie została dokończona.",
+  continueAnswer: "Kontynuuj",
+  pageCrashed: "Coś poszło nie tak i ta strona się zatrzymała. Twoje czaty są zapisane. Odśwież stronę, aby kontynuować.",
+  reloadPage: "Odśwież",
+  retrying: "Nie udało się. Próbuję ponownie…",
   errorPaused: "StrideAI wstrzymał pracę po kilku krokach. Jeśli potrzebujesz więcej, poproś o kontynuowanie.",
   keySaveFailed: "Nie można zapisać klucza: {error}",
   retry: "Ponów",
@@ -627,6 +643,7 @@ export const pl: Messages = {
   memoryHint:
     "StrideAI zapamiętuje przydatne fakty o tym projekcie i przechowuje dane projektu w pamięci podręcznej tej przeglądarki, dzięki czemu odpowiada szybciej i z mniejszą liczbą wyszukiwań. Dane w pamięci podręcznej odświeżają się w tle, kod jest odczytywany ponownie po pojawieniu się nowych commitów, a stare wpisy są usuwane automatycznie.",
   notesTitle: "Informacje o wydaniu: {sprint}",
+  memoryNotesTitle: "Zapamiętane notatki ({count})",
   notesEmpty: "Brak notatek. Poproś StrideAI o zapamiętanie czegoś, na przykład konwencji zespołu.",
   forgetNote: "Zapomnij tę notatkę",
   forgetAllNotes: "Zapomnij wszystkie notatki",
@@ -946,6 +963,9 @@ export const pl: Messages = {
   deskRunning: "Uruchamianie…",
   deskNote:
     "Obowiązki są wykonywane w Twojej przeglądarce, gdy strona StrideAI jest otwarta, z Twoim modelem i Twoimi uprawnieniami; każda zmiana nadal czeka na zatwierdzenie. Aby praca była wykonywana, gdy nikogo nie ma, zaplanuj zadania potoku StrideAI Watch i Checks.",
+  deskAuto: "Uruchamiaj należne zadania same w mojej przeglądarce, z moim modelem i kluczem AI",
+  deskNoteManual:
+    "Zadania uruchamiają się tylko po wybraniu Uruchom teraz, bo każdy, kto może zmienić repozytorium, może je zmienić. Zaznacz pole powyżej, aby należne zadania startowały same, gdy strona StrideAI jest otwarta; każda zmiana nadal czeka na zatwierdzenie.",
   deskChatTitle: "Biurko · {teammate} · {task}",
   renderFailed: "Nie można wyświetlić tego elementu: {what}.",
   renderFailedPart: "część strony",
@@ -1484,7 +1504,11 @@ export const pl: Messages = {
   intakeUnknownType: "Wybierz typ z tego projektu dla każdego zaznaczonego elementu.",
   intakeEditHint: "Edytuj tutaj lub powiedz StrideAI, co zmienić. Tworzenie nadal wymaga Twojego zatwierdzenia.",
   intakeProposed: "Elementy oczekują na Twoje zatwierdzenie poniżej.",
-  attachFiles: "Dołącz zrzuty ekranu, dokumenty lub transkrypcje spotkań (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Dołącz pliki: PDF, Word (.docx), transkrypcje spotkań (.vtt, .srt), zrzuty ekranu, .md, .txt lub .csv. Pliki z SharePoint lub OneDrive najpierw pobierz. Możesz też przeciągnąć pliki tutaj.",
+  composerAttachHint:
+    "Dołącz PDF, Word, transkrypcje spotkań lub zrzuty ekranu spinaczem albo przeciągnij je tutaj. Pliki z SharePoint lub OneDrive najpierw pobierz.",
+  composerDropHint: "Upuść PDF, Word, transkrypcje lub zrzuty ekranu, aby je dołączyć",
   documentLimit: "Do jednej wiadomości możesz dołączyć maksymalnie {count} dokumentów.",
   documentEmpty: "Jeden z dokumentów nie zawierał czytelnego tekstu i został pominięty.",
   documentChars: "Znaki: {count}",

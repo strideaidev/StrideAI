@@ -3,7 +3,7 @@
 // the page. Without an embedding model, or when it fails, the lexical ranking answers alone.
 
 import { embedTexts, ModelError, ModelTarget } from "../../assistant/chatClient";
-import { BUILT_IN_RULES, redactText } from "../../assistant/redact";
+import { BUILT_IN_RULES, redactText, SecretRule } from "../../assistant/redact";
 import { mapLimit } from "../../lib/async";
 import { errorText } from "../../lib/errors";
 import { AdoProject, Wiki } from "../../platform/ado";
@@ -53,8 +53,15 @@ export function passageText(chunk: Chunk): string {
 /** Whether the endpoint refused the batch for its size rather than for the key, model, or address. */
 const TOO_LARGE = /too (many|large|long)|batch|array|maximum|limit|exceed|input/i;
 
+let embeddingRules: SecretRule[] = BUILT_IN_RULES;
+
+/** The project's Hide secrets rules (built-in plus custom, or none when the project turned it off), set by the chat. */
+export function setEmbeddingSecretRules(rules: SecretRule[]): void {
+  embeddingRules = rules;
+}
+
 /** Wiki pages can hold keys and passwords; they are masked before a passage leaves for the embedding model. */
-export const maskedPassage = (text: string) => redactText(text, BUILT_IN_RULES).text;
+export const maskedPassage = (text: string) => (embeddingRules.length ? redactText(text, embeddingRules).text : text);
 
 /** Embeds texts in batches, halving a batch the endpoint rejects as too large. */
 async function embedBatch(target: ModelTarget, texts: string[]): Promise<number[][]> {
@@ -190,7 +197,13 @@ export async function searchWikiIndex(
   project: AdoProject,
   index: WikiIndex,
   query: string,
-  options: { top?: number; alternatives?: string[]; embedding?: ModelTarget } = {},
+  options: {
+    top?: number;
+    alternatives?: string[];
+    embedding?: ModelTarget;
+    /** A factor per page path, such as team memory and this person's feedback; 1 leaves a page where it ranks. */
+    boost?: (path: string) => number;
+  } = {},
 ): Promise<WikiSearchResult> {
   const top = options.top || 8;
   const pool = Math.max(40, top * 5);
@@ -213,6 +226,11 @@ export async function searchWikiIndex(
     }
   }
   // Fused scores are tiny fractions; scaled so they read like the lexical ones.
-  const fused = lists.length === 1 ? lists[0] : fuse(lists).map((entry) => ({ index: entry.index, score: entry.score * 1000 }));
+  let fused = lists.length === 1 ? lists[0] : fuse(lists).map((entry) => ({ index: entry.index, score: entry.score * 1000 }));
+  const boost = options.boost;
+  if (boost)
+    fused = fused
+      .map((entry) => ({ index: entry.index, score: entry.score * boost(index.chunks[entry.index].docId.replace(/^wiki:/, "")) }))
+      .sort((a, b) => b.score - a.score);
   return { hits: toHits(index.chunks, fused, phrasings.join(" "), top), semantic, semanticProblem };
 }

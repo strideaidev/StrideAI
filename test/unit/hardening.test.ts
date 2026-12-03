@@ -3,8 +3,13 @@ import { safeHref } from "../../src/lib/safeUrl";
 import { mayCarryAdoToken } from "../../src/platform/ado/core";
 import { cleanUsageDocument, summarizeUsage } from "../../src/features/usage/usage";
 import { utf8, zip } from "../../src/lib/zip";
-import { readOnlyRunTool } from "../../src/assistant/agent";
-import { maskedPassage } from "../../src/features/wikiSearch/semantic";
+import { executeTool, readOnlyRunTool } from "../../src/assistant/agent";
+import { DecisionDeps, runDecision } from "../../src/assistant/approvals";
+import { DEFAULT_SAFETY } from "../../src/settings/settingsStore";
+import { DEFAULT_FEATURES, toolSwitchedOff } from "../../src/features/switchboard/features";
+import { BUILT_IN_SKILL_IDS, skillTurningOff } from "../../src/assistant/skills";
+import { maskedPassage, setEmbeddingSecretRules } from "../../src/features/wikiSearch/semantic";
+import { BUILT_IN_RULES, customRules } from "../../src/assistant/redact";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -198,6 +203,76 @@ const throws = (run: () => unknown, pattern: RegExp) => {
   );
 
   // ---------- A tool never changes Azure DevOps through another tool ----------
+  // ---------- Approvals ----------
+  // The guardrails for an approved change live in one module, so they can be checked without the chat page.
+  const pageSettings = (modes: Record<string, string> = {}) =>
+    ({ shared: { safety: { ...DEFAULT_SAFETY, modes }, features: DEFAULT_FEATURES }, canManage: false }) as never;
+  const project = { id: "p1", name: "Contoso", collectionUri: "https://dev.azure.com/contoso/" } as never;
+  const calls: string[] = [];
+  const deps = (fresh: unknown, output = '{"updated":true}'): DecisionDeps => ({
+    loadSettings: async () => {
+      if (fresh instanceof Error) throw fresh;
+      return fresh as never;
+    },
+    execute: async (ctx, name) => {
+      calls.push(name);
+      try {
+        await ctx.roleAuthorize?.("qa-quality" as never);
+      } catch (error) {
+        return JSON.stringify({ error: String(error) });
+      }
+      return output;
+    },
+    snapshot: async () => ({ kind: "workItems", ids: [1], before: [] }) as never,
+    capture: async () => ({ kind: "workItems" }) as never,
+    recordAction: async () => undefined as never,
+    recordActivity: async () => undefined,
+  });
+  const decision = (approve: boolean, settings = pageSettings()) => ({
+    ctx: { project } as never,
+    project,
+    user: { id: "u1", name: "Ana" },
+    settings,
+    action: { toolCallId: "c1", name: "update_work_item", args: { id: 1 } },
+    approve,
+    chatTitle: "Test",
+  });
+  const declined = await runDecision(decision(false), deps(pageSettings()));
+  check("approval: a declined change never runs", JSON.parse(declined.output).declined === true && !calls.length);
+  const turnedOff = await runDecision(decision(true), deps(pageSettings({ workItemsUpdated: "off" })));
+  check(
+    "approval: settings read again on approval win over the page's",
+    turnedOff.refused === "off" && !calls.length && turnedOff.settings !== decision(true).settings,
+  );
+  const unreadable = await runDecision(
+    decision(true, pageSettings({ workItemsUpdated: "managers" })),
+    deps({ ...(pageSettings() as object), problem: "offline" }),
+  );
+  check("approval: settings that can't be read never loosen the page's guardrails", unreadable.refused === "managers" && !calls.length);
+  const ran = await runDecision(decision(true), deps(pageSettings()));
+  check("approval: an allowed change runs once and can be undone", calls.length === 1 && !!ran.record && !ran.refused);
+  const unverified = await runDecision(decision(true), deps(new Error("offline")));
+  check(
+    "approval: role pack changes need settings read fresh",
+    /Cannot verify current project controls/.test(unverified.output) && !unverified.record,
+    unverified.output,
+  );
+
+  // ---------- Features switches ----------
+  // Every way of running a tool goes through executeTool, so a pinned result or widget can't run a tool that is off.
+  const safeOff = JSON.parse(await executeTool({ features: { ...DEFAULT_FEATURES, off: ["safe"] } } as never, "get_wsjf", {}));
+  check("switch: a tool of a skill that is off is refused", /turned off/.test(String(safeOff.error)), safeOff);
+  check("switch: core tools stay on with every skill off", skillTurningOff("get_work_item", BUILT_IN_SKILL_IDS) === undefined);
+  check("switch: nothing is off by default", !skillTurningOff("get_wsjf", []) && !toolSwitchedOff(DEFAULT_FEATURES, "get_real_time"));
+  check(
+    "switch: Real time, Catch me up, Delivery and test execution follow their switches",
+    !!toolSwitchedOff({ ...DEFAULT_FEATURES, realTime: false }, "get_real_time") &&
+      !!toolSwitchedOff({ ...DEFAULT_FEATURES, deliveryTrack: false }, "get_delivery") &&
+      !!toolSwitchedOff({ ...DEFAULT_FEATURES, deliveryTrack: false }, "catch_me_up") &&
+      !!toolSwitchedOff({ ...DEFAULT_FEATURES, testTracker: false }, "get_test_execution") &&
+      !toolSwitchedOff({ ...DEFAULT_FEATURES, realTime: false }, "get_maturity"),
+  );
+
   const nested = JSON.parse(await readOnlyRunTool({} as never)("update_work_item", { id: 1, fields: { "System.State": "Closed" } }));
   check("tools: a tool can't run a change through another tool", /approval/.test(String(nested.error)), nested);
 
@@ -206,6 +281,12 @@ const throws = (run: () => unknown, pattern: RegExp) => {
   const sampleKey = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
   const passage = maskedPassage(`Deploy notes\nUse key ${sampleKey} with the staging bucket.`);
   check("wiki: secrets masked before embedding", !passage.includes(sampleKey) && passage.includes("staging bucket"), passage);
+  setEmbeddingSecretRules([...BUILT_IN_RULES, ...customRules([{ id: "1", name: "Ticket code", pattern: "CNTSO-\\d{6}" }])]);
+  const custom = maskedPassage("Use CNTSO-123456 for the vendor portal.");
+  check("wiki: the project's custom secret rules apply too", !custom.includes("CNTSO-123456"), custom);
+  setEmbeddingSecretRules([]);
+  check("wiki: nothing masked when the project turned Hide secrets off", maskedPassage(`key ${sampleKey}`).includes(sampleKey));
+  setEmbeddingSecretRules(BUILT_IN_RULES);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

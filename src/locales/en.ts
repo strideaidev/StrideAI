@@ -5,9 +5,14 @@ import capacityMessages from "../features/capacity/messages.en";
 import deliveryTrackMessages from "../features/deliveryTrack/messages.en";
 import maturityMessages from "../features/maturity/messages.en";
 import realTimeMessages from "../features/realTime/messages.en";
+import teamMemoryMessages from "../features/teamMemory/messages.en";
+import backlogDesignMessages from "../features/backlogDesign/messages.en";
 import coverageMessages from "../features/coverage/messages.en";
 import testReportMessages from "../features/testReport/messages.en";
 import testRunMessages from "../features/testRun/messages.en";
+import taskTemplateMessages from "../features/taskTemplates/messages.en";
+import sprintGoalMessages from "../features/sprintGoals/messages.en";
+import qualityLensMessages from "../features/health/qualityMessages.en";
 
 /** English, the source language and fallback for every other language. */
 export const en = {
@@ -18,9 +23,14 @@ export const en = {
   ...deliveryTrackMessages,
   ...maturityMessages,
   ...realTimeMessages,
+  ...teamMemoryMessages,
+  ...backlogDesignMessages,
   ...coverageMessages,
   ...testReportMessages,
   ...testRunMessages,
+  ...taskTemplateMessages,
+  ...sprintGoalMessages,
+  ...qualityLensMessages,
   quotaLimit: "{percent} % of limit",
   quotaTeamTitle: "Monthly limit · team {team}",
   quotaPersonalTitle: "Your monthly limit",
@@ -124,6 +134,12 @@ export const en = {
   suggestPlanDetail: "Explore a repository and propose steps",
   suggestPlanPrompt: "Help me plan the implementation for work item #",
   errorEmpty: "The model returned an empty response. Try again or rephrase.",
+  errorTurn: "Something went wrong while answering. Your chat is saved, so you can try again.",
+  answerUnfinished: "This answer didn't finish.",
+  continueAnswer: "Continue",
+  pageCrashed: "Something went wrong and this page stopped. Your chats are saved. Reload to carry on.",
+  reloadPage: "Reload",
+  retrying: "That didn't go through. Trying again…",
   errorPaused: "StrideAI paused after several steps. Ask it to continue if you need more.",
   keySaveFailed: "Could not save your key: {error}",
   retry: "Retry",
@@ -536,6 +552,7 @@ export const en = {
   memoryHint:
     "StrideAI remembers useful facts about this project and caches project data in this browser, so it answers faster with fewer lookups. Cached data refreshes itself in the background, code is re-read when new commits arrive, and old entries are removed automatically.",
   notesTitle: "Release notes: {sprint}",
+  memoryNotesTitle: "Remembered notes ({count})",
   notesEmpty: "No notes yet. Ask StrideAI to remember something, for example a team convention.",
   forgetNote: "Forget this note",
   forgetAllNotes: "Forget all notes",
@@ -850,6 +867,9 @@ export const en = {
   deskRunning: "Running…",
   deskNote:
     "Duties run in your browser while a StrideAI page is open, with your model and your permissions; every change still waits for approval. For work while nobody is around, schedule the StrideAI Watch and Checks pipeline tasks.",
+  deskAuto: "Run due duties by themselves in my browser, with my AI model and key",
+  deskNoteManual:
+    "Duties only run when you select Run now, because anyone who can change the repository can change them. Turn on the box above to let due duties start by themselves while a StrideAI page is open; every change still waits for approval.",
   deskChatTitle: "Desk · {teammate} · {task}",
   renderFailed: "This {what} couldn't be shown.",
   renderFailedPart: "part of the page",
@@ -1383,7 +1403,11 @@ export const en = {
   intakeUnknownType: "Choose a type from this project for every selected item.",
   intakeEditHint: "Edit here or tell StrideAI what to change. Creating still asks for your approval.",
   intakeProposed: "The items are waiting for your approval below.",
-  attachFiles: "Attach screenshots, documents, or meeting transcripts (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Attach files: PDF, Word (.docx), meeting transcripts (.vtt, .srt), screenshots, .md, .txt or .csv. Download SharePoint or OneDrive files first. You can also drop files here.",
+  composerAttachHint:
+    "Attach PDF, Word, meeting transcripts or screenshots with the paperclip, or drop them here. Download SharePoint or OneDrive files first.",
+  composerDropHint: "Drop PDF, Word, transcripts or screenshots to attach them",
   documentLimit: "You can attach up to {count} documents per message.",
   documentEmpty: "A document had no readable text and was left out.",
   documentChars: "{count} characters",

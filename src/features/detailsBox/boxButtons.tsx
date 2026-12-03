@@ -8,6 +8,7 @@ import {
   IconEdit,
   IconGrid,
   IconPipeline,
+  IconPlus,
   IconRetry,
   IconSearch,
   IconSpark,
@@ -41,8 +42,10 @@ export function shownMoreActions(
 /** An icon per box action, so the buttons read at a glance. */
 const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   breakdown: IconGrid,
+  templates: IconPlus,
   impact: IconBranch,
   health: IconStar,
+  quality: IconStar,
   criteria: IconCheck,
   tests: IconBeaker,
   improve: IconEdit,
@@ -53,6 +56,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   analyze: IconChart,
   catchUp: IconRetry,
   delivery: IconPipeline,
+  implement: IconBranch,
 };
 
 /**

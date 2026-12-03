@@ -7,6 +7,9 @@
 # After the upload it creates the GitHub Release v<version> with the very same .vsix and its SHA-256 checksum, so the
 # file on the Releases page is byte for byte the one on the Marketplace. Untick "Publish to the Marketplace" to make
 # only the GitHub Release (for example when the Marketplace already has this version).
+# "Which listing" picks StrideAI (vss-extension.json) or the separate read-only licence listing (License Manager for Azure DevOps AI)
+# (vss-extension-licences.json, its own GitHub Release licences-v<version>). Each listing needs its own Trusted
+# Publishing policy entry if the publisher page scopes policies per extension.
 name: Publish to Marketplace
 
 on:
@@ -16,6 +19,13 @@ on:
         description: Publish to the Marketplace
         type: boolean
         default: true
+      listing:
+        description: Which listing to publish
+        type: choice
+        options:
+          - strideai
+          - licences
+        default: strideai
 
 permissions:
   contents: write
@@ -28,6 +38,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      MANIFEST: ${{ inputs.listing == 'licences' && 'vss-extension-licences.json' || 'vss-extension.json' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -52,7 +64,7 @@ jobs:
           npm run build
           node --test build/check-extension-content.test.cjs
           node build/check-extension-content.cjs
-          npx tfx extension create --manifest-globs vss-extension.json --output-path out
+          npx tfx extension create --manifest-globs "$MANIFEST" --output-path out
           cd out && sha256sum *.vsix > "$(ls *.vsix).sha256" && cat *.sha256
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

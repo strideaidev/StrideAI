@@ -2,10 +2,15 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
 import { qualityToolMessages } from "../features/quality/toolMessages";
@@ -16,10 +21,15 @@ export const es: Messages = {
   ...CAPACITY_MESSAGES.es,
   ...DELIVERY_TRACK_MESSAGES.es,
   ...MATURITY_MESSAGES.es,
+  ...QUALITY_LENS_MESSAGES.es,
   ...REAL_TIME_MESSAGES.es,
+  ...TEAM_MEMORY_MESSAGES.es,
+  ...BACKLOG_DESIGN_MESSAGES.es,
   ...COVERAGE_MESSAGES.es,
   ...TEST_REPORT_MESSAGES.es,
   ...TEST_RUN_MESSAGES.es,
+  ...TASK_TEMPLATE_MESSAGES.es,
+  ...SPRINT_GOAL_MESSAGES.es,
   ...ROLE_MESSAGES.es,
   ...qualityToolMessages(QUALITY_MESSAGES.es),
   ...DELIVERY_MESSAGES.es,
@@ -131,6 +141,12 @@ export const es: Messages = {
   suggestPlanDetail: "Explorar un repositorio y proponer pasos",
   suggestPlanPrompt: "Ayúdame a planificar la implementación del elemento de trabajo #",
   errorEmpty: "El modelo devolvió una respuesta vacía. Inténtalo de nuevo o reformula.",
+  errorTurn: "Algo salió mal al responder. Tu chat está guardado, así que puedes intentarlo de nuevo.",
+  answerUnfinished: "Esta respuesta no terminó.",
+  continueAnswer: "Continuar",
+  pageCrashed: "Algo salió mal y esta página se detuvo. Tus chats están guardados. Recarga para seguir.",
+  reloadPage: "Recargar",
+  retrying: "No se pudo completar. Intentando de nuevo…",
   errorPaused: "StrideAI se detuvo tras varios pasos. Pídele que continúe si necesitas más.",
   keySaveFailed: "No se pudo guardar tu clave: {error}",
   retry: "Reintentar",
@@ -553,6 +569,7 @@ export const es: Messages = {
   memoryHint:
     "StrideAI recuerda datos útiles sobre este proyecto y guarda en caché los datos del proyecto en este navegador, para responder más rápido con menos consultas. Los datos en caché se actualizan solos en segundo plano, el código se vuelve a leer cuando llegan commits nuevos y las entradas antiguas se eliminan automáticamente.",
   notesTitle: "Notas de la versión: {sprint}",
+  memoryNotesTitle: "Notas recordadas ({count})",
   notesEmpty: "Aún no hay notas. Pide a StrideAI que recuerde algo, por ejemplo una convención del equipo.",
   forgetNote: "Olvidar esta nota",
   forgetAllNotes: "Olvidar todas las notas",
@@ -870,6 +887,9 @@ export const es: Messages = {
   deskRunning: "Ejecutando…",
   deskNote:
     "Las tareas se ejecutan en tu navegador mientras una página de StrideAI está abierta, con tu modelo y tus permisos; cada cambio sigue esperando aprobación. Para trabajar cuando no hay nadie, programa las tareas de canalización StrideAI Watch y Checks.",
+  deskAuto: "Ejecutar solas las tareas pendientes en mi navegador, con mi modelo y clave de IA",
+  deskNoteManual:
+    "Las tareas solo se ejecutan cuando eliges Ejecutar ahora, porque cualquiera que pueda cambiar el repositorio puede cambiarlas. Activa la casilla de arriba para que las tareas pendientes empiecen solas mientras haya una página de StrideAI abierta; cada cambio sigue esperando aprobación.",
   deskChatTitle: "Escritorio · {teammate} · {task}",
   renderFailed: "No se pudo mostrar este elemento ({what}).",
   renderFailedPart: "parte de la página",
@@ -1412,7 +1432,11 @@ export const es: Messages = {
   intakeUnknownType: "Elige un tipo de este proyecto para cada elemento seleccionado.",
   intakeEditHint: "Edita aquí o dile a StrideAI qué cambiar. Crear sigue pidiendo tu aprobación.",
   intakeProposed: "Los elementos esperan tu aprobación abajo.",
-  attachFiles: "Adjuntar capturas, documentos o transcripciones de reuniones (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Adjuntar archivos: PDF, Word (.docx), transcripciones de reuniones (.vtt, .srt), capturas, .md, .txt o .csv. Descarga primero los archivos de SharePoint u OneDrive. También puedes soltar archivos aquí.",
+  composerAttachHint:
+    "Adjunta PDF, Word, transcripciones de reuniones o capturas con el clip, o suéltalos aquí. Descarga primero los archivos de SharePoint u OneDrive.",
+  composerDropHint: "Suelta PDF, Word, transcripciones o capturas para adjuntarlos",
   documentLimit: "Puedes adjuntar hasta {count} documentos por mensaje.",
   documentEmpty: "Un documento no tenía texto legible y se omitió.",
   documentChars: "{count} caracteres",

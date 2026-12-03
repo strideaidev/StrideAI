@@ -2,6 +2,12 @@ import * as React from "react";
 import { BuiltInSkillId, SKILL_IDS, skillSummary } from "../../assistant/skills";
 import { MessageKey, t } from "../../i18n";
 import { FeatureSettings } from "./features";
+import { st } from "../quickSums/text";
+import { tt } from "../taskTemplates/text";
+import { gt } from "../sprintGoals/text";
+
+/** 0:00 to 24:00, the choices for the start and end of the working day. */
+const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
 
 const SKILL_LABEL: Record<BuiltInSkillId, MessageKey> = {
   sprints: "featSprints",
@@ -129,6 +135,33 @@ export function FeaturesTab({
             <small>{t("realTimeFeatureHint")}</small>
           </span>
         </label>
+        {features.realTime && (
+          <div className="feature-hours">
+            <span>{t("realTimeHours")}</span>
+            <select
+              className="input"
+              aria-label={t("realTimeHoursStart")}
+              value={features.workStart}
+              onChange={(event) => onChange({ ...features, workStart: Number(event.target.value) })}
+            >
+              {HOURS.filter((hour) => hour < features.workEnd).map((hour) => (
+                <option key={hour} value={hour}>{`${String(hour).padStart(2, "0")}:00`}</option>
+              ))}
+            </select>
+            <span aria-hidden="true">–</span>
+            <select
+              className="input"
+              aria-label={t("realTimeHoursEnd")}
+              value={features.workEnd}
+              onChange={(event) => onChange({ ...features, workEnd: Number(event.target.value) })}
+            >
+              {HOURS.filter((hour) => hour > features.workStart).map((hour) => (
+                <option key={hour} value={hour}>{`${String(hour).padStart(2, "0")}:00`}</option>
+              ))}
+            </select>
+            <small className="hint">{t("realTimeHoursHint")}</small>
+          </div>
+        )}
         <label className="check">
           <input
             type="checkbox"
@@ -149,6 +182,39 @@ export function FeaturesTab({
           <span>
             <strong>{t("deliveryTrackFeatureTitle")}</strong>
             <small>{t("deliveryTrackFeatureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.quickSums}
+            onChange={(event) => onChange({ ...features, quickSums: event.target.checked })}
+          />
+          <span>
+            <strong>{st("featureTitle")}</strong>
+            <small>{st("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.taskTemplates}
+            onChange={(event) => onChange({ ...features, taskTemplates: event.target.checked })}
+          />
+          <span>
+            <strong>{tt("featureTitle")}</strong>
+            <small>{tt("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.sprintGoals}
+            onChange={(event) => onChange({ ...features, sprintGoals: event.target.checked })}
+          />
+          <span>
+            <strong>{gt("featureTitle")}</strong>
+            <small>{gt("featureHint")}</small>
           </span>
         </label>
         <label className="check">

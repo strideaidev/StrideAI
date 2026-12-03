@@ -9,7 +9,18 @@ import {
   listBacklogLevels,
   workItemUrl,
 } from "../platform/ado";
-import { approvedAction, executeTool, parseToolArgs, toolLabel, TOOLS, WRITE_TOOLS } from "../assistant/agent";
+import {
+  BROKEN_ARGS_OUTPUT,
+  brokenToolArgs,
+  executeTool,
+  repeatGuard,
+  parseToolArgs,
+  toolLabel,
+  TOOLS,
+  warmCoreTools,
+  WRITE_TOOLS,
+} from "../assistant/agent";
+import { runDecision } from "../assistant/approvals";
 import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
 import { AgentContext, ToolArgs } from "../assistant/toolkit";
 import { sweepCache } from "../platform/cache";
@@ -18,7 +29,6 @@ import { boardsUrl, cleanPin, listBoards, newId, pinToBoard } from "../features/
 import { AdoLinks, CardActions, CardActionsContext, LinksContext } from "./cards";
 import { CARD_TOOLS } from "./cardTools";
 import { requireRoleAccess, roleReportRunner } from "../features/rolePacks/access";
-import { PokerInvites } from "../features/poker/cardsPoker";
 import { PinActions, PinActionsContext } from "./pinContext";
 import { docActions, DocActionsContext } from "../features/documents/docActions";
 import {
@@ -34,10 +44,11 @@ import {
 } from "../assistant/chatClient";
 import { Composer, PromptChoice } from "./composer";
 import { ModelErrorBody } from "./modelErrorBody";
-import { ModelErrorNotice, modelErrorNotice } from "../assistant/modelErrors";
+import { ModelErrorNotice, modelErrorNotice, modelProblem, pause, retryWait } from "../assistant/modelErrors";
+import { turnError } from "./friendlyError";
 import {
-  chatSpace,
   compactForRequest,
+  endsCutOff,
   Conversation,
   deleteConversation,
   initConversations,
@@ -48,6 +59,8 @@ import {
   sameFocus,
   saveConversation,
   settleToolCalls,
+  unfinished,
+  withoutCutOff,
   titleFrom,
 } from "../assistant/conversations";
 import {
@@ -62,7 +75,6 @@ import {
   watchWorkItemForm,
 } from "../platform/host";
 import { capabilities, EXPLORE_GROUPS, needsInput, teamPromptCard } from "../assistant/explore";
-import { activityEntry, recordActivity } from "../features/governance/governance";
 import { AdminNotices, RequestMore } from "../features/governance/governanceUi";
 import {
   IconAlert,
@@ -70,6 +82,7 @@ import {
   IconClose,
   IconEdit,
   IconComment,
+  IconPaperclip,
   IconPlus,
   IconPullRequest,
   IconRetry,
@@ -103,12 +116,13 @@ import {
   Role,
   savePersonal,
   saveUserRole,
+  saveDeskAuto,
 } from "../settings/settingsStore";
 import { forModel } from "../features/sharedChats/shared";
 import { newId as newSharedId } from "../features/sharedChats/sharedCrypto";
 import { Contact } from "../features/sharedChats/sharedStore";
 import { SharedBar, ShareDialog } from "../features/sharedChats/sharedUi";
-import { recordAction, recordPromptUse, recordSecrets, recordUsage } from "../features/usage/usage";
+import { recordPromptUse, recordSecrets, recordUsage } from "../features/usage/usage";
 import { useUsageLimits } from "../features/usage/useUsageLimits";
 import { QuotaPill } from "../features/usage/quotaPill";
 import { useSharedChat } from "../features/sharedChats/useSharedChat";
@@ -123,6 +137,8 @@ import { ZoomControl } from "./zoomControl";
 import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
+import { scheduleKnowledgeUpdates } from "../features/productKnowledge/schedule";
+import { setEmbeddingSecretRules } from "../features/wikiSearch/semantic";
 import { rememberRecent } from "./favourites";
 import { ErrorBoundary } from "./errorBoundary";
 import { DeepLink, takeDeepLink } from "../platform/deepLink";
@@ -135,31 +151,11 @@ import { TeamPage } from "../features/team/teamPage";
 import { availableLenses } from "../features/health/lenses";
 import { actionOn, isBugType, STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
 import { splitChoices } from "../assistant/choices";
-import {
-  AssistantTurn,
-  DocumentStrip,
-  ImageStrip,
-  latestImages,
-  parseResult,
-  ToolMessage,
-  toTurns,
-  UndoActions,
-  UndoContext,
-} from "./turns";
+import { AssistantTurn, DocumentStrip, ImageStrip, latestImages, ToolMessage, toTurns, UndoActions, UndoContext } from "./turns";
 import { ApprovalCard } from "./approvalCard";
-import {
-  allowedTools,
-  blockedBy,
-  blockedOutput,
-  DOCUMENT_WRITE_BLOCKED,
-  loadApprovals,
-  overHourlyLimit,
-  readsBefore,
-  rememberApproval,
-  withoutWrites,
-} from "../assistant/guardrails";
+import { allowedTools, blockedBy, blockedOutput, DOCUMENT_WRITE_BLOCKED, readsBefore, withoutWrites } from "../assistant/guardrails";
 import { documentsInPlay } from "../features/intake/documents";
-import { applyUndo, captureUndo, snapshotBefore, UndoRecord } from "../assistant/undo";
+import { applyUndo, UndoRecord } from "../assistant/undo";
 import { BUILT_IN_RULES, customRules, findSecrets, redactMessages, redactText } from "../assistant/redact";
 import { ChatSidebar } from "./chatSidebar";
 import { useWatch } from "../features/watch/watchFeed";
@@ -184,6 +180,8 @@ const RoleHub = React.lazy(() =>
   import(/* webpackChunkName: "quality-roles" */ "../features/rolePacks/roleHub").then((module) => ({ default: module.RoleHub })),
 );
 const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({ default: module.ChatWelcome })));
+// Open estimation sessions show above the chat, but their card code waits until the page has drawn.
+const PokerInvites = React.lazy(() => import("../features/poker/cardsPoker").then((module) => ({ default: module.PokerInvites })));
 const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
 const pageLoading = (
   <div className="boot">
@@ -282,6 +280,8 @@ export function ChatApp(): React.JSX.Element {
   const [streaming, setStreaming] = React.useState("");
   const [activeToolId, setActiveToolId] = React.useState<string>();
   const [error, setError] = React.useState<string | ModelErrorNotice>("");
+  /** True while a failed model call waits to be sent again. */
+  const [recovering, setRecovering] = React.useState(false);
   const [sidebarOpen, setSidebarOpen] = React.useState(() => window.innerWidth > 760);
   const [detectedLanguage, setDetectedLanguage] = React.useState<Language>(() => detectLanguage());
   const [focus, setFocus] = React.useState<AgentFocus>();
@@ -557,11 +557,35 @@ export function ChatApp(): React.JSX.Element {
     runningRef.current = start.id;
     setError("");
     let current = start;
+    const runRead = repeatGuard((name, args) => executeTool(ctx, name, args));
+    /** The text of an answer that broke off before a retry, kept in case every retry fails. */
+    let kept = "";
     // Reasoning models think less for lookups and short questions; reviews, plans, and writing keep their full thinking.
     const effort = (route.auto || classify(start.messages, ctx.focus?.kind)) === "simple" ? "low" : undefined;
     if (effort) trace.effort = effort;
     // A one-click tool the model calls (an estimate, a coverage check) asks the model it is talking to.
     ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
+    /** Counts what a model call used, also for a call whose answer was thrown away and asked for again. */
+    const spend = (result: StreamResult) => {
+      if (!result.usage) return;
+      const tokens = trace.tokens || { input: 0, output: 0 };
+      trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
+      if (!project) return;
+      void recordUsage(
+        project.id,
+        { id: userId, name: userName },
+        model.ref,
+        model.label,
+        result.usage,
+        meta.auto === "simple" && model.tier === "fast",
+        teamId,
+      )
+        .then((doc) => {
+          setMyUsage({ ...doc, models: { ...doc.models } });
+          readTeamUsage();
+        })
+        .catch(() => undefined);
+    };
     try {
       ctx.knowledge = await buildProjectKnowledge(ctx.project).catch(() => "");
       trace.knowledge = !!ctx.knowledge;
@@ -578,20 +602,50 @@ export function ChatApp(): React.JSX.Element {
           selectTools(teammateTools(allowedTools(TOOLS, settings.shared.safety, settings.canManage), ctx.teammate), skills),
           reading,
         );
-        const request = redactMessages(
-          [
-            { role: "system" as const, content: buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS }) },
-            ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
-            ...compactForRequest(start.shared ? forModel(current.messages) : current.messages),
-          ],
-          secretRules,
-        );
+        const system = buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS });
+        const sent = current.messages;
+        const buildRequest = (tight: boolean) =>
+          redactMessages(
+            [
+              { role: "system" as const, content: system },
+              ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
+              ...compactForRequest(start.shared ? forModel(sent) : sent, tight),
+            ],
+            secretRules,
+          );
+        let request = buildRequest(false);
+        kept = "";
         let result: StreamResult;
+        let retries = 0;
+        let empties = 0;
+        let tightened = false;
+        warmCoreTools();
         for (;;) {
           try {
             result = await streamChat(model.target, request, tools, showStream, controller.signal, effort);
-            break;
+            // An empty answer is usually a hiccup, so the model is asked twice more before anyone is told.
+            if (result.content || result.toolCalls.length || empties++ >= 2) break;
+            spend(result);
           } catch (reason) {
+            if (controller.signal.aborted) throw reason;
+            // A conversation the model found too long goes once more with its older results cut much shorter.
+            if (!tightened && modelProblem(reason) === "tooLong") {
+              tightened = true;
+              request = buildRequest(true);
+              continue;
+            }
+            // Trouble that passes on its own (busy, rate limit, a dropped connection) gets the same model again first.
+            const wait = retryWait(reason, retries);
+            if (wait !== undefined) {
+              retries++;
+              kept = splitChoices(streamRef.current, true).text || kept;
+              showStream("");
+              setRecovering(true);
+              await pause(wait, controller.signal);
+              setRecovering(false);
+              if (controller.signal.aborted) throw reason;
+              continue;
+            }
             // Another approved model can answer when this one is rate-limited, overloaded, or unreachable.
             const next =
               reason instanceof ModelError && reason.retryable && !streamRef.current && !controller.signal.aborted
@@ -607,29 +661,11 @@ export function ChatApp(): React.JSX.Element {
               fallbackFrom: meta.fallbackFrom || model.label,
             };
             model = next;
+            retries = 0;
             trace.host = targetHost(model.target);
           }
         }
-        if (result.usage) {
-          const tokens = trace.tokens || { input: 0, output: 0 };
-          trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
-        }
-        if (project && result.usage) {
-          void recordUsage(
-            project.id,
-            { id: userId, name: userName },
-            model.ref,
-            model.label,
-            result.usage,
-            meta.auto === "simple" && model.tier === "fast",
-            teamId,
-          )
-            .then((doc) => {
-              setMyUsage({ ...doc, models: { ...doc.models } });
-              readTeamUsage();
-            })
-            .catch(() => undefined);
-        }
+        spend(result);
         showStream("");
         if (!result.content && !result.toolCalls.length) {
           setError(t("errorEmpty"));
@@ -649,6 +685,14 @@ export function ChatApp(): React.JSX.Element {
         const pending: PendingAction[] = [];
         const reads: { id: string; name: string; args: ToolArgs }[] = [];
         for (const call of result.toolCalls) {
+          // A call whose arguments broke off never runs or reaches a card: the model hears why and sends it again.
+          if (brokenToolArgs(call.function.arguments)) {
+            current = commit({
+              ...current,
+              messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: BROKEN_ARGS_OUTPUT }],
+            });
+            continue;
+          }
           const args = parseToolArgs(call.function.arguments);
           const blocked = WRITE_TOOLS.has(call.function.name)
             ? blockedBy(settings.shared.safety, call.function.name, settings.canManage)
@@ -672,7 +716,7 @@ export function ChatApp(): React.JSX.Element {
         const worker = async () => {
           while (next < reads.length && !controller.signal.aborted) {
             const call = reads[next++];
-            const output = await executeTool(ctx, call.name, call.args);
+            const output = await runRead(call.name, call.args);
             countSecrets(output);
             if (call.name === SEARCH_SOURCES) trace.sources = (trace.sources || 0) + countHits(output);
             if (controller.signal.aborted) return;
@@ -690,23 +734,26 @@ export function ChatApp(): React.JSX.Element {
       }
       setError(t("errorPaused"));
     } catch (reason) {
-      if (controller.signal.aborted) {
-        // A stopped answer keeps its text but not a half-written choices block.
-        const partial = splitChoices(streamRef.current, true).text;
-        if (partial)
-          commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
-      } else {
+      // An answer that was stopped or broke off keeps its text, but not a half-written choices block. One that broke
+      // off is marked, so Retry asks for it again instead of leaving half an answer behind.
+      const stopped = controller.signal.aborted;
+      const partial = splitChoices(streamRef.current, true).text || kept;
+      if (partial) {
+        const answer: ApiMessage = { role: "assistant", content: partial, meta: stopped ? meta : { ...meta, cutOff: true } };
+        commit(settleToolCalls({ ...current, messages: [...current.messages, answer] }));
+      }
+      if (!stopped)
         setError(
           modelErrorNotice(reason, {
             connection: model.connection.name,
             model: model.label,
             ownKey: !!settings.personalKeys[model.connection.id],
             canManage: settings.canManage !== false,
-          }) || errorText(reason),
+          }) || turnError(reason),
         );
-      }
     } finally {
       abortRef.current = undefined;
+      setRecovering(false);
       showStream("");
       setRunningId(undefined);
       runningRef.current = undefined;
@@ -785,6 +832,7 @@ export function ChatApp(): React.JSX.Element {
     const startedAt = Date.now();
     try {
       ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
+      ctx.documents = documentsInPlay(base.messages);
       const output = await executeTool(ctx, tool, args);
       if (controller.signal.aborted) return;
       current = commit({ ...current, messages: [...current.messages, { role: "tool", tool_call_id: callId, content: output }] });
@@ -803,13 +851,49 @@ export function ChatApp(): React.JSX.Element {
   };
   const runOneClickRef = React.useRef(runOneClick);
   runOneClickRef.current = runOneClick;
+  /** One model call for a card, such as rewriting one item in the Backlog designer; it counts towards usage. */
+  const completeForCard = async (system: string, user: string): Promise<string> => {
+    if (!online || !project || !configured || limitStopped) throw new Error(limitStopped ? limitMessage : t("errNoModel"));
+    const route = routeModel(allowedOptions, allowedChoice, [{ role: "user", content: user.slice(0, 2000) }], undefined);
+    const model =
+      (allowedChoice === AUTO_MODEL && allowedOptions.find((option) => option.ready && option.tier === "smart")) || route?.option;
+    if (!model || !model.ready) throw new Error(t("errNoModel"));
+    return callModel(model, system, user);
+  };
+  const completeRef = React.useRef(completeForCard);
+  completeRef.current = completeForCard;
 
   const online = useOnline();
+  // Product knowledge pages are updated in the background once an administrator turned them on: at most once a day per
+  // page, with a fast model, and only where this person may save wiki pages under the project's guardrails.
+  const callModelRef = React.useRef(callModel);
+  callModelRef.current = callModel;
+  const products = settings.shared.grounding.products;
+  const wikiMode = settings.shared.safety.modes.wikiPages;
+  const knowledgeModel =
+    products?.enabled && wikiOn && wikiMode !== "off" && (wikiMode !== "managers" || settings.canManage === true) && !limitStopped
+      ? allowedOptions.find((option) => option.ready && option.tier === "fast") || allowedOptions.find((option) => option.ready)
+      : undefined;
+  const productsKey = products?.enabled ? JSON.stringify(products) : "";
+  const contentLanguage = settings.shared.contentLanguage;
+  React.useEffect(() => {
+    if (!project || loading || !IS_HUB || !online || !knowledgeModel || !productsKey) return undefined;
+    return scheduleKnowledgeUpdates({
+      project,
+      products: JSON.parse(productsKey) as NonNullable<typeof products>,
+      userName,
+      contentLanguage,
+      complete: (system, user) => callModelRef.current(knowledgeModel, system, user),
+    });
+    // The model is chosen by reference; the schedule restarts only when it, the pages, or the project change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, loading, online, knowledgeModel?.ref, productsKey, userName, contentLanguage]);
   const secretSettings = settings.shared.safety.secrets;
   const secretRules = React.useMemo(
     () => (secretSettings.enabled ? [...BUILT_IN_RULES, ...customRules(secretSettings.custom)] : []),
     [secretSettings],
   );
+  React.useEffect(() => setEmbeddingSecretRules(secretRules), [secretRules]);
   const typedSecrets = React.useMemo(() => findSecrets(input, secretRules), [input, secretRules]);
   const blockTyped = secretSettings.typed === "block" && typedSecrets.length > 0;
   /** Counts the secrets in content as it enters the chat, so each one is counted once however often it's sent. */
@@ -906,7 +990,21 @@ export function ChatApp(): React.JSX.Element {
     if (action.pipeline) void runOneClickRef.current(action.pipeline, { id: focus.id }, { title, studio: action.id, prompt });
     else sendRef.current(`${prompt}\n\n${t("panelBriefPrompt")}`, [], [], { title, studio: action.id });
   }, [focus, configured, levelsLoaded, limitStopped, online, settings.shared, backlogLevels]);
-  // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle.
+  // A sprint's Goal tab sends the person here for the AI draft of that sprint's goal: it runs once, as soon as the model
+  // is known, like a Studio tile, and its card saves the goal.
+  const goalStarted = React.useRef(false);
+  React.useEffect(() => {
+    if (!IS_HUB || goalStarted.current || !deepLink?.goal || !configured || limitStopped || !online) return;
+    if (!settings.shared.features.sprintGoals) return;
+    goalStarted.current = true;
+    void runOneClickRef.current(
+      "draft_sprint_goal",
+      { goal: deepLink.goal },
+      { title: t("sprintGoalChatTitle"), studio: "sprintGoal", prompt: t("sprintGoalPrompt") },
+    );
+  }, [deepLink, configured, limitStopped, online, settings.shared]);
+  // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle, and only for a person
+  // who turned that on: duties come from files anyone with repository access can change, and they use this person's key.
   const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
   const deskBusy = !!runningId || !!runningRef.current || !online || limitStopped;
   const runDuty = React.useCallback(
@@ -935,10 +1033,14 @@ export function ChatApp(): React.JSX.Element {
   );
   const deskEntryList = React.useMemo(() => deskEntries(deskRuns.teammates, deskRuns.runs), [deskRuns.teammates, deskRuns.runs]);
   React.useEffect(() => {
-    if (deskBusy || !deskRuns.loaded) return;
+    if (!settings.deskAuto || deskBusy || !deskRuns.loaded) return;
     const due = deskEntryList.find((entry) => isDue(entry.duty, entry.run));
     if (due) void runDuty(due, false);
-  }, [deskBusy, deskRuns.loaded, deskRuns.tick, deskEntryList, runDuty]);
+  }, [settings.deskAuto, deskBusy, deskRuns.loaded, deskRuns.tick, deskEntryList, runDuty]);
+  const setDeskAuto = React.useCallback((on: boolean) => {
+    setSettings((current) => ({ ...current, deskAuto: on }));
+    void saveDeskAuto(on).catch(() => undefined);
+  }, []);
   const deskWaiting = conversations.filter((conversation) => conversation.studio === "desk" && conversation.pending?.length).length;
   const proposeRef = React.useRef<(tool: string, args: ToolArgs) => void>(() => undefined);
   const cardActions = React.useMemo<CardActions>(
@@ -946,6 +1048,7 @@ export function ChatApp(): React.JSX.Element {
       ask: (text) => sendRef.current(text, [], []),
       propose: (tool, args) => proposeRef.current(tool, args),
       run: (tool, args) => void runOneClickRef.current(tool, args),
+      complete: (system, user) => completeRef.current(system, user),
     }),
     [],
   );
@@ -989,11 +1092,8 @@ export function ChatApp(): React.JSX.Element {
     else applySuggestion(t("saveChatCommentPrompt", { id: "" }));
   };
 
-  /**
-   * Runs one waiting change after the person decided on it, with the guardrails read fresh, and returns the tool result
-   * plus the undo record. Shared by a single Approve and by Approve all.
-   */
-  const runDecision = async (
+  /** Runs one waiting change through the guardrails in assistant/approvals.ts and shows what they decided. */
+  const decideOne = async (
     ctx: NonNullable<ReturnType<typeof context>>,
     chat: Conversation,
     action: PendingAction,
@@ -1001,68 +1101,29 @@ export function ChatApp(): React.JSX.Element {
     args?: ToolArgs,
   ): Promise<{ output: string; record?: UndoRecord }> => {
     setActiveToolId(action.toolCallId);
-    const used = args || action.args;
-    // An administrator may have changed the guardrails since this page opened, so they're read again on approval.
-    const fresh = approve && project ? await loadSettings(project).catch(() => undefined) : undefined;
-    // Settings that couldn't be read come back as defaults, which must never loosen the guardrails.
-    const current = fresh && !fresh.problem ? fresh : settings;
-    if (current !== settings) {
-      setDisabledSkills(current.shared.features.off);
-      setSettings(current);
+    const result = await runDecision({
+      ctx,
+      project: ctx.project,
+      user: { id: userId, name: userName },
+      settings,
+      action,
+      approve,
+      args,
+      chatTitle: chat.title,
+    });
+    if (result.settings !== settings) {
+      setDisabledSkills(result.settings.shared.features.off);
+      setSettings(result.settings);
     }
-    const safety = current.shared.safety;
-    const space = project ? chatSpace(project.id) : "";
-    const blocked = approve ? blockedBy(safety, action.name, current.canManage) : undefined;
-    const limited = approve && !blocked && overHourlyLimit(safety, loadApprovals(space));
-    let record: UndoRecord | undefined;
-    let output: string;
-    if (!approve) output = JSON.stringify({ declined: true, message: "The user declined this action." });
-    else if (blocked || limited) {
-      output = blockedOutput(blocked || "rate", safety.maxPerHour);
+    if (result.refused)
       setError(
-        blocked ? t(blocked === "off" ? "riskBlockedOff" : "riskBlockedManagers") : t("riskRateLimit", { count: safety.maxPerHour }),
+        result.refused === "rate"
+          ? t("riskRateLimit", { count: result.settings.shared.safety.maxPerHour })
+          : t(result.refused === "off" ? "riskBlockedOff" : "riskBlockedManagers"),
       );
-    } else {
-      rememberApproval(space);
-      // What the change is about to overwrite, so it can be undone from the chat.
-      const before = await snapshotBefore(ctx, action.name, used).catch(() => undefined);
-      output = await executeTool(
-        {
-          ...ctx,
-          features: current.shared.features,
-          roleReport: roleReportRunner(current),
-          roleAuthorize: async (feature) => {
-            if (!fresh || fresh.problem) throw new Error("Cannot verify current project controls. Refresh settings before approving.");
-            await requireRoleAccess(current, feature);
-          },
-        },
-        action.name,
-        used,
-      );
-      countSecrets(output);
-      if (before && (!parseResult(output).error || action.name === "review_test_cases" || action.name === "sign_off_feature"))
-        record = await captureUndo(ctx.project, before).catch(() => undefined);
-    }
-    const done = approve ? approvedAction(action.name, output) : undefined;
-    if (done && project) {
-      void recordAction(project.id, { id: userId, name: userName }, done.kind, done.count)
-        .then((doc) => setMyUsage({ ...doc, models: { ...doc.models } }))
-        .catch(() => undefined);
-    }
-    if (approve && project && !blocked && !limited) {
-      const entry = activityEntry({
-        tool: action.name,
-        args: used,
-        output,
-        label: toolLabel(action.name, used),
-        done,
-        chat: chat.title,
-        at: Date.now(),
-        workItemUrl: (id) => workItemUrl(project, id),
-      });
-      if (entry) void recordActivity(project.id, { id: userId, name: userName }, entry).catch(() => undefined);
-    }
-    return { output, record };
+    else if (approve) countSecrets(result.output);
+    void result.usage?.then((doc) => doc && setMyUsage({ ...doc, models: { ...doc.models } }));
+    return { output: result.output, record: result.record };
   };
 
   /** Decides the first waiting change; with `all`, every waiting change in turn, so a breakdown or a set of test cases needs one click. */
@@ -1076,7 +1137,7 @@ export function ChatApp(): React.JSX.Element {
     const queue = all ? active.pending : active.pending.slice(0, 1);
     try {
       for (const action of queue) {
-        const { output, record } = await runDecision(ctx, chat, action, approve, action === queue[0] ? args : undefined);
+        const { output, record } = await decideOne(ctx, chat, action, approve, action === queue[0] ? args : undefined);
         chat = commit({
           ...chat,
           messages: [...chat.messages, { role: "tool", tool_call_id: action.toolCallId, content: output }],
@@ -1207,6 +1268,13 @@ export function ChatApp(): React.JSX.Element {
   const shareActive = (people: Contact[]) => shareChat(people, commit);
   const endShared = () => endSharedChat(commit);
 
+  /** Picks an answer up where it stopped: after an error, a reload, or an answer that broke off. */
+  const resume = () => {
+    if (!active || runningId || runningRef.current) return;
+    setError("");
+    void runAgent(endsCutOff(active) ? commit(withoutCutOff(active)) : settleToolCalls(active));
+  };
+
   const lastUserIndex = (conversation: Conversation) => conversation.messages.map((message) => message.role).lastIndexOf("user");
 
   /** Answers the latest question again; approvals it was waiting for are dropped. */
@@ -1323,13 +1391,14 @@ export function ChatApp(): React.JSX.Element {
   const turns = active ? toTurns(active.messages) : [];
   if (live && (!turns.length || turns[turns.length - 1].kind === "user")) turns.push({ kind: "assistant", key: "live", messages: [] });
   const lastUserTurn = turns.map((turn) => turn.kind).lastIndexOf("user");
+  const memoryTarget = project ? { projectId: project.id, userName } : undefined;
   const results = new Map<string, string>();
   active?.messages.forEach((message) => {
     if (message.role === "tool") results.set((message as ToolMessage).tool_call_id, message.content);
   });
   const pendingIds = new Set([...(active?.pending || []).map((action) => action.toolCallId), ...(active?.shared?.waiting || [])]);
   const lastRole = active?.messages[active.messages.length - 1]?.role;
-  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool");
+  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool" || endsCutOff(active));
   const firstName = userName.split(" ")[0];
   const suggestions = SUGGESTIONS[ON_WORK_ITEM ? "workitem" : HOST_MODE === "pullrequest" ? "pullrequest" : "hub"];
   const teamPrompts = settings.shared.teamPrompts
@@ -1632,7 +1701,9 @@ export function ChatApp(): React.JSX.Element {
                           {!EMBEDDED && settings.canManage === true && (
                             <AdminNotices project={project} shared={settings.shared} onOpen={openSettings} />
                           )}
-                          <PokerInvites />
+                          <React.Suspense fallback={null}>
+                            <PokerInvites />
+                          </React.Suspense>
                           {watch.notice && (
                             <div className="shared-notice" role="status">
                               <IconAlert size={15} />
@@ -1761,6 +1832,12 @@ export function ChatApp(): React.JSX.Element {
                                     last={index === turns.length - 1 && editFrom === undefined}
                                     canAsk={canAsk && !runningId && !active.shared?.ended}
                                     onRegenerate={runningId || active.shared ? undefined : regenerate}
+                                    question={
+                                      index > 0 && turns[index - 1].kind === "user"
+                                        ? (turns[index - 1] as { text: string }).text
+                                        : undefined
+                                    }
+                                    memory={memoryTarget && { ...memoryTarget, answerId: `${active.id}:${turn.key}` }}
                                   />
                                 ),
                               )}
@@ -1791,6 +1868,24 @@ export function ChatApp(): React.JSX.Element {
                               ) : null}
                             </div>
                           )}
+                          {recovering && (
+                            <div className="thread-inner error-wrap">
+                              <p className="recovering" role="status">
+                                {t("retrying")}
+                              </p>
+                            </div>
+                          )}
+                          {!error && !live && !runningId && active && unfinished(active) && (
+                            <div className="thread-inner error-wrap">
+                              <div className="unfinished" role="status">
+                                <span className="grow">{t("answerUnfinished")}</span>
+                                <button type="button" className="btn btn-ghost" onClick={resume}>
+                                  <IconRetry size={15} />
+                                  {t("continueAnswer")}
+                                </button>
+                              </div>
+                            </div>
+                          )}
                           {error && (
                             <div className="thread-inner error-wrap">
                               <div className="error-block" role="alert">
@@ -1801,14 +1896,7 @@ export function ChatApp(): React.JSX.Element {
                                   <ModelErrorBody notice={error} onOpen={openSettings} />
                                 )}
                                 {canRetry && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost"
-                                    onClick={() => {
-                                      setError("");
-                                      void runAgent(settleToolCalls(active as Conversation));
-                                    }}
-                                  >
+                                  <button type="button" className="btn btn-ghost" onClick={resume}>
                                     <IconRetry size={15} />
                                     {t("retry")}
                                   </button>
@@ -1923,6 +2011,8 @@ export function ChatApp(): React.JSX.Element {
                                 entries={deskEntryList}
                                 waiting={deskWaiting}
                                 disabled={deskBusy}
+                                auto={!!settings.deskAuto}
+                                onAuto={setDeskAuto}
                                 onRun={(entry) => void runDuty(entry, true)}
                                 onOpen={(id) => {
                                   setActiveId(id);
@@ -1939,7 +2029,7 @@ export function ChatApp(): React.JSX.Element {
                             settings.shared.features.workbench &&
                             showWorkbench({
                               messages: active?.messages.length || 0,
-                              deepLink: !!deepLink,
+                              deepLink: !!(deepLink?.ids || deepLink?.query),
                               leftOpen: workbenchLeftOpen(),
                             }) && (
                               <ErrorBoundary>
@@ -1992,6 +2082,11 @@ export function ChatApp(): React.JSX.Element {
                             onExplore={() => setExploreOpen(!exploreOpen)}
                             exploreOpen={exploreOpen}
                           />
+                          {configured && !limitStopped && !active?.shared && !active?.messages.length && (
+                            <p className="composer-note composer-hint">
+                              <IconPaperclip size={12} /> {t("composerAttachHint")}
+                            </p>
+                          )}
                           <p className="composer-note">{t("composerNote")}</p>
                         </div>
                       </>

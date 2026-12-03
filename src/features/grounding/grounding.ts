@@ -12,9 +12,37 @@ export interface GroundingSettings {
    * Without one, wiki search is lexical only, which still works with every provider and costs no tokens.
    */
   embedding?: { connectionId: string; model: string };
+  /** Product knowledge pages kept up to date from finished work items; off until an administrator turns it on. */
+  products?: ProductPages;
 }
 
+/** The product areas and teams that get a product knowledge page under /StrideAI Memory. */
+export interface ProductPages {
+  enabled: boolean;
+  /** Area paths, such as "Shop\\Checkout". */
+  areas: string[];
+  teams: { id: string; name: string }[];
+}
+
+export const MAX_PRODUCT_PAGES = 20;
+
 export const DEFAULT_GROUNDING: GroundingSettings = { enabled: false, wikiPaths: [], repoFolders: [] };
+
+function normalizeProducts(value: unknown): ProductPages | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const source = value as Partial<ProductPages>;
+  const areas = (Array.isArray(source.areas) ? source.areas : []).filter(
+    (area): area is string => typeof area === "string" && !!area.trim(),
+  );
+  const teams = (Array.isArray(source.teams) ? source.teams : [])
+    .filter((team) => team && typeof team.id === "string" && typeof team.name === "string" && team.id)
+    .map((team) => ({ id: team.id.slice(0, 64), name: team.name.slice(0, 120) }));
+  return {
+    enabled: source.enabled === true,
+    areas: [...new Set(areas.map((area) => area.trim().slice(0, 400)))].slice(0, MAX_PRODUCT_PAGES),
+    teams: teams.filter((team, index) => teams.findIndex((other) => other.id === team.id) === index).slice(0, MAX_PRODUCT_PAGES),
+  };
+}
 export const MAX_SOURCES = 300;
 export const MAX_SOURCE_CHARS = 60_000;
 export const MAX_TOTAL_CHARS = 3_000_000;
@@ -41,11 +69,13 @@ export function normalizeGrounding(value: unknown): GroundingSettings {
   const model = String(raw?.model || "")
     .trim()
     .slice(0, 120);
+  const products = normalizeProducts(source.products);
   return {
     enabled: source.enabled === true,
     wikiPaths: [...new Set(wikiPaths)],
     repoFolders,
     ...(connectionId && model ? { embedding: { connectionId, model } } : {}),
+    ...(products ? { products } : {}),
   };
 }
 
@@ -68,21 +98,9 @@ export interface Chunk {
   tokens: string[];
 }
 
-const STOP = new Set(
-  "the a an and or of to in on for with by is are was were be been it its this that these those as at from into about than then so if not no we our you your they their i me my he she his her do does did done can could should would will may might must have has had which who whom what when where why how all any each more most other some such only own same too very s t just also".split(
-    " ",
-  ),
-);
+import { fold, tokenize } from "./tokens";
 
-export function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .split(/[^a-z0-9ğüşıöç]+/)
-    .filter((token) => token.length > 1 && !STOP.has(token))
-    .map((token) => (token.length > 5 && token.endsWith("s") ? token.slice(0, -1) : token));
-}
+export { tokenize };
 
 /** Splits Markdown into chunks of about CHUNK_TARGET characters along headings and paragraphs, keeping the heading path. */
 export function chunkDocument(document: SourceDocument): Chunk[] {
@@ -205,7 +223,9 @@ export function search(chunks: Chunk[], query: string, top = 6): Hit[] {
 /** Up to ~600 characters around the first matching term, on sentence boundaries where possible. */
 export function excerpt(text: string, terms: string[], max = 600): string {
   if (text.length <= max) return text;
-  const lower = text.toLowerCase();
+  // Terms are folded (accents off), so the text is searched folded too when that keeps every position in place.
+  const folded = fold(text);
+  const lower = folded.length === text.length ? folded : text.toLowerCase();
   let at = -1;
   for (const term of terms) {
     const index = lower.indexOf(term);

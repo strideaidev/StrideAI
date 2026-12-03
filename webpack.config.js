@@ -40,6 +40,9 @@ const web = {
     box: "./src/entries/box.tsx",
     capacity: "./src/entries/capacity.tsx",
     maturity: "./src/entries/maturity.tsx",
+    licences: "./src/entries/licences.tsx",
+    sums: "./src/entries/sums.tsx",
+    goal: "./src/entries/goal.tsx",
   },
   output: {
     path: path.resolve(__dirname, "dist"),
@@ -79,21 +82,39 @@ const web = {
     page("boards.html", "boards", "boards"),
     page("capacity.html", "capacity", "capacity"),
     page("maturity.html", "maturity", "maturity"),
+    page("licences.html", "licences", "licences"),
+    page("sums.html", "sums", "sums"),
+    page("goal.html", "goal", "goal"),
     page("action.html", "action"),
     page("widget.html", "widget", "widget"),
     page("widget-config.html", "widget", "widget-config"),
   ],
   // Code the pages share goes into common files the browser caches once for every page.
-  optimization: { splitChunks: { chunks: "all" } },
+  optimization: {
+    splitChunks: {
+      chunks: "all",
+      cacheGroups: {
+        // React and the Azure DevOps SDK in one file for every page. Left to itself webpack wrote the SDK and React's core
+        // into a separate, identical file for each page family, so the same code shipped six times and was cached six times.
+        // The menu action stays out: it only needs the SDK and must not download React.
+        framework: {
+          test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler|azure-devops-extension-sdk)[\\/]/,
+          name: "framework",
+          chunks: (chunk) => chunk.name !== "action",
+          enforce: true,
+          priority: 20,
+        },
+      },
+    },
+  },
 };
 
 // The scripts a page needs before it can show anything; a production build that grows past this fails instead of slowing every page down.
 // The PDF reader is exempt: it loads only when someone attaches a PDF.
-// Raised from 1 150 000 when Run tests and the test summary report arrived: their tool definitions and English text must
-// load first so the model and the tiles know them; their cards, report text and Azure DevOps calls load on use.
-// Raised from 1 175 000 when Delivery, the delivery track, Catch me up and Inspect bug arrived together, for the same
-// reason: their tool definitions, tiles and English labels load first; their cards and Azure DevOps calls load on use.
-const SIZE_BUDGET = 1_185_000;
+// Lowered from 1 185 000 on 2026-11-30: the code that runs the SAFe, metrics, security, timeline, document, estimation and
+// wireframe tools now loads the first time one of them runs (see assistant/lazyModule.ts), and widgets and boards load
+// their cards the same way. New features follow that pattern: definitions and labels first, everything else on use.
+const SIZE_BUDGET = 1_100_000;
 const budget = (mode) =>
   mode === "production"
     ? {

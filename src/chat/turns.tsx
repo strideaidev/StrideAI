@@ -5,13 +5,28 @@ import { CardActionsContext } from "./cards";
 import { CARD_TOOLS } from "./cardTools";
 import { ResultCard } from "./lazyCard";
 import { PinTargetContext } from "./pinContext";
+import { friendlyText } from "./friendlyError";
 import { AnswerMeta, ApiMessage, ChatImage, ChatDocument } from "../assistant/chatClient";
 import { splitChoices } from "../assistant/choices";
 import { copyText } from "../lib/clipboard";
 import { documentTitle } from "../features/intake/documents";
 import { Conversation } from "../assistant/conversations";
 import { followUps } from "../assistant/explore";
-import { IconCheck, IconClose, IconCopy, IconExternal, IconImage, IconInfo, IconRetry, IconSpark } from "./icons";
+import {
+  IconBookmark,
+  IconCheck,
+  IconClose,
+  IconCopy,
+  IconExternal,
+  IconImage,
+  IconInfo,
+  IconRetry,
+  IconSpark,
+  IconThumbDown,
+  IconThumbUp,
+} from "./icons";
+import { rateAnswer, ratingOf, Vote } from "../features/teamMemory/feedback";
+import { memoryEntry, memoryPagePath, pagesRead } from "../features/teamMemory/teamMemory";
 import { Markdown } from "./markdown";
 import { MessageKey, t } from "../i18n";
 import { safeHref } from "../lib/safeUrl";
@@ -153,7 +168,7 @@ function ToolSteps({ message, results, pendingIds, activeToolId, live }: ToolSte
         else if (pendingIds.has(call.id)) state = "pending";
         else if (activeToolId === call.id || live) state = "running";
         return (
-          <div className={`tool-step ${state}`} key={call.id} title={parsed.error || undefined}>
+          <div className={`tool-step ${state}`} key={call.id} title={parsed.error ? friendlyText(new Error(parsed.error)) : undefined}>
             {state === "running" ? (
               <span className="spinner" />
             ) : state === "done" ? (
@@ -207,6 +222,116 @@ interface AssistantTurnProps {
   /** False while another chat is answering, the usage limit is reached, or a shared chat has ended. */
   canAsk: boolean;
   onRegenerate?: () => void;
+  /** The question this answer replies to, for saving it to team memory. */
+  question?: string;
+  /** The project and person, for team memory and feedback; absent where those don't apply. */
+  memory?: MemoryTarget;
+}
+
+/**
+ * Who saves and rates an answer. answerId names the answer within its conversation; the first wiki page call of the
+ * answer is added to it, so an answer regenerated in the same place is a new answer with its own rating.
+ */
+export interface MemoryTarget {
+  projectId: string;
+  userName: string;
+  answerId?: string;
+}
+
+/** Thumbs up or down on an answer, and saving it to team memory through the usual approval card. */
+function MemoryActions({
+  calls,
+  answer,
+  question,
+  memory,
+}: {
+  calls: { id: string; name: string; result?: string }[];
+  answer: string;
+  question?: string;
+  memory: MemoryTarget;
+}): React.JSX.Element {
+  const actions = React.useContext(CardActionsContext);
+  const pages = pagesRead(calls);
+  const firstRead = calls.find((call) => call.name === "read_wiki_page")?.id;
+  // Only an answer that read wiki pages can be rated: the rating moves those pages, so without them it would do nothing.
+  const answerId = memory.answerId && firstRead && pages.length ? `${memory.answerId}:${firstRead}` : undefined;
+  return (
+    <>
+      {answerId && (
+        // Keyed by answer: the same turn position in another conversation is another answer with its own rating.
+        <Thumbs
+          key={`${memory.projectId}|${answerId}`}
+          projectId={memory.projectId}
+          answerId={answerId}
+          pages={pages.map((page) => page.path)}
+        />
+      )}
+      {question && actions?.propose && (
+        <button
+          type="button"
+          className="icon-button small"
+          title={t("memorySave")}
+          aria-label={t("memorySave")}
+          onClick={() =>
+            actions.propose?.("save_wiki_page", {
+              path: memoryPagePath(question),
+              content: memoryEntry({ question, answer, sources: pages, savedBy: memory.userName }),
+              mode: "append",
+            })
+          }
+        >
+          <IconBookmark size={15} />
+        </button>
+      )}
+    </>
+  );
+}
+
+/**
+ * One rating per answer, kept in this browser: pressing the other thumb changes it, pressing the same thumb again
+ * takes it back. The line under the answer says what the press did, only right after a press.
+ */
+export function Thumbs({ projectId, answerId, pages }: { projectId: string; answerId: string; pages: string[] }): React.JSX.Element {
+  const [vote, setVote] = React.useState<Vote | 0>(() => ratingOf(projectId, answerId));
+  const [said, setSaid] = React.useState<MessageKey>();
+  const press = (value: Vote) => {
+    const next = vote === value ? 0 : value;
+    if (!rateAnswer(projectId, answerId, pages, next)) {
+      setSaid("feedbackStorageBlocked");
+      return;
+    }
+    setVote(next);
+    setSaid(next === 1 ? "feedbackNotedUp" : next === -1 ? "feedbackNotedDown" : "feedbackRemoved");
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={`icon-button small ${vote === 1 ? "active" : ""}`}
+        title={t(vote === 1 ? "feedbackUndo" : "feedbackUp")}
+        aria-label={t("feedbackUp")}
+        aria-pressed={vote === 1}
+        onClick={() => press(1)}
+      >
+        <IconThumbUp size={15} />
+      </button>
+      <button
+        type="button"
+        className={`icon-button small ${vote === -1 ? "active" : ""}`}
+        title={t(vote === -1 ? "feedbackUndo" : "feedbackDown")}
+        aria-label={t("feedbackDown")}
+        aria-pressed={vote === -1}
+        onClick={() => press(-1)}
+      >
+        <IconThumbDown size={15} />
+      </button>
+      {said && (
+        <span className="hint" role="status">
+          {t(said)}
+        </span>
+      )}
+    </>
+  );
 }
 
 /** Where the answer came from: model, destination, skills, steps, sources, and cost. Nothing here leaves the browser. */
@@ -305,6 +430,8 @@ export function AssistantTurn({
   last,
   canAsk,
   onRegenerate,
+  question,
+  memory,
 }: AssistantTurnProps): React.JSX.Element {
   const actions = React.useContext(CardActionsContext);
   const [why, setWhy] = React.useState(false);
@@ -325,6 +452,9 @@ export function AssistantTurn({
   );
   const followTool = [...cardTools].reverse().find((name) => followUps(name).length);
   const next = choices.length ? choices : followTool ? followUps(followTool) : [];
+  const calls = assistantMessages.flatMap((message) =>
+    (message.tool_calls || []).map((call) => ({ id: call.id, name: call.function.name, result: results.get(call.id) })),
+  );
   const waiting = assistantMessages.some((message) => (message.tool_calls || []).some((call) => pendingIds.has(call.id)));
   let cardCount = 0;
   return (
@@ -375,6 +505,7 @@ export function AssistantTurn({
         {!live && fullText && (
           <div className="message-actions">
             <CopyButton text={fullText} />
+            {memory && <MemoryActions calls={calls} answer={fullText} question={question} memory={memory} />}
             {last && onRegenerate && (
               <button
                 type="button"

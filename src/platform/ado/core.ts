@@ -1,5 +1,5 @@
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds, ILocationService, IProjectPageService } from "azure-devops-extension-api";
+import { CommonServiceIds, ILocationService, IProjectPageService } from "../hostServices";
 import { errorText } from "../../lib/errors";
 
 export interface AdoProject {
@@ -89,6 +89,40 @@ export async function initializeAdo(): Promise<AdoProject> {
     );
   }
   return { id: project.id, name: project.name, collectionUri: environment.collectionUri };
+}
+
+/**
+ * Start-up for a page in Organization settings, which belongs to no project: the collection's address and whether it is
+ * Azure DevOps Services, so requests carry the sign-in only to Azure DevOps hosts.
+ */
+export async function initializeOrganization(): Promise<{ collectionUri: string; hosted: boolean; name: string }> {
+  await SDK.ready();
+  const location = await SDK.getService<ILocationService>(CommonServiceIds.LocationService);
+  const serviceLocation = await location.getServiceLocation();
+  if (!serviceLocation) throw new Error("Azure DevOps did not provide the current collection URL.");
+  let hosted = /(^|\.)dev\.azure\.com$|\.visualstudio\.com$/i.test(new URL(serviceLocation).hostname);
+  let name = "";
+  try {
+    const host = SDK.getHost();
+    if (typeof host.isHosted === "boolean") hosted = host.isHosted;
+    name = host.name || "";
+  } catch {
+    // Older hosts do not describe themselves; the URL decides.
+  }
+  environment = { hosted, serverVersion: "", serviceLocation, collectionUri: serviceLocation };
+  return { collectionUri: serviceLocation, hosted, name: name || organizationName(serviceLocation) };
+}
+
+/** The organization's name from its address: dev.azure.com/{name} or {name}.visualstudio.com. */
+export function organizationName(collectionUri: string): string {
+  try {
+    const url = new URL(collectionUri);
+    if (url.hostname === "dev.azure.com") return url.pathname.split("/").filter(Boolean)[0] || "";
+    if (url.hostname.endsWith(".visualstudio.com")) return url.hostname.split(".")[0];
+    return url.pathname.split("/").filter(Boolean).pop() || url.hostname;
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -243,7 +277,8 @@ export function mayCarryAdoToken(url: string, collectionUris: string[]): boolean
 export async function fetchOk(url: string, init?: RequestInit, attempt = 0): Promise<Response> {
   const target = fitApiVersion(url);
   // Every page calls initializeAdo first, which sets the server's address. On Azure DevOps Server the address people
-  // opened can differ from the configured one; both are the same server. Before that, only the hosted service qualifies.
+  // opened can differ from the configured one; both are the same server. Before that, only Azure DevOps Services hosts
+  // get the token, so nothing that runs early can send it to another address.
   const known = environment.serviceLocation
     ? [environment.collectionUri, environment.serviceLocation, browserCollectionUri(environment.serviceLocation)]
     : [];

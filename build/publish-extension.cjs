@@ -77,7 +77,7 @@ async function main() {
     return 1;
   }
 
-  const { publisher } = JSON.parse(fs.readFileSync(path.join(cwd, "vss-extension.json"), "utf8"));
+  const { publisher } = JSON.parse(fs.readFileSync(path.join(cwd, process.env.MANIFEST || "vss-extension.json"), "utf8"));
   const { token, trusted } = await marketplaceToken(publisher);
   if (!token) {
     console.log(

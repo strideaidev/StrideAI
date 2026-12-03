@@ -13,6 +13,7 @@ const SUITES = {
   capacity: "sdkModels",
   metrics: "sdkModels",
   boards: "sdkModels",
+  licences: "sdkModels",
   docs: "sdkModels",
   chat: "sdkModels",
   governance: "sdkModels",
@@ -35,7 +36,10 @@ const SUITES = {
   redact: "sdkModels",
   teammates: "sdkModels",
   health: "sdkModels",
+  itemQuality: "sdkModels",
   intake: "sdkModels",
+  backlogDesign: "sdkModels",
+  productKnowledge: "sdkModels",
   visualize: "sdkModels",
   wireframe: "sdkModels",
   bulk: "sdkModels",
@@ -63,6 +67,10 @@ const SUITES = {
   maturity: "sdkModels",
   deliveryTrack: "sdkModels",
   stability: "sdkModels",
+  firstUse: "sdkModels",
+  quickSums: "sdkModels",
+  taskTemplates: "sdkModels",
+  sprintGoals: "sdkModels",
 };
 
 const config = (sdk, names) => ({

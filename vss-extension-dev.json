@@ -2,14 +2,13 @@
   "manifestVersion": 1,
   "id": "strideai-free-dev",
   "publisher": "strideai",
-  "version": "0.87.0",
+  "version": "0.93.0",
   "name": "StrideAI",
   "description": "AI assistant for Azure DevOps: chat with work items, sprints, code, pull requests, pipelines, and test plans. Live charts, reports, security alerts, and SAFe. Your own models, no telemetry.",
   "public": false,
   "categories": [
     "Azure Boards",
     "Azure Repos",
-    "Azure Pipelines",
     "Azure Test Plans"
   ],
   "tags": [
@@ -288,6 +287,15 @@
       }
     },
     {
+      "id": "strideai-free-dev-sums-dialog",
+      "type": "ms.vss-web.external-content",
+      "description": "Quick sums: the totals of the work items picked in the context menu, in a small dialog.",
+      "targets": [],
+      "properties": {
+        "uri": "dist/sums.html"
+      }
+    },
+    {
       "id": "strideai-free-dev-pull-request-tab",
       "type": "ms.vss-web.tab",
       "targets": [
@@ -297,6 +305,19 @@
         "name": "StrideAI",
         "title": "StrideAI",
         "uri": "dist/pullrequest.html"
+      }
+    },
+    {
+      "id": "strideai-free-dev-sprint-goal-tab",
+      "type": "ms.vss-web.tab",
+      "description": "The sprint's goal on a team's sprint page: the goal, the items that carry it, how it ended and the history.",
+      "targets": [
+        "ms.vss-work-web.iteration-backlog-tabs"
+      ],
+      "properties": {
+        "name": "Goal",
+        "title": "Sprint goal",
+        "uri": "dist/goal.html"
       }
     },
     {
@@ -334,7 +355,7 @@
       "properties": {
         "name": "Maturity",
         "order": 5,
-        "iconName": "Trophy2",
+        "iconName": "Ribbon",
         "uri": "dist/maturity.html"
       }
     },
@@ -627,6 +648,104 @@
       }
     },
     {
+      "id": "strideai-free-dev-widget-maturity",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-free-dev-widget-maturity-config"
+      ],
+      "properties": {
+        "name": "Maturity",
+        "description": "How mature a team, an area path or a product (tag) is, from the last 90 days: backlog, flow, predictability, quality, delivery and code review, each scored with a level and a trend, from StrideAI. No AI is involved in the numbers.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/maturity.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 6
+          },
+          {
+            "rowSpan": 6,
+            "columnSpan": 6
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-free-dev-widget-maturity-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "Maturity settings",
+        "description": "Choose a team, an area path or a tag, and the deployment pipeline.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
+      "id": "strideai-free-dev-widget-realtime",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        ".strideai-free-dev-widget-realtime-config"
+      ],
+      "properties": {
+        "name": "Real time",
+        "description": "How long a sprint or a work item really took: working hours in each phase (working, review, waiting for deploy, testing, blocked), counted on working days only, from StrideAI. No AI is involved in the numbers.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/realtime.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 6
+          },
+          {
+            "rowSpan": 6,
+            "columnSpan": 8
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
+      }
+    },
+    {
+      "id": "strideai-free-dev-widget-realtime-config",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": [
+        "ms.vss-dashboards-web.widget-configuration"
+      ],
+      "properties": {
+        "name": "Real time settings",
+        "description": "Choose a team for its current sprint, or a work item.",
+        "uri": "dist/widget-config.html"
+      }
+    },
+    {
       "id": "strideai-free-dev-widget-impact",
       "type": "ms.vss-dashboards-web.widget",
       "targets": [
@@ -665,6 +784,42 @@
         "name": "StrideAI impact settings",
         "description": "Choose the whole project or a team.",
         "uri": "dist/widget-config.html"
+      }
+    },
+    {
+      "id": "strideai-free-dev-widget-goal",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog"
+      ],
+      "properties": {
+        "name": "Sprint goal",
+        "description": "The team's goal for its current sprint, with a ring that fills as the items that carry it are done, from StrideAI.",
+        "catalogIconUrl": "images/strideai-icon.png",
+        "previewImageUrl": "images/widgets/goal.png",
+        "uri": "dist/widget.html",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 1,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 1,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 2
+          },
+          {
+            "rowSpan": 2,
+            "columnSpan": 3
+          }
+        ],
+        "supportedScopes": [
+          "project_team"
+        ]
       }
     },
     {
@@ -724,7 +879,19 @@
       "addressable": true
     },
     {
-      "path": "images",
+      "path": "images/strideai-icon.png",
+      "addressable": true
+    },
+    {
+      "path": "images/hub-icon.png",
+      "addressable": true
+    },
+    {
+      "path": "images/overview",
+      "addressable": true
+    },
+    {
+      "path": "images/widgets",
       "addressable": true
     },
     {

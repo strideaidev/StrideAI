@@ -2,20 +2,30 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Japanese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ja: Messages = {
   ...CAPACITY_MESSAGES.ja,
   ...DELIVERY_TRACK_MESSAGES.ja,
   ...MATURITY_MESSAGES.ja,
+  ...QUALITY_LENS_MESSAGES.ja,
   ...REAL_TIME_MESSAGES.ja,
+  ...TEAM_MEMORY_MESSAGES.ja,
+  ...BACKLOG_DESIGN_MESSAGES.ja,
   ...COVERAGE_MESSAGES.ja,
   ...TEST_REPORT_MESSAGES.ja,
   ...TEST_RUN_MESSAGES.ja,
+  ...TASK_TEMPLATE_MESSAGES.ja,
+  ...SPRINT_GOAL_MESSAGES.ja,
   rolesTitle: "品質とロールのワークスペース",
   rolesHint: "プロジェクトの根拠を視覚的に表示します。リスクは AI が説明し、すべての変更はあなたが承認します。",
   rolesQuality: "QA 品質",
@@ -207,6 +217,12 @@ export const ja: Messages = {
   suggestPlanDetail: "リポジトリを調べて手順を提案",
   suggestPlanPrompt: "次の作業項目の実装計画を手伝ってください: #",
   errorEmpty: "モデルから空の応答が返されました。もう一度試すか、言い換えてください。",
+  errorTurn: "回答中に問題が発生しました。チャットは保存されているので、もう一度お試しください。",
+  answerUnfinished: "この回答は完了しませんでした。",
+  continueAnswer: "続ける",
+  pageCrashed: "問題が発生し、このページが停止しました。チャットは保存されています。再読み込みして続けてください。",
+  reloadPage: "再読み込み",
+  retrying: "うまくいきませんでした。もう一度試しています…",
   errorPaused: "StrideAI は数ステップ実行した後で一時停止しました。さらに必要な場合は続行するよう依頼してください。",
   keySaveFailed: "キーを保存できませんでした: {error}",
   retry: "再試行",
@@ -623,6 +639,7 @@ export const ja: Messages = {
   memoryHint:
     "StrideAI はこのプロジェクトに関する有用な情報を記憶し、プロジェクト データをこのブラウザーにキャッシュするため、少ない検索で素早く応答できます。キャッシュされたデータはバックグラウンドで自動的に更新され、新しいコミットがあるとコードは再読み込みされ、古いエントリは自動的に削除されます。",
   notesTitle: "リリース ノート：{sprint}",
+  memoryNotesTitle: "記憶したメモ ({count})",
   notesEmpty: "メモはまだありません。チームの規約など、覚えておいてほしいことを StrideAI に伝えてください。",
   forgetNote: "このメモを削除",
   forgetAllNotes: "すべてのメモを削除",
@@ -938,6 +955,9 @@ export const ja: Messages = {
   deskRunning: "実行しています…",
   deskNote:
     "担当業務は、StrideAI のページが開いている間、あなたのモデルとアクセス許可を使ってブラウザー内で実行されます。変更はすべて引き続き承認待ちになります。誰もいない間に作業させるには、StrideAI Watch と Checks のパイプライン タスクをスケジュールしてください。",
+  deskAuto: "期限の来た職務をブラウザーで自動実行する（自分の AI モデルとキーを使用）",
+  deskNoteManual:
+    "職務は「今すぐ実行」を選んだときだけ実行されます。リポジトリを変更できる人なら誰でも職務を変更できるためです。StrideAI のページを開いている間に期限の来た職務を自動で始めるには、上のボックスをオンにしてください。変更はすべて引き続き承認を待ちます。",
   deskChatTitle: "デスク · {teammate} · {task}",
   renderFailed: "この{what}を表示できませんでした。",
   renderFailedPart: "ページの一部",
@@ -1478,7 +1498,11 @@ export const ja: Messages = {
   intakeUnknownType: "選択したすべての項目に、このプロジェクトの種類を選択してください。",
   intakeEditHint: "ここで編集するか、変更内容を StrideAI に伝えてください。作成時にも承認が求められます。",
   intakeProposed: "項目は下で承認を待っています。",
-  attachFiles: "スクリーンショット、ドキュメント、会議の文字起こしを添付 (.docx、.pdf、.vtt、.srt、.md、.txt、.csv)",
+  attachFiles:
+    "ファイルを添付: PDF、Word (.docx)、会議の文字起こし (.vtt、.srt)、スクリーンショット、.md、.txt、.csv。SharePoint や OneDrive のファイルは先にダウンロードしてください。ここにドラッグして添付することもできます。",
+  composerAttachHint:
+    "クリップのボタンで PDF、Word、会議の文字起こし、スクリーンショットを添付するか、ここにドラッグしてください。SharePoint や OneDrive のファイルは先にダウンロードしてください。",
+  composerDropHint: "PDF、Word、文字起こし、スクリーンショットをドロップして添付",
   documentLimit: "1 つのメッセージに添付できるドキュメントは {count} 件までです。",
   documentEmpty: "読み取れるテキストがないドキュメントがあったため、除外しました。",
   documentChars: "{count} 文字",

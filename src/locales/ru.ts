@@ -2,20 +2,30 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Russian. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ru: Messages = {
   ...CAPACITY_MESSAGES.ru,
   ...DELIVERY_TRACK_MESSAGES.ru,
   ...MATURITY_MESSAGES.ru,
+  ...QUALITY_LENS_MESSAGES.ru,
   ...REAL_TIME_MESSAGES.ru,
+  ...TEAM_MEMORY_MESSAGES.ru,
+  ...BACKLOG_DESIGN_MESSAGES.ru,
   ...COVERAGE_MESSAGES.ru,
   ...TEST_REPORT_MESSAGES.ru,
   ...TEST_RUN_MESSAGES.ru,
+  ...TASK_TEMPLATE_MESSAGES.ru,
+  ...SPRINT_GOAL_MESSAGES.ru,
   rolesTitle: "Качество и рабочие области ролей",
   rolesHint: "Наглядные данные из вашего проекта. ИИ объясняет риски, а каждое изменение утверждаете вы.",
   rolesQuality: "Качество QA",
@@ -209,6 +219,12 @@ export const ru: Messages = {
   suggestPlanDetail: "Изучить репозиторий и предложить шаги",
   suggestPlanPrompt: "Помоги спланировать реализацию рабочего элемента #",
   errorEmpty: "Модель вернула пустой ответ. Повторите попытку или переформулируйте запрос.",
+  errorTurn: "При ответе что-то пошло не так. Чат сохранён, можно попробовать снова.",
+  answerUnfinished: "Этот ответ не был завершён.",
+  continueAnswer: "Продолжить",
+  pageCrashed: "Что-то пошло не так, и страница остановилась. Ваши чаты сохранены. Перезагрузите страницу, чтобы продолжить.",
+  reloadPage: "Перезагрузить",
+  retrying: "Не получилось. Пробую ещё раз…",
   errorPaused: "StrideAI приостановился после нескольких шагов. Если нужно больше, попросите его продолжить.",
   keySaveFailed: "Не удалось сохранить ключ: {error}",
   retry: "Повторить",
@@ -630,6 +646,7 @@ export const ru: Messages = {
   memoryHint:
     "StrideAI запоминает полезные факты об этом проекте и кэширует данные проекта в этом браузере, поэтому отвечает быстрее и с меньшим числом запросов. Кэшированные данные обновляются в фоновом режиме, код перечитывается при появлении новых фиксаций, а старые записи удаляются автоматически.",
   notesTitle: "Примечания к выпуску: {sprint}",
+  memoryNotesTitle: "Запомненные заметки ({count})",
   notesEmpty: "Заметок пока нет. Попросите StrideAI что-нибудь запомнить, например соглашение команды.",
   forgetNote: "Забыть эту заметку",
   forgetAllNotes: "Забыть все заметки",
@@ -950,6 +967,9 @@ export const ru: Messages = {
   deskRunning: "Выполняется…",
   deskNote:
     "Обязанности выполняются в вашем браузере, пока открыта страница StrideAI, с вашей моделью и вашими разрешениями; каждое изменение по-прежнему ждет утверждения. Чтобы работа шла, когда никого нет, запланируйте задачи конвейера StrideAI Watch и Checks.",
+  deskAuto: "Запускать назначенные задачи сами в моём браузере, с моей моделью и ключом ИИ",
+  deskNoteManual:
+    "Задачи запускаются только по кнопке «Запустить сейчас», потому что их может изменить любой, кто может менять репозиторий. Включите флажок выше, чтобы назначенные задачи запускались сами, пока открыта страница StrideAI; каждое изменение по-прежнему ждёт одобрения.",
   deskChatTitle: "Рабочий стол · {teammate} · {task}",
   renderFailed: "Не удалось отобразить: {what}.",
   renderFailedPart: "часть страницы",
@@ -1489,7 +1509,11 @@ export const ru: Messages = {
   intakeUnknownType: "Выберите тип из этого проекта для каждого выбранного элемента.",
   intakeEditHint: "Отредактируйте здесь или скажите StrideAI, что изменить. Создание по-прежнему требует вашего утверждения.",
   intakeProposed: "Элементы ожидают вашего утверждения ниже.",
-  attachFiles: "Прикрепите снимки экрана, документы или стенограммы встреч (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Прикрепить файлы: PDF, Word (.docx), стенограммы встреч (.vtt, .srt), снимки экрана, .md, .txt или .csv. Файлы из SharePoint или OneDrive сначала скачайте. Файлы можно также перетащить сюда.",
+  composerAttachHint:
+    "Прикрепите PDF, Word, стенограммы встреч или снимки экрана скрепкой либо перетащите их сюда. Файлы из SharePoint или OneDrive сначала скачайте.",
+  composerDropHint: "Отпустите PDF, Word, стенограммы или снимки экрана, чтобы прикрепить их",
   documentLimit: "К одному сообщению можно прикрепить не более {count} документов.",
   documentEmpty: "В документе не оказалось читаемого текста, и он был пропущен.",
   documentChars: "Символов: {count}",

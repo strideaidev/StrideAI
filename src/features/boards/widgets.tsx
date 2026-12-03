@@ -27,7 +27,7 @@ import { AgentContext } from "../../assistant/toolkit";
 import { Board, listBoards } from "./boards";
 import { runPin } from "./boardsApp";
 import { LinksContext } from "../../chat/cards";
-import { ResultCard } from "../../chat/resultCard";
+import { preloadCards, ResultCard } from "../../chat/lazyCard";
 import { detectLanguage, getLanguage, loadLanguage, MessageKey, setLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { runReadTool } from "./pinRunner";
@@ -40,7 +40,7 @@ import { ExecutionBody } from "../testExecution/executionView";
 import { loadExecution } from "../testExecution/loadExecution";
 import { buildReport, ExecutionReport } from "../testExecution/report";
 
-export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "capacity" | "tests";
+export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "capacity" | "tests" | "maturity" | "realtime" | "goal";
 
 interface WidgetSettings {
   name?: string;
@@ -83,6 +83,10 @@ export interface WidgetConfig {
   weekdays?: number[];
   /** Days off, YYYY-MM-DD, separated by commas. */
   holidays?: string;
+  /** Maturity widget: an area path or a tag as the unit instead of a team, and the deployment pipeline. */
+  areaPath?: string;
+  tag?: string;
+  pipeline?: string;
 }
 
 /** A comma-separated list from the widget settings, trimmed and without blanks. */
@@ -117,6 +121,7 @@ const success = () => Promise.resolve({ statusType: SUCCESS });
 /** The widget's kind from its contribution ID, such as strideai.strideai.strideai-widget-budget(-config). */
 export function widgetKind(contributionId: string): WidgetKind {
   const id = contributionId.replace(/-config$/, "");
+  if (id.endsWith("-goal")) return "goal";
   return id.endsWith("-budget")
     ? "budget"
     : id.endsWith("-sprint")
@@ -129,7 +134,11 @@ export function widgetKind(contributionId: string): WidgetKind {
             ? "capacity"
             : id.endsWith("-tests")
               ? "tests"
-              : "visual";
+              : id.endsWith("-maturity")
+                ? "maturity"
+                : id.endsWith("-realtime")
+                  ? "realtime"
+                  : "visual";
 }
 
 export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
@@ -171,6 +180,9 @@ export function parseWidgetConfig(settings?: WidgetSettings): WidgetConfig {
       ...(remaining?.length ? { remaining } : {}),
       ...(weekdays ? { weekdays } : {}),
       ...(pick("holidays", 400) ? { holidays: pick("holidays", 400) } : {}),
+      ...(pick("areaPath", 400) ? { areaPath: pick("areaPath", 400) } : {}),
+      ...(pick("tag", 200) ? { tag: pick("tag", 200) } : {}),
+      ...(pick("pipeline", 200) ? { pipeline: pick("pipeline", 200) } : {}),
     };
     return config;
   } catch {
@@ -252,14 +264,31 @@ type Loaded =
   | { kind: "impact"; changes: number; hours: number; top: { kind: ActionKind; count: number }[]; scope: string }
   | { kind: "rollup"; rows: { id: number; title: string; summary?: RollupSummary; capped: boolean }[] }
   | { kind: "capacity"; data: CapacityOverview }
-  | { kind: "tests"; report: ExecutionReport };
+  | { kind: "tests"; report: ExecutionReport }
+  | { kind: "goal"; title: string; view: React.ReactNode };
 
 /** Holidays typed in the widget's settings: every YYYY-MM-DD in the text. */
 export function holidayList(text: string | undefined): string[] {
   return [...new Set((text || "").match(/\d{4}-\d{2}-\d{2}/g) || [])].filter(isDay).slice(0, 100);
 }
 
-async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loaded | { message: string }> {
+/** The read tool's arguments for the maturity and real time widgets: one unit for maturity, a sprint or an item for real time. */
+export function widgetToolArgs(kind: "maturity" | "realtime", config: WidgetConfig): Record<string, unknown> {
+  if (kind === "realtime") {
+    const id = rollupIds(config.items)[0];
+    return id ? { id } : config.team ? { team: config.team, sprint: "current" } : { sprint: "current" };
+  }
+  const unit = config.team
+    ? { team: config.team }
+    : config.areaPath
+      ? { areaPath: config.areaPath }
+      : config.tag
+        ? { tag: config.tag }
+        : {};
+  return { ...unit, ...(config.pipeline ? { pipeline: config.pipeline } : {}) };
+}
+
+async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loaded | { message: string; title?: string }> {
   const { project, settings, ctx } = await base();
   const shared = settings.shared;
   const month = monthKey();
@@ -271,6 +300,12 @@ async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loade
     const result = await runPin(ctx, pin);
     if (result.error || !result.content) return { message: result.error || t("boardsBroken") };
     return { kind, content: result.content, tool: pin.tool };
+  }
+  if (kind === "goal") {
+    // The dashboard's own team and its current sprint; the goal's code loads with the first goal widget.
+    const { loadGoalWidget } = await import(/* webpackChunkName: "goal-widget" */ "../sprintGoals/goalWidget");
+    const loaded = await loadGoalWidget(project, await findTeam(project, undefined), shared.features);
+    return "view" in loaded ? { kind, ...loaded } : loaded;
   }
   if (kind === "rollup") {
     let ids = rollupIds(config.items);
@@ -324,6 +359,12 @@ async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loade
     }
     const calendar = { weekdays: config.weekdays || DEFAULT_CALENDAR.weekdays, holidays: holidayList(config.holidays) };
     return { kind, report: buildReport(loaded, { calendar, remaining: config.remaining || DEFAULT_REMAINING }) };
+  }
+  if (kind === "maturity" || kind === "realtime") {
+    const tool = kind === "maturity" ? "get_maturity" : "get_real_time";
+    const run = await runReadTool(ctx, tool, widgetToolArgs(kind, config));
+    if (run.error || !run.content) return { message: run.error || t("boardsBroken") };
+    return { kind: "visual", content: run.content, tool };
   }
   if (kind === "sprint") {
     const run = await runReadTool(ctx, "get_sprint_report", config.team ? { team: config.team } : {});
@@ -454,7 +495,7 @@ function WidgetView({
   name: string;
   size?: { rowSpan: number; columnSpan: number };
 }): React.JSX.Element {
-  const [loaded, setLoaded] = React.useState<{ key: string; state: Loaded | { message: string } }>();
+  const [loaded, setLoaded] = React.useState<{ key: string; state: Loaded | { message: string; title?: string } }>();
   const [links, setLinks] = React.useState<{ workItemUrl(id: number): string }>();
   const configKey = `${kind}|${JSON.stringify(config)}`;
   const state = loaded?.key === configKey ? loaded.state : "loading";
@@ -491,6 +532,7 @@ function WidgetView({
     <div className={`widget widget-${kind}`}>
       <h2 className="widget-title">
         {name ||
+          (kind === "goal" && typeof state === "object" && "title" in state && state.title) ||
           t(
             kind === "budget"
               ? "widgetBudgetName"
@@ -504,13 +546,19 @@ function WidgetView({
                       ? "capacityWidgetName"
                       : kind === "tests"
                         ? "texTitle"
-                        : "widgetVisualName",
+                        : kind === "maturity"
+                          ? "matTitle"
+                          : kind === "realtime"
+                            ? "rtimeTitle"
+                            : "widgetVisualName",
           )}
       </h2>
       {state === "loading" ? (
         <p className="hint">{t("loading")}</p>
       ) : "message" in state ? (
         <p className="widget-message">{state.message}</p>
+      ) : state.kind === "goal" ? (
+        state.view
       ) : state.kind === "rollup" ? (
         <ul className="widget-rollups">
           {state.rows.map((row) => (
@@ -594,6 +642,7 @@ export function startWidget(): void {
   SDK.init({ loaded: false, applyTheme: true });
   void SDK.ready().then(() => {
     const kind = widgetKind(SDK.getContributionId());
+    if (kind === "visual" || kind === "maturity" || kind === "realtime") preloadCards();
     const root = createRoot(document.getElementById("root") as HTMLElement);
     const render = (settings: WidgetSettings) => {
       root.render(<WidgetView kind={kind} config={parseWidgetConfig(settings)} name={settings?.name || ""} size={settings?.size} />);
@@ -646,7 +695,7 @@ function WidgetConfiguration({
         if (kind === "visual") setBoards(await listBoards(project.id));
         else if (kind === "capacity")
           setTeams((await listProjectTeams(project)).map((team: AdoTeam) => ({ id: team.id, name: team.name })));
-        else if (kind === "sprint")
+        else if (kind === "sprint" || kind === "maturity" || kind === "realtime")
           setTeams((await listProjectTeams(project)).map((team: AdoTeam) => ({ id: team.name, name: team.name })));
         else setTeams(Object.entries(settings.shared.limits.teams).map(([id, team]) => ({ id, name: team.name })));
       })
@@ -742,9 +791,13 @@ function WidgetConfiguration({
         </>
       )}
       {kind === "tests" && <TestsConfiguration config={config} plans={plans} suites={config.planId ? suites : []} change={change} />}
+      {kind === "maturity" && <MaturityConfiguration config={config} teams={teams} change={change} />}
+      {kind === "realtime" && <RealTimeConfiguration config={config} teams={teams} change={change} />}
       {kind !== "visual" &&
         kind !== "rollup" &&
         kind !== "tests" &&
+        kind !== "maturity" &&
+        kind !== "realtime" &&
         (teams === undefined ? (
           <p className="hint">{t("loading")}</p>
         ) : (
@@ -771,6 +824,113 @@ function WidgetConfiguration({
           </>
         ))}
     </div>
+  );
+}
+
+/** The maturity widget's settings: one unit (a team, an area path or a tag; none is the whole project) and the deployment pipeline. */
+function MaturityConfiguration({
+  config,
+  teams,
+  change,
+}: {
+  config: WidgetConfig;
+  teams?: { id: string; name: string }[];
+  change: (patch: Partial<WidgetConfig>) => void;
+}): React.JSX.Element {
+  const unit = { team: undefined, areaPath: undefined, tag: undefined };
+  return (
+    <>
+      <label className="field-label" htmlFor="widget-team">
+        {t("widgetTeam")}
+      </label>
+      <select
+        id="widget-team"
+        className="input"
+        value={config.team || ""}
+        disabled={!teams}
+        onChange={(event) => change({ ...unit, team: event.target.value || undefined })}
+      >
+        <option value="">{t(teams ? "widgetWholeProject" : "loading")}</option>
+        {teams?.map((team) => (
+          <option key={team.id} value={team.id}>
+            {team.name}
+          </option>
+        ))}
+      </select>
+      <label className="field-label" htmlFor="widget-area">
+        {t("matWidgetArea")}
+      </label>
+      <input
+        id="widget-area"
+        className="input"
+        value={config.areaPath || ""}
+        placeholder={"Shop\\Payments"}
+        onChange={(event) => change({ ...unit, areaPath: event.target.value || undefined })}
+      />
+      <label className="field-label" htmlFor="widget-tag">
+        {t("matWidgetTag")}
+      </label>
+      <input
+        id="widget-tag"
+        className="input"
+        value={config.tag || ""}
+        onChange={(event) => change({ ...unit, tag: event.target.value || undefined })}
+      />
+      <p className="hint">{t("matWidgetHint")}</p>
+      <label className="field-label" htmlFor="widget-pipeline">
+        {t("matWidgetPipeline")}
+      </label>
+      <input
+        id="widget-pipeline"
+        className="input"
+        value={config.pipeline || ""}
+        onChange={(event) => change({ pipeline: event.target.value || undefined })}
+      />
+    </>
+  );
+}
+
+/** The real time widget's settings: a team's current sprint, or one work item. */
+function RealTimeConfiguration({
+  config,
+  teams,
+  change,
+}: {
+  config: WidgetConfig;
+  teams?: { id: string; name: string }[];
+  change: (patch: Partial<WidgetConfig>) => void;
+}): React.JSX.Element {
+  return (
+    <>
+      <label className="field-label" htmlFor="widget-team">
+        {t("widgetTeam")}
+      </label>
+      <select
+        id="widget-team"
+        className="input"
+        value={config.team || ""}
+        disabled={!teams}
+        onChange={(event) => change({ team: event.target.value || undefined })}
+      >
+        <option value="">{t(teams ? "widgetDashboardTeam" : "loading")}</option>
+        {teams?.map((team) => (
+          <option key={team.id} value={team.id}>
+            {team.name}
+          </option>
+        ))}
+      </select>
+      <label className="field-label" htmlFor="widget-items">
+        {t("rtimeWidgetItem")}
+      </label>
+      <input
+        id="widget-items"
+        className="input"
+        value={config.items || ""}
+        placeholder="189"
+        onChange={(event) => change({ items: event.target.value || undefined })}
+      />
+      <p className="hint">{t("rtimeWidgetHint")}</p>
+    </>
   );
 }
 

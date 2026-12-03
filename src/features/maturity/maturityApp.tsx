@@ -2,13 +2,13 @@
 // remembered in this browser, then measure. Measuring reads 90 days of data, so it runs when asked, not on every change.
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
-import { saveFile, toCsv } from "../../chat/charts";
+import { saveFile, toCsv } from "../../lib/files";
 import { ErrorNote } from "../../chat/errorNote";
 import { AdoProject, AdoTeam, initializeAdo, listBuildDefinitions, listProjectTeams } from "../../platform/ado";
 import { detectLanguage, loadLanguage, setLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { loadSettings } from "../../settings/settingsStore";
-import { loadMaturity, MaturityResult, MaturityUnit } from "./loadMaturity";
+import { changeSavedUnits, loadMaturity, loadSavedUnits, MaturityResult, MaturityUnit, SavedUnit } from "./loadMaturity";
 import { maturityCsv, MaturityPanel } from "./maturityView";
 import { mt } from "./text";
 
@@ -58,6 +58,7 @@ export function MaturityApp(): React.JSX.Element {
   const [busy, setBusy] = React.useState(false);
   const [data, setData] = React.useState<MaturityResult>();
   const [error, setError] = React.useState("");
+  const [savedUnits, setSavedUnits] = React.useState<SavedUnit[]>([]);
 
   React.useEffect(() => {
     SDK.ready()
@@ -74,6 +75,7 @@ export function MaturityApp(): React.JSX.Element {
           listBuildDefinitions(adoProject).catch(() => []),
         ]);
         setTeams(teamList);
+        void loadSavedUnits(adoProject.id).then(setSavedUnits);
         setPipelines(definitions.map((definition) => definition.name));
         const saved = readSaved(adoProject);
         if (saved) {
@@ -89,14 +91,32 @@ export function MaturityApp(): React.JSX.Element {
       });
   }, []);
 
-  const unit = unitOf(kind, kind === "team" ? value || teams[0]?.name || "" : value);
-  const measure = async () => {
-    if (!project || !unit) return;
-    writeSaved(project, { kind, value: kind === "team" ? value || teams[0]?.name || "" : value, pipeline });
+  const chosen = kind === "team" ? value || teams[0]?.name || "" : value;
+  const unit = unitOf(kind, chosen);
+  const current: SavedUnit = { kind, value: kind === "project" ? "" : chosen.trim(), pipeline };
+  const isSaved = savedUnits.some((saved) => saved.kind === current.kind && saved.value.toLowerCase() === current.value.toLowerCase());
+  const unitName = (saved: SavedUnit) =>
+    saved.kind === "project" ? mt("unitProject") : saved.kind === "tag" ? `#${saved.value}` : saved.value.split("\\").pop() || saved.value;
+  const changeSaved = (saved: SavedUnit, add: boolean) => {
+    if (!project) return;
+    changeSavedUnits(project.id, saved, add)
+      .then(setSavedUnits)
+      .catch((reason: unknown) => setError(errorText(reason)));
+  };
+  const measure = async (pick?: SavedUnit) => {
+    const target = pick ? unitOf(pick.kind, pick.value) : unit;
+    if (!project || !target) return;
+    if (pick) {
+      setKind(pick.kind);
+      setValue(pick.value);
+      setPipeline(pick.pipeline);
+    }
+    const use = pick || { kind, value: chosen, pipeline };
+    writeSaved(project, use);
     setBusy(true);
     setError("");
     try {
-      setData(await loadMaturity(project, unit, pipeline || undefined));
+      setData(await loadMaturity(project, target, use.pipeline || undefined));
     } catch (reason) {
       setError(errorText(reason));
     } finally {
@@ -120,6 +140,33 @@ export function MaturityApp(): React.JSX.Element {
         </section>
       ) : (
         <>
+          {savedUnits.length > 0 && (
+            <div className="boards-bar maturity-saved" aria-label={mt("savedUnits")}>
+              <span className="hint">{mt("savedUnits")}</span>
+              {savedUnits.map((saved) => (
+                <span key={`${saved.kind}:${saved.value}`} className="maturity-chip">
+                  <button
+                    type="button"
+                    className="link-button"
+                    disabled={busy}
+                    title={saved.value || mt("unitProject")}
+                    onClick={() => void measure(saved)}
+                  >
+                    {unitName(saved)}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-button"
+                    aria-label={mt("removeUnit", { unit: unitName(saved) })}
+                    title={mt("removeUnit", { unit: unitName(saved) })}
+                    onClick={() => changeSaved(saved, false)}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
           <div className="boards-bar capacity-bar-controls">
             <select
               className="input capacity-select"
@@ -177,6 +224,11 @@ export function MaturityApp(): React.JSX.Element {
             <button type="button" className="btn btn-small" disabled={busy || !unit} onClick={() => void measure()}>
               {busy ? mt("measuring") : mt("measureButton")}
             </button>
+            {unit && !isSaved && (
+              <button type="button" className="btn btn-small btn-ghost" disabled={busy} onClick={() => changeSaved(current, true)}>
+                {mt("saveUnit")}
+              </button>
+            )}
             {data && !busy && (
               <button
                 type="button"

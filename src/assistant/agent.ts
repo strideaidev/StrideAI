@@ -6,7 +6,7 @@ import { ActionKind } from "../settings/settingsStore";
 import { LOAD_SKILLS, loadSkills } from "./skills";
 import { ROLE_TOOL_FEATURES } from "../features/rolePacks/tools";
 import { roleFeature } from "../features/rolePacks/catalog";
-import { featureOn } from "../features/switchboard/features";
+import { featureOn, toolSwitchedOff } from "../features/switchboard/features";
 import { isRoleReport } from "../features/rolePacks/report";
 
 /** Tools that change Azure DevOps; they run only after the user approves them on a card. */
@@ -16,14 +16,15 @@ export const WRITE_TOOLS: ReadonlySet<string> = new Set(Object.keys(WRITE_ACTION
 export function approvedAction(name: string, output: string): { kind: ActionKind; count: number } | undefined {
   const kind = WRITE_ACTIONS[name];
   if (!kind) return undefined;
-  let result: { error?: unknown; created?: unknown[]; updatedCount?: number };
+  let result: { error?: unknown; created?: unknown[]; updatedCount?: number; moved?: number };
   try {
     result = JSON.parse(output) as typeof result;
   } catch {
     return undefined;
   }
-  if (name === "create_work_items" || name === "create_security_bugs")
+  if (name === "create_work_items" || name === "create_security_bugs" || name === "create_backlog")
     return Array.isArray(result.created) && result.created.length ? { kind, count: result.created.length } : undefined;
+  if (name === "recycle_backlog_items" && typeof result.moved === "number") return result.moved ? { kind, count: result.moved } : undefined;
   if (name === "update_work_items" || name === "reschedule_work_items")
     return result.updatedCount ? { kind, count: result.updatedCount } : undefined;
   return result.error ? undefined : { kind, count: 1 };
@@ -42,6 +43,51 @@ export function parseToolArgs(raw: string): ToolArgs {
   }
 }
 
+/** True when the model's arguments aren't a JSON object, as when the answer was cut short. Such a call must not run. */
+export function brokenToolArgs(raw: string): boolean {
+  try {
+    const parsed = JSON.parse(raw || "{}") as unknown;
+    return !parsed || typeof parsed !== "object";
+  } catch {
+    return true;
+  }
+}
+
+/** What the model hears about a call with broken arguments, so it sends the call again instead of running on nothing. */
+export const BROKEN_ARGS_OUTPUT = JSON.stringify({
+  error:
+    "The arguments of this call were not valid JSON, so nothing ran. Send the call again with complete arguments. If they were long, split the work into smaller calls.",
+});
+
+function failed(output: string): boolean {
+  try {
+    return !!(JSON.parse(output) as { error?: unknown } | null)?.error;
+  } catch {
+    return false;
+  }
+}
+
+/** What the model hears when it asks a third time for a call that failed twice with the same arguments. */
+export const REPEAT_OUTPUT = JSON.stringify({
+  error:
+    "This call already failed twice with the same arguments, so it was not run again. Change the arguments, use another tool, or tell the person in plain words what could not be done.",
+});
+
+/**
+ * Runs a tool for one answer, but not a call that has already failed twice with the same arguments: the model hears
+ * that instead, so it tries another way rather than spending its steps on the same failure.
+ */
+export function repeatGuard(run: (name: string, args: ToolArgs) => Promise<string>): (name: string, args: ToolArgs) => Promise<string> {
+  const failures = new Map<string, number>();
+  return async (name, args) => {
+    const key = `${name}|${JSON.stringify(args)}`;
+    if ((failures.get(key) || 0) >= 2) return REPEAT_OUTPUT;
+    const output = await run(name, args);
+    if (failed(output)) failures.set(key, (failures.get(key) || 0) + 1);
+    return output;
+  };
+}
+
 export function toolLabel(name: string, args: ToolArgs): string {
   switch (name) {
     case LOAD_SKILLS:
@@ -49,6 +95,14 @@ export function toolLabel(name: string, args: ToolArgs): string {
     default:
       return toolModule(name)?.label(name, args) ?? name;
   }
+}
+
+/**
+ * Starts downloading the core tools' code while the model is still writing its answer, so the first tool call does not
+ * wait for it. Best effort: if this download fails, the tool call downloads again and reports the problem itself.
+ */
+export function warmCoreTools(): void {
+  void import(/* webpackChunkName: "core-tools" */ "./tools/workItems").catch(() => undefined);
 }
 
 export async function executeTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<string> {
@@ -59,6 +113,8 @@ export async function executeTool(ctx: AgentContext, name: string, args: ToolArg
         throw new Error(`Role feature '${feature}' is disabled in this project.`);
       if (WRITE_TOOLS.has(name)) await ctx.roleAuthorize?.(feature);
     }
+    const off = toolSwitchedOff(ctx.features, name);
+    if (off) throw new Error(off);
     return fitOutput(await runTool(ctx, name, args));
   } catch (error) {
     return JSON.stringify({ error: error instanceof Error ? error.message : String(error) });

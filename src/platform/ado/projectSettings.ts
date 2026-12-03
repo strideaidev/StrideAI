@@ -50,3 +50,19 @@ export async function setProjectProperty(project: AdoProject, name: string, valu
     body: JSON.stringify([{ op: "add", path: `/${name}`, value }]),
   });
 }
+
+/** The project property that holds StrideAI's project-wide settings as JSON. */
+export const SETTINGS_PROPERTY = "StrideAISettings";
+
+/**
+ * Whether one Features switch that is off unless turned on is on, read straight from the saved settings. For pages too
+ * small to load every setting, such as the context menu. Off when the settings can't be read.
+ */
+export async function savedSwitchOn(project: AdoProject, name: string): Promise<boolean> {
+  try {
+    const saved = JSON.parse((await getProjectProperty(project, SETTINGS_PROPERTY)) || "{}") as { features?: Record<string, unknown> };
+    return saved.features?.[name] === true;
+  } catch {
+    return false;
+  }
+}

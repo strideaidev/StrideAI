@@ -8,11 +8,13 @@ import { ApiMessage } from "../../src/assistant/chatClient";
 import { chooseSkills } from "../../src/assistant/skills";
 import { CARD_TOOLS, ResultCard } from "../../src/chat/resultCard";
 import { CardActionsContext } from "../../src/chat/cards";
-import { assessRisks, classifyLink, countByKind, ImpactedItem } from "../../src/features/impact/impact";
+import { assessRisks, classifyLink, countByKind, ImpactedItem, impactLevel } from "../../src/features/impact/impact";
 import { impactTools } from "../../src/features/impact/toolsImpact";
+import { outerAngles } from "../../src/features/impact/impactMap";
 import { watchConversation, watchTeammate } from "../../src/features/watch/watchFeed";
 import { parseTeammate } from "../../src/features/teammates/spec";
 import { setLanguage } from "../../src/i18n";
+import { STUDIO_ACTIONS } from "../../src/features/studio/actions";
 
 (globalThis as any).document = { documentElement: { lang: "en" } };
 (globalThis as any).window = globalThis;
@@ -243,6 +245,46 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   let missing = "";
   await impactTools.run(toolCtx, "assess_change_impact", { ids: [999] }).catch((error: Error) => (missing = error.message));
   check("crawl: missing root explained", /not found/.test(missing));
+  const byId = (id: number) => report.items.find((item: ImpactedItem) => item.id === id) as ImpactedItem;
+  check(
+    "level: successor in progress is 5, test case 4, closed item two steps away 1, second step remembers its parent",
+    byId(200).level === 5 && byId(300).level === 4 && byId(102).level === 1 && byId(102).from === 101 && byId(10).from === undefined,
+    report.items.map((item: ImpactedItem) => [item.id, item.level, item.from]),
+  );
+  check(
+    "level: weights, steps and states, clamped to 1 to 5",
+    impactLevel({ via: "child", distance: 1, stateCategory: "Proposed" }) === 4 &&
+      impactLevel({ via: "child", distance: 2, stateCategory: "InProgress" }) === 4 &&
+      impactLevel({ via: "related", distance: 1, stateCategory: "Completed" }) === 1 &&
+      impactLevel({ via: "successor", distance: 1, stateCategory: "Resolved" }) === 5 &&
+      impactLevel({ via: "other", distance: 2, stateCategory: "" }) === 1,
+  );
+  // Four direct links, three second-step items under one of them: every dot gets its own place.
+  const fanned = outerAngles([0.5, 0.5, 0.5], 4);
+  const twoParents = outerAngles([0, 0, Math.PI / 2, Math.PI], 4);
+  const busy = outerAngles([0, 0, 0, 1, undefined, 2], 3);
+  const distinct = (angles: number[]) => new Set(angles.map((angle) => angle.toFixed(4))).size === angles.length;
+  check(
+    "map: items that share a parent each get their own place, inside the parent's share of the ring",
+    distinct(fanned) &&
+      fanned.every((angle) => Math.abs(angle - 0.5) < Math.PI / 4) &&
+      distinct(twoParents) &&
+      twoParents.slice(0, 2).every((angle) => Math.abs(angle) < Math.PI / 4) &&
+      distinct(busy) &&
+      busy.length === 6,
+    { fanned, twoParents, busy },
+  );
+  const single = (await impactTools.run(toolCtx, "assess_change_impact", { id: 100 })) as Record<string, any>;
+  check(
+    "one click: a single id works like ids, and the label names it",
+    single.items.length === report.items.length &&
+      single.roots[0].id === 100 &&
+      impactTools.label("assess_change_impact", { id: 100 }) === impactTools.label("assess_change_impact", { ids: [100] }),
+  );
+  check(
+    "one click: the Impact tile runs the impact check directly",
+    STUDIO_ACTIONS.find((action) => action.id === "impact")?.pipeline === "assess_change_impact",
+  );
 
   const asked: string[] = [];
   const html = renderToStaticMarkup(
@@ -254,7 +296,11 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   );
   check(
     "card: title, root, risks, kind chips, items, actions",
-    html.includes("Change impact of #100") &&
+    html.includes("impact-map") &&
+      html.includes("impact-map-root") &&
+      (html.match(/class="impact-level"/g) || []).length === report.items.length &&
+      html.includes("Inner ring: direct links") &&
+      html.includes("Change impact of #100") &&
       html.includes("Export orders") &&
       html.includes("impact-risk") &&
       html.includes("Depends on this") &&

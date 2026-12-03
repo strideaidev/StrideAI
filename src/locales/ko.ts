@@ -2,20 +2,30 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Korean. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ko: Messages = {
   ...CAPACITY_MESSAGES.ko,
   ...DELIVERY_TRACK_MESSAGES.ko,
   ...MATURITY_MESSAGES.ko,
+  ...QUALITY_LENS_MESSAGES.ko,
   ...REAL_TIME_MESSAGES.ko,
+  ...TEAM_MEMORY_MESSAGES.ko,
+  ...BACKLOG_DESIGN_MESSAGES.ko,
   ...COVERAGE_MESSAGES.ko,
   ...TEST_REPORT_MESSAGES.ko,
   ...TEST_RUN_MESSAGES.ko,
+  ...TASK_TEMPLATE_MESSAGES.ko,
+  ...SPRINT_GOAL_MESSAGES.ko,
   rolesTitle: "품질 및 역할 작업 영역",
   rolesHint: "프로젝트의 근거를 시각적으로 보여 줍니다. AI가 위험을 설명하고, 모든 변경은 사용자가 승인합니다.",
   rolesQuality: "QA 품질",
@@ -202,6 +212,12 @@ export const ko: Messages = {
   suggestPlanDetail: "리포지토리를 탐색하고 단계 제안",
   suggestPlanPrompt: "구현 계획을 도와주세요: 작업 항목 #",
   errorEmpty: "모델이 빈 응답을 반환했습니다. 다시 시도하거나 다르게 표현해 보세요.",
+  errorTurn: "답변하는 중 문제가 발생했습니다. 채팅은 저장되어 있으니 다시 시도해 보세요.",
+  answerUnfinished: "이 답변은 완료되지 않았습니다.",
+  continueAnswer: "계속",
+  pageCrashed: "문제가 발생하여 이 페이지가 멈췄습니다. 채팅은 저장되어 있습니다. 다시 로드하여 계속하세요.",
+  reloadPage: "다시 로드",
+  retrying: "처리되지 않았습니다. 다시 시도하는 중…",
   errorPaused: "StrideAI가 여러 단계 후 일시 중지되었습니다. 더 필요하면 계속하라고 요청하세요.",
   keySaveFailed: "키를 저장할 수 없습니다: {error}",
   retry: "다시 시도",
@@ -612,6 +628,7 @@ export const ko: Messages = {
   memoryHint:
     "StrideAI는 이 프로젝트에 대한 유용한 사실을 기억하고 프로젝트 데이터를 이 브라우저에 캐시하여 더 적은 조회로 더 빠르게 답합니다. 캐시된 데이터는 백그라운드에서 자동으로 새로 고쳐지고, 새 커밋이 도착하면 코드를 다시 읽으며, 오래된 항목은 자동으로 제거됩니다.",
   notesTitle: "릴리스 노트: {sprint}",
+  memoryNotesTitle: "기억한 메모 ({count})",
   notesEmpty: "아직 메모가 없습니다. 팀 규칙처럼 기억할 내용을 StrideAI에 요청하세요.",
   forgetNote: "이 메모 지우기",
   forgetAllNotes: "모든 메모 지우기",
@@ -925,6 +942,9 @@ export const ko: Messages = {
   deskRunning: "실행 중…",
   deskNote:
     "업무는 StrideAI 페이지가 열려 있는 동안 사용자의 모델과 권한으로 브라우저에서 실행되며, 모든 변경은 여전히 승인을 기다립니다. 아무도 없는 동안 작업하려면 StrideAI Watch 및 Checks 파이프라인 작업을 예약하세요.",
+  deskAuto: "기한이 된 업무를 내 브라우저에서 자동 실행(내 AI 모델과 키 사용)",
+  deskNoteManual:
+    "업무는 지금 실행을 선택할 때만 실행됩니다. 저장소를 변경할 수 있는 사람은 누구나 업무를 변경할 수 있기 때문입니다. StrideAI 페이지가 열려 있는 동안 기한이 된 업무가 자동으로 시작되게 하려면 위 상자를 켜세요. 모든 변경은 여전히 승인을 기다립니다.",
   deskChatTitle: "데스크 · {teammate} · {task}",
   renderFailed: "이 {what}을(를) 표시할 수 없습니다.",
   renderFailedPart: "페이지 일부",
@@ -1454,7 +1474,11 @@ export const ko: Messages = {
   intakeUnknownType: "선택한 모든 항목에 대해 이 프로젝트의 유형을 선택하세요.",
   intakeEditHint: "여기에서 편집하거나 StrideAI에 변경할 내용을 알려 주세요. 만들 때도 승인을 요청합니다.",
   intakeProposed: "항목이 아래에서 승인을 기다리고 있습니다.",
-  attachFiles: "스크린샷, 문서 또는 회의 대본 첨부(.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "파일 첨부: PDF, Word(.docx), 회의 대본(.vtt, .srt), 스크린샷, .md, .txt, .csv. SharePoint나 OneDrive 파일은 먼저 다운로드하세요. 파일을 여기로 끌어다 놓을 수도 있습니다.",
+  composerAttachHint:
+    "클립 버튼으로 PDF, Word, 회의 대본, 스크린샷을 첨부하거나 여기로 끌어다 놓으세요. SharePoint나 OneDrive 파일은 먼저 다운로드하세요.",
+  composerDropHint: "PDF, Word, 대본, 스크린샷을 놓아 첨부하세요",
   documentLimit: "메시지당 최대 {count}개의 문서를 첨부할 수 있습니다.",
   documentEmpty: "읽을 수 있는 텍스트가 없는 문서가 있어 제외했습니다.",
   documentChars: "{count}자",

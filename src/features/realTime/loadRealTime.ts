@@ -1,22 +1,27 @@
 // Reads what real time needs and hands it to the pure calculation: the items (one work item, the stories below a
 // Feature or Epic, or a team's sprint), each item's updates, the pull requests and builds linked to it, and the team's
-// working days. Per-person totals are only returned to project administrators; everyone else gets team totals.
+// working days. Project administrators get everyone's per-person totals; everyone else gets team totals and their own row.
 import { AgentContext, findTeam, optionalString, requireId, stateCategories, ToolArgs } from "../../assistant/toolkit";
-import { selectBacklogItems } from "../../assistant/tools/backlog";
+import { selectBacklogItems } from "../../assistant/tools/shared";
 import { mapLimit } from "../../lib/async";
 import {
   AdoProject,
+  AdoTeam,
   canManageProjectSettings,
   getBuild,
   getPullRequest,
   getWorkItem,
   getWorkItemsMany,
   getWorkItemUpdates,
+  getTeamDaysOff,
+  listTeamIterations,
   queryByWiql,
   WorkItem,
   WorkItemUpdate,
 } from "../../platform/ado";
 import { teamSetup } from "../capacity/teamSetup";
+import { daysIn } from "../../lib/calendar";
+import { workHours } from "../switchboard/features";
 import {
   DEFAULT_CALENDAR,
   ItemTimeline,
@@ -46,12 +51,31 @@ export interface RealTimeResult extends RealTimeSummary {
   completed?: number;
   /** More items than were measured; the rest are left out. */
   truncated?: number;
-  /** Per-person totals exist but are shown to project administrators only. */
+  /** Other people's totals exist but are shown to project administrators only. */
   peopleHidden?: boolean;
   /** Linked pull requests or builds that could not be read with this person's access. */
   partial?: boolean;
   generated: string;
   summary: string;
+}
+
+/** The most sprints whose days off are read for one result. */
+const MAX_SPRINTS = 12;
+
+/** The team's days off in the sprints from `since` until today, as YYYY-MM-DD; none when they can't be read. */
+export async function teamDaysOffSince(project: AdoProject, team: AdoTeam, since: number): Promise<string[]> {
+  const iterations = await listTeamIterations(project, team).catch(() => []);
+  const from = new Date(since).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const overlapping = iterations
+    .filter((iteration) => {
+      const start = iteration.attributes?.startDate?.slice(0, 10);
+      const finish = iteration.attributes?.finishDate?.slice(0, 10);
+      return !!start && !!finish && finish >= from && start <= today;
+    })
+    .slice(-MAX_SPRINTS);
+  const ranges = (await mapLimit(overlapping, 4, (iteration) => getTeamDaysOff(project, team, iteration.id))).flat();
+  return [...daysIn(ranges)].sort();
 }
 
 /** The links an item has now, from its updates: each ArtifactLink added and not removed again. */
@@ -121,7 +145,13 @@ export async function getRealTime(ctx: AgentContext, args: ToolArgs): Promise<Re
 
   const team = await findTeam(project, scope.kind === "sprint" ? scope.team : optionalString(args.team)).catch(() => undefined);
   const workingDays = team ? (await teamSetup(project, team).catch(() => undefined))?.workingDays : undefined;
-  const calendar: WorkingCalendar = { ...DEFAULT_CALENDAR, ...(workingDays?.length ? { workingDays } : {}) };
+  const hours = workHours(ctx.features || {});
+  const calendar: WorkingCalendar = {
+    ...DEFAULT_CALENDAR,
+    startHour: hours.workStart,
+    endHour: hours.workEnd,
+    ...(workingDays?.length ? { workingDays } : {}),
+  };
 
   const histories = await mapLimit(measured, 6, (item) => getWorkItemUpdates(project, item.id).catch(() => [] as WorkItemUpdate[]));
   const links = histories.map(artifactLinks);
@@ -168,8 +198,14 @@ export async function getRealTime(ctx: AgentContext, args: ToolArgs): Promise<Re
       timeline,
     };
   });
+  // Team days off from the first state change measured until now, so a holiday doesn't count as waiting.
+  const starts = inputs.flatMap((input) => input.timeline.snapshots.map((snapshot) => snapshot.at)).filter(Number.isFinite);
+  if (team && starts.length) {
+    const daysOff = await teamDaysOffSince(project, team, Math.min(...starts));
+    if (daysOff.length) calendar.daysOff = daysOff;
+  }
   const admin = (await canManageProjectSettings(project).catch(() => undefined)) === true;
-  const summary = summarize(inputs, { now: Date.now(), calendar, people: admin });
+  const summary = summarize(inputs, { now: Date.now(), calendar, people: admin || ctx.userName || false });
   const total = (field: string) => {
     const values = all.map((item) => number(item.fields[field])).filter((value): value is number => value !== undefined);
     return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) * 10) / 10 : undefined;

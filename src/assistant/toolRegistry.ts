@@ -1,36 +1,38 @@
 import { ActionKind } from "../settings/settingsStore";
 import { ToolDefinition } from "./chatClient";
 import { ToolModule } from "./toolkit";
-import { workItemTools } from "./tools/workItems";
-import { sprintTools } from "./tools/sprints";
-import { codeTools } from "./tools/code";
-import { memoryTools } from "./tools/memory";
-import { testTools } from "./tools/tests";
-import { pullRequestTools } from "./tools/pullRequests";
-import { pipelineTools } from "./tools/pipelines";
-import { backlogTools } from "./tools/backlog";
-import { wikiTools } from "./tools/wiki";
-import { gitTools } from "./tools/git";
-import { pipelineInsightTools } from "./tools/pipelineInsights";
-import { docTools } from "../features/documents/toolsDocs";
-import { metricTools } from "../features/metrics/toolsMetrics";
-import { pokerTools } from "../features/poker/toolsPoker";
-import { safeTools } from "../features/safe/toolsSafe";
-import { securityTools } from "../features/security/toolsSecurity";
-import { timelineTools } from "../features/timeline/toolsTimeline";
+import { workItemTools } from "./tools/definitions/workItems";
+import { sprintTools } from "./tools/definitions/sprints";
+import { codeTools } from "./tools/definitions/code";
+import { memoryTools } from "./tools/definitions/memory";
+import { testTools } from "./tools/definitions/tests";
+import { pullRequestTools } from "./tools/definitions/pullRequests";
+import { pipelineTools } from "./tools/definitions/pipelines";
+import { backlogTools } from "./tools/definitions/backlog";
+import { wikiTools } from "./tools/definitions/wiki";
+import { gitTools } from "./tools/definitions/git";
+import { pipelineInsightTools } from "./tools/definitions/pipelineInsights";
+import { docTools } from "../features/documents/definitions";
+import { metricTools } from "../features/metrics/definitions";
+import { pokerTools } from "../features/poker/definitions";
+import { safeTools } from "../features/safe/definitions";
+import { securityTools } from "../features/security/definitions";
+import { timelineTools } from "../features/timeline/definitions";
 import { capacityTools } from "../features/capacity/toolsCapacity";
 import { realTimeTools } from "../features/realTime/definitions";
 import { catchUpTools } from "../features/deliveryTrack/definitions";
 import { maturityTools } from "../features/maturity/definitions";
 import { healthTools } from "../features/health/toolsHealth";
 import { intakeTools } from "../features/intake/toolsIntake";
+import { backlogDesignTools } from "../features/backlogDesign/toolsBacklogDesign";
 import { breakdownTools } from "../features/breakdown/toolsBreakdown";
 import { visualizeTools } from "../features/visualize/toolsVisualize";
-import { wireframeTools } from "../features/wireframe/toolsWireframe";
+import { wireframeTools } from "../features/wireframe/definitions";
 import { bulkTools } from "../features/bulk/toolsBulk";
 import { discoveryTools } from "../features/discovery/toolsDiscovery";
 import { impactTools } from "../features/impact/toolsImpact";
 import { groundingTools } from "../features/grounding/toolsGrounding";
+import { productKnowledgeTools } from "../features/productKnowledge/toolsKnowledge";
 import { rewriteTools } from "../features/rewrite/toolsRewrite";
 import { oneClickTools } from "../features/oneClick/lazyTools";
 import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePacks/lazyTools";
@@ -52,6 +54,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   pipelineTools,
   backlogTools,
   wikiTools,
+  productKnowledgeTools,
   gitTools,
   pipelineInsightTools,
   timelineTools,
@@ -66,6 +69,7 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   securityTools,
   healthTools,
   intakeTools,
+  backlogDesignTools,
   breakdownTools,
   oneClickTools,
   visualizeTools,

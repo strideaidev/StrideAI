@@ -20,8 +20,7 @@ import {
   TeamIteration,
   WorkItem,
 } from "../../platform/ado";
-import { defineTool, ToolDefinition } from "../chatClient";
-import { daysIn, workingDaysBetween } from "../../features/capacity/capacity";
+import { daysIn, workingDaysBetween } from "../../lib/calendar";
 import { teamSetup } from "../../features/capacity/teamSetup";
 import {
   AgentContext,
@@ -41,83 +40,10 @@ import {
   ToolArgs,
   ToolModule,
 } from "../toolkit";
-import { t } from "../../i18n";
 
-const SPRINT_TOOLS: ToolDefinition[] = [
-  defineTool("list_team_work_items", "List recently changed open work items in a team's area paths, for triage or stand-ups.", {
-    team: { type: "string", description: "Team name. Defaults to the current team." },
-  }),
-  defineTool(
-    "list_iterations",
-    "List a team's sprints (iterations) with exact paths and dates, and identify the current, previous, and next sprint.",
-    {
-      team: { type: "string", description: "Team name. Defaults to the current team." },
-    },
-  ),
-  defineTool("list_teams", "List the teams in this project. With team, also list that team's members.", {
-    team: { type: "string", description: "Team name to include members for" },
-  }),
-  defineTool(
-    "get_team_capacity",
-    "Get a team's sprint capacity from Azure Boards: hours per day per person and activity, days off, working days, and total and remaining capacity in hours.",
-    {
-      team: { type: "string", description: "Team name. Defaults to the current team." },
-      sprint: { type: "string", description: "Sprint name or path, or current, previous, or next. Defaults to current." },
-    },
-  ),
-  defineTool(
-    "create_sprint",
-    "Create a sprint (iteration) with dates and add it to a team. The user must approve it.",
-    {
-      name: { type: "string", description: "Sprint name, for example Sprint 14" },
-      startDate: { type: "string", description: "YYYY-MM-DD" },
-      finishDate: { type: "string", description: "YYYY-MM-DD" },
-      team: { type: "string", description: "Team to add the sprint to. Defaults to the current team." },
-      parentPath: { type: "string", description: "Optional parent iteration path, for example Project\\Release 2" },
-    },
-    ["name", "startDate", "finishDate"],
-  ),
-  defineTool(
-    "get_sprint_report",
-    "Sprint health and daily stand-up report for a team's sprint: progress by state category, story points, remaining work against capacity per person, blocked, stale, unassigned, and unestimated items, and what was completed, started, or added since the previous working day.",
-    {
-      team: { type: "string", description: "Team name. Defaults to the current team." },
-      sprint: { type: "string", description: "Sprint name or path, or current, previous, or next. Defaults to current." },
-      mode: {
-        type: "string",
-        enum: ["health", "standup"],
-        description: "health for sprint status and risks (default), standup for a daily stand-up",
-      },
-    },
-  ),
-];
+import { DEFINITIONS } from "./definitions/sprints";
 
-export const sprintTools: ToolModule = {
-  tools: SPRINT_TOOLS,
-  writeTools: { create_sprint: "planning" },
-  label: sprintToolLabel,
-  run: runSprintTool,
-};
-
-function sprintToolLabel(name: string, args: ToolArgs): string | undefined {
-  const str = (key: string) => String(args[key] ?? "").trim();
-  switch (name) {
-    case "list_team_work_items":
-      return str("team") ? t("toolLoadedRecentFor", { team: str("team") }) : t("toolLoadedRecent");
-    case "list_iterations":
-      return t("toolListIterations");
-    case "list_teams":
-      return t("toolListTeams");
-    case "get_team_capacity":
-      return t("toolTeamCapacity", { team: str("team") || "–", sprint: str("sprint") || "current" });
-    case "create_sprint":
-      return t("toolCreateSprint", { name: str("name") });
-    case "get_sprint_report":
-      return t(args.mode === "standup" ? "toolStandup" : "toolSprintReport", { sprint: str("sprint") || t("cardCurrent").toLowerCase() });
-    default:
-      return undefined;
-  }
-}
+export const sprintTools: ToolModule = { ...DEFINITIONS, run: runSprintTool };
 
 async function runSprintTool(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
   const { project } = ctx;
@@ -194,19 +120,6 @@ async function runSprintTool(ctx: AgentContext, name: string, args: ToolArgs): P
   }
 }
 
-/** Weekdays (UTC, YYYY-MM-DD) from start to end inclusive. */
-function weekdays(start: string | undefined, end: string | undefined): string[] {
-  if (!start || !end) return [];
-  const days: string[] = [];
-  const day = new Date(`${start.slice(0, 10)}T00:00:00Z`);
-  const last = new Date(`${end.slice(0, 10)}T00:00:00Z`);
-  for (let guard = 0; day <= last && guard < 400; guard++) {
-    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days.push(day.toISOString().slice(0, 10));
-    day.setUTCDate(day.getUTCDate() + 1);
-  }
-  return days;
-}
-
 function localDay(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -230,7 +143,7 @@ async function sprintCapacity(project: AdoProject, team: AdoTeam, sprint: TeamIt
     teamSetup(project, team).catch(() => undefined),
   ]);
   // The team's own working days from its settings, so six-day weeks and other calendars count right.
-  const sprintDays = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays || [1, 2, 3, 4, 5]);
+  const sprintDays = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays);
   const today = localDay();
   const teamOff = daysIn(teamDaysOff);
   const workDays = sprintDays.filter((day) => !teamOff.has(day));
@@ -438,7 +351,9 @@ async function sprintReport(ctx: AgentContext, args: ToolArgs) {
     })
     .sort((a, b) => (a.name === "Unassigned" ? 1 : 0) - (b.name === "Unassigned" ? 1 : 0) || b.total - b.done - (a.total - a.done));
 
-  const days = weekdays(sprint.attributes?.startDate, sprint.attributes?.finishDate);
+  // Without capacity data, the sprint's length still follows the team's working days.
+  const setup = capacity ? undefined : await teamSetup(project, team).catch(() => undefined);
+  const days = workingDaysBetween(sprint.attributes?.startDate, sprint.attributes?.finishDate, setup?.workingDays);
   const today = localDay();
   const workingDays = capacity?.workingDays ?? days.length;
   const remainingDays = capacity?.remainingWorkingDays ?? days.filter((day) => day >= today).length;

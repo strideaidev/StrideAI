@@ -33,7 +33,7 @@ const cs: Text = {
   now: "teď",
   people: "Podle osob",
   person: "Osoba",
-  peopleHidden: "Součty po osobách vidí jen správci projektu.",
+  peopleHidden: "Vidíte svůj vlastní řádek; součty ostatních vidí jen správci projektu.",
   notStarted: "{count} položek ještě nezačalo.",
   truncated: "Dalších {count} položek se neměří.",
   partial: "Některé propojené pull requesty nebo buildy nebylo možné s vaším přístupem načíst.",
@@ -42,6 +42,7 @@ const cs: Text = {
   open: "otevřený",
   build: "Build dokončen {date}",
   empty: "Práce na tomto ještě nezačala, takže není co ukázat.",
+  daysOff: "{count} volných dnů týmu se nepočítá.",
 };
 
 const de: Text = {
@@ -75,7 +76,7 @@ const de: Text = {
   now: "jetzt",
   people: "Nach Person",
   person: "Person",
-  peopleHidden: "Summen pro Person sehen nur Projektadministratoren.",
+  peopleHidden: "Sie sehen Ihre eigene Zeile; die Summen anderer sehen nur Projektadministratoren.",
   notStarted: "{count} Elemente haben noch nicht begonnen.",
   truncated: "{count} weitere Elemente werden nicht gemessen.",
   partial: "Einige verknüpfte Pull Requests oder Builds konnten mit Ihrem Zugriff nicht gelesen werden.",
@@ -84,6 +85,7 @@ const de: Text = {
   open: "offen",
   build: "Build fertig {date}",
   empty: "Die Arbeit hieran hat noch nicht begonnen, daher gibt es noch keine Echtzeit.",
+  daysOff: "{count} freie Tage des Teams werden nicht gezählt.",
 };
 
 const es: Text = {
@@ -117,7 +119,7 @@ const es: Text = {
   now: "ahora",
   people: "Por persona",
   person: "Persona",
-  peopleHidden: "Los totales por persona solo los ven los administradores del proyecto.",
+  peopleHidden: "Ves tu propia fila; los totales de otras personas solo los ven los administradores del proyecto.",
   notStarted: "{count} elementos aún no han empezado.",
   truncated: "{count} elementos más no se miden.",
   partial: "Algunos pull requests o builds vinculados no se pudieron leer con su acceso.",
@@ -126,6 +128,7 @@ const es: Text = {
   open: "abierto",
   build: "Build terminado {date}",
   empty: "El trabajo aún no ha empezado, así que no hay tiempo real que mostrar.",
+  daysOff: "No se cuentan {count} días libres del equipo.",
 };
 
 const fr: Text = {
@@ -159,7 +162,7 @@ const fr: Text = {
   now: "maintenant",
   people: "Par personne",
   person: "Personne",
-  peopleHidden: "Les totaux par personne sont réservés aux administrateurs du projet.",
+  peopleHidden: "Vous voyez votre propre ligne ; les totaux des autres personnes sont réservés aux administrateurs du projet.",
   notStarted: "{count} éléments n'ont pas encore commencé.",
   truncated: "{count} éléments de plus ne sont pas mesurés.",
   partial: "Certaines pull requests ou builds liés n'ont pas pu être lus avec votre accès.",
@@ -168,6 +171,7 @@ const fr: Text = {
   open: "ouverte",
   build: "Build terminé le {date}",
   empty: "Le travail n'a pas encore commencé, il n'y a donc pas de temps réel à afficher.",
+  daysOff: "{count} jours de congé de l'équipe ne sont pas comptés.",
 };
 
 const it: Text = {
@@ -201,7 +205,7 @@ const it: Text = {
   now: "ora",
   people: "Per persona",
   person: "Persona",
-  peopleHidden: "I totali per persona sono visibili solo agli amministratori del progetto.",
+  peopleHidden: "Vedi la tua riga; i totali delle altre persone sono visibili solo agli amministratori del progetto.",
   notStarted: "{count} elementi non sono ancora iniziati.",
   truncated: "Altri {count} elementi non vengono misurati.",
   partial: "Alcune pull request o build collegate non sono leggibili con il tuo accesso.",
@@ -210,6 +214,7 @@ const it: Text = {
   open: "aperta",
   build: "Build terminata il {date}",
   empty: "Il lavoro non è ancora iniziato, quindi non c'è tempo reale da mostrare.",
+  daysOff: "{count} giorni liberi del team non sono contati.",
 };
 
 const ja: Text = {
@@ -243,7 +248,7 @@ const ja: Text = {
   now: "現在",
   people: "人別",
   person: "人",
-  peopleHidden: "人別の合計はプロジェクト管理者のみに表示されます。",
+  peopleHidden: "自分の行は表示されます。他の人の合計はプロジェクト管理者のみに表示されます。",
   notStarted: "{count} 件の項目はまだ開始されていません。",
   truncated: "さらに {count} 件の項目は計測されていません。",
   partial: "一部のリンクされたプル要求またはビルドは、あなたのアクセス権では読み取れませんでした。",
@@ -252,6 +257,7 @@ const ja: Text = {
   open: "オープン",
   build: "ビルド完了 {date}",
   empty: "まだ作業が開始されていないため、表示する実時間はありません。",
+  daysOff: "チームの休日 {count} 日は数えていません。",
 };
 
 const ko: Text = {
@@ -285,7 +291,7 @@ const ko: Text = {
   now: "현재",
   people: "사람별",
   person: "사람",
-  peopleHidden: "사람별 합계는 프로젝트 관리자에게만 표시됩니다.",
+  peopleHidden: "본인 행은 표시됩니다. 다른 사람의 합계는 프로젝트 관리자에게만 표시됩니다.",
   notStarted: "{count}개 항목이 아직 시작되지 않았습니다.",
   truncated: "{count}개 항목은 더 측정되지 않습니다.",
   partial: "일부 연결된 끌어오기 요청 또는 빌드는 현재 권한으로 읽을 수 없습니다.",
@@ -294,6 +300,7 @@ const ko: Text = {
   open: "열림",
   build: "빌드 완료 {date}",
   empty: "아직 작업이 시작되지 않아 표시할 실제 시간이 없습니다.",
+  daysOff: "팀 휴무일 {count}일은 계산하지 않았습니다.",
 };
 
 const pl: Text = {
@@ -327,7 +334,7 @@ const pl: Text = {
   now: "teraz",
   people: "Według osób",
   person: "Osoba",
-  peopleHidden: "Sumy na osobę widzą tylko administratorzy projektu.",
+  peopleHidden: "Widzisz swój wiersz; sumy innych osób widzą tylko administratorzy projektu.",
   notStarted: "{count} elementów jeszcze się nie rozpoczęło.",
   truncated: "Kolejne {count} elementów nie jest mierzonych.",
   partial: "Niektórych powiązanych pull requestów lub buildów nie można odczytać z Twoim dostępem.",
@@ -336,6 +343,7 @@ const pl: Text = {
   open: "otwarty",
   build: "Build ukończony {date}",
   empty: "Praca jeszcze się nie rozpoczęła, więc nie ma rzeczywistego czasu do pokazania.",
+  daysOff: "Nie liczono {count} dni wolnych zespołu.",
 };
 
 const pt: Text = {
@@ -369,7 +377,7 @@ const pt: Text = {
   now: "agora",
   people: "Por pessoa",
   person: "Pessoa",
-  peopleHidden: "Os totais por pessoa só aparecem para administradores do projeto.",
+  peopleHidden: "Você vê a sua própria linha; os totais de outras pessoas só aparecem para administradores do projeto.",
   notStarted: "{count} itens ainda não começaram.",
   truncated: "Mais {count} itens não são medidos.",
   partial: "Alguns pull requests ou builds vinculados não puderam ser lidos com o seu acesso.",
@@ -378,6 +386,7 @@ const pt: Text = {
   open: "aberto",
   build: "Build concluído em {date}",
   empty: "O trabalho ainda não começou, então não há tempo real para mostrar.",
+  daysOff: "Não são contados {count} dias de folga da equipa.",
 };
 
 const ru: Text = {
@@ -411,7 +420,7 @@ const ru: Text = {
   now: "сейчас",
   people: "По людям",
   person: "Человек",
-  peopleHidden: "Итоги по людям видят только администраторы проекта.",
+  peopleHidden: "Вы видите свою строку; итоги других людей видят только администраторы проекта.",
   notStarted: "{count} элементов еще не начаты.",
   truncated: "Еще {count} элементов не измеряются.",
   partial: "Некоторые связанные pull request или сборки нельзя прочитать с вашим доступом.",
@@ -420,6 +429,7 @@ const ru: Text = {
   open: "открыт",
   build: "Сборка завершена {date}",
   empty: "Работа еще не начата, поэтому реального времени пока нет.",
+  daysOff: "{count} выходных дней команды не учтены.",
 };
 
 const tr: Text = {
@@ -453,7 +463,7 @@ const tr: Text = {
   now: "şimdi",
   people: "Kişiye göre",
   person: "Kişi",
-  peopleHidden: "Kişi bazında toplamlar yalnızca proje yöneticilerine gösterilir.",
+  peopleHidden: "Kendi satırınızı görürsünüz; diğer kişilerin toplamları yalnızca proje yöneticilerine gösterilir.",
   notStarted: "{count} öğe henüz başlamadı.",
   truncated: "{count} öğe daha ölçülmedi.",
   partial: "Bağlı bazı pull request'ler veya build'ler erişiminizle okunamadı.",
@@ -462,48 +472,50 @@ const tr: Text = {
   open: "açık",
   build: "Build bitti {date}",
   empty: "Bu işe henüz başlanmadı, gösterilecek gerçek süre yok.",
+  daysOff: "{count} ekip izin günü sayılmadı.",
 };
 
 const zh: Text = {
   working: "工作中",
-  review: "审阅中",
+  review: "檢閱中",
   deploy: "等待部署",
-  testing: "测试",
+  testing: "測試",
   waiting: "等待",
   blocked: "受阻",
-  titleItem: "#{id} 的实际时间",
-  titleSprint: "{sprint} 的实际时间",
-  how: "仅计工作时间：团队工作日的 {start}:00 至 {end}:00，按你的时区。根据工作项历史：进行中状态为工作中，链接的拉取请求打开期间为审阅中，从最后一次合并到链接的生成完成为等待部署，已解决状态为测试，退回后为等待，Blocked 为 Yes 或带有 Blocked 标记时为受阻。开始工作前的时间不计入。专注调整会把一个人的工时分摊到其同时处于工作中的各项上。",
-  total: "实际时间",
-  focus: "工作中（专注调整）",
-  estimate: "原始估计",
+  titleItem: "#{id} 的實際時間",
+  titleSprint: "{sprint} 的實際時間",
+  how: "僅計工作時間：小組工作日的 {start}:00 至 {end}:00，按您的時區。根據工作項目歷史：進行中狀態為工作中，連結的提取要求開啟期間為檢閱中，從最後一次合併到連結的組建完成為等待部署，已解決狀態為測試，退回後為等待，Blocked 為 Yes 或帶有 Blocked 標籤時為受阻。開始工作前的時間不計入。專注調整會把一個人的工時分攤到其同時處於工作中的各項上。",
+  total: "實際時間",
+  focus: "工作中（專注調整）",
+  estimate: "原始估計",
   completed: "已完成工作",
-  longestWait: "等待最久的阶段：{phase}。",
-  items: "工作项",
-  item: "工作项",
-  titleColumn: "标题",
-  assignee: "指派给",
-  started: "开始",
+  longestWait: "等待最久的階段：{phase}。",
+  items: "工作項目",
+  item: "工作項目",
+  titleColumn: "標題",
+  assignee: "指派給",
+  started: "開始",
   finished: "完成",
-  days: "日历天数",
-  timeline: "时间线",
-  from: "从",
+  days: "日曆天數",
+  timeline: "時間軸",
+  from: "從",
   to: "到",
-  phase: "阶段",
-  who: "负责人",
-  hours: "小时",
-  now: "现在",
-  people: "按人员",
-  person: "人员",
-  peopleHidden: "按人员的合计仅对项目管理员显示。",
-  notStarted: "{count} 项尚未开始。",
-  truncated: "另有 {count} 项未计量。",
-  partial: "部分链接的拉取请求或生成无法以你的权限读取。",
-  pullRequest: "拉取请求 !{id}",
-  merged: "{date} 已合并",
-  open: "打开",
-  build: "生成完成 {date}",
-  empty: "这项工作尚未开始，因此没有可显示的实际时间。",
+  phase: "階段",
+  who: "負責人",
+  hours: "小時",
+  now: "現在",
+  people: "按人員",
+  person: "人員",
+  peopleHidden: "您可以看到自己的一行；其他人的合計僅對專案管理員顯示。",
+  notStarted: "{count} 項尚未開始。",
+  truncated: "另有 {count} 項未計量。",
+  partial: "部分連結的提取要求或組建無法以您的權限讀取。",
+  pullRequest: "提取要求 !{id}",
+  merged: "{date} 已合併",
+  open: "開啟",
+  build: "組建完成 {date}",
+  empty: "這項工作尚未開始，因此沒有可顯示的實際時間。",
+  daysOff: "未計入 {count} 個小組休息日。",
 };
 
 export const TIME_TEXT_TRANSLATIONS = { cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };

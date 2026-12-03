@@ -24,7 +24,21 @@ export interface OutlineLine {
   title: string;
   description?: string;
   criteria?: string;
+  /** Task templates: the kind of work, and the hours it is estimated at. Written only where the type has the fields. */
+  activity?: string;
+  estimate?: number;
 }
+
+/** The fields of one work item type that an estimate and an activity are written to; a type without them gets neither. */
+export interface TaskFields {
+  /** Fields the hours go into: Original Estimate and Remaining Work, whichever the type has. */
+  hours: string[];
+  activity?: string;
+  activities?: string[];
+}
+
+/** The task fields of each type that may appear in an outline, by the type's name in lower case. */
+export type TaskFieldsByType = Record<string, TaskFields>;
 
 export interface OutlineIssue {
   title?: string;
@@ -207,8 +221,17 @@ export interface OutlineRoot {
   iteration?: string;
 }
 
-/** The create_work_items arguments: lines without a title are left out, and the lines under them move up a level. */
-export function outlineToCreateItems(lines: OutlineLine[], root: OutlineRoot, levels: OutlineLevel[]): OutlineCreateItem[] {
+/**
+ * The create_work_items arguments: lines without a title are left out, and the lines under them move up a level. A
+ * line's hours and activity are written only to the fields its type has (`taskFields`), so a process without them
+ * still saves.
+ */
+export function outlineToCreateItems(
+  lines: OutlineLine[],
+  root: OutlineRoot,
+  levels: OutlineLevel[],
+  taskFields: TaskFieldsByType = {},
+): OutlineCreateItem[] {
   let kept = lines;
   for (let index = kept.findIndex((line) => !line.title.trim()); index >= 0; index = kept.findIndex((line) => !line.title.trim()))
     kept = removeLine(kept, index, levels);
@@ -219,6 +242,10 @@ export function outlineToCreateItems(lines: OutlineLine[], root: OutlineRoot, le
     if (root.iteration) fields["System.IterationPath"] = root.iteration;
     if (line.description?.trim()) fields["System.Description"] = line.description.trim();
     if (line.criteria?.trim()) fields[CRITERIA_FIELD] = line.criteria.trim();
+    const own = taskFields[line.type.toLowerCase()];
+    if (own && typeof line.estimate === "number" && Number.isFinite(line.estimate) && line.estimate >= 0)
+      for (const field of own.hours) fields[field] = line.estimate;
+    if (own?.activity && line.activity?.trim()) fields[own.activity] = line.activity.trim();
     const parent = parents[index];
     return {
       ref: line.key,

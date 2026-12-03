@@ -3,19 +3,25 @@ import { t } from "../../i18n";
 import {
   ANALYZE_DELIVERY,
   ANALYZE_TOOLS,
+  APPLY_TASK_TEMPLATE,
+  CHECK_ITEM_QUALITY,
   CHECK_TEST_COVERAGE,
   COVERAGE_TOOLS,
   DESCRIBE_PULL_REQUEST,
   DESCRIBE_TOOLS,
+  DRAFT_SPRINT_GOAL,
   ESTIMATE_TOOLS,
   FIND_IMPLEMENTATION,
   FIND_TOOLS,
+  GOAL_TOOLS,
   IMPROVE_TOOLS,
   INSPECT_BUG,
   INSPECT_TOOLS,
   IMPROVE_WORK_ITEM,
+  QUALITY_TOOLS,
   RELEASE_NOTES_TOOLS,
   SUGGEST_ESTIMATE,
+  TEMPLATE_TOOLS,
   WRITE_RELEASE_NOTES,
 } from "./definitions";
 
@@ -29,6 +35,9 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [INSPECT_BUG]: async () => (await import("../inspect/toolsInspect")).inspectTools,
   [DESCRIBE_PULL_REQUEST]: async () => (await import("../prDescribe/toolsDescribe")).describeTools,
   [WRITE_RELEASE_NOTES]: async () => (await import("../releaseNotes/toolsReleaseNotes")).releaseNotesTools,
+  [CHECK_ITEM_QUALITY]: async () => (await import("../health/toolsItemQuality")).itemQualityTools,
+  [APPLY_TASK_TEMPLATE]: async () => (await import("../taskTemplates/toolsTemplates")).templateTools,
+  [DRAFT_SPRINT_GOAL]: async () => (await import("../sprintGoals/toolsGoal")).goalTools,
 };
 const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [SUGGEST_ESTIMATE]: "toolEstimate",
@@ -38,6 +47,9 @@ const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [INSPECT_BUG]: "toolInspectBug",
   [ANALYZE_DELIVERY]: "toolAnalyze",
   [DESCRIBE_PULL_REQUEST]: "toolDescribe",
+  [CHECK_ITEM_QUALITY]: "toolItemQuality",
+  [APPLY_TASK_TEMPLATE]: "toolTemplates",
+  [DRAFT_SPRINT_GOAL]: "toolSprintGoal",
 };
 
 export const oneClickTools: ToolModule = {
@@ -50,6 +62,9 @@ export const oneClickTools: ToolModule = {
     ...ANALYZE_TOOLS,
     ...DESCRIBE_TOOLS,
     ...RELEASE_NOTES_TOOLS,
+    ...QUALITY_TOOLS,
+    ...TEMPLATE_TOOLS,
+    ...GOAL_TOOLS,
   ],
   label: (name, args) =>
     name === WRITE_RELEASE_NOTES

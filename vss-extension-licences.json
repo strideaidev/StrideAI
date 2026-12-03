@@ -1,0 +1,93 @@
+{
+  "manifestVersion": 1,
+  "id": "strideai-licences",
+  "publisher": "strideai",
+  "version": "0.89.2",
+  "name": "License Manager for Azure DevOps AI",
+  "description": "Read-only license manager for Azure DevOps. See which paid Azure DevOps access levels nobody has used for 30, 60 or 90 days and what they cost. Read only: it never changes or removes an access level.",
+  "public": true,
+  "categories": ["Azure Boards"],
+  "tags": ["Licences", "Licenses", "Access levels", "Cost control", "Savings", "Users", "Basic", "Test Plans", "Stakeholder", "Administration"],
+  "content": {
+    "details": {
+      "path": "overview-licences.md"
+    }
+  },
+  "screenshots": [
+    {
+      "path": "images/licences/unused.png"
+    },
+    {
+      "path": "images/licences/everyone.png"
+    }
+  ],
+  "branding": {
+    "color": "#124a40",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "uri": "https://github.com/strideaidev/StrideAI"
+  },
+  "badges": [
+    {
+      "href": "https://github.com/strideaidev/StrideAI/blob/main/LICENSE",
+      "uri": "https://img.shields.io/badge/license-MIT-blue",
+      "description": "MIT licence"
+    }
+  ],
+  "CustomerQnASupport": {
+    "enableqna": true,
+    "url": "https://github.com/strideaidev/StrideAI/discussions"
+  },
+  "links": {
+    "learn": {
+      "uri": "https://aistride.dev/docs/"
+    },
+    "support": {
+      "uri": "https://aistride.dev/#/support"
+    },
+    "privacypolicy": {
+      "uri": "https://aistride.dev/legal/privacy/"
+    },
+    "license": {
+      "uri": "https://aistride.dev/license.txt"
+    }
+  },
+  "targets": [
+    {
+      "id": "Microsoft.VisualStudio.Services"
+    }
+  ],
+  "scopes": ["vso.memberentitlementmanagement"],
+  "icons": {
+    "default": "images/strideai-icon.png"
+  },
+  "files": [
+    {
+      "path": "dist",
+      "addressable": true
+    },
+    {
+      "path": "images/strideai-icon.png",
+      "addressable": true
+    },
+    {
+      "path": "images/licences",
+      "addressable": true
+    }
+  ],
+  "contributions": [
+    {
+      "id": "strideai-licences-hub",
+      "type": "ms.vss-web.hub",
+      "targets": ["ms.vss-admin-web.collection-admin-hub-group"],
+      "properties": {
+        "name": "License Manager",
+        "order": 100,
+        "iconName": "Money",
+        "uri": "dist/licences.html"
+      }
+    }
+  ]
+}

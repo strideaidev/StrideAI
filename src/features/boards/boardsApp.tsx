@@ -5,10 +5,11 @@ import { AdoProject, initializeAdo, workItemUrl } from "../../platform/ado";
 import { AgentContext } from "../../assistant/toolkit";
 import { Board, deleteBoard, listBoards, Pin, removePin, renameBoard } from "./boards";
 import { LinksContext } from "../../chat/cards";
-import { ResultCard } from "../../chat/resultCard";
+import { preloadCards, ResultCard } from "../../chat/lazyCard";
 import { IconClose, IconEdit, IconRetry, IconTrash } from "../../chat/icons";
 import { detectLanguage, getLanguage, loadLanguage, setLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
+import { friendlyText } from "../../chat/friendlyError";
 import { runReadTool, ToolRun } from "./pinRunner";
 import { loadSettings } from "../../settings/settingsStore";
 
@@ -30,6 +31,7 @@ async function inTurns<T>(items: T[], task: (item: T) => Promise<void>): Promise
 }
 
 export function BoardsApp(): React.JSX.Element {
+  React.useEffect(preloadCards, []);
   const [project, setProject] = React.useState<AdoProject>();
   const [ctx, setCtx] = React.useState<AgentContext>();
   const [boards, setBoards] = React.useState<Board[]>();
@@ -65,7 +67,7 @@ export function BoardsApp(): React.JSX.Element {
         SDK.notifyLoadSucceeded();
       })
       .catch((reason: unknown) => {
-        setError(errorText(reason));
+        setError(friendlyText(reason));
         SDK.notifyLoadFailed(errorText(reason));
       });
   }, []);
@@ -110,7 +112,7 @@ export function BoardsApp(): React.JSX.Element {
     try {
       await task();
     } catch (reason) {
-      setError(errorText(reason));
+      setError(friendlyText(reason));
     }
   };
 

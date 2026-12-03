@@ -125,6 +125,9 @@ export const IconBranch = icon(
     <path d="M6 7v10M18 10a6 6 0 0 1-6 6H8" />
   </>,
 );
+export const IconPaperclip = icon(
+  <path d="M21.4 11.1l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9" />,
+);
 export const IconImage = icon(
   <>
     <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -167,3 +170,16 @@ export const IconLock = icon(
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
   </>,
 );
+export const IconThumbUp = icon(
+  <>
+    <path d="M7 10v11" />
+    <path d="M7 10l4-7a2.5 2.5 0 0 1 3 3l-1 4h5.5a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />
+  </>,
+);
+export const IconThumbDown = icon(
+  <>
+    <path d="M17 14V3" />
+    <path d="M17 14l-4 7a2.5 2.5 0 0 1-3-3l1-4H5.5a2 2 0 0 1-2-2.4l1.5-7A2 2 0 0 1 7 3h13a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1z" />
+  </>,
+);
+export const IconBookmark = icon(<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" />);

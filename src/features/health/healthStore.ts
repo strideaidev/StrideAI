@@ -1,8 +1,8 @@
 import { extensionData } from "../../platform/extensionData";
 import { appendRun, cleanRuns, HealthRun } from "./lenses";
 
-const COLLECTION = "strideai-health";
-const SCOPE = { scopeType: "Default" };
+export const COLLECTION = "strideai-health";
+export const SCOPE = { scopeType: "Default" };
 const docId = (projectId: string) => `runs-${projectId}`;
 
 interface RunsDocument {

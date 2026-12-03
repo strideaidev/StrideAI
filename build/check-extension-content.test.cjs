@@ -12,7 +12,8 @@ function fixture(run) {
     fs.mkdirSync(path.join(root, "tasks"));
     fs.mkdirSync(path.join(root, "tasks", "Task"));
     const files = [{ path: "dist" }, { path: "taskdist/Task" }];
-    for (const name of ["vss-extension.json", "vss-extension-dev.json"]) fs.writeFileSync(path.join(root, name), JSON.stringify({ files }));
+    for (const name of ["vss-extension.json", "vss-extension-dev.json"])
+      fs.writeFileSync(path.join(root, name), JSON.stringify({ categories: ["Azure Boards"], files }));
     return run(root, () => spawnSync(process.execPath, [path.join(__dirname, "check-extension-content.cjs"), root], { encoding: "utf8" }));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -43,4 +44,58 @@ test("release content rejects symlinked parents even when the target stays insid
       throw error;
     }
     assert.notEqual(check().status, 0);
+  }));
+
+test("menu hubs must use an icon that Azure DevOps can draw", () =>
+  fixture((root, check) => {
+    fs.renameSync(path.join(root, "tasks"), path.join(root, "taskdist"));
+    const write = (iconName) =>
+      fs.writeFileSync(
+        path.join(root, "vss-extension.json"),
+        JSON.stringify({
+          categories: ["Azure Boards"],
+          files: [{ path: "dist" }, { path: "taskdist/Task" }],
+          contributions: [{ id: "hub", type: "ms.vss-web.hub", targets: [".group"], properties: { iconName } }],
+        }),
+      );
+    write("Ribbon");
+    assert.equal(check().status, 0);
+    write("Trophy2");
+    const result = check();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Menu icon Azure DevOps cannot draw: hub uses Trophy2/);
+  }));
+
+test("listings stay under Azure Boards: no Azure Pipelines category", () =>
+  fixture((root, check) => {
+    fs.renameSync(path.join(root, "tasks"), path.join(root, "taskdist"));
+    const write = (categories) =>
+      fs.writeFileSync(
+        path.join(root, "vss-extension.json"),
+        JSON.stringify({ categories, files: [{ path: "dist" }, { path: "taskdist/Task" }] }),
+      );
+    write(["Azure Boards", "Azure Repos", "Azure Test Plans"]);
+    assert.equal(check().status, 0);
+    write(["Azure Boards", "Azure Pipelines"]);
+    assert.notEqual(check().status, 0);
+    write(["Azure Repos"]);
+    assert.notEqual(check().status, 0);
+    write(undefined);
+    assert.notEqual(check().status, 0);
+    write(null);
+    assert.notEqual(check().status, 0);
+  }));
+
+test("packaged images stay inside the size budget", () =>
+  fixture((root, check) => {
+    fs.renameSync(path.join(root, "tasks"), path.join(root, "taskdist"));
+    fs.mkdirSync(path.join(root, "images", "overview"), { recursive: true });
+    const files = [{ path: "dist" }, { path: "taskdist/Task" }, { path: "images/overview" }];
+    fs.writeFileSync(path.join(root, "vss-extension.json"), JSON.stringify({ categories: ["Azure Boards"], files }));
+    fs.writeFileSync(path.join(root, "images", "overview", "small.png"), Buffer.alloc(200_000));
+    assert.equal(check().status, 0);
+    fs.writeFileSync(path.join(root, "images", "overview", "huge.png"), Buffer.alloc(10_000_000));
+    const result = check();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /over the 10 MB budget\. Run npm run images/);
   }));

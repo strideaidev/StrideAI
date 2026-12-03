@@ -2,20 +2,30 @@ import type { Messages } from "./en";
 import { CAPACITY_MESSAGES } from "../features/capacity/messages";
 import { DELIVERY_TRACK_MESSAGES } from "../features/deliveryTrack/messages";
 import { MATURITY_MESSAGES } from "../features/maturity/messages";
+import { QUALITY_LENS_MESSAGES } from "../features/health/qualityMessages";
 import { REAL_TIME_MESSAGES } from "../features/realTime/messages";
+import { TEAM_MEMORY_MESSAGES } from "../features/teamMemory/messages";
+import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Brazilian Portuguese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const pt: Messages = {
   ...CAPACITY_MESSAGES.pt,
   ...DELIVERY_TRACK_MESSAGES.pt,
   ...MATURITY_MESSAGES.pt,
+  ...QUALITY_LENS_MESSAGES.pt,
   ...REAL_TIME_MESSAGES.pt,
+  ...TEAM_MEMORY_MESSAGES.pt,
+  ...BACKLOG_DESIGN_MESSAGES.pt,
   ...COVERAGE_MESSAGES.pt,
   ...TEST_REPORT_MESSAGES.pt,
   ...TEST_RUN_MESSAGES.pt,
+  ...TASK_TEMPLATE_MESSAGES.pt,
+  ...SPRINT_GOAL_MESSAGES.pt,
   rolesTitle: "Espaço de trabalho de qualidade e funções",
   rolesHint: "Evidências visuais do seu projeto. A IA explica os riscos; você aprova cada alteração.",
   rolesQuality: "Qualidade de QA",
@@ -210,6 +220,12 @@ export const pt: Messages = {
   suggestPlanDetail: "Explorar um repositório e propor etapas",
   suggestPlanPrompt: "Ajude-me a planejar a implementação do item de trabalho #",
   errorEmpty: "O modelo retornou uma resposta vazia. Tente novamente ou reformule.",
+  errorTurn: "Algo deu errado ao responder. Seu chat está salvo, então você pode tentar novamente.",
+  answerUnfinished: "Esta resposta não foi concluída.",
+  continueAnswer: "Continuar",
+  pageCrashed: "Algo deu errado e esta página parou. Seus chats estão salvos. Recarregue para continuar.",
+  reloadPage: "Recarregar",
+  retrying: "Não deu certo. Tentando novamente…",
   errorPaused: "O StrideAI pausou após várias etapas. Peça para ele continuar se precisar de mais.",
   keySaveFailed: "Não foi possível salvar sua chave: {error}",
   retry: "Tentar novamente",
@@ -633,6 +649,7 @@ export const pt: Messages = {
   memoryHint:
     "O StrideAI lembra fatos úteis sobre este projeto e armazena em cache os dados do projeto neste navegador, para responder mais rápido com menos consultas. Os dados em cache são atualizados em segundo plano, o código é relido quando chegam novos commits e as entradas antigas são removidas automaticamente.",
   notesTitle: "Notas de versão: {sprint}",
+  memoryNotesTitle: "Notas lembradas ({count})",
   notesEmpty: "Nenhuma nota ainda. Peça ao StrideAI para lembrar algo, por exemplo uma convenção da equipe.",
   forgetNote: "Esquecer esta nota",
   forgetAllNotes: "Esquecer todas as notas",
@@ -953,6 +970,9 @@ export const pt: Messages = {
   deskRunning: "Executando…",
   deskNote:
     "As rotinas são executadas no seu navegador enquanto uma página do StrideAI está aberta, com o seu modelo e as suas permissões; toda alteração continua aguardando aprovação. Para trabalho quando não houver ninguém por perto, agende as tarefas de pipeline StrideAI Watch e Checks.",
+  deskAuto: "Executar sozinhas as tarefas devidas no meu navegador, com o meu modelo e chave de IA",
+  deskNoteManual:
+    "As tarefas só são executadas quando escolhe Executar agora, porque qualquer pessoa que possa alterar o repositório pode alterá-las. Ative a caixa acima para que as tarefas devidas comecem sozinhas enquanto uma página do StrideAI estiver aberta; cada alteração continua a aguardar aprovação.",
   deskChatTitle: "Mesa · {teammate} · {task}",
   renderFailed: "Não foi possível mostrar este conteúdo ({what}).",
   renderFailedPart: "parte da página",
@@ -1492,7 +1512,11 @@ export const pt: Messages = {
   intakeUnknownType: "Escolha um tipo deste projeto para cada item selecionado.",
   intakeEditHint: "Edite aqui ou diga ao StrideAI o que alterar. A criação ainda pede a sua aprovação.",
   intakeProposed: "Os itens estão aguardando sua aprovação abaixo.",
-  attachFiles: "Anexar capturas de tela, documentos ou transcrições de reuniões (.docx, .pdf, .vtt, .srt, .md, .txt, .csv)",
+  attachFiles:
+    "Anexar arquivos: PDF, Word (.docx), transcrições de reuniões (.vtt, .srt), capturas de tela, .md, .txt ou .csv. Baixe antes os arquivos do SharePoint ou OneDrive. Você também pode soltar arquivos aqui.",
+  composerAttachHint:
+    "Anexe PDF, Word, transcrições de reuniões ou capturas de tela com o clipe, ou solte-os aqui. Baixe antes os arquivos do SharePoint ou OneDrive.",
+  composerDropHint: "Solte PDF, Word, transcrições ou capturas de tela para anexá-los",
   documentLimit: "Você pode anexar até {count} documentos por mensagem.",
   documentEmpty: "Um documento não tinha texto legível e foi deixado de fora.",
   documentChars: "{count} caracteres",

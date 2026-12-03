@@ -2,8 +2,8 @@ import * as React from "react";
 import { FileChange } from "../platform/ado";
 import { toolLabel } from "../assistant/agent";
 import { assessRisk, Risk } from "../assistant/guardrails";
-import { readNewItems } from "../assistant/tools/workItems";
-import { voteLabel } from "../assistant/tools/pullRequests";
+import { readFileChanges, readNewItems } from "../assistant/tools/shared";
+import { voteLabel } from "../assistant/tools/definitions/pullRequests";
 import { ToolArgs } from "../assistant/toolkit";
 import { LinksContext } from "./cards";
 import { ChatImage } from "../assistant/chatClient";
@@ -12,9 +12,9 @@ import { IconComment, IconEdit } from "./icons";
 import { Markdown } from "./markdown";
 import { MessageKey, t } from "../i18n";
 import { errorText } from "../lib/errors";
-import { readFileChanges } from "../assistant/tools/git";
-import { plannedPi } from "../features/safe/toolsSafe";
-import { plannedSecurityBugs } from "../features/security/toolsSecurity";
+import { plannedPi } from "../features/safe/definitions";
+import { plannedSecurityBugs } from "../features/security/definitions";
+import { ParameterTable } from "../features/coverage/cardsCoverage";
 import { ImageStrip } from "./turns";
 
 interface ApprovalCardProps {
@@ -403,6 +403,44 @@ export function ApprovalCard({
         </div>
       </>
     );
+  } else if (action.name === "create_backlog") {
+    const counts = (action.args.counts && typeof action.args.counts === "object" ? action.args.counts : {}) as {
+      byType?: Record<string, number>;
+      created?: number;
+      updated?: number;
+    };
+    const created = Number(counts.created || 0);
+    const updated = Number(counts.updated || 0);
+    title = t("backlogApproveTitle", { source: value("title") });
+    verb = t("backlogApproveVerb", { count: created + updated });
+    body = (
+      <div className="approval-fields">
+        <ul className="bd-approve-list">
+          {Object.entries(counts.byType || {}).map(([type, count]) => (
+            <li key={type}>
+              <strong>{count}</strong> {type}
+            </li>
+          ))}
+          {updated > 0 && <li>{t("backlogApproveUpdates", { count: updated })}</li>}
+        </ul>
+        <p className="hint">{action.args.applySprints ? t("backlogApproveSprints") : t("backlogApproveNoSprints")}</p>
+        <p className="hint">{t("backlogApprovePrecheck")}</p>
+      </div>
+    );
+  } else if (action.name === "recycle_backlog_items") {
+    const ids = (Array.isArray(action.args.ids) ? action.args.ids : []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0);
+    title = t("backlogRecycleApproveTitle", { count: ids.length });
+    verb = t("backlogRecycleApproveVerb", { count: ids.length });
+    body = (
+      <div className="approval-ids">
+        <span className="approval-ids-label">{t("backlogRecycleApproveHint")}</span>
+        {ids.slice(0, 80).map((id) => (
+          <a key={id} href={links?.workItemUrl(id)} target="_blank" rel="noopener noreferrer">
+            #{id}
+          </a>
+        ))}
+      </div>
+    );
   } else if (action.name === "create_work_items") {
     let items: ReturnType<typeof readNewItems> = [];
     let problem = "";
@@ -737,12 +775,19 @@ function NewItemsPreview({
               <ol className="test-steps">
                 {item.steps.map((step, stepIndex) => (
                   <li key={stepIndex}>
-                    <span>{step.action}</span>
-                    {step.expected && <em>{t("expected", { text: step.expected })}</em>}
+                    {step.sharedStepsId ? (
+                      <span>{t("coverageSharedStep", { id: step.sharedStepsId })}</span>
+                    ) : (
+                      <>
+                        <span>{step.action}</span>
+                        {step.expected && <em>{t("expected", { text: step.expected })}</em>}
+                      </>
+                    )}
                   </li>
                 ))}
               </ol>
             ) : null}
+            {item.parameters ? <ParameterTable parameters={item.parameters} /> : null}
           </div>
         );
       })}

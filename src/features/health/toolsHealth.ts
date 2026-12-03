@@ -1,9 +1,9 @@
 import { getFieldDefinitions, getWorkItemsMany, personName, workItemUrl } from "../../platform/ado";
 import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { AgentContext, htmlToText, optionalString, POINT_FIELDS, ToolArgs, ToolModule } from "../../assistant/toolkit";
-import { selectBacklogItems } from "../../assistant/tools/backlog";
+import { selectBacklogItems } from "../../assistant/tools/shared";
 import { t } from "../../i18n";
-import { availableLenses, HealthRun, ItemScore, Lens, MAX_ITEMS, previousRun, scoreItem, summarizeHealth } from "./lenses";
+import { availableLenses, findLens, HealthRun, ItemScore, Lens, MAX_ITEMS, previousRun, scoreItem, summarizeHealth } from "./lenses";
 import { loadRuns, saveRun } from "./healthStore";
 
 const CHECK = "check_backlog_health";
@@ -43,6 +43,7 @@ const TOOLS: ToolDefinition[] = [
                 properties: {
                   criterion: { type: "string", description: "Criterion ID" },
                   score: { type: "integer", minimum: 0, maximum: 3 },
+                  na: { type: "boolean", description: "True when the lens allows it and the criterion does not apply to the item." },
                   evidence: { type: "string" },
                 },
                 required: ["criterion", "score"],
@@ -69,18 +70,9 @@ export const healthTools: ToolModule = {
   },
 };
 
+/** The lenses that score items; a quadrant lens such as SWOT only works on one item (check_item_quality). */
 function lensesOf(ctx: AgentContext): Lens[] {
-  return ctx.lenses?.length ? ctx.lenses : availableLenses({ lenses: [], hidden: [] });
-}
-
-function findLens(lenses: Lens[], wanted: string | undefined): Lens | undefined {
-  if (!wanted) return undefined;
-  const key = wanted.trim().toLowerCase();
-  return (
-    lenses.find((lens) => lens.id === key) ||
-    lenses.find((lens) => lens.name.toLowerCase() === key) ||
-    lenses.find((lens) => lens.name.toLowerCase().includes(key))
-  );
+  return (ctx.lenses?.length ? ctx.lenses : availableLenses({ lenses: [], hidden: [] })).filter((lens) => lens.kind !== "quadrant");
 }
 
 const lensCatalog = (lenses: Lens[]) =>
@@ -153,7 +145,7 @@ async function check(ctx: AgentContext, args: ToolArgs) {
         reproSteps: htmlToText(item.fields["Microsoft.VSTS.TCM.ReproSteps"], 600) || undefined,
       };
     }),
-    next: `Score each item on every criterion (0 missing, 1 weak, 2 fair, 3 strong) with one sentence of evidence from the item, add a one-line note with the most useful improvement, and call ${SCORE} with lens '${lens.id}' and scope '${scopeLabel}'. Judge only from the item's content; missing information scores 0. Don't write the scores in your answer.`,
+    next: `Score each item on every criterion (0 missing, 1 weak, 2 fair, 3 strong) with one sentence of evidence from the item, add a one-line note with the most useful improvement, and call ${SCORE} with lens '${lens.id}' and scope '${scopeLabel}'. Judge only from the item's content; missing information scores 0.${lens.allowNa ? " A criterion that clearly does not apply to an item gets na true (score 0); it is left out of the score." : ""} Don't write the scores in your answer.`,
   };
 }
 

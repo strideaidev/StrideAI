@@ -1,6 +1,9 @@
 // Test execution: how far the manual (and linked automated) tests of a work item, or of a test plan suite, have come.
 // Pure functions only, so the Details box, the chat card and the dashboard widget share the same numbers and the unit
 // tests can check them. Reading from Azure DevOps lives in loadExecution.ts.
+import { addDays, isWorkingDay as isCalendarWorkingDay, WEEKDAYS } from "../../lib/calendar";
+
+export { addDays };
 
 /** Outcomes grouped the way people talk about them. */
 export type OutcomeGroup = "passed" | "failed" | "blocked" | "notRun" | "inProgress" | "notApplicable";
@@ -37,6 +40,8 @@ export interface ExecPoint {
   outcome: OutcomeGroup;
   /** When its test case was created, YYYY-MM-DD; scope before that day leaves it out. */
   addedOn?: string;
+  /** The test run of its latest result, when it has one. */
+  lastRunId?: number;
 }
 
 /** One recorded result of a point. */
@@ -92,7 +97,7 @@ export interface Requirement {
   type: string;
   parentId?: number;
   parentTitle?: string;
-  /** The test cases linked to it with Tested By. */
+  /** The test cases tied to it: Tested By, or a test case added as a child, linked with Related or as Tests. */
   testCaseIds: number[];
 }
 
@@ -159,7 +164,7 @@ export interface WorkCalendar {
   holidays: string[];
 }
 
-export const DEFAULT_CALENDAR: WorkCalendar = { weekdays: [1, 2, 3, 4, 5], holidays: [] };
+export const DEFAULT_CALENDAR: WorkCalendar = { weekdays: [...WEEKDAYS], holidays: [] };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -167,15 +172,8 @@ export function isDay(value: unknown): value is string {
   return typeof value === "string" && DAY.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
 
-export function addDays(date: string, days: number): string {
-  const value = new Date(`${date}T00:00:00Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
-
 export function isWorkingDay(date: string, calendar: WorkCalendar): boolean {
-  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return calendar.weekdays.includes(weekday) && !calendar.holidays.includes(date);
+  return isCalendarWorkingDay(date, calendar.weekdays, calendar.holidays);
 }
 
 /** Working days after `from` up to and including `to`; 0 when `to` isn't later. */

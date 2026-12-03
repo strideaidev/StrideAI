@@ -10,6 +10,9 @@ const en = {
   coverageTestData: "Test data",
   coverageCovers: "Covers: {list}",
   coverageStillMissing: "Still not covered:",
+  coverageSharedStep: "Shared steps #{id}",
+  coverageParameters: "Runs once for each row:",
+  coverageRuns: "{count} runs",
 };
 
 export default en;

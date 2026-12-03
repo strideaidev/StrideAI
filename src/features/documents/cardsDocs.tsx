@@ -1,6 +1,7 @@
 import * as React from "react";
 import { CardModule, Dict, ToolCardContext } from "../../chat/cards";
-import { chartPng, fileSafe, saveFile } from "../../chat/charts";
+import { chartPng } from "../../chat/charts";
+import { fileSafe, saveFile } from "../../lib/files";
 import { DocActionsContext } from "./docActions";
 import { Block, documentBlocks, documentMarkdown, DocumentData, documentSheets, Inline, sectionBlocks } from "./documents";
 import { IconDownload, IconSave } from "../../chat/icons";

@@ -53,15 +53,17 @@ Ask *"Prepare today's stand-up"* or *"How is the sprint going?"*. StrideAI shows
 
 ### Real time: where the hours really went
 
-**Real time** on a work item measures how long the work really took from what happened, not from typed estimates: state changes, who had the item, Blocked, linked pull requests and builds. It counts only working hours on the team's working days and splits them into Working, In review, Waiting for deploy, Testing, Waiting and Blocked, so you see where work waits longest. A Feature or Epic adds up the Stories and Bugs below it next to the original estimate, and the chat does the same for a sprint. Per-person totals are shown to project administrators only.
+**Real time** on a work item measures how long the work really took from what happened, not from typed estimates: state changes, who had the item, Blocked, linked pull requests and builds. It counts only working hours (9:00 to 17:00 unless an administrator sets another working day) on the team's working days, leaves out team days off, and splits them into Working, In review, Waiting for deploy, Testing, Waiting and Blocked, so you see where work waits longest. A Feature or Epic adds up the Stories and Bugs below it next to the original estimate, and the chat does the same for a sprint. Everyone sees their own row; every person's totals are shown to project administrators only.
 
 ### Maturity: how mature a team, area or product is
 
-**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag.
+**StrideAI > Maturity** scores the whole project, a team, an area path or a tag on Backlog, Flow, Predictability, Quality, Delivery and Code review from the last 90 days, each from 0 to 100 and as a level from 1 to 5. Every number behind a score is shown with the value that counts as strong, and the page keeps a monthly snapshot so you see the trend over 3, 6 and 12 months. Several products in one project each get their own score through their area path or tag. **Save for the team** keeps a unit on the page for everyone, so the next person measures it in one click.
 
 ### Delivery: where a change went, on every work item
 
 **Delivery** in the StrideAI box on a Bug, Story, Task, Feature or Epic shows the linked pull requests (open, merged or abandoned), the builds that ran with the change and the environments it reached, such as Dev, Test and Production, with dates, ending in one line such as *Merged to main on 28 Nov · In Test since 29 Nov · Not yet in Production*. On a Feature or Epic it shows every Story and Bug below against the environments. The box also shows a **delivery track** from Shaped to Done with a button for the next step, and **Catch me up** lists what changed on the item since you last opened it.
+
+**Implement** on a Story, Bug or Task proposes the code change as a diff for you to approve, then opens a **draft** pull request linked to the item. Nothing is committed without your approval, and it never merges.
 
 ### Quality & roles: visual dashboards for every role
 
@@ -101,7 +103,7 @@ For a Feature, an Epic or a test suite it also tracks the work left against a ta
 
 **Run tests** marks each test point Pass, Fail, Blocked or Not applicable right on the Story, Feature or Epic, with the steps beside it, and saves the marks as a real test run after one approval. Each failure can become a bug with its repro steps and links to the test case and Story. **Test summary report** turns the same results into a Word document for audits: a Green, Amber or Red status with a Go or No-Go recommendation from fixed exit criteria, results by Story, defects, residual risks and a sign-off table. Attach it to the work item, and the attachment carries its SHA-256.
 
-**Test cases** gives every proposed case a priority and test data, says which gap each one covers, and offers **More tests** for Smoke, Negative and edge, Security, Accessibility or Performance cases. On a bug it writes regression tests from the repro steps.
+**Test cases** gives every proposed case a priority and test data, says which gap each one covers, and offers **More tests** for Smoke, Negative and edge, Security, Accessibility or Performance cases. On a bug it writes regression tests from the repro steps. A journey that only changes its values, such as a Gherkin Scenario Outline, becomes one test case with `@parameters` and a row per run, and the project's Shared Steps are reused when one fits a step exactly.
 
 ![Studio tiles above the message box of a work item: Health check with a lens picker, Improve, Acceptance criteria, Convert, Test scenarios, Break down, Diagram, Wireframe, Change impact, Translate](images/overview/studio-panel.png)
 
@@ -220,6 +222,8 @@ Add StrideAI widgets to your Azure DevOps dashboards:
 - **StrideAI impact** shows the changes people approved with StrideAI this month and the hours saved.
 - **Rollup** shows a progress bar for up to eight Epics or Features: type their IDs or pick a saved query.
 - **Test execution** tracks manual testing for work items or a test plan suite against a target date: remaining, needed and actual per day, a burndown, retest signals and a completion forecast, with your own working days and holidays.
+- **Maturity** shows the maturity score of the project, a team, an area path or a tag: each dimension's score, level and trend.
+- **Real time** shows where the hours of a team's current sprint, or of one Story, Bug, Feature or Epic, really went: working, review, waiting for deploy, testing and blocked.
 
 ![A dashboard with the AI budget, Sprint health, StrideAI impact, and StrideAI Visual widgets](images/overview/dashboard.png)
 
@@ -297,7 +301,9 @@ Ask *"What do we know about the customer portal?"*. StrideAI searches the work i
 
 Before you move, re-scope, or remove an item, ask *"What does changing #4312 affect?"*. StrideAI follows the item's links two steps out, parents, children, related items, predecessors and successors, test cases, pull requests, commits, and builds, and shows them by kind with the risks that follow: items in progress that build on the current behaviour, items that depend on it, test cases to re-run, other teams' areas, other sprints, linked pull requests. From the card, comment the impact on the item, tell the owners of the affected items, or write an impact note to the wiki.
 
-![A Change impact card: the changed story, risks ranked high to medium, and the linked items by kind](images/overview/impact-card.png)
+![A Change impact card: a map with the changed story in the middle and the linked items on two rings coloured by impact level, risks ranked high to medium, and the linked items by kind with their level](images/overview/impact-card.png)
+
+The card opens with an **impact map**: the changed item in the middle, its direct links on the inner ring and the items one step further on the outer ring, each next to the item it hangs from. Every item gets an impact level from 1 to 5, worked out from the kind of link, the distance and the state, never guessed by AI. Bigger, warmer dots are hit harder, so the items to talk about first stand out before you read the list. The **Change impact** tile and button run it in one click.
 
 Tick the risks that need an owner and press **Create mitigation tasks**: one task per risk, under the item, with the risk and the items involved in its description, waiting for your approval.
 
@@ -305,7 +311,23 @@ Tick the risks that need an owner and press **Create mitigation tasks**: one tas
 
 Ask *"How ready are the sprint stories?"* or *"Score #123 for testability"*. StrideAI reads the items and judges each one against a **lens**, a set of criteria with weights: **Clear story** (who, outcome, scope, size, independence, verifiable), **Testable** (acceptance criteria a tester can decide on), **Worth doing now**, **Risk-aware**, **Six Cs** (clear, concise, complete, consistent, correct, concrete), **MoSCoW fit**, and **Ready for a sprint**. Every criterion gets a score from 0 to 3 with a sentence of evidence from the item, and the scorecard shows a grade from A to D per item, the weakest criteria across the whole set, and how the average moved since the last check of the same sprint or backlog. From the card, improve an item, ask why it scored as it did, or save the findings as comments, all with your approval.
 
-![Backlog health scorecard for a sprint through the Testable lens: average 59 %, criteria by average score, grades A to D per item](images/overview/health-scorecard.png)
+![Backlog health scorecard for a sprint through the Testable lens: average 59 %, a radar of the average per criterion, an items by criterion grid, criteria by average score, grades A to D per item](images/overview/health-scorecard.png)
+
+The scorecard also draws the **average per criterion** as a radar and an **items by criterion** grid, so a weak column (nobody wrote the unhappy path) reads at a glance.
+
+### Quality Lens: one item, one click, with the evidence
+
+On a story, feature or epic, press **Quality** in the StrideAI box, or ask *"Check the quality of #4312 with INVEST"*. StrideAI scores the item against a public framework and shows the result as a picture instead of a wall of text:
+
+- a **radar** of the criteria, with a dotted target ring and, from the second check on, the earlier shape behind it, so you see what improved
+- an **evidence map**: the item's own title, description and acceptance criteria with the exact words behind each score highlighted, and what is missing listed underneath. Quotes are checked against the item, and a quote the item doesn't contain is dropped
+- **Fix first**: the suggested additions ordered by the points each one adds to the score. Tick the ones you want and review them on the usual approval card. Nothing is written before you approve it
+
+![Quality Lens card for a story through INVEST: a radar with the last check and the target, a score of 64 % up 13 points, the criteria with their reasons, the evidence highlighted in the item's own text with what is missing, and the fixes by the points they add](images/overview/quality-lens.png)
+
+While nothing in the item has changed, a second check shows the result of the first instead of scoring it again, so the score never moves without an edit. **Score it again anyway** is there when you want a new one.
+
+Switch the framework with one click: **INVEST**, **Card, Conversation, Confirmation**, **SMART**, **INCOSE characteristics** for requirements, **EARS patterns**, **STRIDE threats**, **FURPS+**, **ISO/IEC 25010 quality** and a **SWOT** view, next to StrideAI's own lenses and the ones your team wrote. Where a criterion does not apply to an item (no personal data, no performance need), it is marked as such and left out of the score. The score, the grade and the gains are computed by StrideAI, not by the model, and the scored frameworks also work in Backlog health for a whole sprint.
 
 In **Settings → Backlog health**, turn off the lenses your team doesn't need, adapt one, or write your own: a Definition of Ready, a compliance checklist, or what a good bug report looks like for you. Each criterion is a question StrideAI answers about the item.
 
@@ -473,13 +495,13 @@ Pick a teammate on the chips above the message box; the chat remembers it and ea
 
 ### The Team page: your AI teammates in one place
 
-The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, which areas it has, what it does on its own, and where it comes from. **Chat** starts a conversation with it, **Run duties now** runs its jobs, **Edit** opens its page. **New teammate** creates one from a role (Product Owner, Scrum Master, QA Lead, Business Analyst, Release Manager, or blank) and saves it as a page in the project wiki, so anyone who can edit the wiki can add or change teammates; no repository, no administrator. Teams that keep their working agreements in Git still can: `.strideai` folders in the code repositories you choose are read too.
+The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, which areas it has, what it does on its own, and where it comes from. **Chat** starts a conversation with it, **Run duties now** runs its jobs, **Edit** opens its page. **New teammate** creates one from a role (Product Owner, Scrum Master, QA Lead, Delivery lead, Business Analyst, Release Manager, Manager, Release Train Engineer, or blank) and saves it as a page in the project wiki, so anyone who can edit the wiki can add or change teammates; no repository, no administrator. Teams that keep their working agreements in Git still can: `.strideai` folders in the code repositories you choose are read too.
 
 ![Team page: cards for Product Owner, QA Lead, Business Analyst, and Architect with source, skills, duties, Chat, Run duties now, and Edit; a Playbooks list; and where teammates come from](images/overview/team-page.png)
 
 ### Teammates that do jobs for you
 
-Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Duties run in the browser of whoever has StrideAI open, with that person's model and permissions.
+Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Due duties start by themselves only for people who turn on **Run due duties by themselves in my browser** in the Desk panel; they then run in that person's browser, with their model and permissions.
 
 ![Desk panel: three duties of the Product Owner and QA Lead teammates with schedule, scope, last run, Open result, and Run now](images/overview/desk-panel.png)
 
@@ -511,7 +533,7 @@ The person who shared the chat can add people, or select **End sharing** to end 
 | **Models** | Use Azure OpenAI, Microsoft Foundry, OpenAI, Claude, and OpenAI-compatible models side by side, route each question to a Fast or Advanced model automatically, or pick a model yourself; fall back to another approved model automatically, and track usage and cost with monthly limits per person and per team |
 | **Governance** | Let people ask for more when they reach a limit and approve it for this month only, warn StrideAI managers before a team or the project goes over budget, keep an activity log of every approved change with CSV export, and let a StrideAI managers group run StrideAI without Project Administrator rights |
 | **Insights** | See spend over time with a forecast, budget alerts, and your budget, teams against their limits, top users, adoption, the changes StrideAI made and the hours they saved, the model mix, and when people use it; download any chart as CSV or an image, and publish a monthly report to the wiki |
-| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, Rollup, and Test execution widgets to dashboards |
+| **Boards and dashboards** | Pin charts to shared boards that stay up to date, and add the StrideAI Visual, AI budget, Sprint health, StrideAI impact, Rollup, Test execution, Maturity, and Real time widgets to dashboards |
 | **Reports and documents** | Write status reports, sprint reviews, retrospective summaries, release notes, requirements, traceability, and test reports with live tables and charts; download Word (also in your own template), PDF, or Excel, or save to the wiki |
 | **Chat** | Explore everything it can do with what each one gives back, start from quick starts for your role, continue with one click on the options and next steps under an answer, get another answer, edit your last question, paste screenshots, pick items with **#**, **!**, and **@**, use the team prompt library with **/**, share a chat with your team with end-to-end encryption, and save a chat as a work item comment or wiki page |
 

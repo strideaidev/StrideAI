@@ -13,17 +13,18 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tasks/tsconfig.json && tsc -p test/tsconfig.json",
     "lint": "eslint .",
     "test": "node test/run.js",
-    "check:content": "node --test build/check-extension-content.test.cjs build/use-own-publisher.test.cjs && node build/check-extension-content.cjs",
+    "check:content": "node --test build/check-extension-content.test.cjs build/use-own-publisher.test.cjs build/shrink-images.test.cjs && node build/check-extension-content.cjs",
     "own-publisher": "node build/use-own-publisher.cjs",
+    "images": "node build/shrink-images.cjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
     "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path out --rev-version",
+    "package:licences": "npm run build && tfx extension create --manifest-globs vss-extension-licences.json --output-path out",
     "package:dev": "npm run build && tfx extension create --manifest-globs vss-extension-dev.json --output-path out",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "azure-devops-extension-api": "^5.280.1",
-    "azure-devops-extension-sdk": "^4.2.0",
+    "azure-devops-extension-sdk": "^5.0.0",
     "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

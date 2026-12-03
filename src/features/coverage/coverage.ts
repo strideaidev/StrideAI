@@ -3,6 +3,7 @@
 // addition: each covered scenario names the test cases that cover it, so the card shows the gap per requirement.
 // Pure, so the tests and the tool share it. Texts are plain text: the tool turns the items' HTML into text first.
 import { AnswerError, record, text } from "../oneClick/modelJson";
+import { cleanTestParameters, TestParameters } from "../../platform/ado/workItems";
 
 export type Decision = "SUFFICIENT" | "INSUFFICIENT" | "EMPTY";
 
@@ -24,9 +25,25 @@ export interface Evaluation {
   missing: string[];
 }
 
+/** A Shared Steps work item of the project that a proposed test case may reuse. */
+export interface SharedSteps {
+  id: number;
+  title: string;
+  steps: string[];
+}
+
+export interface ProposedStep {
+  action: string;
+  expected: string;
+  /** Inserts this Shared Steps work item instead of a step of its own. */
+  sharedStepsId?: number;
+}
+
 export interface ProposedTestCase {
   title: string;
-  steps: { action: string; expected: string }[];
+  steps: ProposedStep[];
+  /** A Scenario Outline's Examples: the steps write each value as @name. */
+  parameters?: TestParameters;
   /** 1 (the main path, release blocking) to 4 (a minor detail). */
   priority?: number;
   /** The concrete values the tester needs. */
@@ -68,7 +85,7 @@ const TEST_CASE_RULES = `WHAT A TEST CASE IS:
 - A test case verifies one user journey: it starts from one set of preconditions, performs the actions of that journey in order, and verifies the outcome.
 - Variations of the same check (different values, states, records or roles):
   - When each variation is checked in a single step (open or prepare the item, then observe), put all variations in ONE test case, one "When" step per variation.
-  - When a variation needs its own multi-step journey, give that variation its own test case. Never repeat a multi-step journey inside one test case.
+  - When the same multi-step journey runs with different values only, write it ONCE as an outline with parameters (see PARAMETERS). When a variation needs a journey of its own (other steps, not just other values), give it its own test case. Never repeat a multi-step journey inside one test case.
 - Use the smallest set of test cases that covers every scenario in scope: do not split one journey into several test cases, and do not merge unrelated journeys into one.
 
 STEPS:
@@ -81,6 +98,11 @@ STEPS:
 - Write like a senior QA engineer: concise, concrete and practical. Avoid filler such as "I verify that" or "I observe that", and avoid steps that only repeat an earlier check.
 - Name screens, fields and controls the way the User Story names them. Do not enumerate interface elements the story does not mention.
 - At most ${MAX_STEPS} steps per test case.
+
+PARAMETERS:
+- A test case that runs the same steps with several sets of values is an outline: write each changing value in the steps as @name (letters, digits and _ only), and give "parameters" with those names and one row of values per run.
+- When the source has a Scenario Outline with an Examples table, write it as one such test case with exactly those names and values.
+- Use parameters only for values the source states or neutral examples; leave "parameters" out when the test case runs once.
 
 TITLES:
 - One short phrase of at most 80 characters that states what the test case verifies. Keep details in the steps, not in the title.`;
@@ -101,11 +123,13 @@ const outputFormat = (covers: boolean) => `Output MUST be valid JSON with this e
       "test_data": "Values the tester needs, or empty",
       "steps": [
         { "action": "Given [precondition]", "expected": "Then [observable result]" },
-        { "action": "When [action]", "expected": "Then [observable result]" }
-      ]
+        { "action": "When [action with @value]", "expected": "Then [observable result]" }
+      ],
+      "parameters": { "names": ["value"], "rows": [["first value"], ["second value"]] }
     }
   ]
-}`;
+}
+"parameters" is optional.`;
 
 const SELF_CHECK = `BEFORE YOU ANSWER, review your draft and fix it:
 - Every test case verifies at least one scenario that is in scope; remove any that does not.
@@ -219,13 +243,18 @@ ${SELF_CHECK}
 ${outputFormat(false)}${languageRule(language)}`;
 }
 
-export function focusUserPrompt(story: StoryText, existing: Pick<ExistingTestCase, "id" | "title">[], focus: Focus): string {
+export function focusUserPrompt(
+  story: StoryText,
+  existing: Pick<ExistingTestCase, "id" | "title">[],
+  focus: Focus,
+  shared: SharedSteps[] = [],
+): string {
   const source =
     focus === "regression"
       ? `## Bug Title\n${story.title}\n\n## Repro Steps\n${story.description.slice(0, 8000) || "(No repro steps provided)"}\n\n## Details\n${story.criteria.slice(0, 6000) || "(None)"}`
       : storyBlock(`Write ${focus} test cases for this User Story:`, story);
   const list = existing.length ? existing.map((testCase) => `- #${testCase.id} ${testCase.title}`).join("\n") : "(None)";
-  return `${source}\n\n## Existing Test Cases (do not repeat these)\n${list}`;
+  return `${source}\n\n## Existing Test Cases (do not repeat these)\n${list}${sharedStepsBlock(shared)}`;
 }
 
 function storyBlock(opening: string, story: StoryText): string {
@@ -233,6 +262,17 @@ function storyBlock(opening: string, story: StoryText): string {
     ? `## Parent Feature Context (for background understanding only)\n**Feature Title:** ${story.feature.title}\n${story.feature.description ? `**Feature Description:**\n${story.feature.description.slice(0, 3000)}\n` : ""}---\n\n`
     : "";
   return `${feature}${opening}\n\n## User Story Title\n${story.title}\n\n## Description\n${story.description.slice(0, 8000) || "(No description provided)"}\n\n## Acceptance Criteria\n${story.criteria.slice(0, 6000) || "(No acceptance criteria provided)"}`;
+}
+
+const SHARED_RULES = `Reuse a Shared Steps item when it does exactly what a step of the test case needs, usually the preconditions: write that step as { "shared_steps": <id> } instead of an action and expected result. Never reuse one that does more or less than the step needs.`;
+
+/** The project's Shared Steps a new test case may reuse, as a request section; empty when there are none. */
+export function sharedStepsBlock(shared: SharedSteps[]): string {
+  if (!shared.length) return "";
+  const list = shared
+    .map((item) => `- #${item.id} ${item.title}${item.steps.length ? `: ${item.steps.join(" / ").slice(0, 300)}` : ""}`)
+    .join("\n");
+  return `\n\n## Shared Steps you may reuse\n${SHARED_RULES}\n${list}`;
 }
 
 export function formatExisting(cases: ExistingTestCase[]): string {
@@ -250,10 +290,10 @@ export function coverageUserPrompt(story: StoryText, existing: ExistingTestCase[
   return `${storyBlock("Evaluate the test coverage for this User Story:", story)}\n\n## Existing Test Cases\n${formatExisting(existing)}\n\nAnalyze if the existing test cases sufficiently cover all requirements from the User Story.\nIf there are missing scenarios, list them explicitly.`;
 }
 
-export function generationUserPrompt(story: StoryText, evaluation: Evaluation): string {
+export function generationUserPrompt(story: StoryText, evaluation: Evaluation, shared: SharedSteps[] = []): string {
   if (evaluation.decision !== "INSUFFICIENT")
-    return `${storyBlock("Generate test cases for this User Story:", story)}\n\nWrite the test cases for the scenarios in scope above.`;
-  return `${storyBlock("Generate test cases for the MISSING scenarios of this User Story:", story)}\n\n## Missing Scenarios (Generate test cases ONLY for these)\n${evaluation.missing.map((scenario, index) => `${index + 1}. ${scenario}`).join("\n")}\n\n## Already Covered Scenarios (Do NOT generate test cases for these)\n${evaluation.covered.length ? evaluation.covered.map((entry) => `- ${entry.scenario}`).join("\n") : "(None)"}\n\nWrite test cases ONLY for the missing scenarios listed above.`;
+    return `${storyBlock("Generate test cases for this User Story:", story)}\n\nWrite the test cases for the scenarios in scope above.${sharedStepsBlock(shared)}`;
+  return `${storyBlock("Generate test cases for the MISSING scenarios of this User Story:", story)}\n\n## Missing Scenarios (Generate test cases ONLY for these)\n${evaluation.missing.map((scenario, index) => `${index + 1}. ${scenario}`).join("\n")}\n\n## Already Covered Scenarios (Do NOT generate test cases for these)\n${evaluation.covered.length ? evaluation.covered.map((entry) => `- ${entry.scenario}`).join("\n") : "(None)"}\n\nWrite test cases ONLY for the missing scenarios listed above.${sharedStepsBlock(shared)}`;
 }
 
 const DECISIONS = new Set<Decision>(["SUFFICIENT", "INSUFFICIENT", "EMPTY"]);
@@ -300,18 +340,29 @@ const sameTitle = (title: string) =>
  * With the missing scenarios, each case's covers numbers become those scenarios, and a case that names only numbers
  * that don't exist covers nothing and is dropped. A case that names none is kept: the model may leave covers out.
  */
-export function parseTestCases(raw: Record<string, unknown>, missing: string[] = []): ProposedTestCase[] {
+export function parseTestCases(raw: Record<string, unknown>, missing: string[] = [], sharedIds: number[] = []): ProposedTestCase[] {
   const cases: ProposedTestCase[] = [];
   const titles = new Set<string>();
+  const known = new Set(sharedIds);
   for (const entry of Array.isArray(raw.test_cases) ? raw.test_cases : []) {
     const value = record(entry);
     const title = text(value?.title, 255);
+    const parameters = cleanTestParameters(value?.parameters);
     const steps = (Array.isArray(value?.steps) ? value.steps : [])
       .map(record)
-      .map((step) => ({ action: text(step?.action, 1000), expected: text(step?.expected, 1000) }))
-      .filter((step) => step.action)
+      .map((step): ProposedStep => {
+        const shared = Math.round(Number(step?.shared_steps));
+        if (known.has(shared)) return { action: "", expected: "", sharedStepsId: shared };
+        return {
+          action: asParameters(text(step?.action, 1000), parameters),
+          expected: asParameters(text(step?.expected, 1000), parameters),
+        };
+      })
+      .filter((step) => step.sharedStepsId || step.action)
       .slice(0, MAX_STEPS);
-    if (!title || !steps.length || titles.has(sameTitle(title))) continue;
+    if (!title || !steps.some((step) => step.action) || titles.has(sameTitle(title))) continue;
+    const used =
+      parameters && steps.some((step) => parameters.names.some((name) => usesParameter(`${step.action} ${step.expected}`, name)));
     const priority = Math.round(Number(value?.priority));
     const testData = text(value?.test_data, 500);
     const numbers = Array.isArray(value?.covers) ? value.covers.map((number) => Math.round(Number(number))) : [];
@@ -321,6 +372,7 @@ export function parseTestCases(raw: Record<string, unknown>, missing: string[] =
     cases.push({
       title,
       steps,
+      ...(used ? { parameters } : {}),
       ...(priority >= 1 && priority <= 4 ? { priority } : {}),
       ...(testData ? { testData } : {}),
       ...(covers.length ? { covers } : {}),
@@ -328,6 +380,14 @@ export function parseTestCases(raw: Record<string, unknown>, missing: string[] =
   }
   if (!cases.length) throw new AnswerError("The answer has no usable test cases (each needs a title and at least one step).");
   return cases.slice(0, MAX_PROPOSED);
+}
+
+const usesParameter = (line: string, name: string) => new RegExp(`@${name}(?![A-Za-z0-9_])`, "i").test(line);
+
+/** Gherkin writes an outline's values as <name>; Azure Test Plans reads @name. */
+function asParameters(line: string, parameters?: TestParameters): string {
+  if (!parameters) return line;
+  return parameters.names.reduce((result, name) => result.replace(new RegExp(`<${name}>`, "gi"), `@${name}`), line);
 }
 
 /** Missing scenarios no proposed case says it covers; empty when the model named no coverage at all. */

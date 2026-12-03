@@ -1,10 +1,11 @@
 // Pure calculations: numbers are computed here, never by the model.
 import { percentile } from "./insights";
+import { addDays } from "../../lib/calendar";
+import { AGGREGATES, type Aggregate } from "./definitions";
+
+export { addDays, AGGREGATES, type Aggregate };
 
 const DAY = 86_400_000;
-
-export const AGGREGATES = ["count", "sum", "average", "median", "min", "max", "cycleTime", "leadTime"] as const;
-export type Aggregate = (typeof AGGREGATES)[number];
 
 /** Combines numbers; undefined when there is nothing to combine. Count is the number of values. */
 export function aggregate(kind: Aggregate, values: number[]): number | undefined {
@@ -161,8 +162,6 @@ export function toneFor(value: number | undefined, rules: ToneRule[]): Tone | un
   return rule?.tone;
 }
 
-export const addDays = (day: string, days: number): string =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
 export const daysBetween = (from: string, to: string): number =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 

@@ -1,7 +1,7 @@
 import { addWorkItemComment, getFieldDefinitions, getWorkItemsMany, personName, updateWorkItem, workItemUrl } from "../../platform/ado";
 import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { AgentContext, htmlToText, ToolArgs, ToolModule } from "../../assistant/toolkit";
-import { selectBacklogItems } from "../../assistant/tools/backlog";
+import { selectBacklogItems } from "../../assistant/tools/shared";
 import { t } from "../../i18n";
 import { BulkChange, cleanChanges, cleanPlan, MAX_BULK_ITEMS, mergeTags, summarizeChanges } from "./bulk";
 

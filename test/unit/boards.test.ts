@@ -1,7 +1,7 @@
 import { cleanBoard, cleanPin, MAX_PINS, PINNABLE_TOOLS, withoutPin, withPin, Pin } from "../../src/features/boards/boards";
 import { cell, monthlyReport, reportPath } from "../../src/features/boards/report";
 import { runReadTool } from "../../src/features/boards/pinRunner";
-import { parseWidgetConfig, rollupIds, ROLLUP_WIDGET_ITEMS, widgetKind } from "../../src/features/boards/widgets";
+import { parseWidgetConfig, rollupIds, ROLLUP_WIDGET_ITEMS, widgetKind, widgetToolArgs } from "../../src/features/boards/widgets";
 import { DEFAULT_MINUTES } from "../../src/settings/settingsStore";
 
 (globalThis as any).window = globalThis;
@@ -78,7 +78,25 @@ function check(name: string, condition: unknown, detail?: unknown) {
       widgetKind("strideai.strideai-free-dev.strideai-free-dev-widget-sprint-config") === "sprint" &&
       widgetKind("strideai.strideai.strideai-widget-impact") === "impact" &&
       widgetKind("strideai.strideai.strideai-widget-visual") === "visual" &&
-      widgetKind("strideai.strideai.strideai-widget-rollup-config") === "rollup",
+      widgetKind("strideai.strideai.strideai-widget-rollup-config") === "rollup" &&
+      widgetKind("strideai.strideai.strideai-widget-maturity") === "maturity" &&
+      widgetKind("strideai.strideai-free-dev.strideai-free-dev-widget-realtime-config") === "realtime",
+  );
+  check(
+    "maturity widget: one unit, team first, with the pipeline",
+    JSON.stringify(widgetToolArgs("maturity", {})) === "{}" &&
+      JSON.stringify(widgetToolArgs("maturity", { team: "Web", areaPath: "Shop\\Pay", pipeline: "Deploy" })) ===
+        '{"team":"Web","pipeline":"Deploy"}' &&
+      JSON.stringify(widgetToolArgs("maturity", { tag: "Mobile" })) === '{"tag":"Mobile"}' &&
+      JSON.stringify(
+        parseWidgetConfig({ customSettings: { data: JSON.stringify({ areaPath: "Shop\\Pay", tag: 5, pipeline: "Deploy" }) } }),
+      ) === '{"areaPath":"Shop\\\\Pay","pipeline":"Deploy"}',
+  );
+  check(
+    "real time widget: an item ID wins over the sprint",
+    JSON.stringify(widgetToolArgs("realtime", {})) === '{"sprint":"current"}' &&
+      JSON.stringify(widgetToolArgs("realtime", { team: "Web" })) === '{"team":"Web","sprint":"current"}' &&
+      JSON.stringify(widgetToolArgs("realtime", { team: "Web", items: "#189, 200" })) === '{"id":189}',
   );
   check(
     "rollup widget: ids are whole, unique and capped",

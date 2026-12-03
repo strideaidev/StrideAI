@@ -41,7 +41,7 @@ export interface StudioAction {
    */
   pipeline?: string;
   /** A Settings > Features switch that also hides the tile when it is off. */
-  toggle?: "realTime" | "deliveryTrack";
+  toggle?: "realTime" | "deliveryTrack" | "taskTemplates";
   /** Only for bugs (the project's bug type): hidden on every other item. */
   bugOnly?: boolean;
 }
@@ -94,6 +94,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     group: "check",
   },
   {
+    id: "quality",
+    label: "studioQuality",
+    description: "studioQualityHint",
+    prompt: "studioQualityPrompt",
+    skill: "backlog",
+    group: "check",
+    pipeline: "check_item_quality",
+  },
+  {
     id: "acceptanceEvidence",
     label: "studioAcceptance",
     description: "studioAcceptanceHint",
@@ -112,7 +121,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     levels: ABOVE_TASKS,
     pipeline: "analyze_delivery",
   },
-  { id: "impact", label: "studioImpact", description: "studioImpactHint", prompt: "studioImpactPrompt", skill: "backlog", group: "check" },
+  {
+    id: "impact",
+    label: "studioImpact",
+    description: "studioImpactHint",
+    prompt: "studioImpactPrompt",
+    skill: "backlog",
+    group: "check",
+    pipeline: "assess_change_impact",
+  },
   {
     id: "breakdown",
     label: "studioBreakdown",
@@ -122,6 +139,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     optionSuffix: "studioBreakdownType",
     group: "plan",
     levels: ABOVE_TASKS,
+  },
+  {
+    id: "templates",
+    label: "studioTemplates",
+    description: "studioTemplatesHint",
+    prompt: "studioTemplatesPrompt",
+    group: "plan",
+    levels: ABOVE_TASKS,
+    pipeline: "apply_task_template",
+    toggle: "taskTemplates",
   },
   {
     id: "diagram",
@@ -190,6 +217,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     group: "plan",
     levels: ABOVE_TASKS,
     pipeline: "find_implementation",
+  },
+  {
+    // Writes code only through the chat's commit_changes and create_pull_request, each behind its approval card.
+    id: "implement",
+    label: "implTitle",
+    description: "implHint",
+    prompt: "implPrompt",
+    skill: "code",
+    group: "plan",
+    levels: ["requirement", "task"],
   },
   {
     id: "tests",
@@ -358,12 +395,12 @@ export function studioRequest(
 
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "bug" | "unknown", string[]> = {
-  portfolio: ["analyze", "delivery", "breakdown", "codeImpact"],
-  requirement: ["delivery", "codeImpact", "estimate", "tests"],
+  portfolio: ["quality", "analyze", "delivery", "breakdown"],
+  requirement: ["quality", "delivery", "codeImpact", "estimate", "templates"],
   task: ["improve", "find", "delivery", "impact"],
   /** Delivery shows the fix status: where the fix's pull requests, builds and environments went. */
-  bug: ["inspectBug", "delivery", "tests", "improve"],
-  unknown: ["delivery", "improve", "criteria", "health"],
+  bug: ["inspectBug", "delivery", "tests", "improve", "templates"],
+  unknown: ["delivery", "improve", "criteria", "quality"],
 };
 
 /** The buttons for an item on `level`, leaving out actions whose area an admin turned off. */

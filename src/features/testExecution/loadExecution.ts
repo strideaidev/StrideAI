@@ -30,6 +30,11 @@ export const HISTORY_DAYS = 28;
 export const MAX_HISTORY_DAYS = 91;
 
 const TESTED_BY = "microsoft.vsts.common.testedby-forward";
+/** Tested By seen from the other side: set when someone linked from the test case the wrong way round. */
+const TESTS = "microsoft.vsts.common.testedby-reverse";
+const RELATED = "system.linktypes.related";
+const CHILD = "system.linktypes.hierarchy-forward";
+const PARENT = "system.linktypes.hierarchy-reverse";
 
 export type ExecutionSource = { kind: "items"; ids: number[] } | { kind: "suite"; planId: number; suiteId: number; recursive: boolean };
 
@@ -81,11 +86,54 @@ const dayOf = (iso: unknown) => {
   return Number.isNaN(date.getTime()) ? undefined : localToday(date);
 };
 
-function testedBy(item: WorkItem): number[] {
+/** The ids at the other end of an item's links of these types. */
+function linked(item: WorkItem, ...types: string[]): number[] {
   return (item.relations || [])
-    .filter((relation) => relation.rel.toLowerCase() === TESTED_BY)
+    .filter((relation) => types.includes(relation.rel.toLowerCase()))
     .map((relation) => num(/(\d+)$/.exec(relation.url)?.[1]))
     .filter((id): id is number => !!id);
+}
+
+const typeOf = (item: WorkItem) => String(item.fields["System.WorkItemType"] || "");
+const isTestCase = (type: string) => type.toLowerCase() === "test case";
+const isTestArtifact = (type: string) => ["test case", "test suite", "test plan", "shared steps"].includes(type.toLowerCase());
+
+/**
+ * The test cases tied to each work item, by item id. Tested By is the usual link, but teams also add a test case as a
+ * child, link it with Related, or link it the wrong way round (Tests); all of those count, so a Feature's rollup sees
+ * every test case below it whichever way it was linked.
+ */
+export async function testCasesByItem(project: AdoProject, items: readonly WorkItem[]): Promise<Map<number, number[]>> {
+  const types = new Map(items.map((item) => [item.id, typeOf(item)]));
+  const byItem = new Map<number, number[]>();
+  const add = (owner: number, testCase: number) => {
+    const list = byItem.get(owner) || [];
+    if (!list.includes(testCase)) byItem.set(owner, [...list, testCase]);
+  };
+  const unknown = new Map<number, number[]>();
+  for (const item of items) {
+    const type = typeOf(item);
+    if (isTestCase(type)) {
+      const parent = num(item.fields["System.Parent"]) || linked(item, PARENT)[0];
+      if (parent && types.has(parent) && !isTestArtifact(types.get(parent) || "")) add(parent, item.id);
+      continue;
+    }
+    if (isTestArtifact(type)) continue;
+    for (const id of linked(item, TESTED_BY)) add(item.id, id);
+    for (const id of linked(item, TESTS, RELATED, CHILD)) {
+      const known = types.get(id);
+      if (known !== undefined) {
+        if (isTestCase(known)) add(item.id, id);
+      } else unknown.set(id, [...(unknown.get(id) || []), item.id]);
+    }
+  }
+  if (unknown.size) {
+    const found = await getWorkItemsMany(project, [...unknown.keys()].slice(0, MAX_TEST_CASES), ["System.Id", "System.WorkItemType"]).catch(
+      () => [] as WorkItem[],
+    );
+    for (const item of found) if (isTestCase(typeOf(item))) for (const owner of unknown.get(item.id) || []) add(owner, item.id);
+  }
+  return byItem;
 }
 
 /** Reads the result history of these points from the runs of their plans between start and today. */
@@ -176,6 +224,7 @@ function toPoint(raw: {
   configuration?: string;
   tester?: string;
   outcome?: string;
+  lastRunId?: number;
 }): ExecPoint | undefined {
   if (!raw.testCaseId || !raw.planId) return undefined;
   return {
@@ -189,6 +238,7 @@ function toPoint(raw: {
     ...(raw.configuration ? { configuration: raw.configuration } : {}),
     ...(raw.tester ? { tester: raw.tester } : {}),
     outcome: outcomeGroup(raw.outcome),
+    ...(raw.lastRunId ? { lastRunId: raw.lastRunId } : {}),
   };
 }
 
@@ -221,13 +271,13 @@ export async function loadExecution(project: AdoProject, source: ExecutionSource
     const others = [...new Set(below)].filter((id) => !ids.includes(id)).slice(0, 200);
     const items = [...roots, ...(others.length ? await getWorkItemsWithRelations(project, others) : [])];
     const byId = new Map(items.map((item) => [item.id, item]));
-    const typeOf = (item: WorkItem) => String(item.fields["System.WorkItemType"] || "");
+    const tests = await testCasesByItem(project, items);
+    const testsOf = (item: WorkItem) => tests.get(item.id) || [];
     const titleOf = (item: WorkItem) => String(item.fields["System.Title"] || "");
     requirements = items
       .filter((item) => {
-        const type = typeOf(item).toLowerCase();
-        if (type === "test case" || type === "test suite" || type === "test plan" || type === "shared steps") return false;
-        if (testedBy(item).length) return true;
+        if (isTestArtifact(typeOf(item))) return false;
+        if (testsOf(item).length) return true;
         // Untested stories (and the item itself when it's a story) show as gaps; tasks and portfolio items don't.
         const kind = levelOf(levels, typeOf(item))?.kind;
         return kind === "requirement" || (single && item.id === roots[0].id && kind !== "portfolio");
@@ -239,7 +289,7 @@ export async function loadExecution(project: AdoProject, source: ExecutionSource
           title: titleOf(item),
           type: typeOf(item),
           ...(parent ? { parentId: parent.id, parentTitle: titleOf(parent) } : {}),
-          testCaseIds: testedBy(item),
+          testCaseIds: testsOf(item),
         };
       });
     testCaseIds = [...new Set(requirements.flatMap((requirement) => requirement.testCaseIds))];
@@ -272,6 +322,7 @@ export async function loadExecution(project: AdoProject, source: ExecutionSource
               configuration: point.configuration?.name,
               tester: point.assignedTo?.displayName,
               outcome: point.outcome,
+              lastRunId: num(point.lastTestRun?.id),
             }),
           )
           .filter((point): point is ExecPoint => !!point);

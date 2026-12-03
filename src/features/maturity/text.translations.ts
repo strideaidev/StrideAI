@@ -60,6 +60,9 @@ const cs: Text = {
   areaPlaceholder: "Například Shop\\Payments",
   tagPlaceholder: "Například Produkt A",
   how: "Každé číslo je za posledních {days} dnů a hodnotí se od 0 do 100 mezi slabou a silnou hodnotou. Dimenze je průměr svých čísel a celkové skóre je průměr změřených dimenzí. Úroveň 1 znamená skóre pod 20 a úroveň 5 skóre 80 a víc. Čísla, která nejde změřit, se vynechají a nepočítají se jako nula. Pull requesty se měří za celý projekt a nasazení jsou běhy zvolené pipeline. Každé měření se uloží jako snímek daného měsíce pro trend.",
+  savedUnits: "Uložené:",
+  saveUnit: "Uložit pro tým",
+  removeUnit: "Odebrat {unit} z uložených jednotek",
 };
 
 const de: Text = {
@@ -120,6 +123,9 @@ const de: Text = {
   areaPlaceholder: "Zum Beispiel Shop\\Payments",
   tagPlaceholder: "Zum Beispiel Produkt A",
   how: "Jede Zahl stammt aus den letzten {days} Tagen und wird zwischen einem schwachen und einem starken Wert mit 0 bis 100 bewertet. Eine Dimension ist der Durchschnitt ihrer Zahlen, der Gesamtwert der Durchschnitt der gemessenen Dimensionen. Stufe 1 ist ein Wert unter 20, Stufe 5 ein Wert ab 80. Nicht messbare Zahlen werden weggelassen statt als null gezählt. Pull Requests werden projektweit gemessen, Deployments sind die Läufe der gewählten Pipeline. Jede Messung wird als Snapshot des Monats für den Trend gespeichert.",
+  savedUnits: "Gespeichert:",
+  saveUnit: "Für das Team speichern",
+  removeUnit: "{unit} aus den gespeicherten Einheiten entfernen",
 };
 
 const es: Text = {
@@ -180,6 +186,9 @@ const es: Text = {
   areaPlaceholder: "Por ejemplo Shop\\Payments",
   tagPlaceholder: "Por ejemplo Producto A",
   how: "Cada cifra es de los últimos {days} días y se puntúa de 0 a 100 entre un valor débil y uno fuerte. Una dimensión es la media de sus cifras y la puntuación general es la media de las dimensiones medidas. El nivel 1 es una puntuación inferior a 20 y el nivel 5, de 80 o más. Las cifras que no se pueden medir se omiten en lugar de contar como cero. Los pull requests se miden en todo el proyecto y los despliegues son las ejecuciones de la canalización elegida. Cada medición se guarda como la instantánea del mes para la tendencia.",
+  savedUnits: "Guardadas:",
+  saveUnit: "Guardar para el equipo",
+  removeUnit: "Quitar {unit} de las unidades guardadas",
 };
 
 const fr: Text = {
@@ -240,6 +249,9 @@ const fr: Text = {
   areaPlaceholder: "Par exemple Shop\\Payments",
   tagPlaceholder: "Par exemple Produit A",
   how: "Chaque chiffre porte sur les {days} derniers jours et reçoit un score de 0 à 100 entre une valeur faible et une valeur forte. Une dimension est la moyenne de ses chiffres et le score global la moyenne des dimensions mesurées. Le niveau 1 correspond à un score inférieur à 20 et le niveau 5 à 80 ou plus. Les chiffres non mesurables sont écartés au lieu de compter pour zéro. Les pull requests sont mesurées sur tout le projet et les déploiements sont les exécutions du pipeline choisi. Chaque mesure est conservée comme instantané du mois pour la tendance.",
+  savedUnits: "Enregistrées :",
+  saveUnit: "Enregistrer pour l'équipe",
+  removeUnit: "Retirer {unit} des unités enregistrées",
 };
 
 const it: Text = {
@@ -300,6 +312,9 @@ const it: Text = {
   areaPlaceholder: "Per esempio Shop\\Payments",
   tagPlaceholder: "Per esempio Prodotto A",
   how: "Ogni numero riguarda gli ultimi {days} giorni e ottiene un punteggio da 0 a 100 tra un valore debole e uno forte. Una dimensione è la media dei suoi numeri e il punteggio complessivo è la media delle dimensioni misurate. Il livello 1 è un punteggio sotto 20 e il livello 5 è 80 o più. I numeri non misurabili vengono esclusi invece di contare come zero. Le pull request sono misurate su tutto il progetto e i rilasci sono le esecuzioni della pipeline scelta. Ogni misurazione viene salvata come istantanea del mese per l'andamento.",
+  savedUnits: "Salvate:",
+  saveUnit: "Salva per il team",
+  removeUnit: "Rimuovi {unit} dalle unità salvate",
 };
 
 const ja: Text = {
@@ -360,6 +375,9 @@ const ja: Text = {
   areaPlaceholder: "例: Shop\\Payments",
   tagPlaceholder: "例: 製品 A",
   how: "各数値は過去 {days} 日のもので、弱い値と強い値の間で 0 から 100 に採点します。ディメンションはその数値の平均、全体スコアは計測できたディメンションの平均です。レベル 1 はスコア 20 未満、レベル 5 は 80 以上です。計測できない数値はゼロとして数えず除外します。プル要求はプロジェクト全体で計測し、デプロイは選んだパイプラインの実行です。各計測はトレンド用にその月のスナップショットとして保存されます。",
+  savedUnits: "保存済み:",
+  saveUnit: "チーム用に保存",
+  removeUnit: "{unit} を保存済みから削除",
 };
 
 const ko: Text = {
@@ -420,6 +438,9 @@ const ko: Text = {
   areaPlaceholder: "예: Shop\\Payments",
   tagPlaceholder: "예: 제품 A",
   how: "각 숫자는 최근 {days}일 기준이며 약한 값과 강한 값 사이에서 0~100점으로 매깁니다. 차원은 그 숫자들의 평균이고 전체 점수는 측정된 차원의 평균입니다. 수준 1은 20점 미만, 수준 5는 80점 이상입니다. 측정할 수 없는 숫자는 0으로 세지 않고 제외합니다. 끌어오기 요청은 프로젝트 전체에서 측정하고 배포는 선택한 파이프라인의 실행입니다. 각 측정은 추세를 위해 그 달의 스냅샷으로 저장됩니다.",
+  savedUnits: "저장됨:",
+  saveUnit: "팀용으로 저장",
+  removeUnit: "저장된 단위에서 {unit} 제거",
 };
 
 const pl: Text = {
@@ -480,6 +501,9 @@ const pl: Text = {
   areaPlaceholder: "Na przykład Shop\\Payments",
   tagPlaceholder: "Na przykład Produkt A",
   how: "Każda liczba dotyczy ostatnich {days} dni i dostaje wynik od 0 do 100 między słabą a mocną wartością. Wymiar to średnia jego liczb, a wynik ogólny to średnia zmierzonych wymiarów. Poziom 1 to wynik poniżej 20, a poziom 5 to 80 lub więcej. Liczby, których nie da się zmierzyć, są pomijane zamiast liczone jako zero. Pull requesty są mierzone w całym projekcie, a wdrożenia to uruchomienia wybranego potoku. Każdy pomiar jest zapisywany jako migawka miesiąca dla trendu.",
+  savedUnits: "Zapisane:",
+  saveUnit: "Zapisz dla zespołu",
+  removeUnit: "Usuń {unit} z zapisanych jednostek",
 };
 
 const pt: Text = {
@@ -540,6 +564,9 @@ const pt: Text = {
   areaPlaceholder: "Por exemplo Shop\\Payments",
   tagPlaceholder: "Por exemplo Produto A",
   how: "Cada número é dos últimos {days} dias e recebe uma pontuação de 0 a 100 entre um valor fraco e um forte. Uma dimensão é a média dos seus números e a pontuação geral é a média das dimensões medidas. O nível 1 é uma pontuação abaixo de 20 e o nível 5 é 80 ou mais. Números que não podem ser medidos ficam de fora em vez de contar como zero. Os pull requests são medidos no projeto inteiro e as implantações são as execuções do pipeline escolhido. Cada medição é guardada como o instantâneo do mês para a tendência.",
+  savedUnits: "Guardadas:",
+  saveUnit: "Guardar para a equipa",
+  removeUnit: "Remover {unit} das unidades guardadas",
 };
 
 const ru: Text = {
@@ -600,6 +627,9 @@ const ru: Text = {
   areaPlaceholder: "Например, Shop\\Payments",
   tagPlaceholder: "Например, Продукт A",
   how: "Каждое число взято за последние {days} дней и оценивается от 0 до 100 между слабым и сильным значением. Измерение — это среднее его чисел, а общая оценка — среднее измеренных измерений. Уровень 1 — оценка ниже 20, уровень 5 — 80 и выше. Числа, которые нельзя измерить, не учитываются, а не считаются нулем. Pull request измеряются по всему проекту, а развертывания — это запуски выбранного конвейера. Каждое измерение сохраняется как снимок месяца для тренда.",
+  savedUnits: "Сохранённые:",
+  saveUnit: "Сохранить для команды",
+  removeUnit: "Удалить {unit} из сохранённых",
 };
 
 const tr: Text = {
@@ -660,66 +690,72 @@ const tr: Text = {
   areaPlaceholder: "Örneğin Shop\\Payments",
   tagPlaceholder: "Örneğin Ürün A",
   how: "Her sayı son {days} güne aittir ve zayıf ile güçlü bir değer arasında 0 ile 100 arasında puanlanır. Bir boyut, sayılarının ortalamasıdır; genel puan ise ölçülen boyutların ortalamasıdır. Seviye 1, 20'nin altındaki puandır; seviye 5 ise 80 ve üzeridir. Ölçülemeyen sayılar sıfır sayılmaz, dışarıda bırakılır. Pull request'ler tüm projede ölçülür; dağıtımlar seçilen pipeline'ın çalıştırmalarıdır. Her ölçüm, eğilim için o ayın anlık görüntüsü olarak saklanır.",
+  savedUnits: "Kayıtlı:",
+  saveUnit: "Ekip için kaydet",
+  removeUnit: "{unit} birimini kayıtlılardan kaldır",
 };
 
 const zh: Text = {
-  backlog: "待办事项",
-  flow: "流动",
-  predictability: "可预测性",
-  quality: "质量",
+  backlog: "待辦項目",
+  flow: "流動",
+  predictability: "可預測性",
+  quality: "品質",
   delivery: "交付",
-  review: "代码评审",
-  acceptanceCriteria: "有验收标准的未完成故事",
+  review: "程式碼檢閱",
+  acceptanceCriteria: "有驗收準則的未完成故事",
   estimated: "有估算的未完成故事",
-  stale: "超过 180 天的未完成故事",
-  cycleTime: "周期时间中位数",
-  throughputStability: "每周完成项的波动",
-  wipPerPerson: "每人进行中的故事",
-  sprintDone: "计划完成率（最近三个冲刺）",
-  bugBalance: "每新建一个 Bug 关闭的 Bug 数",
-  storiesWithTests: "有测试用例的已关闭故事",
-  deployFrequency: "每周部署次数",
-  changeFailure: "失败的部署",
-  restoreTime: "失败后的恢复时间",
-  reviewTime: "完成拉取请求的时间中位数",
-  approvedByOthers: "由他人批准的拉取请求",
-  teamOnly: "需要团队（用于其冲刺）",
-  noPipeline: "请选择部署管道",
-  noData: "最近 90 天没有数据",
-  noAccess: "无法以你的权限读取",
+  stale: "超過 180 天的未完成故事",
+  cycleTime: "週期時間中位數",
+  throughputStability: "每週完成項的波動",
+  wipPerPerson: "每人進行中的故事",
+  sprintDone: "計劃完成率（最近三個衝刺）",
+  bugBalance: "每新增一個 Bug 所關閉的 Bug 數",
+  storiesWithTests: "有測試案例的已關閉故事",
+  deployFrequency: "每週部署次數",
+  changeFailure: "失敗的部署",
+  restoreTime: "失敗後的恢復時間",
+  reviewTime: "完成提取要求的時間中位數",
+  approvedByOthers: "由他人核准的提取要求",
+  teamOnly: "需要小組（用於其衝刺）",
+  noPipeline: "請選擇部署管線",
+  noData: "最近 90 天沒有資料",
+  noAccess: "無法以您的權限讀取",
   percent: "{value}%",
   days: "{value} 天",
-  hours: "{value} 小时",
-  perWeek: "每周 {value} 次",
+  hours: "{value} 小時",
+  perWeek: "每週 {value} 次",
   ratio: "{value}",
   count: "{value}",
   title: "{unit} 的成熟度",
-  overall: "总体",
-  levelName: "级别 {level}：{name}",
+  overall: "總體",
+  levelName: "等級 {level}：{name}",
   level1: "初始",
   level2: "可管理",
-  level3: "已定义",
+  level3: "已定義",
   level4: "已度量",
-  level5: "持续优化",
-  measure: "指标",
+  level5: "持續最佳化",
+  measure: "指標",
   value: "值",
-  score: "分数",
-  strongAt: "良好标准",
-  earlier: "{months} 个月前：{score}",
-  improveFirst: "优先改进：{list}。",
-  pipeline: "部署指 {pipeline} 的运行。",
-  unitKind: "单元",
-  unitProject: "整个项目",
-  unitTeam: "团队",
-  unitArea: "区域路径",
-  unitTag: "标记",
-  pipelineLabel: "部署管道",
-  noPipelineOption: "无",
-  measureButton: "测量",
-  measuring: "正在测量…",
+  score: "分數",
+  strongAt: "良好標準",
+  earlier: "{months} 個月前：{score}",
+  improveFirst: "優先改進：{list}。",
+  pipeline: "部署指 {pipeline} 的執行。",
+  unitKind: "單位",
+  unitProject: "整個專案",
+  unitTeam: "小組",
+  unitArea: "區域路徑",
+  unitTag: "標籤",
+  pipelineLabel: "部署管線",
+  noPipelineOption: "無",
+  measureButton: "測量",
+  measuring: "正在測量…",
   areaPlaceholder: "例如 Shop\\Payments",
-  tagPlaceholder: "例如 产品 A",
-  how: "每个数字取自最近 {days} 天，并在弱值与强值之间按 0 到 100 评分。维度分数是其各数字的平均值，总体分数是已测量维度的平均值。级别 1 表示分数低于 20，级别 5 表示 80 及以上。无法测量的数字会被排除，而不是按零计算。拉取请求按整个项目测量，部署是所选管道的运行。每次测量都会保存为当月快照，用于显示趋势。",
+  tagPlaceholder: "例如 產品 A",
+  how: "每個數字取自最近 {days} 天，並在弱值與強值之間按 0 到 100 評分。維度分數是其各數字的平均值，總體分數是已測量維度的平均值。等級 1 表示分數低於 20，等級 5 表示 80 及以上。無法測量的數字會被排除，而不是按零計算。提取要求按整個專案測量，部署是所選管線的執行。每次測量都會儲存為當月快照，用於顯示趨勢。",
+  savedUnits: "已儲存：",
+  saveUnit: "為小組儲存",
+  removeUnit: "從已儲存的單位中移除 {unit}",
 };
 
 export const MATURITY_TEXT_TRANSLATIONS = { cs, de, es, fr, it, ja, ko, pl, pt, ru, tr, zh };

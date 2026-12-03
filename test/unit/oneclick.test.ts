@@ -23,7 +23,9 @@ import {
 } from "../../src/features/estimate/estimate";
 import { estimateTools } from "../../src/features/estimate/toolsEstimate";
 import { estimateCards } from "../../src/features/estimate/cardsEstimate";
-import { parseEvaluation, parseTestCases, stillMissing } from "../../src/features/coverage/coverage";
+import { parseEvaluation, parseTestCases, sharedStepsBlock, stillMissing } from "../../src/features/coverage/coverage";
+import { cleanTestParameters, testParameterFields, testStepsXml } from "../../src/platform/ado/workItems";
+import { readNewItems } from "../../src/assistant/tools/shared";
 import { coverageTools } from "../../src/features/coverage/toolsCoverage";
 import { coverageCards } from "../../src/features/coverage/cardsCoverage";
 import { parseImprovement } from "../../src/features/improve/improve";
@@ -294,6 +296,89 @@ check(
     forGaps[1].priority === undefined,
   forGaps,
 );
+const outline = parseTestCases(
+  {
+    test_cases: [
+      {
+        title: "Sign in with each role",
+        steps: [
+          { shared_steps: 41 },
+          { action: "When <role> signs in with <Password>", expected: "Then the <role> home page opens" },
+          { shared_steps: 99 },
+        ],
+        parameters: { names: ["role", "@Password", "bad name", "role"], rows: [["Admin", "x<y"], ["Guest"], [], "junk"] },
+      },
+      { title: "Unused parameters", steps: step, parameters: { names: ["user"], rows: [["a"]] } },
+      { title: "Only shared steps", steps: [{ shared_steps: 41 }] },
+    ],
+  },
+  [],
+  [41],
+);
+check(
+  "test cases: outline values become @parameters, known shared steps kept, unknown ones and unused parameters dropped",
+  outline.length === 2 &&
+    outline[0].steps.length === 2 &&
+    outline[0].steps[0].sharedStepsId === 41 &&
+    outline[0].steps[1].action === "When @role signs in with @Password" &&
+    outline[0].steps[1].expected === "Then the @role home page opens" &&
+    JSON.stringify(outline[0].parameters) ===
+      JSON.stringify({
+        names: ["role", "Password"],
+        rows: [
+          ["Admin", "x<y"],
+          ["Guest", ""],
+        ],
+      }) &&
+    outline[1].parameters === undefined,
+  outline,
+);
+check(
+  "test cases: parameters need names and rows, at most 6 names and 20 rows",
+  cleanTestParameters({ names: [], rows: [["a"]] }) === undefined &&
+    cleanTestParameters({ names: ["a"], rows: [] }) === undefined &&
+    cleanTestParameters("x") === undefined &&
+    cleanTestParameters({ names: ["a", "b", "c", "d", "e", "f", "g"], rows: Array.from({ length: 30 }, () => ["1"]) })?.names.length ===
+      6 &&
+    cleanTestParameters({ names: ["a"], rows: Array.from({ length: 30 }, () => ["1"]) })?.rows.length === 20,
+);
+const fields = testParameterFields({ names: ["role", "Password"], rows: [["Admin", "x<y"]] });
+check(
+  "test cases: parameters saved as Azure Test Plans fields, values escaped",
+  fields["Microsoft.VSTS.TCM.Parameters"] ===
+    '<parameters><param name="role" bind="default"/><param name="Password" bind="default"/></parameters>' &&
+    fields["Microsoft.VSTS.TCM.LocalDataSource"].includes("<Table1><role>Admin</role><Password>x&lt;y</Password></Table1></NewDataSet>") &&
+    fields["Microsoft.VSTS.TCM.LocalDataSource"].includes('<xs:element name="Password" type="xs:string" minOccurs="0" />'),
+  fields,
+);
+check(
+  "test cases: a shared step is saved as a reference",
+  testStepsXml([
+    { action: "", sharedStepsId: 41 },
+    { action: "When a", expected: "Then b" },
+  ]).startsWith('<steps id="0" last="3"><compref id="2" ref="41"/><step id="3" type="ValidateStep">'),
+);
+const planned = readNewItems({
+  items: [
+    {
+      type: "Test Case",
+      title: "t",
+      steps: [{ sharedStepsId: 41, action: "ignored" }, { sharedStepsId: -3 }, { action: "When a" }, { sharedStepsId: "7" }],
+      parameters: { names: ["role"], rows: [["Admin"]] },
+    },
+  ],
+});
+check(
+  "create work items: shared steps need a whole positive id; parameters cleaned",
+  JSON.stringify(planned[0].steps) === JSON.stringify([{ action: "", sharedStepsId: 41 }, { action: "When a" }]) &&
+    planned[0].parameters?.names[0] === "role",
+  planned[0],
+);
+check(
+  "test cases: the project's shared steps are offered, none means no section",
+  sharedStepsBlock([]) === "" &&
+    sharedStepsBlock([{ id: 41, title: "Sign in", steps: ["Given the sign-in page"] }]).includes("- #41 Sign in: Given the sign-in page"),
+);
 check(
   "test cases: a gap no case covers is reported",
   stillMissing(["More than 10000 rows is refused", "Inactive customers are left out"], forGaps).join() ===
@@ -311,7 +396,7 @@ check(
     STUDIO_ACTIONS.find((action) => action.id === "tests")?.pipeline === "check_test_coverage" &&
     boxActions("requirement", DEFAULT_FEATURES)
       .map((action) => action.id)
-      .join() === "delivery,codeImpact,estimate,tests",
+      .join() === "quality,delivery,codeImpact,estimate",
 );
 
 // ---- Improve ----
@@ -1147,6 +1232,31 @@ const toolCtx = { ...ctx, runTool: async () => "" };
     "coverage card: a priority per case and more kinds of tests",
     coverageHtml.includes('aria-label="Priority"') && coverageHtml.includes("More tests:") && coverageHtml.includes(">Security<"),
   );
+  const outlineHtml = renderToStaticMarkup(
+    React.createElement(
+      CardActionsContext.Provider,
+      { value: actions },
+      coverageCards.render(
+        "check_test_coverage",
+        {
+          ...coverage,
+          proposed: [
+            {
+              title: "Sign in with each role",
+              steps: [
+                { action: "", expected: "", sharedStepsId: 41 },
+                { action: "When @role signs in", expected: "" },
+              ],
+              parameters: { names: ["role"], rows: [["Admin"], ["Guest"]] },
+            },
+          ],
+          sharedSteps: [{ id: 41, title: "Sign in page", url: "https://x/41" }],
+        },
+        false,
+      ),
+    ),
+  );
+  check("coverage card: an outline shows how many runs it has", outlineHtml.includes("2 steps · 2 runs"), outlineHtml.slice(0, 400));
   const regressionHtml = renderToStaticMarkup(
     React.createElement(CardActionsContext.Provider, { value: actions }, coverageCards.render("check_test_coverage", regression, false)),
   );

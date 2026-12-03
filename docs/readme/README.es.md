@@ -47,7 +47,10 @@ Funciona por completo en tu navegador con **tus propios modelos**: Azure OpenAI,
 - **Revisiones de pull requests**: hallazgos por gravedad con archivo y línea, comprobados contra el elemento de trabajo vinculado.
 - **Pipelines y seguridad**: descubre por qué falló una ejecución, ve vulnerabilidades y secretos expuestos, y ejecuta revisión, notas de versión y comprobaciones de seguridad en tus pipelines con tu propio modelo.
 - **Gráficos, cronogramas y documentos**: burnup, flujo acumulado, previsiones, hojas de ruta, diagramas y wireframes.
-- **Azure DevOps Services y Azure DevOps Server 2020 y posteriores**, en inglés, alemán, francés, español y turco.
+- **La entrega a la vista**: en cada elemento de trabajo, las pull requests, compilaciones y entornos a los que llegó un cambio, un recorrido de entrega de Shaped a Done, qué cambió desde su última visita, e *Implement*, que abre una pull request en borrador tras su aprobación.
+- **Pruebas en el elemento de trabajo**: progreso e historial de pruebas, ejecutar pruebas y registrar resultados, y un informe resumen de pruebas como documento Word para auditorías.
+- **La salud del equipo sin conjeturas de IA**: puntuación de madurez de un equipo, un área o un producto, y adónde fueron realmente las horas, en páginas y widgets de panel.
+- **Azure DevOps Services y Azure DevOps Server 2020 y posteriores**, en los 13 idiomas de Azure DevOps.
 
 ## Empezar
 
