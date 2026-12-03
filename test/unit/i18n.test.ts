@@ -27,6 +27,8 @@ import { SUMS_MENU_LABEL } from "../../src/features/quickSums/menuLabel";
 import { SUMS_TEXT_TRANSLATIONS } from "../../src/features/quickSums/text.translations";
 import { REAL_TIME_MESSAGES } from "../../src/features/realTime/messages";
 import { TIME_TEXT_TRANSLATIONS } from "../../src/features/realTime/text.translations";
+import { TASK_TEMPLATE_MESSAGES } from "../../src/features/taskTemplates/messages";
+import { TEMPLATE_TEXT_TRANSLATIONS } from "../../src/features/taskTemplates/text.translations";
 import { TEAM_MEMORY_MESSAGES } from "../../src/features/teamMemory/messages";
 import { TEST_REPORT_MESSAGES } from "../../src/features/testReport/messages";
 import { REPORT_TEXT_TRANSLATIONS } from "../../src/features/testReport/text.translations";
@@ -111,6 +113,7 @@ const ZH_TABLES: Record<string, unknown> = {
   quickSums: [SUMS_TEXT_TRANSLATIONS.zh, SUMS_MENU_LABEL.zh],
   realTime: REAL_TIME_MESSAGES.zh,
   realTimeCard: TIME_TEXT_TRANSLATIONS.zh,
+  taskTemplates: [TASK_TEMPLATE_MESSAGES.zh, TEMPLATE_TEXT_TRANSLATIONS.zh],
   teamMemory: TEAM_MEMORY_MESSAGES.zh,
   testReport: TEST_REPORT_MESSAGES.zh,
   testReportCard: REPORT_TEXT_TRANSLATIONS.zh,

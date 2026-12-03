@@ -41,7 +41,7 @@ export interface StudioAction {
    */
   pipeline?: string;
   /** A Settings > Features switch that also hides the tile when it is off. */
-  toggle?: "realTime" | "deliveryTrack";
+  toggle?: "realTime" | "deliveryTrack" | "taskTemplates";
   /** Only for bugs (the project's bug type): hidden on every other item. */
   bugOnly?: boolean;
 }
@@ -139,6 +139,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     optionSuffix: "studioBreakdownType",
     group: "plan",
     levels: ABOVE_TASKS,
+  },
+  {
+    id: "templates",
+    label: "studioTemplates",
+    description: "studioTemplatesHint",
+    prompt: "studioTemplatesPrompt",
+    group: "plan",
+    levels: ABOVE_TASKS,
+    pipeline: "apply_task_template",
+    toggle: "taskTemplates",
   },
   {
     id: "diagram",
@@ -386,10 +396,10 @@ export function studioRequest(
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "bug" | "unknown", string[]> = {
   portfolio: ["quality", "analyze", "delivery", "breakdown"],
-  requirement: ["quality", "delivery", "codeImpact", "estimate"],
+  requirement: ["quality", "delivery", "codeImpact", "estimate", "templates"],
   task: ["improve", "find", "delivery", "impact"],
   /** Delivery shows the fix status: where the fix's pull requests, builds and environments went. */
-  bug: ["inspectBug", "delivery", "tests", "improve"],
+  bug: ["inspectBug", "delivery", "tests", "improve", "templates"],
   unknown: ["delivery", "improve", "criteria", "quality"],
 };
 

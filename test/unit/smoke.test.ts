@@ -194,6 +194,7 @@ check(
       maturity: true,
       deliveryTrack: true,
       quickSums: false,
+      taskTemplates: false,
       workStart: 9,
       workEnd: 17,
     }),

@@ -9,6 +9,7 @@ import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 
 /** Polish. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const pl: Messages = {
@@ -22,6 +23,7 @@ export const pl: Messages = {
   ...COVERAGE_MESSAGES.pl,
   ...TEST_REPORT_MESSAGES.pl,
   ...TEST_RUN_MESSAGES.pl,
+  ...TASK_TEMPLATE_MESSAGES.pl,
   rolesTitle: "Obszar roboczy jakości i ról",
   rolesHint: "Wizualne dowody z Twojego projektu. AI wyjaśnia ryzyka, a Ty zatwierdzasz każdą zmianę.",
   rolesQuality: "Jakość QA",

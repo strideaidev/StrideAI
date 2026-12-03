@@ -11,6 +11,7 @@ export const ANALYZE_DELIVERY = "analyze_delivery";
 export const FIND_IMPLEMENTATION = "find_implementation";
 export const INSPECT_BUG = "inspect_bug";
 export const CHECK_ITEM_QUALITY = "check_item_quality";
+export const APPLY_TASK_TEMPLATE = "apply_task_template";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -123,6 +124,15 @@ export const QUALITY_TOOLS: ToolDefinition[] = [
           "Score again although nothing in the item has changed since its last check. Only when the person asks for a new score; otherwise the last result is kept, so the score doesn't move without an edit.",
       },
     },
+    ["id"],
+  ),
+];
+
+export const TEMPLATE_TOOLS: ToolDefinition[] = [
+  defineTool(
+    APPLY_TASK_TEMPLATE,
+    "Show the task templates saved for one work item's type: sets of child items, such as the Dev, Test and Review tasks every story gets. The result is a card where the person picks a template, edits its child items and creates them with one approval. No model is asked. Don't list the items in text and don't call create_work_items yourself.",
+    { id: { type: "integer", description: "The work item the child items are added to" } },
     ["id"],
   ),
 ];

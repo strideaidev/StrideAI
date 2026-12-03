@@ -9,6 +9,7 @@ import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
 import { qualityToolMessages } from "../features/quality/toolMessages";
@@ -26,6 +27,7 @@ export const de: Messages = {
   ...COVERAGE_MESSAGES.de,
   ...TEST_REPORT_MESSAGES.de,
   ...TEST_RUN_MESSAGES.de,
+  ...TASK_TEMPLATE_MESSAGES.de,
   ...ROLE_MESSAGES.de,
   ...qualityToolMessages(QUALITY_MESSAGES.de),
   ...DELIVERY_MESSAGES.de,

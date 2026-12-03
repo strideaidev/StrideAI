@@ -8647,6 +8647,59 @@ body[data-mode="sums"] #root {
   opacity: 0.35;
 }
 
+/* Task templates: the picker above the outline, a line's hours beside its title, and the save form under the buttons. */
+.template-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.template-picker .hint {
+  margin: 0;
+}
+
+.template-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.template-chips .btn small {
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.outline-hours {
+  flex: none;
+  color: var(--ai-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.outline-task-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.outline-task-fields .field {
+  flex: 1 1 120px;
+}
+
+.template-form {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.template-form p {
+  margin: 0;
+}
+
 @media (max-width: 760px) {
   .outline-row {
     grid-template-columns: auto minmax(0, 1fr) auto auto;

@@ -10,6 +10,7 @@ import backlogDesignMessages from "../features/backlogDesign/messages.en";
 import coverageMessages from "../features/coverage/messages.en";
 import testReportMessages from "../features/testReport/messages.en";
 import testRunMessages from "../features/testRun/messages.en";
+import taskTemplateMessages from "../features/taskTemplates/messages.en";
 import qualityLensMessages from "../features/health/qualityMessages.en";
 
 /** English, the source language and fallback for every other language. */
@@ -26,6 +27,7 @@ export const en = {
   ...coverageMessages,
   ...testReportMessages,
   ...testRunMessages,
+  ...taskTemplateMessages,
   ...qualityLensMessages,
   quotaLimit: "{percent} % of limit",
   quotaTeamTitle: "Monthly limit · team {team}",

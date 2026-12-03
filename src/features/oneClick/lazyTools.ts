@@ -3,6 +3,7 @@ import { t } from "../../i18n";
 import {
   ANALYZE_DELIVERY,
   ANALYZE_TOOLS,
+  APPLY_TASK_TEMPLATE,
   CHECK_ITEM_QUALITY,
   CHECK_TEST_COVERAGE,
   COVERAGE_TOOLS,
@@ -18,6 +19,7 @@ import {
   QUALITY_TOOLS,
   RELEASE_NOTES_TOOLS,
   SUGGEST_ESTIMATE,
+  TEMPLATE_TOOLS,
   WRITE_RELEASE_NOTES,
 } from "./definitions";
 
@@ -32,6 +34,7 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [DESCRIBE_PULL_REQUEST]: async () => (await import("../prDescribe/toolsDescribe")).describeTools,
   [WRITE_RELEASE_NOTES]: async () => (await import("../releaseNotes/toolsReleaseNotes")).releaseNotesTools,
   [CHECK_ITEM_QUALITY]: async () => (await import("../health/toolsItemQuality")).itemQualityTools,
+  [APPLY_TASK_TEMPLATE]: async () => (await import("../taskTemplates/toolsTemplates")).templateTools,
 };
 const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [SUGGEST_ESTIMATE]: "toolEstimate",
@@ -42,6 +45,7 @@ const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [ANALYZE_DELIVERY]: "toolAnalyze",
   [DESCRIBE_PULL_REQUEST]: "toolDescribe",
   [CHECK_ITEM_QUALITY]: "toolItemQuality",
+  [APPLY_TASK_TEMPLATE]: "toolTemplates",
 };
 
 export const oneClickTools: ToolModule = {
@@ -55,6 +59,7 @@ export const oneClickTools: ToolModule = {
     ...DESCRIBE_TOOLS,
     ...RELEASE_NOTES_TOOLS,
     ...QUALITY_TOOLS,
+    ...TEMPLATE_TOOLS,
   ],
   label: (name, args) =>
     name === WRITE_RELEASE_NOTES

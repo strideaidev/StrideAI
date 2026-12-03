@@ -351,7 +351,15 @@ export const SKILLS: Skill[] = [
     id: "intake",
     summary:
       "turning meeting notes, transcripts, attached documents, wiki pages, or a long request into a reviewed hierarchy of work items, with clarifying questions first",
-    tools: ["ask_intake_questions", "draft_work_items", "draft_breakdown", "design_backlog", "create_backlog", "recycle_backlog_items"],
+    tools: [
+      "ask_intake_questions",
+      "draft_work_items",
+      "draft_breakdown",
+      "apply_task_template",
+      "design_backlog",
+      "create_backlog",
+      "recycle_backlog_items",
+    ],
     guide: [
       "- For a whole requirements document, specification, PRD, or long transcript attached to the chat (or a long wiki page you read) where the user wants a backlog, use design_backlog, not draft_work_items: it reads the full document itself in several passes and designs epics, features, stories with Gherkin acceptance criteria, tasks, bugs, test cases, estimates, dependencies, sprints, and the project's own fields. Ask the intake questions first when scope, users, or priorities are unclear, then call design_backlog with the answers in guidance. Pass text only when nothing is attached. Never list the designed items in text; the designer card is the result.",
       "- Use draft_work_items for short notes, an email, or a few items, where a light draft is enough.",
@@ -359,9 +367,10 @@ export const SKILLS: Skill[] = [
       "- Then call get_work_item_type_fields for the types you will use and call draft_work_items with the whole hierarchy: a goal level (Epic or Feature) when there are several themes, stories or bugs under it, tasks only when the source lists concrete steps. Put non-functional needs (performance, security, accessibility, compliance) in their own items. Each item gets a fit (how directly the source supports it) and the evidence sentence; an item you inferred rather than read gets a fit below 40.",
       "- The draft shows as a board the user edits and creates from, so don't repeat the items in text and don't call create_work_items yourself. When the user asks for changes, call draft_work_items again with the full updated draft.",
       "- To break an existing work item down into children, read it with get_work_item, then call draft_breakdown with the new child items in outline order (each parent before its own children, the type deciding the level). It shows as an outline the user edits and creates with one approval, so don't repeat the items in text and don't call create_work_items yourself.",
+      "- When the user asks for an item's usual, standard or template tasks, call apply_task_template with its ID: its card shows the templates the team saved for that type.",
     ],
     match:
-      /draft_breakdown|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento|note della riunione|verbale|notatki ze spotkania|notas da reunião|poznámky ze schůzky|заметки|протокол|議事録|会議メモ|회의록|會議記錄|會議紀錄/i,
+      /draft_breakdown|apply_task_template|task templates?|template tasks|Aufgabenvorlage|mod[èe]les? de t[âa]ches|plantillas? de tareas|görev şablon|modelli di attività|modelos? de tarefas|szablon\S* zadań|šablon\S* úkolů|шаблон\S* задач|タスク テンプレート|작업 템플릿|工作範本|break (it|this|that|#?\d+) down|\bdecompose|meeting notes|(these|my|the|from) notes|transcript|minutes|attached|document|\bdocx?\b|requirements? (doc|list|from)|\bintake\b|turn (this|these|it) into|from (this|these|the) (text|notes|email|page)|draft (the )?(work items|stories|backlog)|toplantı not|tutanak|belge|Besprechungsnotiz|Protokoll|Dokument|compte[- ]rendu|réunion|acta|reunión|documento|note della riunione|verbale|notatki ze spotkania|notas da reunião|poznámky ze schůzky|заметки|протокол|議事録|会議メモ|회의록|會議記錄|會議紀錄/i,
   },
   {
     id: "visualize",

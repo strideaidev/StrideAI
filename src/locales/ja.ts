@@ -9,6 +9,7 @@ import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 
 /** Japanese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ja: Messages = {
@@ -22,6 +23,7 @@ export const ja: Messages = {
   ...COVERAGE_MESSAGES.ja,
   ...TEST_REPORT_MESSAGES.ja,
   ...TEST_RUN_MESSAGES.ja,
+  ...TASK_TEMPLATE_MESSAGES.ja,
   rolesTitle: "品質とロールのワークスペース",
   rolesHint: "プロジェクトの根拠を視覚的に表示します。リスクは AI が説明し、すべての変更はあなたが承認します。",
   rolesQuality: "QA 品質",
