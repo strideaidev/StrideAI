@@ -312,6 +312,15 @@
       }
     },
     {
+      "id": "strideai-sums-dialog",
+      "type": "ms.vss-web.external-content",
+      "description": "Quick sums: the totals of the work items picked in the context menu, in a small dialog.",
+      "targets": [],
+      "properties": {
+        "uri": "dist/sums.html"
+      }
+    },
+    {
       "id": "strideai-pull-request-tab",
       "type": "ms.vss-web.tab",
       "targets": [

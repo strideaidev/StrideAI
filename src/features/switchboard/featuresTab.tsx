@@ -2,6 +2,7 @@ import * as React from "react";
 import { BuiltInSkillId, SKILL_IDS, skillSummary } from "../../assistant/skills";
 import { MessageKey, t } from "../../i18n";
 import { FeatureSettings } from "./features";
+import { st } from "../quickSums/text";
 
 /** 0:00 to 24:00, the choices for the start and end of the working day. */
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
@@ -179,6 +180,17 @@ export function FeaturesTab({
           <span>
             <strong>{t("deliveryTrackFeatureTitle")}</strong>
             <small>{t("deliveryTrackFeatureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.quickSums}
+            onChange={(event) => onChange({ ...features, quickSums: event.target.checked })}
+          />
+          <span>
+            <strong>{st("featureTitle")}</strong>
+            <small>{st("featureHint")}</small>
           </span>
         </label>
         <label className="check">

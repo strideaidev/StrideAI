@@ -8575,6 +8575,26 @@ body[data-mode="box"] #root {
   color: var(--ai-muted);
 }
 
+/* Quick sums: the dialog reuses the box's rollup bar; each state in the legend carries the color of its part of the bar. */
+.sums {
+  padding: 12px 16px 16px;
+}
+
+.sums-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.sums-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: 1px solid var(--ai-border);
+  border-radius: 2px;
+}
+
 .widget-rollups {
   display: flex;
   flex-direction: column;

@@ -23,6 +23,8 @@ import { MATURITY_MESSAGES } from "../../src/features/maturity/messages";
 import { MATURITY_TEXT_TRANSLATIONS } from "../../src/features/maturity/text.translations";
 import { ALL_PK_TEXTS } from "../../src/features/productKnowledge/texts";
 import { QUALITY_MESSAGES } from "../../src/features/quality/messagesData";
+import { SUMS_MENU_LABEL } from "../../src/features/quickSums/menuLabel";
+import { SUMS_TEXT_TRANSLATIONS } from "../../src/features/quickSums/text.translations";
 import { REAL_TIME_MESSAGES } from "../../src/features/realTime/messages";
 import { TIME_TEXT_TRANSLATIONS } from "../../src/features/realTime/text.translations";
 import { TEAM_MEMORY_MESSAGES } from "../../src/features/teamMemory/messages";
@@ -106,6 +108,7 @@ const ZH_TABLES: Record<string, unknown> = {
   maturityCard: MATURITY_TEXT_TRANSLATIONS.zh,
   productKnowledge: ALL_PK_TEXTS.zh,
   quality: QUALITY_MESSAGES.zh,
+  quickSums: [SUMS_TEXT_TRANSLATIONS.zh, SUMS_MENU_LABEL.zh],
   realTime: REAL_TIME_MESSAGES.zh,
   realTimeCard: TIME_TEXT_TRANSLATIONS.zh,
   teamMemory: TEAM_MEMORY_MESSAGES.zh,
