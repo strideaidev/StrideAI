@@ -40,7 +40,7 @@ import { ExecutionBody } from "../testExecution/executionView";
 import { loadExecution } from "../testExecution/loadExecution";
 import { buildReport, ExecutionReport } from "../testExecution/report";
 
-export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "capacity" | "tests" | "maturity" | "realtime";
+export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "capacity" | "tests" | "maturity" | "realtime" | "goal";
 
 interface WidgetSettings {
   name?: string;
@@ -121,6 +121,7 @@ const success = () => Promise.resolve({ statusType: SUCCESS });
 /** The widget's kind from its contribution ID, such as strideai.strideai.strideai-widget-budget(-config). */
 export function widgetKind(contributionId: string): WidgetKind {
   const id = contributionId.replace(/-config$/, "");
+  if (id.endsWith("-goal")) return "goal";
   return id.endsWith("-budget")
     ? "budget"
     : id.endsWith("-sprint")
@@ -263,7 +264,8 @@ type Loaded =
   | { kind: "impact"; changes: number; hours: number; top: { kind: ActionKind; count: number }[]; scope: string }
   | { kind: "rollup"; rows: { id: number; title: string; summary?: RollupSummary; capped: boolean }[] }
   | { kind: "capacity"; data: CapacityOverview }
-  | { kind: "tests"; report: ExecutionReport };
+  | { kind: "tests"; report: ExecutionReport }
+  | { kind: "goal"; title: string; view: React.ReactNode };
 
 /** Holidays typed in the widget's settings: every YYYY-MM-DD in the text. */
 export function holidayList(text: string | undefined): string[] {
@@ -286,7 +288,7 @@ export function widgetToolArgs(kind: "maturity" | "realtime", config: WidgetConf
   return { ...unit, ...(config.pipeline ? { pipeline: config.pipeline } : {}) };
 }
 
-async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loaded | { message: string }> {
+async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loaded | { message: string; title?: string }> {
   const { project, settings, ctx } = await base();
   const shared = settings.shared;
   const month = monthKey();
@@ -298,6 +300,12 @@ async function loadWidget(kind: WidgetKind, config: WidgetConfig): Promise<Loade
     const result = await runPin(ctx, pin);
     if (result.error || !result.content) return { message: result.error || t("boardsBroken") };
     return { kind, content: result.content, tool: pin.tool };
+  }
+  if (kind === "goal") {
+    // The dashboard's own team and its current sprint; the goal's code loads with the first goal widget.
+    const { loadGoalWidget } = await import(/* webpackChunkName: "goal-widget" */ "../sprintGoals/goalWidget");
+    const loaded = await loadGoalWidget(project, await findTeam(project, undefined), shared.features);
+    return "view" in loaded ? { kind, ...loaded } : loaded;
   }
   if (kind === "rollup") {
     let ids = rollupIds(config.items);
@@ -487,7 +495,7 @@ function WidgetView({
   name: string;
   size?: { rowSpan: number; columnSpan: number };
 }): React.JSX.Element {
-  const [loaded, setLoaded] = React.useState<{ key: string; state: Loaded | { message: string } }>();
+  const [loaded, setLoaded] = React.useState<{ key: string; state: Loaded | { message: string; title?: string } }>();
   const [links, setLinks] = React.useState<{ workItemUrl(id: number): string }>();
   const configKey = `${kind}|${JSON.stringify(config)}`;
   const state = loaded?.key === configKey ? loaded.state : "loading";
@@ -524,6 +532,7 @@ function WidgetView({
     <div className={`widget widget-${kind}`}>
       <h2 className="widget-title">
         {name ||
+          (kind === "goal" && typeof state === "object" && "title" in state && state.title) ||
           t(
             kind === "budget"
               ? "widgetBudgetName"
@@ -548,6 +557,8 @@ function WidgetView({
         <p className="hint">{t("loading")}</p>
       ) : "message" in state ? (
         <p className="widget-message">{state.message}</p>
+      ) : state.kind === "goal" ? (
+        state.view
       ) : state.kind === "rollup" ? (
         <ul className="widget-rollups">
           {state.rows.map((row) => (

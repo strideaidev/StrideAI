@@ -12,6 +12,7 @@ export const FIND_IMPLEMENTATION = "find_implementation";
 export const INSPECT_BUG = "inspect_bug";
 export const CHECK_ITEM_QUALITY = "check_item_quality";
 export const APPLY_TASK_TEMPLATE = "apply_task_template";
+export const DRAFT_SPRINT_GOAL = "draft_sprint_goal";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -134,5 +135,18 @@ export const TEMPLATE_TOOLS: ToolDefinition[] = [
     "Show the task templates saved for one work item's type: sets of child items, such as the Dev, Test and Review tasks every story gets. The result is a card where the person picks a template, edits its child items and creates them with one approval. No model is asked. Don't list the items in text and don't call create_work_items yourself.",
     { id: { type: "integer", description: "The work item the child items are added to" } },
     ["id"],
+  ),
+];
+
+export const GOAL_TOOLS: ToolDefinition[] = [
+  defineTool(
+    DRAFT_SPRINT_GOAL,
+    "Draft a sprint goal for one team's sprint from the backlog items planned in it: one outcome the team can say yes or no to at the end, and the items that carry it. The result is a card where the person edits the goal, ticks the items and saves it; nothing is saved before that. Use it when the user asks for a sprint goal. Don't repeat the goal or the items in text.",
+    {
+      team: { type: "string", description: "Team name; leave out for the default team" },
+      sprint: { type: "string", description: "Sprint name or path; leave out for the current sprint" },
+      goal: { type: "string", description: "Set by the sprint's Goal tab; leave out" },
+    },
+    [],
   ),
 ];

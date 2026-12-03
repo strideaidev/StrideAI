@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 
 /** Korean. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ko: Messages = {
@@ -24,6 +25,7 @@ export const ko: Messages = {
   ...TEST_REPORT_MESSAGES.ko,
   ...TEST_RUN_MESSAGES.ko,
   ...TASK_TEMPLATE_MESSAGES.ko,
+  ...SPRINT_GOAL_MESSAGES.ko,
   rolesTitle: "품질 및 역할 작업 영역",
   rolesHint: "프로젝트의 근거를 시각적으로 보여 줍니다. AI가 위험을 설명하고, 모든 변경은 사용자가 승인합니다.",
   rolesQuality: "QA 품질",

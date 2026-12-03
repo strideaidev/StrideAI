@@ -18,6 +18,7 @@ export const CARD_TOOLS: ReadonlySet<string> = new Set([
   "create_work_items",
   "describe_pull_request",
   "draft_breakdown",
+  "draft_sprint_goal",
   "design_backlog",
   "create_backlog",
   "recycle_backlog_items",

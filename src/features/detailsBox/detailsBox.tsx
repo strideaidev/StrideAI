@@ -1,5 +1,6 @@
 // The StrideAI box on the Details tab of a work item: how far the items below it have come, and three one-click actions
-// that open the chat in a side panel. It only reads; every change still goes through the approval card in the panel.
+// that open the chat in a side panel, and with Sprint goals on, the goal of the item's sprint. It only reads; every
+// change still goes through the approval card in the panel.
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
 import { AdoProject, initializeAdo } from "../../platform/ado";
@@ -19,6 +20,11 @@ import type { ExecPoint } from "../testExecution/execution";
 import { lastLook, noteVisit } from "../deliveryTrack/catchUp";
 import { TrackSection } from "../deliveryTrack/trackStrip";
 import type { TrackInput, TrackTests } from "../deliveryTrack/track";
+
+// Sprint goals is off unless turned on, so its line and its words load only for projects that use it.
+const GoalLine = React.lazy(() =>
+  import(/* webpackChunkName: "goal-line" */ "../sprintGoals/goalLine").then((module) => ({ default: module.GoalLine })),
+);
 
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
@@ -163,6 +169,11 @@ export function DetailsBox(): React.JSX.Element {
           ) : (
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
+        {features?.sprintGoals && project && (
+          <React.Suspense fallback={null}>
+            <GoalLine project={project} id={focus.id} />
+          </React.Suspense>
+        )}
         <BoxButtons actions={actions} more={more} onOpen={open} />
         {showCatchUp && (
           <button type="button" className="box-link" onClick={() => open(catchUp)}>

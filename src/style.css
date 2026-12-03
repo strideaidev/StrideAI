@@ -8674,6 +8674,170 @@ body[data-mode="sums"] #root {
   opacity: 0.35;
 }
 
+/* Sprint goals: the ring fills as the linked items are done; the history strip has one cell per past sprint. */
+.goal-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.goal-ring {
+  flex: none;
+}
+
+.goal-ring-track {
+  stroke: var(--ai-surface);
+}
+
+.goal-ring-done {
+  stroke: #339933;
+}
+
+:root.theme-dark .goal-ring-done {
+  stroke: #5cb85c;
+}
+
+.goal-ring-text {
+  fill: var(--ai-text);
+  font-weight: 700;
+}
+
+.goal-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.goal-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-meta {
+  color: var(--ai-muted);
+}
+
+.goal-outcome {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.goal-achieved {
+  background: #2e7d32;
+}
+
+.goal-partly {
+  background: #b26a00;
+}
+
+.goal-missed {
+  background: #c62828;
+}
+
+.goal-unmarked {
+  background: #8a8886;
+}
+
+.goal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goal-sprint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-items ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.goal-item-id {
+  flex: none;
+  color: var(--ai-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-actions {
+  margin-bottom: 0;
+}
+
+.goal-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-outcomes .boards-bar {
+  margin-bottom: 0;
+}
+
+.goal-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-history-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-history-cell {
+  max-width: 120px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.box-goal {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.box-goal span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Task templates: the picker above the outline, a line's hours beside its title, and the save form under the buttons. */
 .template-picker {
   display: flex;

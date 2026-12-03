@@ -4,6 +4,7 @@ import { MessageKey, t } from "../../i18n";
 import { FeatureSettings } from "./features";
 import { st } from "../quickSums/text";
 import { tt } from "../taskTemplates/text";
+import { gt } from "../sprintGoals/text";
 
 /** 0:00 to 24:00, the choices for the start and end of the working day. */
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
@@ -203,6 +204,17 @@ export function FeaturesTab({
           <span>
             <strong>{tt("featureTitle")}</strong>
             <small>{tt("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.sprintGoals}
+            onChange={(event) => onChange({ ...features, sprintGoals: event.target.checked })}
+          />
+          <span>
+            <strong>{gt("featureTitle")}</strong>
+            <small>{gt("featureHint")}</small>
           </span>
         </label>
         <label className="check">

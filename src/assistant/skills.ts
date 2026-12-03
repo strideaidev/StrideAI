@@ -75,7 +75,14 @@ export const SKILLS: Skill[] = [
   {
     id: "sprints",
     summary: "sprint status and health, daily stand-ups, team capacity, creating sprints, moving unfinished work to the next sprint",
-    tools: ["list_team_work_items", "get_team_capacity", "get_capacity_overview", "get_sprint_report", "create_sprint"],
+    tools: [
+      "list_team_work_items",
+      "get_team_capacity",
+      "get_capacity_overview",
+      "get_sprint_report",
+      "create_sprint",
+      "draft_sprint_goal",
+    ],
     guide: [
       "- Capacity questions (kapasite) mean the capacity configured in Azure Boards: call get_team_capacity. Its card shows the hours per person and days off, so say only who is over or under capacity and what to rebalance. If no capacity is configured, say so and offer to show the planned work instead.",
       "- For capacity across several teams or people, by Activity, or 'who is over capacity' questions, call get_capacity_overview (teams, myTeams or allTeams; sprint 'current', a date, or a path). Its card shows green and red bars per team, person and Activity with CSV, PDF and image downloads, so say only who or what is over, by how much, and what to rebalance.",
@@ -83,6 +90,7 @@ export const SKILLS: Skill[] = [
       "- For sprint status, health, progress, risks, or burndown, call get_sprint_report; its card shows the numbers and flags, so explain whether the sprint goal is at risk, why, and what to do today. For a daily stand-up (daily, günlük toplantı), call it with mode standup and write a short update per person: done since the last working day, in progress, and blockers, then only the risks that need action today.",
       "- Sprint rollover: find the sprint's unfinished items (get_sprint_report or run_query), get the next sprint's exact path, then call update_work_items once with System.IterationPath set to it. Include unfinished child tasks, leave completed and removed items, and list what will move before calling it.",
       "- create_sprint creates an iteration with dates and adds it to the team.",
+      "- When the user asks for a sprint goal, call draft_sprint_goal (team and sprint when they named them): its card holds the draft and the items that carry it, which the user edits and saves, so don't repeat them in text.",
     ],
     match:
       /sprint|stand-?up|daily|scrum|capacit|kapasite|günlük|burn-?down|roll-?over|carry over|iteration|iterasyon|triage|Kapazität|capacidad|capacité|capacità|pojemnoś|capacidade|kapacit|спринт|ёмкост|емкост|стендап|スプリント|キャパシティ|スタンドアップ|스프린트|스탠드업|衝刺|站立會議/i,
