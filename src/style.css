@@ -371,6 +371,9 @@ button:disabled {
 /* Sidebar */
 
 .sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 12px 12px 6px;
 }
 
@@ -390,6 +393,47 @@ button:disabled {
 
 .new-chat:hover {
   background: var(--ai-hover);
+}
+
+/* A place to go, not an action: a quiet row like the chats below it, so "New chat" stays the one button. */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  /* One more than .new-chat, which has a border: the two icons line up. */
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.sidebar-link svg {
+  flex: none;
+  color: var(--ai-muted);
+}
+
+.sidebar-link-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: var(--ai-hover);
+}
+
+.sidebar-link.active {
+  font-weight: 600;
+}
+
+.sidebar-link.active svg {
+  color: var(--ai-accent);
 }
 
 .history {

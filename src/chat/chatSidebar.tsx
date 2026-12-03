@@ -59,9 +59,15 @@ export function ChatSidebar({
           {t("newChat")}
         </button>
         {onOpenQuality && (
-          <button type="button" className={`new-chat ${qualityOpen ? "active" : ""}`} onClick={onOpenQuality}>
+          <button
+            type="button"
+            className={`sidebar-link ${qualityOpen ? "active" : ""}`}
+            aria-current={qualityOpen ? "page" : undefined}
+            title={t("rolesTitle")}
+            onClick={onOpenQuality}
+          >
             <IconChart size={16} />
-            {t("rolesTitle")}
+            <span className="sidebar-link-text">{t("rolesTitle")}</span>
           </button>
         )}
       </div>
