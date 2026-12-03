@@ -42,6 +42,30 @@ export interface ArtifactRef {
   url: string;
 }
 
+/**
+ * The page of an artifact link in Azure DevOps, or "" when the link has none we know. Artifact links are stored as
+ * vstfs:/// addresses, which no browser opens and which read as noise in an answer.
+ */
+export function artifactWebUrl(collectionUrl: string, projectName: string, link: string): string {
+  let decoded = link;
+  try {
+    decoded = decodeURIComponent(link);
+  } catch {
+    // A link that isn't valid percent-encoding is matched as it is.
+  }
+  const base = collectionUrl.replace(/\/?$/, "/");
+  const part = encodeURIComponent;
+  const pr = /^vstfs:\/\/\/Git\/PullRequestId\/([^/]+)\/([^/]+)\/(\d+)$/i.exec(decoded);
+  if (pr) return `${base}${part(pr[1])}/_git/${part(pr[2])}/pullrequest/${pr[3]}`;
+  const commit = /^vstfs:\/\/\/Git\/Commit\/([^/]+)\/([^/]+)\/([0-9a-f]+)$/i.exec(decoded);
+  if (commit) return `${base}${part(commit[1])}/_git/${part(commit[2])}/commit/${commit[3]}`;
+  const branch = /^vstfs:\/\/\/Git\/Ref\/([^/]+)\/([^/]+)\/GB(.+)$/i.exec(decoded);
+  if (branch) return `${base}${part(branch[1])}/_git/${part(branch[2])}?version=GB${part(branch[3])}`;
+  const build = /^vstfs:\/\/\/Build\/Build\/(\d+)$/i.exec(decoded);
+  if (build) return `${base}${part(projectName)}/_build/results?buildId=${build[1]}`;
+  return /^https?:\/\//i.test(link) ? link : "";
+}
+
 /** Classifies one relation: a work item id with its kind, or an artifact (pull request, commit, branch, build). */
 export function classifyLink(link: Link): { kind: RelationKind; id?: number; artifact?: ArtifactRef } | undefined {
   const mapped = REL_MAP[link.rel];

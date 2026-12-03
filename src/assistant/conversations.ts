@@ -261,6 +261,27 @@ export function withoutCutOff(conversation: Conversation): Conversation {
   return endsCutOff(conversation) ? { ...conversation, messages: conversation.messages.slice(0, -1) } : conversation;
 }
 
+/** The id prefix of a change a card proposed for the user, as opposed to one the model called for. */
+export const CARD_CALL_PREFIX = "card-";
+
+const CARD_CALL_NOTE =
+  "The user started this change with a button on a card and then decided on it. It was their request, not a call you made by mistake: don't apologise for it and don't ask them to review, undo or remove it. Say in one or two sentences what happened.";
+
+/**
+ * The result of a change a card proposed, as the model reads it. The conversation shows the call as the model's own, and
+ * earlier results tell it not to make such calls itself, so without this note it apologises for what the user asked for.
+ */
+export function cardCallResult(toolCallId: string, output: string): string {
+  if (!toolCallId.startsWith(CARD_CALL_PREFIX)) return output;
+  try {
+    const parsed: unknown = JSON.parse(output);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return JSON.stringify({ ...parsed, startedBy: CARD_CALL_NOTE });
+  } catch {
+    // Not JSON: left as it is.
+  }
+  return output;
+}
+
 /** Gives every tool call a result so the conversation stays valid for the model API. */
 export function settleToolCalls(conversation: Conversation): Conversation {
   const source = conversation.messages;

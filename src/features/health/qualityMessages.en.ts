@@ -32,7 +32,7 @@ const en = {
   qlFieldDescription: "Description",
   qlFieldCriteria: "Acceptance criteria",
   qlEmpty: "(empty)",
-  qlDropped: "{count} quotes from the model were not in the item and were left out.",
+  qlDropped: "Quotes from the model that were not in the item and were left out: {count}.",
   qlProposed: "The changes are waiting for your approval. Check again after approving to see the new score.",
   qlStrengths: "Strengths",
   qlWeaknesses: "Weaknesses",

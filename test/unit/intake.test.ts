@@ -1,12 +1,12 @@
 // Intake: document text, questions before drafting, the draft board, and turning a draft into a create_work_items proposal.
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AdoProject } from "../../src/platform/ado";
+import { AdoProject, markdownInHtml } from "../../src/platform/ado";
 import { AgentContext } from "../../src/assistant/toolkit";
 import { TOOLS, WRITE_TOOLS } from "../../src/assistant/agent";
 import { ApiMessage } from "../../src/assistant/chatClient";
 import { chooseSkills } from "../../src/assistant/skills";
-import { compactForRequest } from "../../src/assistant/conversations";
+import { cardCallResult, compactForRequest } from "../../src/assistant/conversations";
 import { CARD_TOOLS, ResultCard } from "../../src/chat/resultCard";
 import { CardActionsContext } from "../../src/chat/cards";
 import {
@@ -198,6 +198,23 @@ check(
 check(
   "documents: older ones by name",
   documentsForModel([{ name: "notes.md", text: "hello", chars: 5 }], false) === "\n[Documents shared earlier: notes.md]",
+);
+check(
+  "html fields: Markdown emphasis left inside HTML becomes HTML, code and attributes stay",
+  markdownInHtml('<p>**Value:** faster `checkout`</p><a title="**x**">a</a><pre>**kept** `kept`</pre>') ===
+    '<p><b>Value:</b> faster <code>checkout</code></p><a title="**x**">a</a><pre>**kept** `kept`</pre>' &&
+    markdownInHtml("<div>2 * 3 * 4</div>") === "<div>2 * 3 * 4</div>",
+);
+const fromCard = JSON.parse(cardCallResult("card-1", JSON.stringify({ created: [{ id: 5 }] }))) as {
+  created: unknown[];
+  startedBy?: string;
+};
+check(
+  "card call: the model is told the user started it, and its own calls are left alone",
+  fromCard.created.length === 1 &&
+    /their request/.test(fromCard.startedBy || "") &&
+    cardCallResult("call_1", '{"created":[]}') === '{"created":[]}' &&
+    cardCallResult("card-1", "plain text") === "plain text",
 );
 const compacted = compactForRequest([
   { role: "user", content: "Turn these into stories", documents: [{ name: "old.md", text: "OLD", chars: 3 }] },

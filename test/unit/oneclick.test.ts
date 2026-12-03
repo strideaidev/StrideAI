@@ -639,6 +639,20 @@ check(
     !parsedNotes.entries.some((entry) => entry.title === "Invented"),
   parsedNotes,
 );
+const repeated = parseNotes(
+  {
+    entries: [
+      { id: 1, title: "Reports", text: "reports." },
+      { id: 2, title: "", text: "CSV export endpoint" },
+    ],
+  },
+  noteItems,
+);
+check(
+  "notes: a text that only repeats the title is dropped",
+  repeated.entries[0].text === "" && repeated.entries[1].text === "" && repeated.entries[1].title === "csv export endpoint",
+  repeated,
+);
 let noEntries = false;
 try {
   parseNotes({ entries: [{ id: 9, title: "x", text: "y" }] }, noteItems);

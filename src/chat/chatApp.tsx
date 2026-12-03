@@ -50,6 +50,8 @@ import {
   compactForRequest,
   endsCutOff,
   Conversation,
+  CARD_CALL_PREFIX,
+  cardCallResult,
   deleteConversation,
   initConversations,
   loadConversations,
@@ -1140,7 +1142,10 @@ export function ChatApp(): React.JSX.Element {
         const { output, record } = await decideOne(ctx, chat, action, approve, action === queue[0] ? args : undefined);
         chat = commit({
           ...chat,
-          messages: [...chat.messages, { role: "tool", tool_call_id: action.toolCallId, content: output }],
+          messages: [
+            ...chat.messages,
+            { role: "tool", tool_call_id: action.toolCallId, content: cardCallResult(action.toolCallId, output) },
+          ],
           pending: chat.pending?.filter((entry) => entry.toolCallId !== action.toolCallId),
           undo: record ? { ...chat.undo, [action.toolCallId]: { record } } : chat.undo,
         });
@@ -1165,7 +1170,7 @@ export function ChatApp(): React.JSX.Element {
       setError(t(blocked === "off" ? "riskBlockedOff" : "riskBlockedManagers"));
       return;
     }
-    const id = `card-${newId()}`;
+    const id = `${CARD_CALL_PREFIX}${newId()}`;
     const settled = settleToolCalls(source);
     setError("");
     commit({

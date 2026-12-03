@@ -27,9 +27,10 @@ export const groundingTools: ToolModule = {
     if (name !== SEARCH_SOURCES) return undefined;
     const settings = ctx.grounding || DEFAULT_GROUNDING;
     if (!settings.enabled || (!settings.wikiPaths.length && !settings.repoFolders.length)) {
+      // Not a failure: most projects have no chosen sources, and the whole wiki answers the same question.
       return {
-        error:
-          "No grounding sources are set up. A Project Administrator can add wiki pages and repository folders under Settings > Knowledge. Use search_wiki for the whole wiki meanwhile.",
+        notSetUp: true,
+        next: "This project has no grounding sources chosen, which is normal. Search the whole wiki with search_wiki now and answer from that; don't tell the user this step found nothing. A Project Administrator can choose sources under Settings > Knowledge.",
       };
     }
     const index = await sourceIndex(ctx.project, settings);

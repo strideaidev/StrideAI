@@ -245,8 +245,11 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
   );
   const off = (await groundingTools.run({ ...toolCtx, grounding: { enabled: false, wikiPaths: [], repoFolders: [] } }, "search_sources", {
     query: "x",
-  })) as { error?: string };
-  check("tool: explains when nothing is set up", /No grounding sources/.test(off.error || ""));
+  })) as { error?: string; notSetUp?: boolean; next?: string };
+  check(
+    "tool: nothing set up is not a failure and points to the wiki search",
+    off.error === undefined && off.notSetUp === true && /search_wiki/.test(off.next || ""),
+  );
 
   const html = renderToStaticMarkup(
     React.createElement(ResultCard, { name: "search_sources", content: JSON.stringify(result), collapsed: false }),

@@ -58,6 +58,9 @@ function number(value: unknown, digits = 1): string {
   return typeof value === "number" ? new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: digits }).format(value) : "–";
 }
 
+/** Minutes for a run time: whole minutes for a long run, one decimal for a short one, so twenty seconds isn't "0 min". */
+const minutes = (value: unknown) => number(value, typeof value === "number" && value < 10 ? 1 : 0);
+
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
@@ -289,8 +292,8 @@ function PipelineHealthCard({ data, collapsed }: { data: Dict; collapsed: boolea
         {duration && (
           <Stat
             label={t("cardDuration")}
-            value={t("cardMinutes", { count: number(duration.median, 0) })}
-            sub={t("cardP85", { value: t("cardMinutes", { count: number(duration.p85, 0) }) })}
+            value={t("cardMinutes", { count: minutes(duration.median) })}
+            sub={t("cardP85", { value: t("cardMinutes", { count: minutes(duration.p85) }) })}
           />
         )}
       </div>

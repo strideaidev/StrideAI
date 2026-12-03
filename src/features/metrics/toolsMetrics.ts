@@ -77,10 +77,21 @@ async function queryText(project: AdoProject, args: ToolArgs): Promise<{ wiql?: 
 
 const isLinkQuery = (wiql: string) => /\bfrom\s+workitemlinks\b/i.test(wiql);
 
+const withoutAsOf = (wiql: string) => wiql.replace(/\s+asof\s+('[^']*'|"[^"]*")\s*$/i, "").trim();
+
+function flatQuery(wiql: string): string {
+  if (isLinkQuery(wiql)) throw new Error("Trends and history need a flat query (FROM WorkItems), not a links or tree query.");
+  return withoutAsOf(wiql);
+}
+
 /** The same query as it would have answered at the start of `day`. Tree queries can't go back in time. */
 export function wiqlAsOf(wiql: string, day: string): string {
-  if (isLinkQuery(wiql)) throw new Error("Trends and history need a flat query (FROM WorkItems), not a links or tree query.");
-  return `${wiql.replace(/\s+asof\s+('[^']*'|"[^"]*")\s*$/i, "").trim()} ASOF '${day}T00:00:00Z'`;
+  return `${flatQuery(wiql)} ASOF '${day}T00:00:00Z'`;
+}
+
+/** The same query as it answers now, for the point of today in a chart over time. */
+export function wiqlNow(wiql: string): string {
+  return flatQuery(wiql);
 }
 
 async function idsOf(project: AdoProject, wiql: string, team: AdoTeam | undefined): Promise<{ ids: number[]; capped: boolean }> {
@@ -302,14 +313,17 @@ async function snapshots(
   source: { wiql?: string; ids?: number[] },
 ): Promise<{ list: Snapshot[]; capped: boolean }> {
   let capped = false;
+  // The point of today is the items as they are now, not as they were at midnight UTC: work done today counts.
+  const today = localToday();
   const list = await mapLimit(dates, 3, async (date) => {
+    const live = date >= today;
     let ids = source.ids;
     if (!ids) {
-      const found = await idsOf(project, wiqlAsOf(source.wiql!, date), team);
+      const found = await idsOf(project, live ? wiqlNow(source.wiql!) : wiqlAsOf(source.wiql!, date), team);
       ids = found.ids;
     }
     if (ids.length > MAX_SNAPSHOT_ITEMS) capped = true;
-    const items = await getWorkItemsMany(project, ids.slice(0, MAX_SNAPSHOT_ITEMS), fields, `${date}T00:00:00Z`);
+    const items = await getWorkItemsMany(project, ids.slice(0, MAX_SNAPSHOT_ITEMS), fields, live ? undefined : `${date}T00:00:00Z`);
     return { date, items };
   });
   return { list, capped };

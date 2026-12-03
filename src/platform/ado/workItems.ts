@@ -439,9 +439,29 @@ const HTML_FIELDS = new Set([
 
 function fieldValue(field: string, value: unknown, type?: string): unknown {
   if (field === "Microsoft.VSTS.TCM.Steps" && Array.isArray(value)) return testStepsXml(value as TestStep[]);
-  if ((type === "html" || HTML_FIELDS.has(field)) && typeof value === "string" && !/^\s*<[a-z][\s\S]*>/i.test(value))
-    return markdownToHtml(value);
+  if ((type === "html" || HTML_FIELDS.has(field)) && typeof value === "string")
+    return /^\s*<[a-z][\s\S]*>/i.test(value) ? markdownInHtml(value) : markdownToHtml(value);
   return value;
+}
+
+/**
+ * A model sometimes writes HTML with Markdown emphasis left inside it ("<p>**Value:** faster checkout</p>"), which a work
+ * item then shows with the stars. Bold and inline code in the text between the tags become HTML; tags, attributes and
+ * anything inside code or pre are left as they are.
+ */
+export function markdownInHtml(html: string): string {
+  let verbatim = 0;
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) => {
+      if (part.startsWith("<")) {
+        const tag = /^<(\/)?(code|pre)\b/i.exec(part);
+        if (tag) verbatim = Math.max(0, verbatim + (tag[1] ? -1 : 1));
+        return part;
+      }
+      return verbatim ? part : part.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    })
+    .join("");
 }
 
 export interface TestStep {
