@@ -129,6 +129,7 @@ export function panelStart(): PanelStart | undefined {
 interface PageLayoutService {
   openPanel(contributionId: string, options: { title?: string; size?: number; configuration?: unknown; lightDismiss?: boolean }): void;
   openCustomDialog(contributionId: string, options: { title?: string; configuration?: unknown; lightDismiss?: boolean }): void;
+  openMessageDialog(message: string, options?: { title?: string; showCancel?: boolean }): void;
 }
 
 /** One of this extension's own contributions. Their IDs start with the extension ID: strideai, or strideai-free-dev for the test listing. */
@@ -153,4 +154,10 @@ export async function openWorkItemPanel(start: PanelStart, title: string): Promi
 export async function openOwnDialog(name: string, title: string, configuration: unknown): Promise<void> {
   const layout = await SDK.getService<PageLayoutService>(CommonServiceIds.HostPageLayoutService);
   layout.openCustomDialog(ownContribution(name), { title, configuration, lightDismiss: true });
+}
+
+/** Says one thing in the host's own message box, for pages that have nowhere of their own to say it. */
+export async function showHostMessage(title: string, message: string): Promise<void> {
+  const layout = await SDK.getService<PageLayoutService>(CommonServiceIds.HostPageLayoutService);
+  layout.openMessageDialog(message, { title, showCancel: false });
 }

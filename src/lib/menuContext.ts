@@ -7,7 +7,7 @@ interface MenuContext {
   workItemId?: unknown;
   id?: unknown;
   ids?: unknown;
-  query?: { id?: unknown };
+  query?: { id?: unknown; isFolder?: unknown };
   queryId?: unknown;
 }
 
@@ -20,9 +20,10 @@ export function pickedIds(context: unknown, limit = 60): number[] {
   return [...new Set((list as unknown[]).map(Number).filter((id) => id > 0 && Number.isSafeInteger(id)))].slice(0, limit);
 }
 
-/** The query the menu was opened on, if any. */
+/** The query the menu was opened on, if any. A folder of the query tree is not a query. */
 export function pickedQuery(context: unknown): string | undefined {
   const picked = asContext(context);
+  if (picked.query?.isFolder) return undefined;
   const id = picked.query?.id || picked.queryId;
   return typeof id === "string" && id ? id : undefined;
 }

@@ -8,10 +8,11 @@ import { CommonServiceIds } from "../platform/hostServices";
 import { hubUrl, WORKBENCH_ACTION_IDS } from "../platform/deepLink";
 import { AdoProject, initializeAdo } from "../platform/ado/core";
 import { savedSwitchOn } from "../platform/ado/projectSettings";
-import { openOwnDialog } from "../platform/host";
+import { openOwnDialog, showHostMessage } from "../platform/host";
 import { sumsMenuLabel } from "../features/quickSums/menuLabel";
 import { SUMS_LIMIT } from "../features/quickSums/sums";
 import { pickedAtClick, pickedIds, pickedQuery } from "../lib/menuContext";
+import { browserMemory, menuSwitch } from "../lib/menuSwitch";
 
 interface MenuItem {
   id: string;
@@ -39,13 +40,20 @@ function currentProject(): Promise<AdoProject> {
   return project;
 }
 
-let sumsOn: Promise<boolean> | undefined;
-/** Whether Quick sums is turned on for the project, asked once per page; off when that can't be read. */
+let sumsOn: (() => Promise<boolean>) | undefined;
+/** Whether Quick sums is turned on for the project: the last known answer at once, read again on every page. */
 function quickSumsOn(): Promise<boolean> {
-  sumsOn ??= currentProject()
-    .then((ado) => savedSwitchOn(ado, "quickSums"))
-    .catch(() => false);
-  return sumsOn;
+  let projectId: string | undefined;
+  try {
+    projectId = SDK.getWebContext().project?.id;
+  } catch {
+    // Older servers leave the project out of the handshake; the switch is then asked for on each page.
+  }
+  sumsOn ??= menuSwitch(
+    () => currentProject().then((ado) => savedSwitchOn(ado, "quickSums")),
+    browserMemory(projectId && `strideai:menu:quickSums:${projectId}`),
+  );
+  return sumsOn();
 }
 
 function culture(): string {
@@ -70,6 +78,9 @@ SDK.init({ loaded: false });
 void SDK.ready().then(() => {
   const register = (id: string, items: (context: unknown) => MenuItem[] | Promise<MenuItem[]>) =>
     SDK.register(id, () => ({ getMenuItems: (context: unknown) => items(context) }));
+
+  // Asked as soon as the menu's page is there, so the answer is fresh by the time an entry is clicked.
+  void quickSumsOn();
 
   register("strideai-item-menu", async (shown) => {
     const known = pickedIds(shown).length;
@@ -112,6 +123,8 @@ void SDK.ready().then(() => {
       action: (clicked: unknown) => {
         const query = pickedQuery(clicked) || pickedQuery(shown);
         if (query) void open({ query });
+        // The tree's menu is the same for folders, and the page only says which was picked at the click.
+        else void showHostMessage("StrideAI", "The Workbench opens one query. Pick a query instead of a folder.");
       },
     },
   ]);

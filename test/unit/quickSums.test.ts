@@ -9,7 +9,10 @@ import { st, SUMS_TEXT } from "../../src/features/quickSums/text";
 import en from "../../src/features/quickSums/text.en";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { savedSwitchOn } from "../../src/platform/ado/projectSettings";
+import { cleanShared } from "../../src/settings/sharedDraft";
+import { normalizeShared } from "../../src/settings/settingsStore";
 import { pickedAtClick, pickedIds, pickedQuery } from "../../src/lib/menuContext";
+import { browserMemory, menuSwitch } from "../../src/lib/menuSwitch";
 
 (globalThis as any).window = globalThis;
 (globalThis as any).document = { documentElement: { lang: "en" }, body: { dataset: {} } };
@@ -107,6 +110,7 @@ check(
   "IDs are whole, positive and counted once, up to the limit",
   pickedIds({ ids: [3, 3, -1, 0, 2.5, "x", 4, 9] }, 2).join(",") === "3,4",
 );
+check("a folder of the query tree is not a query", pickedQuery({ query: { id: "f-1", isFolder: true } }) === undefined);
 check(
   "a query is only a non-empty text ID",
   pickedQuery({ queryId: "q-2" }) === "q-2" && pickedQuery({ query: {} }) === undefined && pickedQuery("menu") === undefined,
@@ -231,6 +235,52 @@ void (async () => {
   saved = JSON.stringify({ features: { quickSums: true } });
   check("a saved true shows it", (await savedSwitchOn(project, "quickSums")) === true);
   check("another switch's value is not borrowed", (await savedSwitchOn(project, "sprintGoals")) === false);
+  // What Settings > Features saves is what the menu reads.
+  const ticked = normalizeShared({});
+  ticked.features = { ...ticked.features, quickSums: true };
+  saved = JSON.stringify(cleanShared(ticked, {}));
+  check("ticking the switch in Settings is saved and shows the entry", (await savedSwitchOn(project, "quickSums")) === true);
+  check("it survives being read back", normalizeShared(JSON.parse(saved)).features.quickSums === true);
+  saved = JSON.stringify(cleanShared(normalizeShared({}), {}));
+  check("settings saved without touching the switch keep it off", (await savedSwitchOn(project, "quickSums")) === false);
+  // The menu never waits on the settings once it has an answer from an earlier page.
+  const kept = new Map<string, string>();
+  const keptStore = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
+  const memory = browserMemory("switch:p1", () => keptStore);
+  const never = new Promise<boolean>(() => undefined);
+  check(
+    "first time in a browser, a slow read ends in off instead of holding the menu",
+    (await menuSwitch(() => never, memory, 20)()) === false,
+  );
+  check("a slow read leaves nothing remembered", memory.get() === undefined);
+  const first = menuSwitch(async () => true, memory, 20);
+  check("the first answer is waited for when it is quick", (await first()) === true && kept.get("switch:p1") === "1");
+  check(
+    "on the next page the remembered answer comes at once, while the read is still out",
+    (await menuSwitch(() => never, memory, 20)()) === true,
+  );
+  const turnedOff = menuSwitch(async () => false, memory, 20);
+  await turnedOff();
+  await Promise.resolve();
+  check("a switch turned off is used as soon as it is read, and remembered", (await turnedOff()) === false && memory.get() === false);
+  check(
+    "a read that fails counts as off",
+    (await menuSwitch(
+      () => Promise.reject(new Error("offline")),
+      browserMemory("switch:p2", () => keptStore),
+      20,
+    )()) === false,
+  );
+  const blocked = browserMemory("switch:p3", () => {
+    throw new Error("storage is blocked");
+  });
+  blocked.set(true);
+  check(
+    "blocked storage is not an error, the switch is just asked for again",
+    blocked.get() === undefined && (await menuSwitch(async () => true, blocked, 20)()) === true,
+  );
+  check("without a project there is nothing to remember under", browserMemory(undefined, () => keptStore).get() === undefined);
+
   saved = "{not json";
   check("settings that can't be read keep it hidden", (await savedSwitchOn(project, "quickSums")) === false);
 
