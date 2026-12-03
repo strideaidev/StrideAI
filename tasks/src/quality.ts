@@ -232,7 +232,7 @@ export async function pipelineQualityTask(ctx: AdoContext, pool?: PoolReport): P
   fs.writeFileSync(file, JSON.stringify(report, null, 2));
   const cell = (value: unknown) =>
     String(value ?? "Unknown")
-      .replace(/\|/g, "\\|")
+      .replace(/[\\|]/g, "\\$&")
       .replace(/\r?\n/g, " ");
   const markdown = [
     `# ${report.title}`,

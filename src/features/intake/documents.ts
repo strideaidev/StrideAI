@@ -83,7 +83,7 @@ export function transcriptToText(raw: string): string {
     const cue = lines.findIndex((line) => line.includes("-->"));
     const textLines = cue >= 0 ? lines.slice(cue + 1) : lines.filter((line) => !/^\d+$/.test(line.trim()));
     for (const line of textLines) {
-      const voice = /<v(?:\.[^\s>]+)*\s+([^>]+)>/.exec(line);
+      const voice = /<v(?:\.[^\s>]+)?\s+([^>]+)>/.exec(line);
       let text = decodeEntities(line.replace(/<[^>]*>/g, ""))
         .replace(/\s+/g, " ")
         .trim();

@@ -550,6 +550,7 @@ const described: Proof[] = [{ key: "field", field: "description", item: 1, by: "
     quietField("System.ChangedDate") && quietField("System.AttachedFileCount") && !quietField("System.State"),
   );
   check("values: names and text", valueText({ displayName: "Ana" }) === "Ana" && valueText("<p>a&nbsp;&amp;b</p>") === "a &b");
+  check("values: an escaped entity stays text, it is not decoded twice", valueText("&amp;lt;b&amp;gt;") === "&lt;b&gt;");
   check(
     "links: kinds",
     linkKind("System.LinkTypes.Hierarchy-Forward", "") === "child" &&

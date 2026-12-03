@@ -178,6 +178,7 @@ const created: { url: string; body: unknown }[] = [];
 const suitesCreated: string[] = [];
 const addedToSuite: { suite: string; ids: number[] }[] = [];
 let modelCalls = 0;
+const modelPrompts: string[] = [];
 const transport: Transport = async (url: string, request: HttpRequest) => {
   const respond = (body: unknown, status = 200) => {
     const text = JSON.stringify(body);
@@ -189,6 +190,7 @@ const transport: Transport = async (url: string, request: HttpRequest) => {
     const user = (JSON.parse(String(request.body)) as { messages: { role: string; content: string }[] }).messages.find(
       (m) => m.role === "user",
     )!.content;
+    modelPrompts.push(user);
     const content = user.includes("#4312")
       ? JSON.stringify({
           cases: [
@@ -258,7 +260,7 @@ const transport: Transport = async (url: string, request: HttpRequest) => {
             "System.WorkItemType": "User Story",
             "System.Title": "Export filtered orders as CSV",
             "System.State": "Active",
-            "System.Description": "<p>As a sales rep…</p>",
+            "System.Description": "<p>As a sales rep… write &amp;lt;br&amp;gt; as text</p>",
             "Microsoft.VSTS.Common.AcceptanceCriteria":
               "<ul><li>Given 10 orders…</li><li>Without a filter the button is disabled</li></ul>",
             "System.AreaPath": "Shop\\Web",
@@ -318,6 +320,11 @@ setTransport(transport);
     suitesCreated,
   );
   check("task: the model is asked once per item, only for the layers without tests", modelCalls === 2);
+  check(
+    "task: an escaped entity in the description stays text, it is not decoded twice",
+    modelPrompts.some((prompt) => prompt.includes("write &lt;br&gt; as text")),
+    modelPrompts,
+  );
   const ops = created.map((entry) => entry.body as { op: string; path: string; value: unknown }[]);
   const titles = ops.map((entry) => entry.find((op) => op.path === "/fields/System.Title")?.value);
   check(

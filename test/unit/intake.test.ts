@@ -105,6 +105,8 @@ check(
   transcriptToText(vtt) === "Ayşe Demir: We need invoices & orders exported as CSV.\nBob: Agreed.",
   transcriptToText(vtt),
 );
+const dotted = `WEBVTT\n\n00:00:01.000 --\u003e 00:00:02.000\n\u003cv.loud.first Bob\u003eHi\n\u003cv${".a".repeat(40)}\u003eall`;
+check("transcript: voice tags with many classes are read at once", transcriptToText(dotted) === "Bob: Hi\nall", transcriptToText(dotted));
 const srt = "1\r\n00:00:01,000 --> 00:00:02,000\r\nAnn: Hello <i>all</i>\r\n\r\n2\r\n00:00:02,000 --> 00:00:04,000\r\nLet's start.\r\n";
 check("transcript: SubRip with speaker prefixes", transcriptToText(srt) === "Ann: Hello all\nLet's start.", transcriptToText(srt));
 const attacks = [

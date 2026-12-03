@@ -347,7 +347,7 @@ page(
       scores: { independent: 1, negotiable: 2, valuable: 3, estimable: 1, small: 2, testable: 0 },
     },
     text: qualityText,
-    html: { description: `<div>${qualityText.description}</div>`, criteria: `<div>${qualityText.criteria.replace("\n", "<br>")}</div>` },
+    html: { description: `<div>${qualityText.description}</div>`, criteria: `<div>${qualityText.criteria.replace(/\n/g, "<br>")}</div>` },
     refs: { title: "System.Title", description: "System.Description", criteria: "Microsoft.VSTS.Common.AcceptanceCriteria" },
     calls: 1,
   }),
