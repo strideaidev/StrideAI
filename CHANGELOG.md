@@ -2,6 +2,18 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.93
+
+- **Quality Lens: one item, one click, with the evidence.** On a story, feature or epic, press **Quality** in the StrideAI box, or ask *"Check the quality of #4312 with INVEST"*. StrideAI scores the item against a public framework and shows a radar of the criteria with a target ring and, from the second check on, the earlier shape behind it. An evidence map shows the item's own title, description and acceptance criteria with the exact words behind each score highlighted, and lists what is missing. Quotes are checked against the item, and a quote the item doesn't contain is dropped. The score, the grade and the gains are computed by StrideAI, not by the model.
+- **Fix first.** The suggested additions are ordered by the points each one adds to the score. Tick the ones you want and review them on the usual approval card. Nothing is written before you approve it, and nothing is written if the item was edited after the check.
+- **Nine public frameworks.** **INVEST**, **Card, Conversation, Confirmation**, **SMART**, **INCOSE characteristics**, **EARS patterns**, **STRIDE threats**, **FURPS+**, **ISO/IEC 25010 quality** and a **SWOT** view sit next to StrideAI's own lenses and the ones your team wrote, and switch with one click. A criterion that does not apply to an item is marked as such and left out of the score. The scored frameworks also work in Backlog health for a whole sprint.
+- **Backlog health as a picture.** The scorecard draws the average per criterion as a radar and an items by criterion grid, so a weak column reads at a glance.
+- **Change impact map.** The Change impact card opens with a map: the changed item in the middle, its direct links on the inner ring and the items one step further on the outer ring. Every item gets an impact level from 1 to 5, worked out from the kind of link, the distance and the state, never guessed by AI. The **Change impact** tile and button run it in one click.
+- **A smaller download and a lighter start.** The extension package went from 23 MB to 10.8 MB with no screenshot removed. The chat downloads about 66 KB less when it opens, and the code that runs the core tools loads the first time a tool runs.
+- **Traditional Chinese everywhere.** About 250 lines that still showed Simplified Chinese are now Traditional Chinese.
+- **Settings > Memory.** The remembered notes heading shows its own text instead of "Release notes".
+- **Azure DevOps SDK 5.** StrideAI moved to version 5 of the Azure DevOps extension SDK. Nothing changes in how it works. It was tried on Azure DevOps Services; if a page stays empty on Azure DevOps Server, please open an issue.
+
 ## 0.92
 
 - **The attach button shows what it takes.** The chat's attach button is now a paperclip, and its tooltip lists every kind of file it reads: PDF, Word (.docx), meeting transcripts (.vtt, .srt), screenshots, .md, .txt and .csv. A new chat shows the same as a hint under the message box, and dragging files over the box shows what can be dropped. SharePoint and OneDrive files need to be downloaded first, because links are not read.
