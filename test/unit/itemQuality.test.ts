@@ -17,6 +17,7 @@ import {
   lastLensOf,
   locate,
   parseQuality,
+  qualityMark,
   qualitySystemPrompt,
   splitBySpans,
 } from "../../src/features/health/itemQuality";
@@ -37,6 +38,7 @@ import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
 import { oneClickTools } from "../../src/features/oneClick/lazyTools";
 import { setLanguage } from "../../src/i18n";
 import { AdoProject } from "../../src/platform/ado";
+import { invalidate } from "../../src/platform/cache";
 import { ToolContext } from "../../src/assistant/toolkit";
 
 (globalThis as any).document = { documentElement: { lang: "en" } };
@@ -290,6 +292,54 @@ check(
   fields,
 );
 
+// ---- Keeping the result of an unchanged item ----
+const factsOf = (text: typeof item) => ({
+  id: 5,
+  type: "User Story",
+  state: "New",
+  level: "requirement",
+  text,
+  children: 0,
+  tests: 0,
+  related: 0,
+});
+check(
+  "mark: the same item and lens give the same mark; an edit, a new estimate, another lens or a changed criterion give another",
+  qualityMark(invest, factsOf(item)) === qualityMark(invest, factsOf({ ...item })) &&
+    qualityMark(invest, factsOf(item)) !== qualityMark(invest, factsOf({ ...item, criteria: `${item.criteria} More.` })) &&
+    qualityMark(invest, factsOf(item)) !== qualityMark(invest, { ...factsOf(item), estimate: 5 }) &&
+    qualityMark(invest, factsOf(item)) !== qualityMark(lensOf("smart"), factsOf(item)) &&
+    qualityMark(invest, factsOf(item)) !==
+      qualityMark(
+        { ...invest, criteria: invest.criteria.map((entry, index) => (index ? entry : { ...entry, ask: "Changed?" })) },
+        factsOf(item),
+      ),
+);
+const moved = { criteria: invest.criteria.map((entry) => ({ id: entry.id, score: 0, reason: "Because.", gap: "Missing." })) };
+const heldScores = Object.fromEntries(invest.criteria.map((entry) => [entry.id, entry.id === "small" ? 1 : 3]));
+const held = parseQuality(moved, invest, item, heldScores);
+check(
+  "kept scores: the scores of the last check win over the model's, and the score and gains follow them",
+  held.criteria.every((entry) => entry.score === heldScores[entry.id]) &&
+    held.percent ===
+      weightedPercent(
+        invest.criteria,
+        invest.criteria.map((entry) => ({ criterion: entry.id, score: heldScores[entry.id], evidence: "" })),
+      ) &&
+    held.criteria.find((entry) => entry.id === "small")!.gain > 0 &&
+    held.criteria.find((entry) => entry.id === "valuable")!.gap === "" &&
+    parseQuality(moved, invest, item).percent === 0,
+  held.criteria.map((entry) => [entry.id, entry.score, entry.gain]),
+);
+const heldNa = parseQuality({ criteria: stride.criteria.map((entry) => ({ id: entry.id, score: 2 })) }, stride, item, {
+  [stride.criteria[0].id]: -1,
+});
+check(
+  "kept scores: a criterion that did not apply still does not apply",
+  heldNa.criteria[0].na && heldNa.criteria[0].gain === 0 && heldNa.criteria[1].score === 2,
+  heldNa.criteria.map((entry) => [entry.id, entry.score, entry.na]),
+);
+
 // ---- Stored checks ----
 const mk = (key: string, at: number, percent = 50): ItemCheck => ({ key, at, percent, scores: {}, by: "A" });
 let checks: ItemCheck[] = [];
@@ -372,6 +422,23 @@ check(
     (html.match(/ql-chip/g) || []).length === 2,
   html.slice(0, 300),
 );
+const keptHtml = renderToStaticMarkup(
+  React.createElement(
+    CardActionsContext.Provider,
+    { value: { ask: () => undefined, propose: () => undefined, run: () => undefined } as any },
+    React.createElement(ResultCard, {
+      name: "check_item_quality",
+      content: JSON.stringify({ ...data, kept: { at: Date.UTC(2026, 10, 24) } }),
+      collapsed: false,
+    }),
+  ),
+);
+check(
+  "card: a kept result says since when nothing changed and offers to score again; a new one doesn't",
+  keptHtml.includes("Nothing in this item has changed since") &&
+    keptHtml.includes("Score it again anyway") &&
+    !html.includes("Score it again anyway"),
+);
 const swotHtml = renderToStaticMarkup(
   React.createElement(ResultCard, {
     name: "check_item_quality",
@@ -419,12 +486,14 @@ const calls: string[] = [];
   return json({ message: `unexpected ${path}` }, 404);
 };
 const prompts: { system: string; user: string }[] = [];
+/** What the stand-in model gives "testable" this time; a real model moves between runs like this. */
+let mood = 1;
 /** The stand-in model scores the criteria the prompt names: testable weak with a fix, the rest strong. */
 const replyTo = (system: string) => ({
   summary: "Clear value, vague speed.",
   criteria: [...system.matchAll(/^- ([a-z0-9-]+) \(/gm)].map(([, id]) => ({
     id,
-    score: id === "testable" ? 1 : 3,
+    score: id === "testable" ? mood : 3,
     reason: "Because.",
     quotes: id === "valuable" ? ["so that I can reconcile them"] : [],
     ...(id === "testable" ? { gap: "No number.", fix: { field: "criteria", text: "- Finishes in 5 seconds" } } : {}),
@@ -463,12 +532,63 @@ const ctx = {
     { lens: first.lens?.id, percent: first.percent, calls },
   );
   await new Promise((resolve) => setTimeout(resolve, 20));
+  // ---- An unchanged item keeps its result ----
+  mood = 0;
   const again = (await oneClickTools.run(ctx, "check_item_quality", { id: 12 })) as Record<string, any>;
   check(
-    "check: the second check carries the first one's scores for the earlier shape, and keeps the lens",
-    again.lens.id === "invest" && again.previous?.percent === first.percent && again.previous.scores.testable === 1,
-    again.previous,
+    "kept: checking an unchanged item again shows the stored result without asking the model",
+    prompts.length === 1 && again.percent === first.percent && again.kept?.at > 0 && again.previous === undefined && again.calls === 0,
+    { prompts: prompts.length, percent: again.percent, kept: again.kept },
   );
+  // Another browser has no stored result: the model words it again, and the scores of the last check hold.
+  await invalidate(`${project.id}|quality|`);
+  const elsewhere = (await oneClickTools.run(ctx, "check_item_quality", { id: 12 })) as Record<string, any>;
+  check(
+    "kept: without the stored result the model is asked, but the scores of the last check hold",
+    prompts.length === 2 &&
+      /stay as they were: .*testable 1/.test(prompts[1].user) &&
+      elsewhere.percent === first.percent &&
+      elsewhere.criteria.find((entry: any) => entry.id === "testable").score === 1 &&
+      elsewhere.kept?.at === again.kept.at &&
+      elsewhere.previous === undefined,
+    { percent: elsewhere.percent, kept: elsewhere.kept, user: prompts[1]?.user.slice(-160) },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const history = await loadItemChecks(project.id);
+  check(
+    "kept: a kept result adds no check to the history, and the stored check carries its mark",
+    history.filter((entry) => entry.key === "12:invest").length === 1 && /^\d+:[0-9a-f]+$/.test(history[0].mark || ""),
+    history,
+  );
+  // Asked for on purpose, the item is scored again and the score may move.
+  const fresh = (await oneClickTools.run(ctx, "check_item_quality", { id: 12, fresh: true })) as Record<string, any>;
+  check(
+    "kept: a fresh check scores again, compares with the last check and is stored",
+    prompts.length === 3 &&
+      !prompts[2].user.includes("stay as they were") &&
+      fresh.kept === undefined &&
+      fresh.percent < first.percent &&
+      fresh.previous?.percent === first.percent &&
+      fresh.previous.scores.testable === 1,
+    { percent: fresh.percent, previous: fresh.previous },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  // An edit ends the keeping: the item is scored again without being told the old scores.
+  mood = 2;
+  stored[12]["System.Description"] = `<p>${item.description} Exports finish within 5 seconds.</p>`;
+  const edited = (await oneClickTools.run(ctx, "check_item_quality", { id: 12 })) as Record<string, any>;
+  check(
+    "kept: after an edit the item is scored again and compared with the check before",
+    prompts.length === 4 &&
+      !prompts[3].user.includes("stay as they were") &&
+      edited.kept === undefined &&
+      edited.percent > fresh.percent &&
+      edited.previous?.percent === fresh.percent &&
+      edited.lens.id === "invest",
+    { percent: edited.percent, previous: edited.previous },
+  );
+  stored[12]["System.Description"] = `<p>${item.description}</p>`;
+  mood = 1;
   const picked = (await oneClickTools.run(ctx, "check_item_quality", { id: 12, lens: "SMART" })) as Record<string, any>;
   check("check: a named lens is used", picked.lens.id === "smart" && prompts[prompts.length - 1].system.includes("SMART"));
   const bug = (await oneClickTools.run(ctx, "check_item_quality", { id: 13 })) as Record<string, any>;

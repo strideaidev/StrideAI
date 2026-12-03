@@ -27,6 +27,8 @@ import { t } from "../../src/i18n";
 import { RoleReportView } from "../../src/features/rolePacks/reportView";
 import { ROLE_FEATURES } from "../../src/features/rolePacks/catalog";
 import { ROLE_LABELS } from "../../src/features/rolePacks/labels";
+import { impactLevel } from "../../src/features/impact/impact";
+import { parseQuality, TARGET_SCORE } from "../../src/features/health/itemQuality";
 import { runQualityAnalysis } from "../../src/features/quality/analytics";
 import { runDeliveryAnalysis } from "../../src/features/delivery/analytics";
 import { runPortfolioAnalysis } from "../../src/features/portfolio/analytics";
@@ -253,6 +255,103 @@ page(
     previous: { at: Date.UTC(2026, 9, 27), average: 51, count: 5 },
     items,
   }),
+);
+
+// ---- Quality Lens: one item through INVEST ----
+const invest = BUILT_IN_LENSES.find((lens) => lens.id === "invest")!;
+const qualityText = {
+  title: "Export orders as CSV for reconciliation",
+  description:
+    "As a finance analyst I want to export the orders of a period as a CSV file so that I can reconcile them with the ledger without copying rows by hand. The export uses the filters of the order list. It needs the new totals endpoint of the Payments service.",
+  criteria:
+    "Given I filtered the order list by a period, when I select Export, then a CSV file downloads with one row per order.\nThe file has the columns order number, date, customer, net, tax and total.",
+};
+const qualityAnswer = parseQuality(
+  {
+    summary:
+      "The value and the happy path are clear. It depends on an endpoint that isn't there yet, and nothing says what happens when the export fails or is very large.",
+    criteria: [
+      {
+        id: "independent",
+        score: 1,
+        reason: "It waits for the totals endpoint of another team, and the dependency isn't linked.",
+        quotes: ["It needs the new totals endpoint of the Payments service."],
+        gap: "The dependency has no item or date.",
+        fix: {
+          field: "description",
+          text: "Depends on the totals endpoint of the Payments team; until it ships, totals are computed in the web app.",
+        },
+      },
+      {
+        id: "negotiable",
+        score: 3,
+        reason: "It states the need and leaves the solution to the team.",
+        quotes: ["The export uses the filters of the order list."],
+      },
+      {
+        id: "valuable",
+        score: 3,
+        reason: "It says who gains what.",
+        quotes: ["so that I can reconcile them with the ledger without copying rows by hand"],
+      },
+      {
+        id: "estimable",
+        score: 2,
+        reason: "The scope is clear, but the size of an export is open.",
+        quotes: ["the orders of a period"],
+        gap: "No limit on the number of orders in one export.",
+        fix: { field: "description", text: "An export holds at most 50,000 orders; a larger period asks the analyst to narrow it." },
+      },
+      {
+        id: "small",
+        score: 2,
+        reason: "One screen and one file, but the fallback for totals adds work.",
+        quotes: [],
+        gap: "The fallback isn't split off.",
+      },
+      {
+        id: "testable",
+        score: 1,
+        reason: "Only the happy path can be checked.",
+        quotes: ["then a CSV file downloads with one row per order"],
+        gap: "No scenario for an empty period or a failed export.",
+        fix: {
+          field: "criteria",
+          text: "Given the period has no orders, when I select Export, then I see a message and no file downloads.\nGiven the export fails, when I select Export, then I see what went wrong and can try again.",
+        },
+      },
+    ],
+  },
+  invest,
+  qualityText,
+);
+page(
+  "quality-lens",
+  card("check_item_quality", {
+    item: { id: 4312, type: "User Story", title: qualityText.title, state: "Active", url: url(4312) },
+    lens: {
+      id: invest.id,
+      name: invest.name,
+      description: invest.description,
+      source: invest.source,
+      kind: invest.kind,
+      allowNa: !!invest.allowNa,
+      criteria: invest.criteria.map((criterion) => ({ id: criterion.id, name: criterion.name, weight: criterion.weight })),
+    },
+    lenses: availableLenses({ lenses: [], hidden: [] }).map((entry) => ({ id: entry.id, name: entry.name })),
+    ...qualityAnswer,
+    target: TARGET_SCORE,
+    previous: {
+      at: Date.UTC(2026, 10, 24),
+      percent: 51,
+      scores: { independent: 1, negotiable: 2, valuable: 3, estimable: 1, small: 2, testable: 0 },
+    },
+    text: qualityText,
+    html: { description: `<div>${qualityText.description}</div>`, criteria: `<div>${qualityText.criteria.replace("\n", "<br>")}</div>` },
+    refs: { title: "System.Title", description: "System.Description", criteria: "Microsoft.VSTS.Common.AcceptanceCriteria" },
+    calls: 1,
+  }),
+  900,
 );
 
 // ---- Features switchboard ----
@@ -745,7 +844,7 @@ page(
         distance: 2,
         url: url(4335),
       },
-    ],
+    ].map((item) => ({ ...item, level: impactLevel(item) })),
     artifacts: [{ kind: "pullRequest", id: "88", label: "PR !88", url: "https://dev.azure.com/contoso/Fabrikam/_git/web/pullrequest/88" }],
     byKind: { successor: 1, child: 3, testedBy: 2, parent: 1, pullRequest: 1 },
     risks: [

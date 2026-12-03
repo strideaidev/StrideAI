@@ -301,7 +301,7 @@ Ask *"What do we know about the customer portal?"*. StrideAI searches the work i
 
 Before you move, re-scope, or remove an item, ask *"What does changing #4312 affect?"*. StrideAI follows the item's links two steps out, parents, children, related items, predecessors and successors, test cases, pull requests, commits, and builds, and shows them by kind with the risks that follow: items in progress that build on the current behaviour, items that depend on it, test cases to re-run, other teams' areas, other sprints, linked pull requests. From the card, comment the impact on the item, tell the owners of the affected items, or write an impact note to the wiki.
 
-![A Change impact card: the changed story, risks ranked high to medium, and the linked items by kind](images/overview/impact-card.png)
+![A Change impact card: a map with the changed story in the middle and the linked items on two rings coloured by impact level, risks ranked high to medium, and the linked items by kind with their level](images/overview/impact-card.png)
 
 The card opens with an **impact map**: the changed item in the middle, its direct links on the inner ring and the items one step further on the outer ring, each next to the item it hangs from. Every item gets an impact level from 1 to 5, worked out from the kind of link, the distance and the state, never guessed by AI. Bigger, warmer dots are hit harder, so the items to talk about first stand out before you read the list. The **Change impact** tile and button run it in one click.
 
@@ -311,7 +311,7 @@ Tick the risks that need an owner and press **Create mitigation tasks**: one tas
 
 Ask *"How ready are the sprint stories?"* or *"Score #123 for testability"*. StrideAI reads the items and judges each one against a **lens**, a set of criteria with weights: **Clear story** (who, outcome, scope, size, independence, verifiable), **Testable** (acceptance criteria a tester can decide on), **Worth doing now**, **Risk-aware**, **Six Cs** (clear, concise, complete, consistent, correct, concrete), **MoSCoW fit**, and **Ready for a sprint**. Every criterion gets a score from 0 to 3 with a sentence of evidence from the item, and the scorecard shows a grade from A to D per item, the weakest criteria across the whole set, and how the average moved since the last check of the same sprint or backlog. From the card, improve an item, ask why it scored as it did, or save the findings as comments, all with your approval.
 
-![Backlog health scorecard for a sprint through the Testable lens: average 59 %, criteria by average score, grades A to D per item](images/overview/health-scorecard.png)
+![Backlog health scorecard for a sprint through the Testable lens: average 59 %, a radar of the average per criterion, an items by criterion grid, criteria by average score, grades A to D per item](images/overview/health-scorecard.png)
 
 The scorecard also draws the **average per criterion** as a radar and an **items by criterion** grid, so a weak column (nobody wrote the unhappy path) reads at a glance.
 
@@ -322,6 +322,10 @@ On a story, feature or epic, press **Quality** in the StrideAI box, or ask *"Che
 - a **radar** of the criteria, with a dotted target ring and, from the second check on, the earlier shape behind it, so you see what improved
 - an **evidence map**: the item's own title, description and acceptance criteria with the exact words behind each score highlighted, and what is missing listed underneath. Quotes are checked against the item, and a quote the item doesn't contain is dropped
 - **Fix first**: the suggested additions ordered by the points each one adds to the score. Tick the ones you want and review them on the usual approval card. Nothing is written before you approve it
+
+![Quality Lens card for a story through INVEST: a radar with the last check and the target, a score of 64 % up 13 points, the criteria with their reasons, the evidence highlighted in the item's own text with what is missing, and the fixes by the points they add](images/overview/quality-lens.png)
+
+While nothing in the item has changed, a second check shows the result of the first instead of scoring it again, so the score never moves without an edit. **Score it again anyway** is there when you want a new one.
 
 Switch the framework with one click: **INVEST**, **Card, Conversation, Confirmation**, **SMART**, **INCOSE characteristics** for requirements, **EARS patterns**, **STRIDE threats**, **FURPS+**, **ISO/IEC 25010 quality** and a **SWOT** view, next to StrideAI's own lenses and the ones your team wrote. Where a criterion does not apply to an item (no personal data, no performance need), it is marked as such and left out of the score. The score, the grade and the gains are computed by StrideAI, not by the model, and the scored frameworks also work in Backlog health for a whole sprint.
 

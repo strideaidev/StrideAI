@@ -117,6 +117,11 @@ export const QUALITY_TOOLS: ToolDefinition[] = [
         type: "string",
         description: "Lens ID or name, such as invest or incose; leave out for the item's last lens or one that fits its level.",
       },
+      fresh: {
+        type: "boolean",
+        description:
+          "Score again although nothing in the item has changed since its last check. Only when the person asks for a new score; otherwise the last result is kept, so the score doesn't move without an edit.",
+      },
     },
     ["id"],
   ),

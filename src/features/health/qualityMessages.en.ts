@@ -10,6 +10,8 @@ const en = {
   qlDeltaUp: "Up {delta} points since {date}",
   qlDeltaDown: "Down {delta} points since {date}",
   qlSame: "Same score as on {date}",
+  qlKept: "Nothing in this item has changed since the check on {date}, so this is the result from then.",
+  qlScoreAgain: "Score it again anyway",
   qlNow: "Now",
   qlLast: "Last check, {date}",
   qlTarget: "Target: fair or better on every criterion",

@@ -1,4 +1,5 @@
 import { getWorkItem, listBacklogLevels, WorkItem, workItemUrl } from "../../platform/ado";
+import { cached, HOUR, invalidate } from "../../platform/cache";
 import { htmlToText, POINT_FIELDS, requireId, ToolContext, ToolModule } from "../../assistant/toolkit";
 import { t } from "../../i18n";
 import { levelOf } from "../../lib/backlogLevels";
@@ -11,6 +12,8 @@ import {
   lastCheck,
   lastLensOf,
   parseQuality,
+  QualityAnswer,
+  qualityMark,
   qualitySystemPrompt,
   qualityUserPrompt,
   TARGET_SCORE,
@@ -30,7 +33,20 @@ const LONG = 8000;
 
 const links = (item: WorkItem, rel: string) => (item.relations || []).filter((relation) => relation.rel === rel).length;
 
-export async function checkItemQuality(ctx: ToolContext, id: number, wanted?: string): Promise<Record<string, unknown>> {
+/** Longer than the cache keeps anything, so a stored result is never refreshed behind the person's back. */
+const KEEP = 45 * 24 * HOUR;
+
+interface StoredResult {
+  at: number;
+  answer: QualityAnswer;
+}
+
+/**
+ * Checks one item through a lens. While nothing the model is shown has changed since the last check, the result is kept:
+ * this browser shows the stored result without asking the model, and another browser asks only for the wording, with
+ * the scores of the last check held. `fresh` scores again on purpose.
+ */
+export async function checkItemQuality(ctx: ToolContext, id: number, wanted?: string, fresh = false): Promise<Record<string, unknown>> {
   const { project } = ctx;
   const lenses: Lens[] = ctx.lenses?.length ? ctx.lenses : availableLenses({ lenses: [], hidden: [] });
   const [item, levels, checks] = await Promise.all([
@@ -66,22 +82,36 @@ export async function checkItemQuality(ctx: ToolContext, id: number, wanted?: st
     tests: links(item, "Microsoft.VSTS.Common.TestedBy-Forward"),
     related: links(item, "System.LinkTypes.Related"),
   };
-  const { value: answer, calls } = await askJson(
-    ctx,
-    qualitySystemPrompt(lens, contentLanguageName(ctx)),
-    qualityUserPrompt(facts),
-    (raw) => parseQuality(raw, lens, facts.text),
-  );
   const now = Date.now();
   const key = checkKey(id, lens.id);
-  const previous = lastCheck(checks, key, now);
-  if (lens.kind !== "quadrant")
+  const mark = qualityMark(lens, facts);
+  const last = lastCheck(checks, key, now);
+  // The last check saw exactly this item and lens: its scores hold until something changes or the person asks again.
+  const held = !fresh && last?.mark === mark ? last : undefined;
+  const cacheKey = `${project.id}|quality|${key}`;
+  if (fresh) await invalidate(cacheKey);
+  let calls = 0;
+  const language = contentLanguageName(ctx);
+  const stored = await cached<StoredResult>(cacheKey, { ttl: KEEP, stamp: `${mark}|${language}` }, async () => {
+    const asked = await askJson(ctx, qualitySystemPrompt(lens, language), qualityUserPrompt(facts, held?.scores), (raw) =>
+      parseQuality(raw, lens, facts.text, held?.scores),
+    );
+    calls = asked.calls;
+    return { at: held?.at ?? now, answer: asked.value };
+  });
+  const answer = stored.answer;
+  // Kept: shown from this browser's stored result, or worded again around the scores of the last check.
+  const kept = calls === 0 || !!held;
+  const checkedAt = kept ? stored.at : now;
+  const previous = lastCheck(checks, key, checkedAt);
+  if (!kept && lens.kind !== "quadrant")
     void saveItemCheck(project.id, {
       key,
       at: now,
       percent: answer.percent,
       scores: Object.fromEntries(answer.criteria.map((entry) => [entry.id, entry.na ? -1 : entry.score])),
       by: ctx.userName,
+      mark,
     }).catch(() => undefined);
   // Azure DevOps leaves empty fields out, so a bug without acceptance criteria may simply not have the field.
   const criteriaWritable = !isBug || FIELDS.criteria in item.fields;
@@ -100,6 +130,7 @@ export async function checkItemQuality(ctx: ToolContext, id: number, wanted?: st
     ...answer,
     target: TARGET_SCORE,
     previous: previous ? { at: previous.at, percent: previous.percent, scores: previous.scores } : undefined,
+    kept: kept ? { at: checkedAt } : undefined,
     text: facts.text,
     html: {
       description: html.description.length <= MAX_HTML ? html.description : undefined,
@@ -117,6 +148,6 @@ export const itemQualityTools: ToolModule = {
   label: (name, args) => (name === CHECK_ITEM_QUALITY ? t("toolItemQuality", { id: String(args.id ?? "") }) : undefined),
   async run(ctx, name, args) {
     if (name !== CHECK_ITEM_QUALITY) return undefined;
-    return checkItemQuality(ctx, requireId(args.id), typeof args.lens === "string" ? args.lens : undefined);
+    return checkItemQuality(ctx, requireId(args.id), typeof args.lens === "string" ? args.lens : undefined, args.fresh === true);
   },
 };
