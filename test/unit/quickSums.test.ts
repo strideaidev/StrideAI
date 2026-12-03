@@ -9,6 +9,7 @@ import { st, SUMS_TEXT } from "../../src/features/quickSums/text";
 import en from "../../src/features/quickSums/text.en";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
 import { savedSwitchOn } from "../../src/platform/ado/projectSettings";
+import { pickedAtClick, pickedIds, pickedQuery } from "../../src/lib/menuContext";
 
 (globalThis as any).window = globalThis;
 (globalThis as any).document = { documentElement: { lang: "en" }, body: { dataset: {} } };
@@ -83,6 +84,33 @@ check(
 // What the menu hands the dialog.
 check("the dialog takes the picked IDs once each", selectedIds({ ids: [3, "4", 3, 0, -1, 1.5, "x"] }).join(",") === "3,4");
 check("no configuration means no items", selectedIds(undefined).length === 0 && selectedIds({ ids: "1,2" }).length === 0);
+
+// The context menu: the picked items arrive with the menu on older pages and with the click on the current ones.
+const MENU_NAME = "ms.vss-work-web.work-item-context-menu";
+const BACKLOG_CLICK = { team: { id: "t1", name: "Shop Team" }, workItemIds: [201, 205, 211], workItemTypeNames: ["Task"] };
+const QUERY_CLICK = { workItemIds: [202], ids: [202], workItemId: 202, query: { id: "q-1", name: "Tasks" } };
+check("a menu asked for by its name alone has no items yet", pickedIds(MENU_NAME).length === 0 && pickedIds(undefined).length === 0);
+check("the click on a backlog hands over the picked items", pickedAtClick(BACKLOG_CLICK, MENU_NAME).join(",") === "201,205,211");
+check(
+  "the click on a query result hands over the item and the query",
+  pickedAtClick(QUERY_CLICK, MENU_NAME).join(",") === "202" && pickedQuery(QUERY_CLICK) === "q-1",
+);
+check(
+  "an older page's items, given with the menu, are used when the click brings none",
+  pickedAtClick(undefined, { ids: [7, 8] }).join(",") === "7,8",
+);
+check(
+  "a single item comes as workItemId or id",
+  pickedIds({ workItemId: 5 }).join(",") === "5" && pickedIds({ id: "6" }).join(",") === "6",
+);
+check(
+  "IDs are whole, positive and counted once, up to the limit",
+  pickedIds({ ids: [3, 3, -1, 0, 2.5, "x", 4, 9] }, 2).join(",") === "3,4",
+);
+check(
+  "a query is only a non-empty text ID",
+  pickedQuery({ queryId: "q-2" }) === "q-2" && pickedQuery({ query: {} }) === undefined && pickedQuery("menu") === undefined,
+);
 
 // Every language has every word.
 const placeholders = (text: string) =>
