@@ -3,6 +3,7 @@ import { BuiltInSkillId, SKILL_IDS, skillSummary } from "../../assistant/skills"
 import { MessageKey, t } from "../../i18n";
 import { FeatureSettings } from "./features";
 import { st } from "../quickSums/text";
+import { tt } from "../taskTemplates/text";
 
 /** 0:00 to 24:00, the choices for the start and end of the working day. */
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
@@ -191,6 +192,17 @@ export function FeaturesTab({
           <span>
             <strong>{st("featureTitle")}</strong>
             <small>{st("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.taskTemplates}
+            onChange={(event) => onChange({ ...features, taskTemplates: event.target.checked })}
+          />
+          <span>
+            <strong>{tt("featureTitle")}</strong>
+            <small>{tt("featureHint")}</small>
           </span>
         </label>
         <label className="check">

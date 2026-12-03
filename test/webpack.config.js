@@ -69,6 +69,7 @@ const SUITES = {
   stability: "sdkModels",
   firstUse: "sdkModels",
   quickSums: "sdkModels",
+  taskTemplates: "sdkModels",
 };
 
 const config = (sdk, names) => ({

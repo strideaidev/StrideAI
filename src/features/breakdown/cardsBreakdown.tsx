@@ -16,6 +16,7 @@ import {
   outdent,
   outlineToCreateItems,
   removeLine,
+  TaskFieldsByType,
 } from "./outline";
 import { DRAFT_BREAKDOWN } from "./toolsBreakdown";
 
@@ -45,13 +46,62 @@ function cleanLines(value: unknown, levels: OutlineLevel[]): OutlineLine[] {
       title: typeof line.title === "string" ? line.title : "",
       ...(typeof line.description === "string" ? { description: line.description } : {}),
       ...(typeof line.criteria === "string" ? { criteria: line.criteria } : {}),
+      ...(typeof line.activity === "string" && line.activity ? { activity: line.activity } : {}),
+      ...(typeof line.estimate === "number" && Number.isFinite(line.estimate) && line.estimate >= 0 ? { estimate: line.estimate } : {}),
     }));
   return levels.length ? normalize(lines, levels) : [];
 }
 
-function Outline({ data }: { data: Dict }): React.JSX.Element {
+/** Which hour and activity fields each child type has, as a result may carry them; anything else is dropped. */
+function cleanTaskFields(value: unknown): TaskFieldsByType {
+  const source = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
+  const names = (list: unknown) => rows<string>(list).filter((name) => typeof name === "string" && name);
+  return Object.fromEntries(
+    Object.entries(source).map(([type, entry]) => {
+      const fields = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+      return [
+        type.toLowerCase(),
+        {
+          hours: names(fields.hours),
+          ...(typeof fields.activity === "string" && fields.activity
+            ? { activity: fields.activity, activities: names(fields.activities) }
+            : {}),
+        },
+      ];
+    }),
+  );
+}
+
+/** What a card built around the outline may add to it: its own buttons, with the lines as they stand. */
+export interface OutlineTools {
+  lines: OutlineLine[];
+  setLines: (lines: OutlineLine[]) => void;
+  editable: boolean;
+}
+
+/** The names of the hour and activity inputs, from the card that turns them on. */
+export interface OutlineTaskLabels {
+  hours: string;
+  activity: string;
+  none: string;
+}
+
+/**
+ * The outline. Break down shows it as it is; Task templates passes `tools` for its own buttons and `taskLabels` for the
+ * hours and activity of each line, which show only for types that have those fields (`data.taskFields`).
+ */
+export function Outline({
+  data,
+  tools,
+  taskLabels,
+}: {
+  data: Dict;
+  tools?: (state: OutlineTools) => React.ReactNode;
+  taskLabels?: OutlineTaskLabels;
+}): React.JSX.Element {
   const actions = React.useContext(CardActionsContext);
   const levels = React.useMemo(() => cleanLevels(data.levels), [data.levels]);
+  const taskFields = React.useMemo(() => cleanTaskFields(data.taskFields), [data.taskFields]);
   const raw = (data.root && typeof data.root === "object" ? data.root : {}) as Partial<OutlineRoot> & { url?: unknown };
   const root: OutlineRoot = {
     id: typeof raw.id === "number" ? raw.id : 0,
@@ -100,7 +150,7 @@ function Outline({ data }: { data: Dict }): React.JSX.Element {
   };
   const create = () => {
     if (!actions?.propose || !named || !root.id) return;
-    actions.propose("create_work_items", { items: outlineToCreateItems(lines, root, levels) });
+    actions.propose("create_work_items", { items: outlineToCreateItems(lines, root, levels, taskFields) });
     setProposed(true);
   };
 
@@ -149,6 +199,7 @@ function Outline({ data }: { data: Dict }): React.JSX.Element {
         {lines.map((line, index) => {
           const level = levels[line.level];
           const expanded = open === line.key;
+          const own = taskLabels ? taskFields[line.type.toLowerCase()] : undefined;
           return (
             <li
               key={line.key}
@@ -192,6 +243,7 @@ function Outline({ data }: { data: Dict }): React.JSX.Element {
                   onChange={(event) => update(index, { title: event.target.value })}
                   onKeyDown={(event) => onKey(event, index)}
                 />
+                {own && own.hours.length > 0 && line.estimate !== undefined && <span className="outline-hours">{line.estimate} h</span>}
                 {editable && (
                   <span className="outline-moves">
                     <button
@@ -251,6 +303,48 @@ function Outline({ data }: { data: Dict }): React.JSX.Element {
                       onChange={(event) => update(index, { criteria: event.target.value })}
                     />
                   </div>
+                  {own && taskLabels && (own.hours.length > 0 || own.activity) && (
+                    <div className="outline-task-fields">
+                      {own.hours.length > 0 && (
+                        <div className="field">
+                          <label htmlFor={`outline-hours-${line.key}`}>{taskLabels.hours}</label>
+                          <input
+                            id={`outline-hours-${line.key}`}
+                            className="input"
+                            type="number"
+                            min={0}
+                            max={999}
+                            step={0.5}
+                            value={line.estimate ?? ""}
+                            disabled={!editable}
+                            onChange={(event) => {
+                              const hours = event.target.value === "" ? undefined : Number(event.target.value);
+                              update(index, { estimate: hours !== undefined && Number.isFinite(hours) && hours >= 0 ? hours : undefined });
+                            }}
+                          />
+                        </div>
+                      )}
+                      {own.activity && (
+                        <div className="field">
+                          <label htmlFor={`outline-activity-${line.key}`}>{taskLabels.activity}</label>
+                          <select
+                            id={`outline-activity-${line.key}`}
+                            className="input"
+                            value={line.activity || ""}
+                            disabled={!editable}
+                            onChange={(event) => update(index, { activity: event.target.value || undefined })}
+                          >
+                            <option value="">{taskLabels.none}</option>
+                            {[...new Set([...(own.activities || []), ...(line.activity ? [line.activity] : [])])].map((activity) => (
+                              <option key={activity} value={activity}>
+                                {activity}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {editable && lines.length > 1 && (
                     <button type="button" className="btn btn-ghost small" onClick={() => remove(index, false)}>
                       <IconTrash size={14} />
@@ -278,6 +372,7 @@ function Outline({ data }: { data: Dict }): React.JSX.Element {
             <IconPlus size={14} />
             {t("outlineAddLine")}
           </button>
+          {tools?.({ lines, setLines, editable })}
         </div>
       )}
       {proposed && <p className="hint">{t("intakeProposed")}</p>}

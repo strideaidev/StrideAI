@@ -25,6 +25,8 @@ export interface FeatureSettings {
   deliveryTrack: boolean;
   /** Quick sums: totals of the selected work items from the context menu. A newer feature, so off until turned on. */
   quickSums: boolean;
+  /** Task templates: saved sets of child items, applied from the box and Studio. A newer feature, so off until turned on. */
+  taskTemplates: boolean;
   /** The hour the working day starts and ends for Real time, in each person's own time zone (0 to 24). */
   workStart: number;
   workEnd: number;
@@ -42,6 +44,7 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   maturity: true,
   deliveryTrack: true,
   quickSums: false,
+  taskTemplates: false,
   workStart: 9,
   workEnd: 17,
 };
@@ -72,6 +75,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     maturity: source.maturity !== false,
     deliveryTrack: source.deliveryTrack !== false,
     quickSums: source.quickSums === true,
+    taskTemplates: source.taskTemplates === true,
     ...workHours(source),
   };
 }
@@ -90,6 +94,7 @@ export const TOOL_SWITCHES: Readonly<Record<string, Switch>> = {
   catch_me_up: "deliveryTrack",
   get_delivery: "deliveryTrack",
   get_test_execution: "testTracker",
+  apply_task_template: "taskTemplates",
 };
 
 /**

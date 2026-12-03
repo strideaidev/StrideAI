@@ -9,6 +9,7 @@ import { BACKLOG_DESIGN_MESSAGES } from "../features/backlogDesign/messages";
 import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
+import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 
 /** Czech. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const cs: Messages = {
@@ -22,6 +23,7 @@ export const cs: Messages = {
   ...COVERAGE_MESSAGES.cs,
   ...TEST_REPORT_MESSAGES.cs,
   ...TEST_RUN_MESSAGES.cs,
+  ...TASK_TEMPLATE_MESSAGES.cs,
   rolesTitle: "Pracovní prostor kvality a rolí",
   rolesHint: "Vizuální důkazy z vašeho projektu. AI vysvětlí rizika, každou změnu schvalujete vy.",
   rolesQuality: "Kvalita QA",
