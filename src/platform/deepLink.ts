@@ -45,14 +45,8 @@ export async function takeDeepLink(): Promise<DeepLink | undefined> {
     const navigation = await SDK.getService<NavigationService>(CommonServiceIds.HostNavigationService);
     const params = await navigation.getQueryParams();
     const link = parseDeepLink(params || {});
-    if (link) {
-      const rest = { ...params };
-      delete rest.ids;
-      delete rest.query;
-      delete rest.action;
-      delete rest.goal;
-      navigation.setQueryParams(rest);
-    }
+    // The host only changes the parameters it is given, and an empty value is how one is taken out of the address.
+    if (link) navigation.setQueryParams({ ids: "", query: "", action: "", goal: "" });
     return link;
   } catch {
     return undefined;
