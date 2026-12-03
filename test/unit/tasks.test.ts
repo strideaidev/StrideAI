@@ -236,6 +236,12 @@ function stub(handler: (call: Call) => { status?: number; body?: unknown; header
     safeModelText(`Use [this](https://evil.example) <script>x</script>![i](j) ${AWS_KEY}`, 500) === "Use this x AKIA…(20)",
     safeModelText(`Use [this](https://evil.example) <script>x</script>![i](j) ${AWS_KEY}`, 500),
   );
+  check(
+    "review: a link or image put together from nested parts stays plain text",
+    safeModelText("See ![a][](y)(https://evil.example/i.png) and [[docs](b)](https://evil.example)", 500) ===
+      "See ![a] (https://evil.example/i.png) and [docs] (https://evil.example)",
+    safeModelText("See ![a][](y)(https://evil.example/i.png) and [[docs](b)](https://evil.example)", 500),
+  );
   const added = new Map([["/src/a.ts", new Set([3, 4])]]);
   const parsed = parseReview(
     'Here: {"summary": "Looks risky.", "findings": [{"path": "/src/a.ts", "line": 3, "severity": "high", "title": "Null check", "detail": "x may be null"}, {"path": "/src/a.ts", "line": 99, "severity": "high", "title": "Not an added line"}, {"path": "src/a.ts", "line": 4, "severity": "weird", "title": "Relative path"}, {"path": "/other.ts", "line": 1, "title": "Other file"}]} done',
