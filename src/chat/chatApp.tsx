@@ -47,6 +47,7 @@ import { ModelErrorNotice, modelErrorNotice, modelProblem, pause, retryWait } fr
 import { turnError } from "./friendlyError";
 import {
   compactForRequest,
+  endsCutOff,
   Conversation,
   deleteConversation,
   initConversations,
@@ -57,6 +58,7 @@ import {
   sameFocus,
   saveConversation,
   settleToolCalls,
+  withoutCutOff,
   titleFrom,
 } from "../assistant/conversations";
 import {
@@ -553,6 +555,8 @@ export function ChatApp(): React.JSX.Element {
     runningRef.current = start.id;
     setError("");
     let current = start;
+    /** The text of an answer that broke off before a retry, kept in case every retry fails. */
+    let kept = "";
     // Reasoning models think less for lookups and short questions; reviews, plans, and writing keep their full thinking.
     const effort = (route.auto || classify(start.messages, ctx.focus?.kind)) === "simple" ? "low" : undefined;
     if (effort) trace.effort = effort;
@@ -607,6 +611,7 @@ export function ChatApp(): React.JSX.Element {
             secretRules,
           );
         let request = buildRequest(false);
+        kept = "";
         let result: StreamResult;
         let retries = 0;
         let empties = 0;
@@ -630,9 +635,12 @@ export function ChatApp(): React.JSX.Element {
             const wait = retryWait(reason, retries);
             if (wait !== undefined) {
               retries++;
+              kept = splitChoices(streamRef.current, true).text || kept;
+              showStream("");
               setRecovering(true);
               await pause(wait, controller.signal);
               setRecovering(false);
+              if (controller.signal.aborted) throw reason;
               continue;
             }
             // Another approved model can answer when this one is rate-limited, overloaded, or unreachable.
@@ -723,10 +731,15 @@ export function ChatApp(): React.JSX.Element {
       }
       setError(t("errorPaused"));
     } catch (reason) {
-      // An answer that was stopped or broke off keeps its text, but not a half-written choices block.
-      const partial = splitChoices(streamRef.current, true).text;
-      if (partial) commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
-      if (!controller.signal.aborted)
+      // An answer that was stopped or broke off keeps its text, but not a half-written choices block. One that broke
+      // off is marked, so Retry asks for it again instead of leaving half an answer behind.
+      const stopped = controller.signal.aborted;
+      const partial = splitChoices(streamRef.current, true).text || kept;
+      if (partial) {
+        const answer: ApiMessage = { role: "assistant", content: partial, meta: stopped ? meta : { ...meta, cutOff: true } };
+        commit(settleToolCalls({ ...current, messages: [...current.messages, answer] }));
+      }
+      if (!stopped)
         setError(
           modelErrorNotice(reason, {
             connection: model.connection.name,
@@ -1362,7 +1375,7 @@ export function ChatApp(): React.JSX.Element {
   });
   const pendingIds = new Set([...(active?.pending || []).map((action) => action.toolCallId), ...(active?.shared?.waiting || [])]);
   const lastRole = active?.messages[active.messages.length - 1]?.role;
-  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool");
+  const canRetry = !!error && !!active && !live && (lastRole === "user" || lastRole === "tool" || endsCutOff(active));
   const firstName = userName.split(" ")[0];
   const suggestions = SUGGESTIONS[ON_WORK_ITEM ? "workitem" : HOST_MODE === "pullrequest" ? "pullrequest" : "hub"];
   const teamPrompts = settings.shared.teamPrompts
@@ -1854,7 +1867,8 @@ export function ChatApp(): React.JSX.Element {
                                     className="btn btn-ghost"
                                     onClick={() => {
                                       setError("");
-                                      void runAgent(settleToolCalls(active as Conversation));
+                                      const chat = active as Conversation;
+                                      void runAgent(endsCutOff(chat) ? commit(withoutCutOff(chat)) : settleToolCalls(chat));
                                     }}
                                   >
                                     <IconRetry size={15} />

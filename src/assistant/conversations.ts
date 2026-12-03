@@ -238,6 +238,17 @@ export function titleFrom(text: string): string {
   return line.length > 60 ? `${line.slice(0, 57)}…` : line;
 }
 
+/** True when the chat ends with the kept beginning of an answer that broke off. */
+export function endsCutOff(conversation: Conversation): boolean {
+  const last = conversation.messages[conversation.messages.length - 1];
+  return last?.role === "assistant" && !!last.meta?.cutOff;
+}
+
+/** The chat without a broken-off answer at its end, ready for that answer to be asked for again. */
+export function withoutCutOff(conversation: Conversation): Conversation {
+  return endsCutOff(conversation) ? { ...conversation, messages: conversation.messages.slice(0, -1) } : conversation;
+}
+
 /** Gives every tool call a result so the conversation stays valid for the model API. */
 export function settleToolCalls(conversation: Conversation): Conversation {
   const source = conversation.messages;

@@ -57,6 +57,8 @@ export interface AnswerMeta {
   teammate?: string;
   /** How the answer came about, for the "Why this answer" panel. */
   trace?: AnswerTrace;
+  /** True for the kept beginning of an answer that broke off; Retry replaces it. */
+  cutOff?: boolean;
 }
 
 /** What happened during one turn: where the request went, what was loaded, and what it cost. */
@@ -180,6 +182,8 @@ export const streamLimits = { stallMs: 300_000 };
 function stallWatch(signal?: AbortSignal) {
   const controller = new AbortController();
   const stop = () => controller.abort();
+  // Stop may have been pressed before this call began, as during the wait before a retry.
+  if (signal?.aborted) stop();
   signal?.addEventListener("abort", stop);
   let stalled = false;
   let timer: ReturnType<typeof setTimeout> | undefined;

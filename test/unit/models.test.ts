@@ -26,7 +26,7 @@ import {
   savePersonal,
 } from "../../src/settings/settingsStore";
 import { cost, loadUsage, monthKey, recordUsage, summarizeUsage } from "../../src/features/usage/usage";
-import { compactForRequest } from "../../src/assistant/conversations";
+import { compactForRequest, Conversation, endsCutOff, withoutCutOff } from "../../src/assistant/conversations";
 import { modelErrorLine, modelErrorNotice, modelProblem, pause, retryWait } from "../../src/assistant/modelErrors";
 import { applyPreset, COMPATIBLE_PRESETS, matchingPreset } from "../../src/settings/presets";
 const { documents } = require("../stubs/sdkModels.js");
@@ -584,6 +584,15 @@ async function testRecovery(target: ModelTarget) {
   setTimeout(() => stop.abort(), 20);
   const stopped = await ask(stop.signal);
   check("Stop is not turned into a model error", !(stopped instanceof ModelError) && stop.signal.aborted, String(stopped));
+  // Stop pressed during the wait before a retry: the next call must not go out on a signal that can no longer stop it.
+  const sentBefore = captured.length;
+  reply = openAiStream;
+  const late = await ask(stop.signal);
+  check(
+    "a call that starts after Stop goes out already stopped",
+    captured.length > sentBefore && captured.slice(sentBefore).every((call) => call.init?.signal?.aborted),
+    String(late),
+  );
 
   const waits = (error: unknown) => [0, 1, 2, 3].map((attempt) => retryWait(error, attempt));
   check(
@@ -622,6 +631,15 @@ async function testRecovery(target: ModelTarget) {
     tight[0] < 500 && tight[1] < 500 && tight[2] === 3000 && tight[3] === 3000,
     tight,
   );
+
+  const meta = { ref: "r", model: "m", tier: "smart" as const };
+  const asked: ApiMessage = { role: "user", content: "hi" };
+  const chat = (last: ApiMessage): Conversation => ({ id: "c", title: "t", updatedAt: 1, messages: [asked, last] });
+  const cut = chat({ role: "assistant", content: "Hel", meta: { ...meta, cutOff: true } });
+  check("an answer that broke off is recognised", endsCutOff(cut) && !endsCutOff(chat({ role: "assistant", content: "Hello", meta })));
+  check("Retry drops only the broken-off answer", withoutCutOff(cut).messages.length === 1 && withoutCutOff(cut).messages[0] === asked);
+  const whole = chat({ role: "assistant", content: "Hello", meta });
+  check("a complete answer is never dropped", withoutCutOff(whole) === whole);
 
   const fault = turnError(new TypeError("Cannot read properties of undefined (reading 'x')"));
   check(
