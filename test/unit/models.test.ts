@@ -10,6 +10,9 @@ import {
 } from "../../src/assistant/chatClient";
 import { brokenToolArgs, repeatGuard, REPEAT_OUTPUT } from "../../src/assistant/agent";
 import { turnError } from "../../src/chat/friendlyError";
+import { ErrorBoundary, PageBoundary } from "../../src/chat/errorBoundary";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactElement } from "react";
 import { classify, fallbackOptions, routeModel } from "../../src/assistant/router";
 import {
   activeChoice,
@@ -675,6 +678,31 @@ async function testRecovery(target: ModelTarget) {
   await fine("list", {});
   await fine("list", {});
   check("a call that works is never refused", (await fine("list", {})) === outcome);
+
+  // A crash shows a plain sentence and a way on; the raw text is only under Details.
+  const raw = "Cannot read properties of undefined (reading 'map')";
+  const crashed = new PageBoundary({ children: null });
+  crashed.state = PageBoundary.getDerivedStateFromError(new TypeError(raw));
+  const page = renderToStaticMarkup(crashed.render() as ReactElement);
+  const outsideDetails = (html: string) => html.replace(/<details>.*<\/details>/s, "");
+  check(
+    "a page crash says the chats are saved and offers Reload",
+    /Your chats are saved/.test(page) && /<button[^>]*>Reload<\/button>/.test(page),
+    page,
+  );
+  check(
+    "a page crash keeps the raw error under Details",
+    page.includes("Cannot read properties") && !outsideDetails(page).includes("Cannot read"),
+    page,
+  );
+  const card = new ErrorBoundary({ children: null, label: "card" });
+  card.state = ErrorBoundary.getDerivedStateFromError(new TypeError(raw));
+  const cardHtml = renderToStaticMarkup(card.render() as ReactElement);
+  check(
+    "a broken card keeps the raw error under Details",
+    cardHtml.includes("Cannot read properties") && !outsideDetails(cardHtml).includes("Cannot read"),
+    cardHtml,
+  );
 
   const fault = turnError(new TypeError("Cannot read properties of undefined (reading 'x')"));
   check(
