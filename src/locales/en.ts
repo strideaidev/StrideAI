@@ -130,6 +130,8 @@ export const en = {
   suggestPlanDetail: "Explore a repository and propose steps",
   suggestPlanPrompt: "Help me plan the implementation for work item #",
   errorEmpty: "The model returned an empty response. Try again or rephrase.",
+  errorTurn: "Something went wrong while answering. Your chat is saved, so you can try again.",
+  retrying: "That didn't go through. Trying again…",
   errorPaused: "StrideAI paused after several steps. Ask it to continue if you need more.",
   keySaveFailed: "Could not save your key: {error}",
   retry: "Retry",

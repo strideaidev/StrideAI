@@ -9,7 +9,16 @@ import {
   listBacklogLevels,
   workItemUrl,
 } from "../platform/ado";
-import { executeTool, parseToolArgs, toolLabel, TOOLS, warmCoreTools, WRITE_TOOLS } from "../assistant/agent";
+import {
+  BROKEN_ARGS_OUTPUT,
+  brokenToolArgs,
+  executeTool,
+  parseToolArgs,
+  toolLabel,
+  TOOLS,
+  warmCoreTools,
+  WRITE_TOOLS,
+} from "../assistant/agent";
 import { runDecision } from "../assistant/approvals";
 import { buildProjectKnowledge, buildSystemPrompt } from "../assistant/prompt";
 import { AgentContext, ToolArgs } from "../assistant/toolkit";
@@ -34,7 +43,8 @@ import {
 } from "../assistant/chatClient";
 import { Composer, PromptChoice } from "./composer";
 import { ModelErrorBody } from "./modelErrorBody";
-import { ModelErrorNotice, modelErrorNotice } from "../assistant/modelErrors";
+import { ModelErrorNotice, modelErrorNotice, modelProblem, pause, retryWait } from "../assistant/modelErrors";
+import { turnError } from "./friendlyError";
 import {
   compactForRequest,
   Conversation,
@@ -266,6 +276,8 @@ export function ChatApp(): React.JSX.Element {
   const [streaming, setStreaming] = React.useState("");
   const [activeToolId, setActiveToolId] = React.useState<string>();
   const [error, setError] = React.useState<string | ModelErrorNotice>("");
+  /** True while a failed model call waits to be sent again. */
+  const [recovering, setRecovering] = React.useState(false);
   const [sidebarOpen, setSidebarOpen] = React.useState(() => window.innerWidth > 760);
   const [detectedLanguage, setDetectedLanguage] = React.useState<Language>(() => detectLanguage());
   const [focus, setFocus] = React.useState<AgentFocus>();
@@ -546,6 +558,27 @@ export function ChatApp(): React.JSX.Element {
     if (effort) trace.effort = effort;
     // A one-click tool the model calls (an estimate, a coverage check) asks the model it is talking to.
     ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
+    /** Counts what a model call used, also for a call whose answer was thrown away and asked for again. */
+    const spend = (result: StreamResult) => {
+      if (!result.usage) return;
+      const tokens = trace.tokens || { input: 0, output: 0 };
+      trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
+      if (!project) return;
+      void recordUsage(
+        project.id,
+        { id: userId, name: userName },
+        model.ref,
+        model.label,
+        result.usage,
+        meta.auto === "simple" && model.tier === "fast",
+        teamId,
+      )
+        .then((doc) => {
+          setMyUsage({ ...doc, models: { ...doc.models } });
+          readTeamUsage();
+        })
+        .catch(() => undefined);
+    };
     try {
       ctx.knowledge = await buildProjectKnowledge(ctx.project).catch(() => "");
       trace.knowledge = !!ctx.knowledge;
@@ -562,21 +595,46 @@ export function ChatApp(): React.JSX.Element {
           selectTools(teammateTools(allowedTools(TOOLS, settings.shared.safety, settings.canManage), ctx.teammate), skills),
           reading,
         );
-        const request = redactMessages(
-          [
-            { role: "system" as const, content: buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS }) },
-            ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
-            ...compactForRequest(start.shared ? forModel(current.messages) : current.messages),
-          ],
-          secretRules,
-        );
+        const system = buildSystemPrompt(ctx, { skills, cards: CARD_TOOLS });
+        const sent = current.messages;
+        const buildRequest = (tight: boolean) =>
+          redactMessages(
+            [
+              { role: "system" as const, content: system },
+              ...(start.shared ? [{ role: "system" as const, content: t("sharedSystem") }] : []),
+              ...compactForRequest(start.shared ? forModel(sent) : sent, tight),
+            ],
+            secretRules,
+          );
+        let request = buildRequest(false);
         let result: StreamResult;
+        let retries = 0;
+        let empties = 0;
+        let tightened = false;
         warmCoreTools();
         for (;;) {
           try {
             result = await streamChat(model.target, request, tools, showStream, controller.signal, effort);
-            break;
+            // An empty answer is usually a hiccup, so the model is asked twice more before anyone is told.
+            if (result.content || result.toolCalls.length || empties++ >= 2) break;
+            spend(result);
           } catch (reason) {
+            if (controller.signal.aborted) throw reason;
+            // A conversation the model found too long goes once more with its older results cut much shorter.
+            if (!tightened && modelProblem(reason) === "tooLong") {
+              tightened = true;
+              request = buildRequest(true);
+              continue;
+            }
+            // Trouble that passes on its own (busy, rate limit, a dropped connection) gets the same model again first.
+            const wait = retryWait(reason, retries);
+            if (wait !== undefined) {
+              retries++;
+              setRecovering(true);
+              await pause(wait, controller.signal);
+              setRecovering(false);
+              continue;
+            }
             // Another approved model can answer when this one is rate-limited, overloaded, or unreachable.
             const next =
               reason instanceof ModelError && reason.retryable && !streamRef.current && !controller.signal.aborted
@@ -592,29 +650,11 @@ export function ChatApp(): React.JSX.Element {
               fallbackFrom: meta.fallbackFrom || model.label,
             };
             model = next;
+            retries = 0;
             trace.host = targetHost(model.target);
           }
         }
-        if (result.usage) {
-          const tokens = trace.tokens || { input: 0, output: 0 };
-          trace.tokens = { input: tokens.input + result.usage.input, output: tokens.output + result.usage.output };
-        }
-        if (project && result.usage) {
-          void recordUsage(
-            project.id,
-            { id: userId, name: userName },
-            model.ref,
-            model.label,
-            result.usage,
-            meta.auto === "simple" && model.tier === "fast",
-            teamId,
-          )
-            .then((doc) => {
-              setMyUsage({ ...doc, models: { ...doc.models } });
-              readTeamUsage();
-            })
-            .catch(() => undefined);
-        }
+        spend(result);
         showStream("");
         if (!result.content && !result.toolCalls.length) {
           setError(t("errorEmpty"));
@@ -634,6 +674,14 @@ export function ChatApp(): React.JSX.Element {
         const pending: PendingAction[] = [];
         const reads: { id: string; name: string; args: ToolArgs }[] = [];
         for (const call of result.toolCalls) {
+          // A call whose arguments broke off never runs or reaches a card: the model hears why and sends it again.
+          if (brokenToolArgs(call.function.arguments)) {
+            current = commit({
+              ...current,
+              messages: [...current.messages, { role: "tool", tool_call_id: call.id, content: BROKEN_ARGS_OUTPUT }],
+            });
+            continue;
+          }
           const args = parseToolArgs(call.function.arguments);
           const blocked = WRITE_TOOLS.has(call.function.name)
             ? blockedBy(settings.shared.safety, call.function.name, settings.canManage)
@@ -675,23 +723,21 @@ export function ChatApp(): React.JSX.Element {
       }
       setError(t("errorPaused"));
     } catch (reason) {
-      if (controller.signal.aborted) {
-        // A stopped answer keeps its text but not a half-written choices block.
-        const partial = splitChoices(streamRef.current, true).text;
-        if (partial)
-          commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
-      } else {
+      // An answer that was stopped or broke off keeps its text, but not a half-written choices block.
+      const partial = splitChoices(streamRef.current, true).text;
+      if (partial) commit(settleToolCalls({ ...current, messages: [...current.messages, { role: "assistant", content: partial, meta }] }));
+      if (!controller.signal.aborted)
         setError(
           modelErrorNotice(reason, {
             connection: model.connection.name,
             model: model.label,
             ownKey: !!settings.personalKeys[model.connection.id],
             canManage: settings.canManage !== false,
-          }) || errorText(reason),
+          }) || turnError(reason),
         );
-      }
     } finally {
       abortRef.current = undefined;
+      setRecovering(false);
       showStream("");
       setRunningId(undefined);
       runningRef.current = undefined;
@@ -1784,6 +1830,13 @@ export function ChatApp(): React.JSX.Element {
                                   onDecideAll={(approve) => void decide(approve, undefined, true)}
                                 />
                               ) : null}
+                            </div>
+                          )}
+                          {recovering && (
+                            <div className="thread-inner error-wrap">
+                              <p className="recovering" role="status">
+                                {t("retrying")}
+                              </p>
                             </div>
                           )}
                           {error && (

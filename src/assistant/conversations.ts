@@ -265,17 +265,21 @@ export function settleToolCalls(conversation: Conversation): Conversation {
   return { ...conversation, messages, pending: undefined };
 }
 
-/** Shortens older tool results so long chats stay within the model's context window. */
-export function compactForRequest(messages: ApiMessage[]): ApiMessage[] {
+/**
+ * Shortens older tool results so long chats stay within the model's context window. `tight` cuts much harder, for the
+ * second try after a model said the conversation was too long.
+ */
+export function compactForRequest(messages: ApiMessage[], tight = false): ApiMessage[] {
   const toolIndexes = messages.map((message, index) => (message.role === "tool" ? index : -1)).filter((index) => index >= 0);
-  const keep = new Set(toolIndexes.slice(-KEEP_FULL_TOOL_RESULTS));
+  const keep = new Set(toolIndexes.slice(tight ? -2 : -KEEP_FULL_TOOL_RESULTS));
+  const limit = tight ? 400 : 1200;
   let lastUser = -1;
   messages.forEach((message, index) => {
     if (message.role === "user") lastUser = index;
   });
   return messages.map((message, index) => {
-    if (message.role === "tool" && !keep.has(index) && message.content.length > 1200) {
-      return { ...message, content: `${message.content.slice(0, 1200)}…[older result shortened]` };
+    if (message.role === "tool" && !keep.has(index) && message.content.length > limit) {
+      return { ...message, content: `${message.content.slice(0, limit)}…[older result shortened]` };
     }
     if (message.role !== "user") return message;
     // Attached documents travel with the message in full while the conversation is about them; older ones are named only.

@@ -220,6 +220,8 @@ export const it: Messages = {
   suggestPlanDetail: "Esplora un repository e proponi i passaggi",
   suggestPlanPrompt: "Aiutami a pianificare l'implementazione dell'elemento di lavoro #",
   errorEmpty: "Il modello ha restituito una risposta vuota. Riprova o riformula.",
+  errorTurn: "Qualcosa è andato storto durante la risposta. La chat è salvata, puoi riprovare.",
+  retrying: "Non è andato a buon fine. Nuovo tentativo…",
   errorPaused: "StrideAI si è fermato dopo diversi passaggi. Chiedigli di continuare se ti serve altro.",
   keySaveFailed: "Impossibile salvare la chiave: {error}",
   retry: "Riprova",

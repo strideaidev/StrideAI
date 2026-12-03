@@ -212,6 +212,8 @@ export const pl: Messages = {
   suggestPlanDetail: "Przeanalizuj repozytorium i zaproponuj kroki",
   suggestPlanPrompt: "Pomóż mi zaplanować implementację elementu roboczego #",
   errorEmpty: "Model zwrócił pustą odpowiedź. Spróbuj ponownie lub sformułuj pytanie inaczej.",
+  errorTurn: "Coś poszło nie tak podczas odpowiadania. Czat jest zapisany, możesz spróbować ponownie.",
+  retrying: "Nie udało się. Próbuję ponownie…",
   errorPaused: "StrideAI wstrzymał pracę po kilku krokach. Jeśli potrzebujesz więcej, poproś o kontynuowanie.",
   keySaveFailed: "Nie można zapisać klucza: {error}",
   retry: "Ponów",
