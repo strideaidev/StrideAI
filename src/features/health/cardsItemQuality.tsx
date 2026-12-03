@@ -57,9 +57,11 @@ function ItemQualityCard({ data }: { data: Dict }): React.JSX.Element {
   const [proposed, setProposed] = React.useState(false);
   const markOf = new Map(criteria.map((entry, index) => [entry.id, index % MARKS]));
   const delta = previous ? percent - previous.percent : undefined;
+  const kept = data.kept as { at: number } | undefined;
   const maxGain = Math.max(1, ...fixes.map((entry) => entry.gain));
 
-  const rerun = (lensId: string) => actions?.run?.(CHECK_ITEM_QUALITY, { id: item.id, lens: lensId });
+  const rerun = (lensId: string, fresh = false) =>
+    actions?.run?.(CHECK_ITEM_QUALITY, { id: item.id, lens: lensId, ...(fresh ? { fresh: true } : {}) });
   const apply = () => {
     if (!actions?.propose || !item.id) return;
     const chosen: Fix[] = fixes.filter((entry) => picked[entry.id]).map((entry) => entry.fix!);
@@ -101,6 +103,16 @@ function ItemQualityCard({ data }: { data: Dict }): React.JSX.Element {
         )}
         {lens.source && <p className="hint">{t("qlSource", { source: lens.source })}</p>}
         {data.summary ? <p className="ql-summary">{String(data.summary)}</p> : null}
+        {kept && (
+          <p className="hint ql-kept">
+            {t("qlKept", { date: dateText(kept.at) })}{" "}
+            {actions?.run && (
+              <button type="button" className="link-button" onClick={() => rerun(lens.id, true)}>
+                {t("qlScoreAgain")}
+              </button>
+            )}
+          </p>
+        )}
 
         {quadrant ? (
           <SwotGrid quadrants={(data.quadrants || {}) as Record<Quadrant, string[]>} />

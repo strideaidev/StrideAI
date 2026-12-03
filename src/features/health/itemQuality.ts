@@ -2,6 +2,7 @@
 // returns JSON, and code checks that answer: unknown criteria are dropped, every quote must really be in the item, and the
 // score, the grade and how much each fix would add are worked out here, never taken from the model. Pure, so the tests
 // and the tool share it.
+import { textMark } from "../../lib/textMark";
 import { AnswerError, record, text } from "../oneClick/modelJson";
 import { Criterion, CriterionScore, gradeOf, Grade, isNotApplicable, Lens, SCORE_MAX, weightedPercent } from "./lenses";
 
@@ -117,7 +118,11 @@ export function qualitySystemPrompt(lens: Lens, languageName: string): string {
   ].join("\n\n");
 }
 
-export function qualityUserPrompt(facts: ItemFacts): string {
+/** `kept`: the scores of the last check when nothing the model sees has changed since; -1 stands for "does not apply". */
+export function qualityUserPrompt(facts: ItemFacts, kept?: Record<string, number>): string {
+  const keptLine = Object.entries(kept || {})
+    .map(([id, score]) => `${id} ${score < 0 ? "does not apply" : score}`)
+    .join(", ");
   return [
     `Work item #${facts.id} (${facts.type}, state ${facts.state}${facts.level ? `, ${facts.level} level` : ""})`,
     `Title: ${facts.text.title}`,
@@ -130,7 +135,29 @@ export function qualityUserPrompt(facts: ItemFacts): string {
     "",
     "Acceptance criteria:",
     facts.text.criteria || "(empty)",
+    ...(keptLine
+      ? [
+          "",
+          `Nothing in this item has changed since its last check, so its scores stay as they were: ${keptLine}. Explain these scores; don't change them.`,
+        ]
+      : []),
   ].join("\n");
+}
+
+/**
+ * A mark of everything the model is shown for a check: the lens and its criteria, and the item's text and facts.
+ * While it stays the same, a check has nothing new to judge, so the last result is kept instead of scored again.
+ */
+export function qualityMark(lens: Lens, facts: ItemFacts): string {
+  return textMark(
+    JSON.stringify([
+      lens.id,
+      lens.kind || "",
+      !!lens.allowNa,
+      lens.criteria.map((criterion) => [criterion.id, criterion.ask, criterion.weight]),
+      qualityUserPrompt(facts),
+    ]),
+  );
 }
 
 /** Finds `quote` in `source`, ignoring case and differences in spaces and line breaks. */
@@ -159,7 +186,7 @@ export function gainOf(criteria: Criterion[], scores: CriterionScore[], criterio
 }
 
 /** Checks the model's answer against the lens and the item. Throws AnswerError when it can't be used, so it is asked again. */
-export function parseQuality(raw: Record<string, unknown>, lens: Lens, item: ItemText): QualityAnswer {
+export function parseQuality(raw: Record<string, unknown>, lens: Lens, item: ItemText, kept?: Record<string, number>): QualityAnswer {
   const summary = text(raw.summary, 400);
   if (lens.kind === "quadrant") {
     const source = record(raw.quadrants) || {};
@@ -192,8 +219,11 @@ export function parseQuality(raw: Record<string, unknown>, lens: Lens, item: Ite
   const scores: CriterionScore[] = [];
   const partial = lens.criteria.map((criterion) => {
     const entry = byId.get(criterion.id) || {};
-    const na = !!lens.allowNa && isNotApplicable(entry.score, entry.na);
-    const value = Number(entry.score);
+    // Scores kept from the last check of the unchanged item win over what the model says this time.
+    const keptScore = kept?.[criterion.id];
+    const isKept = typeof keptScore === "number" && Number.isFinite(keptScore);
+    const na = !!lens.allowNa && (isKept ? keptScore < 0 : isNotApplicable(entry.score, entry.na));
+    const value = isKept ? keptScore : Number(entry.score);
     const score = !na && Number.isFinite(value) ? Math.min(SCORE_MAX, Math.max(0, Math.round(value))) : 0;
     scores.push({ criterion: criterion.id, score, evidence: "", ...(na ? { na: true } : {}) });
     const evidence: string[] = [];
@@ -294,6 +324,8 @@ export interface ItemCheck {
   percent: number;
   scores: Record<string, number>;
   by: string;
+  /** qualityMark of what was checked; checks stored before 0.94 have none. */
+  mark?: string;
 }
 
 export const MAX_ITEM_CHECKS = 600;
