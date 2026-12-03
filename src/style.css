@@ -8450,7 +8450,10 @@ a.btn {
 
 html:has(body[data-mode="box"]),
 body[data-mode="box"],
-body[data-mode="box"] #root {
+body[data-mode="box"] #root,
+html:has(body[data-mode="sums"]),
+body[data-mode="sums"],
+body[data-mode="sums"] #root {
   height: auto;
   min-height: 0;
   overflow: hidden;
@@ -8460,10 +8463,12 @@ body[data-mode="box"] #root {
 /* The work item form's page doesn't declare a color scheme. When the box's root declares dark, the browser paints
    an opaque near-black backdrop behind the frame, so the form's own surface no longer shows through. The root keeps
    the page's scheme, and the box's own controls still get the dark scheme from body. */
-:root.theme-dark:has(body[data-mode="box"]) {
+:root.theme-dark:has(body[data-mode="box"]),
+:root.theme-dark:has(body[data-mode="sums"]) {
   color-scheme: normal;
 }
-:root.theme-dark body[data-mode="box"] {
+:root.theme-dark body[data-mode="box"],
+:root.theme-dark body[data-mode="sums"] {
   color-scheme: dark;
 }
 
@@ -8573,6 +8578,27 @@ body[data-mode="box"] #root {
 
 .rollup-legend {
   color: var(--ai-muted);
+}
+
+/* Quick sums: the dialog shows through to the host's own surface like the Details box and reuses its rollup bar; each
+   state in the legend carries the color of its part of the bar. */
+.sums {
+  padding: 2px 0 8px;
+}
+
+.sums-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.sums-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: 1px solid var(--ai-border);
+  border-radius: 2px;
 }
 
 .widget-rollups {

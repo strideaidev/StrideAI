@@ -1,4 +1,11 @@
-import { AdoProject, canManageProjectSettings, FieldDefinition, getProjectProperty, setProjectProperty } from "../platform/ado";
+import {
+  AdoProject,
+  canManageProjectSettings,
+  FieldDefinition,
+  getProjectProperty,
+  setProjectProperty,
+  SETTINGS_PROPERTY as PROJECT_PROPERTY,
+} from "../platform/ado";
 import { keyRequired, ModelTarget, ModelTier, Provider, PROVIDERS, supportsEmbeddings } from "../assistant/chatClient";
 import { extensionData } from "../platform/extensionData";
 import { Language, toLanguage } from "../i18n";
@@ -8,7 +15,6 @@ import { DEFAULT_FEATURES, FeatureSettings, normalizeFeatures } from "../feature
 import { CustomSecretRule, MAX_CUSTOM_RULES, patternProblem } from "../assistant/redact";
 
 const COLLECTION = "strideai-settings";
-const PROJECT_PROPERTY = "StrideAISettings";
 /** The connection created when migrating settings that stored a single endpoint. */
 const LEGACY_CONNECTION_ID = "default";
 

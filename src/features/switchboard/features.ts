@@ -23,6 +23,8 @@ export interface FeatureSettings {
   maturity: boolean;
   /** The delivery track in the StrideAI box and Catch me up. Read-only, so on unless turned off. */
   deliveryTrack: boolean;
+  /** Quick sums: totals of the selected work items from the context menu. A newer feature, so off until turned on. */
+  quickSums: boolean;
   /** The hour the working day starts and ends for Real time, in each person's own time zone (0 to 24). */
   workStart: number;
   workEnd: number;
@@ -39,6 +41,7 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   realTime: true,
   maturity: true,
   deliveryTrack: true,
+  quickSums: false,
   workStart: 9,
   workEnd: 17,
 };
@@ -68,6 +71,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     realTime: source.realTime !== false,
     maturity: source.maturity !== false,
     deliveryTrack: source.deliveryTrack !== false,
+    quickSums: source.quickSums === true,
     ...workHours(source),
   };
 }

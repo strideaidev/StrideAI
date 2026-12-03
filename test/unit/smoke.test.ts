@@ -193,6 +193,7 @@ check(
       realTime: true,
       maturity: true,
       deliveryTrack: true,
+      quickSums: false,
       workStart: 9,
       workEnd: 17,
     }),

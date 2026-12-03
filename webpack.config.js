@@ -41,6 +41,7 @@ const web = {
     capacity: "./src/entries/capacity.tsx",
     maturity: "./src/entries/maturity.tsx",
     licences: "./src/entries/licences.tsx",
+    sums: "./src/entries/sums.tsx",
   },
   output: {
     path: path.resolve(__dirname, "dist"),
@@ -81,6 +82,7 @@ const web = {
     page("capacity.html", "capacity", "capacity"),
     page("maturity.html", "maturity", "maturity"),
     page("licences.html", "licences", "licences"),
+    page("sums.html", "sums", "sums"),
     page("action.html", "action"),
     page("widget.html", "widget", "widget"),
     page("widget-config.html", "widget", "widget-config"),

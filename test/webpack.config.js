@@ -68,6 +68,7 @@ const SUITES = {
   deliveryTrack: "sdkModels",
   stability: "sdkModels",
   firstUse: "sdkModels",
+  quickSums: "sdkModels",
 };
 
 const config = (sdk, names) => ({
