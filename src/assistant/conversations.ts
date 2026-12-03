@@ -244,6 +244,18 @@ export function endsCutOff(conversation: Conversation): boolean {
   return last?.role === "assistant" && !!last.meta?.cutOff;
 }
 
+/**
+ * True when the last question has no finished answer and nothing is waiting for the person: the page was reloaded or
+ * closed mid-answer, or the answer broke off. A shared chat is left alone, since someone else may be answering it.
+ */
+export function unfinished(conversation: Conversation): boolean {
+  if (conversation.pending?.length || conversation.shared) return false;
+  const last = conversation.messages[conversation.messages.length - 1];
+  if (!last) return false;
+  if (last.role === "assistant") return !!last.tool_calls?.length || !!last.meta?.cutOff;
+  return last.role === "user" || last.role === "tool";
+}
+
 /** The chat without a broken-off answer at its end, ready for that answer to be asked for again. */
 export function withoutCutOff(conversation: Conversation): Conversation {
   return endsCutOff(conversation) ? { ...conversation, messages: conversation.messages.slice(0, -1) } : conversation;

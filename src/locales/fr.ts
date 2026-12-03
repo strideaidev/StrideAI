@@ -138,6 +138,11 @@ export const fr: Messages = {
   suggestPlanPrompt: "Aide-moi à planifier l'implémentation de l'élément de travail #",
   errorEmpty: "Le modèle a renvoyé une réponse vide. Réessayez ou reformulez.",
   errorTurn: "Un problème est survenu pendant la réponse. Votre conversation est enregistrée, vous pouvez réessayer.",
+  answerUnfinished: "Cette réponse n'a pas été terminée.",
+  continueAnswer: "Continuer",
+  pageCrashed:
+    "Un problème est survenu et cette page s'est arrêtée. Vos conversations sont enregistrées. Rechargez la page pour continuer.",
+  reloadPage: "Recharger",
   retrying: "Cela n'a pas abouti. Nouvelle tentative…",
   errorPaused: "StrideAI s'est mis en pause après plusieurs étapes. Demandez-lui de continuer si besoin.",
   keySaveFailed: "Impossible d'enregistrer votre clé : {error}",

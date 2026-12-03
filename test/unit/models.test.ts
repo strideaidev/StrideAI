@@ -8,8 +8,11 @@ import {
   listModels,
   canListModels,
 } from "../../src/assistant/chatClient";
-import { brokenToolArgs } from "../../src/assistant/agent";
+import { brokenToolArgs, repeatGuard, REPEAT_OUTPUT } from "../../src/assistant/agent";
 import { turnError } from "../../src/chat/friendlyError";
+import { ErrorBoundary, PageBoundary } from "../../src/chat/errorBoundary";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactElement } from "react";
 import { classify, fallbackOptions, routeModel } from "../../src/assistant/router";
 import {
   activeChoice,
@@ -26,7 +29,7 @@ import {
   savePersonal,
 } from "../../src/settings/settingsStore";
 import { cost, loadUsage, monthKey, recordUsage, summarizeUsage } from "../../src/features/usage/usage";
-import { compactForRequest, Conversation, endsCutOff, withoutCutOff } from "../../src/assistant/conversations";
+import { compactForRequest, Conversation, endsCutOff, unfinished, withoutCutOff } from "../../src/assistant/conversations";
 import { modelErrorLine, modelErrorNotice, modelProblem, pause, retryWait } from "../../src/assistant/modelErrors";
 import { applyPreset, COMPATIBLE_PRESETS, matchingPreset } from "../../src/settings/presets";
 const { documents } = require("../stubs/sdkModels.js");
@@ -640,6 +643,66 @@ async function testRecovery(target: ModelTarget) {
   check("Retry drops only the broken-off answer", withoutCutOff(cut).messages.length === 1 && withoutCutOff(cut).messages[0] === asked);
   const whole = chat({ role: "assistant", content: "Hello", meta });
   check("a complete answer is never dropped", withoutCutOff(whole) === whole);
+
+  // What gets a Continue button after a reload: a question or tool results with no answer, never a finished chat.
+  const call = { id: "c1", type: "function" as const, function: { name: "get_work_item", arguments: "{}" } };
+  const result: ApiMessage = { role: "tool", tool_call_id: "c1", content: "{}" };
+  check("a question with no answer is unfinished", unfinished({ ...whole, messages: [asked] }));
+  check("tool results with no answer are unfinished", unfinished(chat(result)));
+  check("a tool call that never ran is unfinished", unfinished(chat({ role: "assistant", content: null, tool_calls: [call], meta })));
+  check("an answer that broke off is unfinished", unfinished(cut));
+  check("a finished answer is not", !unfinished(whole) && !unfinished({ ...whole, messages: [] }));
+  const awaitingApproval = {
+    ...chat({ role: "assistant", content: null, tool_calls: [call], meta }),
+    pending: [{ toolCallId: "c1", name: "update_work_items", args: {} }],
+  };
+  check("a chat waiting for approval is not unfinished", !unfinished(awaitingApproval));
+  check("a shared chat is left alone", !unfinished({ ...chat(result), shared: {} as Conversation["shared"] }));
+
+  // A call that keeps failing the same way is not run a third time; a different call, or one that works, is untouched.
+  let ran = 0;
+  let outcome = JSON.stringify({ error: "Azure DevOps request failed (503): busy" });
+  const guarded = repeatGuard(async () => {
+    ran++;
+    return outcome;
+  });
+  await guarded("search_work_items", { text: "checkout" });
+  const second = await guarded("search_work_items", { text: "checkout" });
+  const third = await guarded("search_work_items", { text: "checkout" });
+  check("a failing call may be tried twice", ran === 2 && second === outcome, { ran, second });
+  check("the third identical try is refused without running", third === REPEAT_OUTPUT && ran === 2, { ran, third });
+  await guarded("search_work_items", { text: "guest checkout" });
+  check("other arguments still run", ran === 3);
+  outcome = JSON.stringify({ items: [] });
+  const fine = repeatGuard(async () => outcome);
+  await fine("list", {});
+  await fine("list", {});
+  check("a call that works is never refused", (await fine("list", {})) === outcome);
+
+  // A crash shows a plain sentence and a way on; the raw text is only under Details.
+  const raw = "Cannot read properties of undefined (reading 'map')";
+  const crashed = new PageBoundary({ children: null });
+  crashed.state = PageBoundary.getDerivedStateFromError(new TypeError(raw));
+  const page = renderToStaticMarkup(crashed.render() as ReactElement);
+  const outsideDetails = (html: string) => html.replace(/<details>.*<\/details>/s, "");
+  check(
+    "a page crash says the chats are saved and offers Reload",
+    /Your chats are saved/.test(page) && /<button[^>]*>Reload<\/button>/.test(page),
+    page,
+  );
+  check(
+    "a page crash keeps the raw error under Details",
+    page.includes("Cannot read properties") && !outsideDetails(page).includes("Cannot read"),
+    page,
+  );
+  const card = new ErrorBoundary({ children: null, label: "card" });
+  card.state = ErrorBoundary.getDerivedStateFromError(new TypeError(raw));
+  const cardHtml = renderToStaticMarkup(card.render() as ReactElement);
+  check(
+    "a broken card keeps the raw error under Details",
+    cardHtml.includes("Cannot read properties") && !outsideDetails(cardHtml).includes("Cannot read"),
+    cardHtml,
+  );
 
   const fault = turnError(new TypeError("Cannot read properties of undefined (reading 'x')"));
   check(
