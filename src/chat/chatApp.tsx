@@ -13,6 +13,7 @@ import {
   BROKEN_ARGS_OUTPUT,
   brokenToolArgs,
   executeTool,
+  repeatGuard,
   parseToolArgs,
   toolLabel,
   TOOLS,
@@ -58,6 +59,7 @@ import {
   sameFocus,
   saveConversation,
   settleToolCalls,
+  unfinished,
   withoutCutOff,
   titleFrom,
 } from "../assistant/conversations";
@@ -555,6 +557,7 @@ export function ChatApp(): React.JSX.Element {
     runningRef.current = start.id;
     setError("");
     let current = start;
+    const runRead = repeatGuard((name, args) => executeTool(ctx, name, args));
     /** The text of an answer that broke off before a retry, kept in case every retry fails. */
     let kept = "";
     // Reasoning models think less for lookups and short questions; reviews, plans, and writing keep their full thinking.
@@ -713,7 +716,7 @@ export function ChatApp(): React.JSX.Element {
         const worker = async () => {
           while (next < reads.length && !controller.signal.aborted) {
             const call = reads[next++];
-            const output = await executeTool(ctx, call.name, call.args);
+            const output = await runRead(call.name, call.args);
             countSecrets(output);
             if (call.name === SEARCH_SOURCES) trace.sources = (trace.sources || 0) + countHits(output);
             if (controller.signal.aborted) return;
@@ -1251,6 +1254,13 @@ export function ChatApp(): React.JSX.Element {
 
   const shareActive = (people: Contact[]) => shareChat(people, commit);
   const endShared = () => endSharedChat(commit);
+
+  /** Picks an answer up where it stopped: after an error, a reload, or an answer that broke off. */
+  const resume = () => {
+    if (!active || runningId || runningRef.current) return;
+    setError("");
+    void runAgent(endsCutOff(active) ? commit(withoutCutOff(active)) : settleToolCalls(active));
+  };
 
   const lastUserIndex = (conversation: Conversation) => conversation.messages.map((message) => message.role).lastIndexOf("user");
 
@@ -1852,6 +1862,17 @@ export function ChatApp(): React.JSX.Element {
                               </p>
                             </div>
                           )}
+                          {!error && !live && !runningId && active && unfinished(active) && (
+                            <div className="thread-inner error-wrap">
+                              <div className="unfinished" role="status">
+                                <span className="grow">{t("answerUnfinished")}</span>
+                                <button type="button" className="btn btn-ghost" onClick={resume}>
+                                  <IconRetry size={15} />
+                                  {t("continueAnswer")}
+                                </button>
+                              </div>
+                            </div>
+                          )}
                           {error && (
                             <div className="thread-inner error-wrap">
                               <div className="error-block" role="alert">
@@ -1862,15 +1883,7 @@ export function ChatApp(): React.JSX.Element {
                                   <ModelErrorBody notice={error} onOpen={openSettings} />
                                 )}
                                 {canRetry && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost"
-                                    onClick={() => {
-                                      setError("");
-                                      const chat = active as Conversation;
-                                      void runAgent(endsCutOff(chat) ? commit(withoutCutOff(chat)) : settleToolCalls(chat));
-                                    }}
-                                  >
+                                  <button type="button" className="btn btn-ghost" onClick={resume}>
                                     <IconRetry size={15} />
                                     {t("retry")}
                                   </button>

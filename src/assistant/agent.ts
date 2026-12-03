@@ -55,8 +55,38 @@ export function brokenToolArgs(raw: string): boolean {
 
 /** What the model hears about a call with broken arguments, so it sends the call again instead of running on nothing. */
 export const BROKEN_ARGS_OUTPUT = JSON.stringify({
-  error: "The arguments of this call were not valid JSON, so nothing ran. Send the call again with complete arguments.",
+  error:
+    "The arguments of this call were not valid JSON, so nothing ran. Send the call again with complete arguments. If they were long, split the work into smaller calls.",
 });
+
+function failed(output: string): boolean {
+  try {
+    return !!(JSON.parse(output) as { error?: unknown } | null)?.error;
+  } catch {
+    return false;
+  }
+}
+
+/** What the model hears when it asks a third time for a call that failed twice with the same arguments. */
+export const REPEAT_OUTPUT = JSON.stringify({
+  error:
+    "This call already failed twice with the same arguments, so it was not run again. Change the arguments, use another tool, or tell the person in plain words what could not be done.",
+});
+
+/**
+ * Runs a tool for one answer, but not a call that has already failed twice with the same arguments: the model hears
+ * that instead, so it tries another way rather than spending its steps on the same failure.
+ */
+export function repeatGuard(run: (name: string, args: ToolArgs) => Promise<string>): (name: string, args: ToolArgs) => Promise<string> {
+  const failures = new Map<string, number>();
+  return async (name, args) => {
+    const key = `${name}|${JSON.stringify(args)}`;
+    if ((failures.get(key) || 0) >= 2) return REPEAT_OUTPUT;
+    const output = await run(name, args);
+    if (failed(output)) failures.set(key, (failures.get(key) || 0) + 1);
+    return output;
+  };
+}
 
 export function toolLabel(name: string, args: ToolArgs): string {
   switch (name) {

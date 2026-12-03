@@ -2330,6 +2330,27 @@ textarea.input,
   margin: 0;
 }
 
+.unfinished {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ai-muted);
+}
+
+.page-crash {
+  max-width: 520px;
+  margin: 15vh auto 0;
+  padding: 0 20px;
+  color: var(--ai-text);
+}
+
+.page-crash details {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--ai-muted);
+}
+
 .recovering {
   margin: 0;
   font-size: 13px;
