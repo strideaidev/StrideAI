@@ -19,6 +19,7 @@ import {
   throughputVariation,
   trendOf,
   withSnapshot,
+  cleanSnapshots,
 } from "../../src/features/maturity/maturity";
 import { MaturityCard } from "../../src/features/maturity/maturityView";
 import { maturityCards } from "../../src/features/maturity/cardsMaturity";
@@ -128,6 +129,24 @@ check(
     (list, month) => withSnapshot(list, { month, dimensions: {} }),
     [] as any[],
   ).length === 13,
+);
+
+const planted = cleanSnapshots([
+  { month: "2026-10", overall: 61, dimensions: { flow: 70, made: 5, quality: "90" } },
+  { month: { toString: 1 }, overall: 99, dimensions: {} },
+  { month: "2026-13", overall: 99, dimensions: {} },
+  { month: "2026-09", overall: 1e9, dimensions: null },
+  "junk",
+]);
+check(
+  "snapshots: cleaned on read, so a member can't plant months or scores that break the trend",
+  planted.length === 2 &&
+    planted[0].overall === 61 &&
+    JSON.stringify(planted[0].dimensions) === JSON.stringify({ flow: 70 }) &&
+    planted[1].overall === undefined &&
+    cleanSnapshots({ snapshots: [] }).length === 0 &&
+    withSnapshot(planted, { month: "2026-11", dimensions: {} }).length === 3,
+  planted,
 );
 
 // ---- Units ----

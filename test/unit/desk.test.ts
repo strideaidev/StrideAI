@@ -3,7 +3,7 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parseTeammate } from "../../src/features/teammates/spec";
-import { CLAIM_MS, dutyKey, dutyPrompt, isDue, nextDue, parseDuties, parseDuty } from "../../src/features/desk/desk";
+import { CLAIM_MS, cleanDutyRuns, dutyKey, dutyPrompt, isDue, nextDue, parseDuties, parseDuty } from "../../src/features/desk/desk";
 import { claimRun, finishRun, loadRuns } from "../../src/features/desk/deskStore";
 import { prepareDuty } from "../../src/features/desk/runDuty";
 import { deskEntries, DeskPanel } from "../../src/features/desk/deskPanel";
@@ -225,6 +225,15 @@ check(
       React.createElement(DeskPanel, { entries: [], waiting: 0, disabled: false, onRun: () => undefined, onOpen: () => undefined }),
     ) === "",
   );
+
+  const stored = cleanDutyRuns({
+    ok: { startedAt: "2026-11-30T10:00:00Z", by: "Ana", items: 2 },
+    badError: { startedAt: "2026-11-30T10:00:00Z", by: "Ana", error: { text: "x" } },
+    noStart: { by: "Ana" },
+    junk: "x",
+  });
+  check("runs: stored runs a member planted with the wrong types are left out", Object.keys(stored).join() === "ok", stored);
+  check("runs: anything but an object reads as no runs", Object.keys(cleanDutyRuns([1, 2])).length === 0);
 
   console.log(failures ? `\n${failures} failing` : "\nall passed");
   process.stdout.write("", () => process.exit(failures ? 1 : 0));

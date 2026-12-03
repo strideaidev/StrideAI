@@ -1,5 +1,5 @@
 import { execFileSync } from "child_process";
-import { appendVersion, documentText, loadVersions, versionsOf } from "../../src/features/documents/documentStore";
+import { appendVersion, documentText, isVersion, loadVersions, versionsOf } from "../../src/features/documents/documentStore";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -382,6 +382,14 @@ const PNG = Uint8Array.from(
       sameTitle[0].version === 2 &&
       documentText(sameTitle[0].data).includes("Mostly good.") &&
       documentText(sameTitle[1].data).includes("All good."),
+  );
+  check(
+    "versions: entries a member planted with the wrong shape are left out of the library",
+    isVersion(sameTitle[0]) &&
+      !isVersion({ ...sameTitle[0], title: { toString: 1 } }) &&
+      !isVersion({ ...sameTitle[0], version: "2" }) &&
+      !isVersion({ ...sameTitle[0], data: { title: "x", sections: "nope" } }) &&
+      !isVersion(null),
   );
   const trimmed = appendVersion(
     Array.from({ length: 12 }, (_, index) => ({

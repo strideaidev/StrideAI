@@ -4,6 +4,7 @@ import * as https from "https";
 import * as tls from "tls";
 import * as fs from "fs";
 import * as path from "path";
+import { maskSecrets } from "../../src/features/security/security";
 
 /** A task input; the agent passes each one as INPUT_<NAME>. */
 /** An input as the agent passed it. A macro the pipeline couldn't expand, such as $(StrideAIKey) when the variable isn't set, counts as empty. */
@@ -422,8 +423,10 @@ export interface Completion {
   outputTokens?: number;
 }
 
-/** One answer from the model, without tools or streaming. */
-export async function askModel(config: ModelConfig, system: string, user: string, maxTokens = 4000): Promise<Completion> {
+/** One answer from the model, without tools or streaming. Secrets in either text are masked before it leaves the agent. */
+export async function askModel(config: ModelConfig, systemText: string, userText: string, maxTokens = 4000): Promise<Completion> {
+  const system = maskSecrets(systemText);
+  const user = maskSecrets(userText);
   if (config.provider === "anthropic") {
     const url = config.endpoint.endsWith("/messages")
       ? config.endpoint

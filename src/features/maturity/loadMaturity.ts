@@ -26,6 +26,7 @@ import { extensionData } from "../../platform/extensionData";
 import {
   assess,
   Assessment,
+  cleanSnapshots,
   deliveryNumbers,
   Measured,
   median,
@@ -290,8 +291,8 @@ const SCOPE = { scopeType: "Default" };
 
 async function loadSnapshots(projectId: string, key: string): Promise<Snapshot[]> {
   try {
-    const doc = (await (await extensionData()).getDocument(COLLECTION, `${projectId}-${key}`, SCOPE)) as { snapshots?: Snapshot[] };
-    return Array.isArray(doc?.snapshots) ? doc.snapshots : [];
+    const doc = (await (await extensionData()).getDocument(COLLECTION, `${projectId}-${key}`, SCOPE)) as { snapshots?: unknown };
+    return cleanSnapshots(doc?.snapshots);
   } catch {
     return [];
   }

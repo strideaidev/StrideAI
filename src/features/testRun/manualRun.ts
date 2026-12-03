@@ -41,16 +41,27 @@ export async function recordManualRun(
       ...(wanted.comment ? { comment: wanted.comment.slice(0, 1000) } : {}),
       ...(wanted.errorMessage ? { errorMessage: wanted.errorMessage.slice(0, 1000) } : {}),
     }));
-  if (updates.length)
-    await request(projectApi(project, `test/Runs/${run.id}/results?api-version=7.1`), {
-      method: "PATCH",
-      headers: JSON_HEADERS,
-      body: JSON.stringify(updates),
-    });
-  await request(projectApi(project, `test/runs/${run.id}?api-version=7.1`), {
+  if (updates.length) {
+    try {
+      await request(projectApi(project, `test/Runs/${run.id}/results?api-version=7.1`), {
+        method: "PATCH",
+        headers: JSON_HEADERS,
+        body: JSON.stringify(updates),
+      });
+    } catch (error) {
+      // Nothing was recorded, so the run is closed as aborted rather than left in progress in Test Plans.
+      await setRunState(project, run.id, "Aborted").catch(() => undefined);
+      throw error;
+    }
+  }
+  await setRunState(project, run.id, "Completed");
+  return { runId: run.id, url: run.webAccessUrl, saved: updates.length };
+}
+
+async function setRunState(project: AdoProject, runId: number, state: "Completed" | "Aborted"): Promise<void> {
+  await request(projectApi(project, `test/runs/${runId}?api-version=7.1`), {
     method: "PATCH",
     headers: JSON_HEADERS,
-    body: JSON.stringify({ state: "Completed" }),
+    body: JSON.stringify({ state }),
   });
-  return { runId: run.id, url: run.webAccessUrl, saved: updates.length };
 }

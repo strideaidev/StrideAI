@@ -23,6 +23,27 @@ export interface Duty {
   task: string;
 }
 
+/** Duty runs as stored in extension data, which any project member can write: only entries with the expected types. */
+export function cleanDutyRuns(value: unknown): Record<string, DutyRun> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const optional = (field: unknown, type: "string" | "number") => field === undefined || typeof field === type;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).filter(([, run]) => {
+      const entry = run as Partial<DutyRun> | null;
+      return (
+        !!entry &&
+        typeof entry === "object" &&
+        typeof entry.startedAt === "string" &&
+        typeof entry.by === "string" &&
+        optional(entry.finishedAt, "string") &&
+        optional(entry.conversationId, "string") &&
+        optional(entry.error, "string") &&
+        optional(entry.items, "number")
+      );
+    }),
+  ) as Record<string, DutyRun>;
+}
+
 export interface DutyRun {
   startedAt: string;
   finishedAt?: string;

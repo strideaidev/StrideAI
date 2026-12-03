@@ -1,5 +1,5 @@
 import { extensionData } from "../../platform/extensionData";
-import { appendRun, HealthRun } from "./lenses";
+import { appendRun, cleanRuns, HealthRun } from "./lenses";
 
 export const COLLECTION = "strideai-health";
 export const SCOPE = { scopeType: "Default" };
@@ -15,7 +15,7 @@ interface RunsDocument {
 export async function loadRuns(projectId: string): Promise<HealthRun[]> {
   try {
     const doc = (await (await extensionData()).getDocument(COLLECTION, docId(projectId), SCOPE)) as RunsDocument;
-    return Array.isArray(doc?.runs) ? doc.runs : [];
+    return cleanRuns(doc?.runs);
   } catch {
     return [];
   }
