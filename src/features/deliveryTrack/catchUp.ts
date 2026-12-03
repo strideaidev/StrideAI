@@ -151,11 +151,11 @@ export function valueText(value: unknown, limit = 140): string {
     .replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, " ")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
