@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.94.1
+
+- **A tidier chat sidebar.** **New chat** and **Quality & role workspace** were two identical boxes that touched each other. New chat stays the one button, and the workspace is now a quiet row below it that is marked while the workspace is open. Long names in other languages shorten instead of wrapping.
+
 ## 0.94
 
 Three new features come switched off. A project administrator turns each one on in **Settings > Features**.
