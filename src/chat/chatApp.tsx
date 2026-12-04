@@ -273,6 +273,8 @@ export function ChatApp(): React.JSX.Element {
   const [deepLink, setDeepLink] = React.useState<DeepLink>();
   /** The page was opened by "Add from a document" and no chat was started since: the upload card keeps the stage. */
   const [uploadLanding, setUploadLanding] = React.useState(false);
+  /** The item that link named when it is not an Epic or Feature: the upload card says so itself. */
+  const [uploadRefused, setUploadRefused] = React.useState<number>();
   const showChat = () => {
     setView("chat");
     setCheckSetupFirst(false);
@@ -1011,6 +1013,7 @@ export function ChatApp(): React.JSX.Element {
       });
       setUploadUnder(undefined);
       setUploadLanding(false);
+      setUploadRefused(undefined);
       await runOneClick(
         "design_backlog",
         { source: read.map((file) => file.name).join(", "), ...(underId ? { underId } : {}) },
@@ -1046,7 +1049,7 @@ export function ChatApp(): React.JSX.Element {
         if (!live) return;
         const type = String(items[0]?.fields["System.WorkItemType"] || "");
         if (levelOf(levels, type)?.kind === "portfolio") setUploadUnder(id);
-        else setError(t("backlogDocParentOnly", { id }));
+        else setUploadRefused(id);
       })
       .catch((reason: unknown) => {
         if (live) setError(reason instanceof Error ? reason.message : String(reason));
@@ -1329,6 +1332,7 @@ export function ChatApp(): React.JSX.Element {
     setActiveId(undefined);
     setUploadUnder(undefined);
     setUploadLanding(false);
+    setUploadRefused(undefined);
     setError("");
     setEditFrom(undefined);
     showChat();
@@ -1908,6 +1912,7 @@ export function ChatApp(): React.JSX.Element {
                                   <React.Suspense fallback={null}>
                                     <UploadCard
                                       underId={uploadUnder}
+                                      note={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
                                       disabled={!!runningId || !online}
                                       onFiles={(files) => void backlogFromFiles(files, uploadUnder)}
                                     />

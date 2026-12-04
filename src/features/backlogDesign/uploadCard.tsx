@@ -18,13 +18,15 @@ const HELP: UiKey[] = [
 export interface UploadCardProps {
   /** The Epic or Feature the new items go under; the backlog starts from the top when left out. */
   underId?: number;
+  /** Why the item a link named cannot be the parent; the card then adds at the top level as usual. */
+  note?: string;
   disabled?: boolean;
   /** Starts with the help open, for people sent here with a file that is somewhere else. */
   helpOpen?: boolean;
   onFiles: (files: File[]) => void;
 }
 
-export function UploadCard({ underId, disabled, helpOpen = false, onFiles }: UploadCardProps): React.JSX.Element {
+export function UploadCard({ underId, note, disabled, helpOpen = false, onFiles }: UploadCardProps): React.JSX.Element {
   useBacklogTexts();
   const fileRef = React.useRef<HTMLInputElement>(null);
   const [help, setHelp] = React.useState(helpOpen);
@@ -54,6 +56,11 @@ export function UploadCard({ underId, disabled, helpOpen = false, onFiles }: Upl
         <strong>{t("capBacklogDocTitle")}</strong>
         <p>{tb("uploadBody")}</p>
         {underId ? <p className="upload-under">{tb("uploadUnder", { id: underId })}</p> : null}
+        {note ? (
+          <p className="upload-under" role="alert">
+            {note}
+          </p>
+        ) : null}
         <div className="upload-actions">
           <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => fileRef.current?.click()}>
             <IconUpload size={14} />

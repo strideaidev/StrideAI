@@ -61,6 +61,14 @@ check(
   under.includes("The new items go under #4312.") && /<button[^>]*btn-primary[^>]*disabled/.test(under),
   under,
 );
+const refused = renderToStaticMarkup(
+  React.createElement(UploadCard, { note: t("backlogDocParentOnly", { id: 194 }), onFiles: () => undefined }),
+);
+check(
+  "card: an item that cannot be the parent is said on the card itself, and the upload still works from the top",
+  /role="alert"[^>]*>#194 is not an Epic or Feature/.test(refused) && !refused.includes("go under #") && refused.includes("Choose a file"),
+  refused,
+);
 
 // ---- The link warning ----
 check(
