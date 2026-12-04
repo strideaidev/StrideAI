@@ -148,6 +148,8 @@ export const ru: Messages = {
   checkPermissionUnknown: "Не удалось проверить",
   checkPersonalData: "Ваши личные параметры",
   checkReady: "Доступно",
+  checkPersonalDataFailed:
+    "Azure DevOps не удалось открыть ваши личные параметры, поэтому ваши ключи и предпочтения могут не сохраниться. Ответ: {detail}",
   checkWorkItems: "Типы рабочих элементов",
   checkRepos: "Репозитории",
   checkFound: "Найдено: {count}",

@@ -1,5 +1,6 @@
 import { adoEnvironment, apiLevelLabel, initializeAdo } from "../../src/platform/ado";
-import { loadSettings } from "../../src/settings/settingsStore";
+import { errorText } from "../../src/lib/errors";
+import { checkExtensionData, loadSettings } from "../../src/settings/settingsStore";
 
 let failures = 0;
 function check(name: string, condition: unknown, detail?: unknown) {
@@ -196,6 +197,38 @@ const scenario = async (name: string, serviceLocation: string, referrer: string,
     message = (error as Error).message;
   }
   check("clear message when there is no project at all", message.startsWith("StrideAI could not tell which project"), message);
+
+  // Check setup on a server where this person never saved a private setting (as reported from Azure DevOps Server 2022.2).
+  let checked = "";
+  try {
+    await checkExtensionData();
+  } catch (error) {
+    checked = errorText(error);
+  }
+  check("private settings that were never saved pass the check", checked === "", checked);
+
+  (globalThis as any).DATA_FAILURE = {
+    name: "TFS.WebApi.Exception",
+    status: 500,
+    responseText: JSON.stringify({ message: "TF400898: An Internal Error Occurred." }),
+  };
+  checked = "";
+  try {
+    await checkExtensionData();
+  } catch (error) {
+    checked = errorText(error);
+  }
+  check("a real failure of the data service still fails the check", checked === "TF400898: An Internal Error Occurred.", checked);
+  (globalThis as any).DATA_FAILURE = undefined;
+
+  const raw = '%error="1660002";%:The collection does not exist\r\n%error="1660002";%:The collection does not exist';
+  check(
+    "the server's database marker and its repeated line are left out of a message",
+    errorText({ status: 404, responseText: JSON.stringify({ message: raw }) }) === "The collection does not exist" &&
+      errorText(new Error(raw)) === "The collection does not exist" &&
+      errorText({ message: '%error="1660002";%:First\n%error="1660003";%:Second' }) === "First Second",
+    errorText(new Error(raw)),
+  );
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

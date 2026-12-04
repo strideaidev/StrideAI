@@ -142,6 +142,7 @@ export const ko: Messages = {
   checkPermissionUnknown: "확인할 수 없음",
   checkPersonalData: "내 개인 설정",
   checkReady: "사용 가능",
+  checkPersonalDataFailed: "Azure DevOps에서 내 개인 설정을 열지 못했습니다. 내 키와 기본 설정이 저장되지 않을 수 있습니다. 응답: {detail}",
   checkWorkItems: "작업 항목 유형",
   checkRepos: "리포지토리",
   checkFound: "{count}개 발견됨",

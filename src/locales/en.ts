@@ -64,6 +64,8 @@ export const en = {
   checkPermissionUnknown: "Could not be checked",
   checkPersonalData: "Your private settings",
   checkReady: "Available",
+  checkPersonalDataFailed:
+    "Azure DevOps could not open your private settings, so your own keys and preferences may not be saved. Its answer: {detail}",
   checkWorkItems: "Work item types",
   checkRepos: "Repositories",
   checkFound: "{count} found",

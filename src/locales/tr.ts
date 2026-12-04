@@ -66,6 +66,8 @@ export const tr: Messages = {
   checkPermissionUnknown: "Kontrol edilemedi",
   checkPersonalData: "Kişisel ayarlarınız",
   checkReady: "Kullanılabilir",
+  checkPersonalDataFailed:
+    "Azure DevOps kişisel ayarlarınızı açamadı; kendi anahtarlarınız ve tercihleriniz kaydedilemeyebilir. Yanıtı: {detail}",
   checkWorkItems: "İş öğesi türleri",
   checkRepos: "Depolar",
   checkFound: "{count} bulundu",

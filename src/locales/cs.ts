@@ -145,6 +145,8 @@ export const cs: Messages = {
   checkPermissionUnknown: "Nelze ověřit",
   checkPersonalData: "Vaše soukromá nastavení",
   checkReady: "K dispozici",
+  checkPersonalDataFailed:
+    "Azure DevOps nemohl otevřít vaše soukromá nastavení, takže se vaše klíče a předvolby nemusí uložit. Odpověď: {detail}",
   checkWorkItems: "Typy pracovních položek",
   checkRepos: "Úložiště",
   checkFound: "Nalezeno: {count}",
