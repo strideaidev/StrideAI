@@ -145,6 +145,7 @@ export const ja: Messages = {
   checkPermissionUnknown: "確認できませんでした",
   checkPersonalData: "個人設定",
   checkReady: "利用可能",
+  checkPersonalDataFailed: "Azure DevOps が個人設定を開けませんでした。自分のキーや設定が保存されない可能性があります。応答: {detail}",
   checkWorkItems: "作業項目の種類",
   checkRepos: "リポジトリ",
   checkFound: "{count} 件見つかりました",

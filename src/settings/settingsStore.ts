@@ -7,7 +7,7 @@ import {
   SETTINGS_PROPERTY as PROJECT_PROPERTY,
 } from "../platform/ado";
 import { keyRequired, ModelTarget, ModelTier, Provider, PROVIDERS, supportsEmbeddings } from "../assistant/chatClient";
-import { extensionData } from "../platform/extensionData";
+import { extensionData, isMissingDocument } from "../platform/extensionData";
 import { Language, toLanguage } from "../i18n";
 import { HealthSettings, normalizeHealth } from "../features/health/lenses";
 import { DEFAULT_GROUNDING, GroundingSettings, normalizeGrounding } from "../features/grounding/grounding";
@@ -354,8 +354,8 @@ export async function checkExtensionData(): Promise<void> {
   try {
     await manager.getDocument(COLLECTION, "preferences", { scopeType: "User" });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!/not ?found|does ?not ?exist|404/i.test(message)) throw error;
+    // Someone who never saved a private setting has no collection yet: the service answered, which is what this checks.
+    if (!isMissingDocument(error)) throw error;
   }
 }
 

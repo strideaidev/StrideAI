@@ -131,6 +131,7 @@ export const zh: Messages = {
   checkPermissionUnknown: "無法檢查",
   checkPersonalData: "您的私人設定",
   checkReady: "可用",
+  checkPersonalDataFailed: "Azure DevOps 無法開啟您的私人設定，因此您自己的金鑰和偏好設定可能無法儲存。回應：{detail}",
   checkWorkItems: "工作項目類型",
   checkRepos: "存放庫",
   checkFound: "找到 {count} 個",

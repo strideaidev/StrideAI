@@ -97,7 +97,11 @@ export function CheckSetupCard({
       return { state: "info", detail: `${allowed ? t("checkCanManage") : t("checkCannotManage")}. ${t("managersHow")}` };
     });
     await step(t("checkPersonalData"), async () => {
-      await checkExtensionData();
+      try {
+        await checkExtensionData();
+      } catch (error) {
+        return { state: "error", detail: t("checkPersonalDataFailed", { detail: errorText(error) }) };
+      }
       return { state: "ok", detail: t("checkReady") };
     });
     await step(t("checkWorkItems"), async () => ({

@@ -29,8 +29,17 @@ export function getService(id) {
   return Promise.resolve({
     getExtensionDataManager: async () => ({
       getDocument: async (collection, docId, options) => {
+        // The host rejects with its own object, not an Error; a test can set another failure.
+        if (globalThis.DATA_FAILURE) throw globalThis.DATA_FAILURE;
         const key = `${options.scopeType}:${docId}`;
-        if (!documents.has(key)) throw new Error("Document not found");
+        if (!documents.has(key)) {
+          const message = '%error="1660002";%:The collection does not exist\r\n%error="1660002";%:The collection does not exist';
+          throw {
+            name: "TFS.WebApi.Exception",
+            status: 404,
+            responseText: JSON.stringify({ message, typeKey: "DocumentCollectionDoesNotExistException" }),
+          };
+        }
         return documents.get(key);
       },
       setDocument: async (collection, value, options) => {

@@ -151,6 +151,8 @@ export const it: Messages = {
   checkPermissionUnknown: "Impossibile verificare",
   checkPersonalData: "Le tue impostazioni private",
   checkReady: "Disponibile",
+  checkPersonalDataFailed:
+    "Azure DevOps non è riuscito ad aprire le tue impostazioni private, quindi le tue chiavi e preferenze potrebbero non essere salvate. Risposta: {detail}",
   checkWorkItems: "Tipi di elementi di lavoro",
   checkRepos: "Repository",
   checkFound: "{count} trovati",

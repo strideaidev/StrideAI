@@ -149,6 +149,8 @@ export const pt: Messages = {
   checkPermissionUnknown: "Não foi possível verificar",
   checkPersonalData: "Suas configurações particulares",
   checkReady: "Disponível",
+  checkPersonalDataFailed:
+    "O Azure DevOps não conseguiu abrir suas configurações particulares; suas chaves e preferências talvez não sejam salvas. Resposta: {detail}",
   checkWorkItems: "Tipos de item de trabalho",
   checkRepos: "Repositórios",
   checkFound: "{count} encontrado(s)",
