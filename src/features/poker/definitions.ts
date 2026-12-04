@@ -13,7 +13,7 @@ export const estimateFields = () => [...POINT_FIELDS, "Microsoft.VSTS.Scheduling
 export const POKER_TOOLS: ToolDefinition[] = [
   defineTool(
     "start_planning_poker",
-    "Start a planning poker session, or a confidence vote (fist of five), that teammates join from their own StrideAI. Votes stay sealed until the person who started it reveals them. Before voting, StrideAI flags items that aren't ready and finds similar finished stories with their estimates as reference. For a confidence vote on a sprint or PI plan, use kind confidence with a topic.",
+    "Start a planning poker session, or a confidence vote (fist of five), that people in the team join from their own StrideAI. Votes stay sealed until the person who started it reveals them. Before voting, StrideAI flags items that aren't ready and finds similar finished stories with their estimates as reference. For a confidence vote on a sprint or PI plan, use kind confidence with a topic.",
     {
       title: { type: "string", description: "For example Sprint 15 estimation." },
       kind: { type: "string", enum: ["poker", "confidence"] },

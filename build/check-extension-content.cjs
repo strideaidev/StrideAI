@@ -7,7 +7,7 @@ const root = fs.realpathSync(path.resolve(process.argv[2] || "."));
 // The separate licence listing (License Manager for Azure DevOps AI) ships from the same trees when its manifest is present.
 // Hub icon names that Azure DevOps' own icon font draws (checked on dev.azure.com). A name outside its font, such as
 // Trophy2, leaves the menu entry with a blank icon and no error, so new hub icons must be checked there and added here.
-const DRAWN_HUB_ICONS = new Set(["Chat", "People", "TestPlan", "ViewDashboard", "Group", "Ribbon"]);
+const DRAWN_HUB_ICONS = new Set(["Chat", "People", "TestPlan", "ViewDashboard", "Group", "Ribbon", "TriggerAuto"]);
 // Screenshots, not code, are most of the .vsix, and Azure DevOps Server has refused packages of about 25 MB. Shrunk
 // screenshots (npm run images) take about 110 KB each; this budget fails the build when unshrunk ones pile up.
 // Set on 2026-12-02 with 8.5 MB of images in the main listing.

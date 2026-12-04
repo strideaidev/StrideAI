@@ -540,7 +540,7 @@ export function AssistantTurn({
                   .filter(Boolean)
                   .join(". ")}
               >
-                {meta.teammate ? `${meta.teammate} · ` : ""}
+                {meta.teammate ? `${t("teammateAnswer", { name: meta.teammate })} · ` : ""}
                 {meta.model}
                 {meta.auto ? ` · ${t("modelAuto")}` : ""}
                 {meta.fallbackFrom ? " ↻" : ""}

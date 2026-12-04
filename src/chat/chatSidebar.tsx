@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Conversation } from "../assistant/conversations";
 import { t } from "../i18n";
-import { IconAlert, IconChart, IconPlus, IconSettings, IconTrash, IconUsers } from "./icons";
+import { IconAlert, IconChart, IconPlus, IconSettings, IconTeammate, IconTrash, IconUsers } from "./icons";
 
 function groupByDate(conversations: Conversation[]): { label: string; items: Conversation[] }[] {
   const startOfToday = new Date().setHours(0, 0, 0, 0);
@@ -120,7 +120,7 @@ export function ChatSidebar({
             title={t("teamTitle")}
             onClick={onOpenTeam}
           >
-            <IconUsers size={17} />
+            <IconTeammate size={17} />
           </button>
         )}
         <button

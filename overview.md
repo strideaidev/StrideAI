@@ -344,7 +344,7 @@ Ask *"Let's estimate the Sprint 15 candidates with the Web Team"*. StrideAI star
 
 ![Revealed planning poker votes with notes, the highest and lowest voters, and the suggested value](images/overview/poker.png)
 
-![A teammate joins the session from the top of the StrideAI page and votes](images/overview/poker-join.png)
+![A colleague joins the session from the top of the StrideAI page and votes](images/overview/poker-join.png)
 
 Ask *"Run a fist of five on the Sprint 15 plan"* for a **confidence vote** from 1 to 5. After the reveal you see the average and the concerns behind every 1 or 2.
 
@@ -479,27 +479,29 @@ Your StrideAI managers can add ready-made prompts, such as a definition of ready
 
 ![Team prompts in a new chat and in the / picker](images/overview/team-prompts.png)
 
-### Teammates your team defines
+### AI teammates your team defines
 
-Three places, in the order that wins on duplicates: the Settings library (administrators), the project wiki under `/StrideAI/Teammates` and `/StrideAI/Playbooks` (anyone with wiki access, including from the Team page), and `.strideai` folders in the code repositories you choose (for teams that keep their agreements in Git). The repositories are the project's code repositories, not where the extension is installed.
+An AI teammate is StrideAI with a role, such as Product Owner or QA Lead. It is AI, not a person: asking one never messages, assigns or notifies anyone in your team, it works with your AI model and your Azure DevOps permissions, and every change it proposes waits for your approval. In the product each one carries an **AI** mark.
+
+Three places, in the order that wins on duplicates: the Settings library (administrators), the project wiki under `/StrideAI/Teammates` and `/StrideAI/Playbooks` (anyone with wiki access, including from the AI teammates page), and `.strideai` folders in the code repositories you choose (for teams that keep their agreements in Git). The repositories are the project's code repositories, not where the extension is installed.
 
 Give StrideAI a role written by your own team. A **teammate** has a name, a description, the instructions it follows, and optionally the tools it may use (`read-only` for a reviewer that never changes anything) and the skills it always has. A **playbook** is a how-to StrideAI loads when a question needs it, for example whenever someone writes "split". Both are short Markdown files with a front matter block.
 
-Write them in **Settings → Teammates**: a project administrator adds a teammate or playbook, sees the same checks the chat applies while typing (unknown tool names, missing instructions), saves, and everyone in the project can use it right away. No repository needed, and it works the same in Azure DevOps Services and on Azure DevOps Server. Teams that prefer Git keep the files in a repository's `.strideai` folder instead, reviewed in pull requests; StrideAI reads both, and a file written in Settings can be downloaded and committed later. A starter pack with five teammates and three playbooks is included.
+Write them in **Settings → AI teammates**: a project administrator adds a teammate or playbook, sees the same checks the chat applies while typing (unknown tool names, missing instructions), saves, and everyone in the project can use it right away. No repository needed, and it works the same in Azure DevOps Services and on Azure DevOps Server. Teams that prefer Git keep the files in a repository's `.strideai` folder instead, reviewed in pull requests; StrideAI reads both, and a file written in Settings can be downloaded and committed later. A starter pack with five teammates and three playbooks is included.
 
-![Teammates and playbooks written in Settings, with download, edit, and import](images/overview/teammates-library.png)
+![AI teammates and playbooks written in Settings, with download, edit, and import](images/overview/teammates-library.png)
 
-Pick a teammate on the chips above the message box; the chat remembers it and each answer shows who answered. A teammate can also take on StrideAI Watch findings: give it `on: [pipelineFailures]` and new Watch chats about failing pipelines start with that teammate. StrideAI's own rules stay in place: approvals, Safety settings, and secret redaction apply to every teammate, and a teammate can only narrow the tools, never widen them.
+Pick an AI teammate on the **Ask AI** chips above the message box; the chat remembers it and each answer shows who answered. A teammate can also take on StrideAI Watch findings: give it `on: [pipelineFailures]` and new Watch chats about failing pipelines start with that teammate. StrideAI's own rules stay in place: approvals, Safety settings, and secret redaction apply to every teammate, and a teammate can only narrow the tools, never widen them.
 
 ![Chips above the message box: StrideAI, Product Owner, Architect (2 tools), QA Lead, Release Manager](images/overview/teammates-bar.png)
 
-### The Team page: your AI teammates in one place
+### The AI teammates page: all of them in one place
 
-The **Team** tab in the StrideAI hub shows every teammate as a card: who it is, which areas it has, what it does on its own, and where it comes from. **Chat** starts a conversation with it, **Run duties now** runs its jobs, **Edit** opens its page. **New teammate** creates one from a role (Product Owner, Scrum Master, QA Lead, Delivery lead, Business Analyst, Release Manager, Manager, Release Train Engineer, or blank) and saves it as a page in the project wiki, so anyone who can edit the wiki can add or change teammates; no repository, no administrator. Teams that keep their working agreements in Git still can: `.strideai` folders in the code repositories you choose are read too.
+The **AI teammates** tab in the StrideAI hub explains what an AI teammate is and shows every one as a card: who it is, which areas it has, what it does on its own, and where it comes from. **Chat** starts a conversation with it, **Run duties now** runs its jobs, **Edit** opens its page. **New AI teammate** creates one from a role (Product Owner, Scrum Master, QA Lead, Delivery lead, Business Analyst, Release Manager, Manager, Release Train Engineer, or blank) and saves it as a page in the project wiki, so anyone who can edit the wiki can add or change teammates; no repository, no administrator. Teams that keep their working agreements in Git still can: `.strideai` folders in the code repositories you choose are read too.
 
-![Team page: cards for Product Owner, QA Lead, Business Analyst, and Architect with source, skills, duties, Chat, Run duties now, and Edit; a Playbooks list; and where teammates come from](images/overview/team-page.png)
+![AI teammates page: cards for Product Owner, QA Lead, Business Analyst, and Architect with source, skills, duties, Chat, Run duties now, and Edit; a Playbooks list; and where teammates come from](images/overview/team-page.png)
 
-### Teammates that do jobs for you
+### AI teammates that do jobs for you
 
 Give a teammate **duties** and it works while you do something else: *every day, in the current sprint, find the stories without acceptance criteria and draft them*; *every week, check every story against INVEST and propose rewrites*; *every day, propose test cases for stories without any*. The **Desk** panel in the hub shows each duty, when it last ran, what it found, and **Run now**. Results arrive as chats with changes waiting for your approval; nothing is applied on its own. Due duties start by themselves only for people who turn on **Run due duties by themselves in my browser** in the Desk panel; they then run in that person's browser, with their model and permissions.
 

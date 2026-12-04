@@ -1,6 +1,8 @@
-# Teammates and playbooks
+# AI teammates and playbooks
 
-StrideAI reads two kinds of Markdown files. Write them in **Settings → Teammates** (kept in the project, no repository needed, works on Azure DevOps Services and Server alike), or keep them in a `.strideai` folder at the root of your repositories (default branch only). Both use the same format; files written in Settings win when a repository has the same ID.
+An AI teammate is StrideAI with a role your team wrote. It is AI, not a person: asking one never messages, assigns or notifies anyone, it works with the asking person's AI model and Azure DevOps permissions, and every change waits for approval. The product shows each one with an **AI** mark and calls the feature **AI teammates**; the files and folders below keep their names.
+
+StrideAI reads two kinds of Markdown files. Write them in **Settings → AI teammates** (kept in the project, no repository needed, works on Azure DevOps Services and Server alike), or keep them in a `.strideai` folder at the root of your repositories (default branch only). Both use the same format; files written in Settings win when a repository has the same ID.
 
 | File                               | What it is                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -97,17 +99,17 @@ duties:
 You help the product owner keep a backlog the team can act on.
 ````
 
-The page title becomes the ID (`Product Owner` → `product-owner`). The **Team** page in the hub creates such pages from a role template with a form, and its Edit link opens the page.
+The page title becomes the ID (`Product Owner` → `product-owner`). The **AI teammates** page in the hub creates such pages from a role template with a form, and its Edit link opens the page.
 
 ## Writing them in Settings
 
-**Settings → Teammates → Teammates and playbooks of this project**: project administrators add a teammate or a playbook from a template, import a `.md` file, or edit an existing one. The editor runs the same checks as the loader while you type (invalid ID, unknown tool, missing instructions, a playbook named like a built-in skill) and saves only when the file parses. Saved files apply to new messages right away for everyone in the project. Members see the list read-only and can download any file; **Download as .md** gives you the file to commit to a repository later.
+**Settings → AI teammates → AI teammates and playbooks of this project**: project administrators add a teammate or a playbook from a template, import a `.md` file, or edit an existing one. The editor runs the same checks as the loader while you type (invalid ID, unknown tool, missing instructions, a playbook named like a built-in skill) and saves only when the file parses. Saved files apply to new messages right away for everyone in the project. Members see the list read-only and can download any file; **Download as .md** gives you the file to commit to a repository later.
 
 Files written in Settings are stored in the project's extension data, so they stay in your Azure DevOps organization or server. They are identified as `StrideAI` in the source column and win over a repository file with the same ID.
 
 ## Which repositories are read
 
-**Settings → Teammates** (Project Administrators) lists the repositories to read, one per line; empty means every repository in the project (up to 25). When two repositories define the same ID, the first repository in the list wins (alphabetical order when the list is empty), and the other file is reported under *Files that need attention*. The tab also shows every loaded teammate and playbook with its file and commit, and every problem found while reading: unknown tools, missing playbooks, empty files, and so on.
+**Settings → AI teammates** (Project Administrators) lists the repositories to read, one per line; empty means every repository in the project (up to 25). When two repositories define the same ID, the first repository in the list wins (alphabetical order when the list is empty), and the other file is reported under *Files that need attention*. The tab also shows every loaded teammate and playbook with its file and commit, and every problem found while reading: unknown tools, missing playbooks, empty files, and so on.
 
 ## Choosing a teammate
 
