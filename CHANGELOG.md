@@ -2,6 +2,15 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.94.2
+
+- **Teammates are now called AI teammates.** People asked whether a teammate is AI or a colleague. The menu entry, the page, the Settings tab and the buttons say **AI teammates** in all 13 languages. Every teammate card and chat chip carries an **AI** mark, the row above the message box reads **Ask AI**, and answers given in a role are signed "Name (AI teammate)". A box **What is an AI teammate?** on the page says it plainly: it is AI and not a person in your team, it uses your model and your Azure DevOps permissions, and it changes nothing without your approval. Asking one never messages, assigns or notifies anyone.
+- **Backlog from a document has a door.** A new chat starts with a card **Backlog from a document** and a **Choose a file** button: pick or drop a Word file, a PDF or a meeting transcript, and StrideAI designs epics, features and stories for you to review. Nothing is created before you approve it. The same door is a row in the chat sidebar, an entry in the catalogue (search for "upload", "meeting" or "SharePoint"), and **Add from a document** on every Epic and Feature, in the StrideAI box and on the backlog's right-click menu, which puts the new items under that item.
+- **Files in SharePoint, OneDrive or Teams.** StrideAI has no connection to them and does not open links. The card's **My file is in SharePoint, OneDrive or Teams** shows how to get the file: download it, download the Teams transcript, or save slides and sheets as PDF. Pasting such a link into the message box shows a reminder with **Choose a file**.
+- **Charts count today's work.** A burnup, delivery outlook or cumulative flow counted today as of midnight UTC, so items created or closed today were missing. Today's point now uses the items as they are.
+- **Check setup: "nothing saved yet" is not a failure.** A person who never saved private settings saw the server's raw answer as an error in **Check setup**, on Azure DevOps Server too. That step now passes, and a real failure reads as one sentence.
+- **Smaller fixes.** Change impact links to pull requests, commits, branches and builds open as pages. After **Create** on a card, the model no longer apologises for a change you started. Asking how the team works with no knowledge sources chosen no longer shows a failed step. A Quality fix no longer writes Markdown stars into a rich text field, and the approval card shows rich text as text. A release note line no longer repeats its title, and a pipeline that runs under ten minutes shows its duration with one decimal.
+
 ## 0.94.1
 
 - **A tidier chat sidebar.** **New chat** and **Quality & role workspace** were two identical boxes that touched each other. New chat stays the one button, and the workspace is now a quiet row below it that is marked while the workspace is open. Long names in other languages shorten instead of wrapping.
