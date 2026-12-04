@@ -117,7 +117,9 @@ export const WORKBENCH_OPEN_KEY = "strideai:workbench:open";
  * Whether the chat shows the Workbench: in a new chat, when a context menu sent work to it, or when the person left it open.
  * During a conversation it stays out of the way unless asked for.
  */
-export function showWorkbench(state: { messages: number; deepLink: boolean; leftOpen: boolean }): boolean {
+export function showWorkbench(state: { messages: number; deepLink: boolean; leftOpen: boolean; upload?: boolean }): boolean {
+  // A link that asks for a document lands on the upload card; the Workbench would open on top of it.
+  if (state.upload && state.messages === 0) return false;
   return state.messages === 0 || state.deepLink || state.leftOpen;
 }
 

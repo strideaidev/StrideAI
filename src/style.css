@@ -3141,6 +3141,10 @@ form.setup-card {
   text-align: left;
 }
 
+.upload-card + .explorer {
+  margin-top: 14px;
+}
+
 .upload-card.over {
   border-color: var(--ai-accent);
   background: var(--ai-accent-soft);
@@ -3229,6 +3233,12 @@ form.setup-card {
   color: var(--ai-text);
   font-size: 12px;
   line-height: 1.4;
+}
+
+.composer-link-hint .link-button {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--ai-accent);
 }
 
 .composer-link-hint svg {

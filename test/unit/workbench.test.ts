@@ -261,6 +261,17 @@ async function main() {
   check("workbench: hidden during a conversation", !showWorkbench({ messages: 4, deepLink: false, leftOpen: false }));
   check("workbench: shown when a context menu sent work to it", showWorkbench({ messages: 4, deepLink: true, leftOpen: false }));
   check("workbench: shown when the person left it open", showWorkbench({ messages: 4, deepLink: false, leftOpen: true }));
+  // "Add from a document" lands on the upload card, so the Workbench must not open on top of it.
+  check(
+    "workbench: hidden when a link asks for a document",
+    !showWorkbench({ messages: 0, deepLink: false, leftOpen: true, upload: true }),
+  );
+  check(
+    "workbench: back once that chat has started and it was left open",
+    showWorkbench({ messages: 2, deepLink: false, leftOpen: true, upload: true }),
+  );
+  const documentLink = parseDeepLink({ ids: "189", action: "backlogDoc" });
+  check("workbench: a document link is not work sent to it", documentLink?.upload === 189 && !documentLink.ids && !documentLink.query);
   console.log(failures ? `\n${failures} failing` : "\nall passed");
   process.exitCode = failures ? 1 : 0;
 }

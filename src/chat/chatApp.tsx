@@ -271,6 +271,8 @@ export function ChatApp(): React.JSX.Element {
   const [checkSetupFirst, setCheckSetupFirst] = React.useState(false);
   const [settingsTab, setSettingsTab] = React.useState<SettingsStartTab>();
   const [deepLink, setDeepLink] = React.useState<DeepLink>();
+  /** The page was opened by "Add from a document" and no chat was started since: the upload card keeps the stage. */
+  const [uploadLanding, setUploadLanding] = React.useState(false);
   const showChat = () => {
     setView("chat");
     setCheckSetupFirst(false);
@@ -367,7 +369,11 @@ export function ChatApp(): React.JSX.Element {
         await loadLanguage(loaded.uiLanguage || detectLanguage()).catch(() => undefined);
         setDisabledSkills(loaded.shared.features.off);
         setSettings(loaded);
-        if (IS_HUB) setDeepLink(await takeDeepLink());
+        if (IS_HUB) {
+          const link = await takeDeepLink();
+          setDeepLink(link);
+          setUploadLanding(!!link?.upload);
+        }
         setLoading(false);
         window.clearTimeout(timer);
         SDK.notifyLoadSucceeded();
@@ -1004,6 +1010,7 @@ export function ChatApp(): React.JSX.Element {
         return { ...file, text: redactText(file.text, secretRules).text };
       });
       setUploadUnder(undefined);
+      setUploadLanding(false);
       await runOneClick(
         "design_backlog",
         { source: read.map((file) => file.name).join(", "), ...(underId ? { underId } : {}) },
@@ -1321,6 +1328,7 @@ export function ChatApp(): React.JSX.Element {
   const startNewChat = () => {
     setActiveId(undefined);
     setUploadUnder(undefined);
+    setUploadLanding(false);
     setError("");
     setEditFrom(undefined);
     showChat();
@@ -2166,6 +2174,7 @@ export function ChatApp(): React.JSX.Element {
                               messages: active?.messages.length || 0,
                               deepLink: !!(deepLink?.ids || deepLink?.query),
                               leftOpen: workbenchLeftOpen(),
+                              upload: uploadLanding,
                             }) && (
                               <ErrorBoundary>
                                 <WorkbenchPanel
