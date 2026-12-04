@@ -2,7 +2,17 @@ import { getWorkItemsWithRelations, personName, workItemUrl } from "../../platfo
 import { defineTool, ToolDefinition } from "../../assistant/chatClient";
 import { AgentContext, ids as toIds, stateCategories, ToolArgs, ToolModule } from "../../assistant/toolkit";
 import { t } from "../../i18n";
-import { ArtifactRef, assessRisks, classifyLink, countByKind, ImpactedItem, impactLevel, ImpactReport, RelationKind } from "./impact";
+import {
+  ArtifactRef,
+  artifactWebUrl,
+  assessRisks,
+  classifyLink,
+  countByKind,
+  ImpactedItem,
+  impactLevel,
+  ImpactReport,
+  RelationKind,
+} from "./impact";
 
 export const ASSESS_IMPACT = "assess_change_impact";
 const MAX_ITEMS = 120;
@@ -113,7 +123,11 @@ async function assess(ctx: AgentContext, args: ToolArgs): Promise<ImpactReport &
     });
   }
   impacted.sort((a, b) => a.distance - b.distance || (b.level ?? 0) - (a.level ?? 0) || a.via.localeCompare(b.via) || a.id - b.id);
-  const artifactList = [...artifacts.values()];
+  // The stored link identifies the artifact; what the answer and the card get is the page a person can open.
+  const artifactList = [...artifacts.values()].map((artifact) => ({
+    ...artifact,
+    url: artifactWebUrl(project.collectionUri, project.name, artifact.url),
+  }));
   return {
     change: String(args.change || "")
       .trim()

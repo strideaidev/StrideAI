@@ -3,6 +3,7 @@
 import { defineTool } from "../../assistant/chatClient";
 import type { ToolDefinition } from "../../assistant/chatClient";
 import type { ToolModule } from "../../assistant/toolkit";
+import { t } from "../../i18n";
 
 export const TEST_EXECUTION_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -29,6 +30,6 @@ export const TEST_EXECUTION_TOOLS: ToolDefinition[] = [
 /** The tool with its code loaded on first use. */
 export const testExecutionTools: ToolModule = {
   tools: TEST_EXECUTION_TOOLS,
-  label: () => undefined,
+  label: () => t("texTitle"),
   run: async (ctx, name, args) => (await import("./toolsExecution")).runTestExecutionTool(ctx, name, args),
 };

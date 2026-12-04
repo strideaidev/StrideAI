@@ -36,6 +36,9 @@ import {
 
 import { DEFINITIONS } from "./definitions/pipelineInsights";
 
+/** Whole minutes for a long run, tenths for one under ten minutes: a pipeline of twenty seconds doesn't take "0 min". */
+const wholeOrTenth = (minutes: number) => (minutes < 10 ? Math.round(minutes * 10) / 10 : Math.round(minutes));
+
 export const pipelineInsightTools: ToolModule = { ...DEFINITIONS, run };
 
 async function run(ctx: AgentContext, name: string, args: ToolArgs): Promise<unknown> {
@@ -238,7 +241,11 @@ async function pipelineHealth(ctx: AgentContext, args: ToolArgs) {
     olderSuccessRatePercent: rate(runs.slice(half)),
     results,
     durationMinutes: minutes.length
-      ? { median: Math.round(percentile(minutes, 50) || 0), p85: Math.round(percentile(minutes, 85) || 0), latest: Math.round(minutes[0]) }
+      ? {
+          median: wholeOrTenth(percentile(minutes, 50) || 0),
+          p85: wholeOrTenth(percentile(minutes, 85) || 0),
+          latest: wholeOrTenth(minutes[0]),
+        }
       : undefined,
     topFailingSteps: [...failures.values()].sort((a, b) => b.count - a.count).slice(0, 8),
     failedRunsAnalysed: failed.length,

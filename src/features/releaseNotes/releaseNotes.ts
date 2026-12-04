@@ -67,6 +67,13 @@ export function notesUserPrompt(sprint: string, items: NoteItem[]): string {
   return lines.join("\n\n");
 }
 
+const words = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[\s.!?:;,]+/g, " ")
+    .trim();
+const sameWords = (a: string, b: string) => !!a && words(a) === words(b);
+
 /** The notes, with one entry per item sent: unknown ids dropped, and an item the model skipped keeps its own title. */
 export function parseNotes(raw: Record<string, unknown>, items: NoteItem[]): Notes {
   const sent = new Map(items.map((item) => [item.id, item]));
@@ -75,7 +82,8 @@ export function parseNotes(raw: Record<string, unknown>, items: NoteItem[]): Not
     const id = Number(entry?.id);
     if (!entry || !sent.has(id) || written.has(id)) continue;
     const title = text(entry.title, 120);
-    const body = text(entry.text, 500);
+    // A model with nothing to add repeats the title as the text ("Wishlist: Wishlist."); the title alone says it.
+    const body = sameWords(text(entry.text, 500), title || sent.get(id)!.title) ? "" : text(entry.text, 500);
     if (title || body) written.set(id, { id, title: title || sent.get(id)!.title, text: body, benefit: text(entry.benefit, 300) });
   }
   if (items.length && !written.size) throw new AnswerError("The answer has no entries for the items sent.");

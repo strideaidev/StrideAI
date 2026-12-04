@@ -173,8 +173,8 @@ function ImpactCard({ data }: { data: Dict }): React.JSX.Element {
       )}
       {shownArtifacts.length > 0 && (
         <ul className="impact-list">
-          {shownArtifacts.map((artifact) => (
-            <li key={artifact.url} className="impact-item">
+          {shownArtifacts.map((artifact, index) => (
+            <li key={`${artifact.kind}:${artifact.id}:${index}`} className="impact-item">
               <span className="impact-via">{t(KIND_LABEL[artifact.kind])}</span>
               <ExternalLink href={artifact.url}>{artifact.label}</ExternalLink>
             </li>

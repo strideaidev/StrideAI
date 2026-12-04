@@ -8,7 +8,7 @@ import { ApiMessage } from "../../src/assistant/chatClient";
 import { chooseSkills } from "../../src/assistant/skills";
 import { CARD_TOOLS, ResultCard } from "../../src/chat/resultCard";
 import { CardActionsContext } from "../../src/chat/cards";
-import { assessRisks, classifyLink, countByKind, ImpactedItem, impactLevel } from "../../src/features/impact/impact";
+import { artifactWebUrl, assessRisks, classifyLink, countByKind, ImpactedItem, impactLevel } from "../../src/features/impact/impact";
 import { impactTools } from "../../src/features/impact/toolsImpact";
 import { outerAngles } from "../../src/features/impact/impactMap";
 import { watchConversation, watchTeammate } from "../../src/features/watch/watchFeed";
@@ -49,6 +49,20 @@ check(
   "links: commit artifact and unknown rel",
   classifyLink({ rel: "ArtifactLink", url: "vstfs:///Git/Commit/p/r/abcdef1234567890", attributes: { name: "Fixed in Commit" } })?.artifact
     ?.id === "abcdef12" && classifyLink({ rel: "Hyperlink", url: "https://x" }) === undefined,
+);
+
+check(
+  "links: artifact links become pages a person can open",
+  artifactWebUrl("https://dev.azure.com/c", "Web Shop", "vstfs:///Git/PullRequestId/p%2Fr%2F42") ===
+    "https://dev.azure.com/c/p/_git/r/pullrequest/42" &&
+    artifactWebUrl("https://dev.azure.com/c/", "Web Shop", "vstfs:///Git/Commit/p%2Fr%2Fabcdef12") ===
+      "https://dev.azure.com/c/p/_git/r/commit/abcdef12" &&
+    artifactWebUrl("https://dev.azure.com/c/", "Web Shop", "vstfs:///Git/Ref/p%2Fr%2FGBfeature%2Fx") ===
+      "https://dev.azure.com/c/p/_git/r?version=GBfeature%2Fx" &&
+    artifactWebUrl("https://dev.azure.com/c/", "Web Shop", "vstfs:///Build/Build/7") ===
+      "https://dev.azure.com/c/Web%20Shop/_build/results?buildId=7" &&
+    artifactWebUrl("https://dev.azure.com/c/", "Web Shop", "vstfs:///ReleaseManagement/ReleaseEnvironment/1") === "" &&
+    artifactWebUrl("https://dev.azure.com/c/", "Web Shop", "%E0%A4%A") === "",
 );
 
 // ---- Risks ----

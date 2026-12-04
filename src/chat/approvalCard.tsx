@@ -4,7 +4,7 @@ import { toolLabel } from "../assistant/agent";
 import { assessRisk, Risk } from "../assistant/guardrails";
 import { readFileChanges, readNewItems } from "../assistant/tools/shared";
 import { voteLabel } from "../assistant/tools/definitions/pullRequests";
-import { ToolArgs } from "../assistant/toolkit";
+import { htmlToText, ToolArgs } from "../assistant/toolkit";
 import { LinksContext } from "./cards";
 import { ChatImage } from "../assistant/chatClient";
 import { PendingAction } from "../assistant/conversations";
@@ -687,7 +687,9 @@ function FieldList({
   return (
     <dl className={className}>
       {entries.map(([name, raw]) => {
-        const text = typeof raw === "string" ? raw : JSON.stringify(raw);
+        const value = typeof raw === "string" ? raw : JSON.stringify(raw);
+        // A rich text value is shown as a person reads it in the work item, not as its tags.
+        const text = /^\s*<[a-z][\s\S]*>/i.test(value) ? htmlToText(value, 100000) : value;
         return (
           <React.Fragment key={name}>
             <dt title={name}>{fieldLabel(fieldNames, name)}</dt>
