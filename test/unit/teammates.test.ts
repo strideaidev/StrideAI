@@ -475,7 +475,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     "editor: lists files with download and shows new/import buttons",
     editorHtml.includes("bug-triage") &&
       editorHtml.includes("Download as .md") &&
-      editorHtml.includes("New teammate") &&
+      editorHtml.includes("New AI teammate") &&
       editorHtml.includes("Import a .md file"),
     editorHtml.slice(0, 300),
   );

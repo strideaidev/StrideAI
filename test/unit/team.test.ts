@@ -109,8 +109,31 @@ check(
 );
 check(
   "page: explains the three sources with the chosen repositories",
-  html.includes("Where teammates come from") && html.includes("/StrideAI/Teammates") && html.includes("(web)"),
+  html.includes("Where AI teammates come from") && html.includes("/StrideAI/Teammates") && html.includes("(web)"),
 );
+check(
+  "page: says a teammate is AI and not a person, and marks every card as AI",
+  html.includes(">AI teammates</h1>") &&
+    html.includes("They are not people") &&
+    html.includes("What is an AI teammate?") &&
+    html.includes("Every change waits for your approval") &&
+    (html.match(/class="ai-mark"/g) || []).length >= 2 &&
+    !/<details[^>]*\bopen\b/.test(html),
+);
+const emptyHtml = renderToStaticMarkup(
+  React.createElement(TeamPage, {
+    project,
+    library: { teammates: [], playbooks: [], issues: [], sources: [], loadedAt: 0 },
+    settings: { enabled: true, repositories: [], wiki: true, wikiRoot: "/StrideAI" },
+    runs: {},
+    busy: false,
+    onChat: () => undefined,
+    onRunDuties: () => undefined,
+    onOpenSettings: () => undefined,
+    onSaved: () => undefined,
+  }),
+);
+check("page: the explanation is open while there are no teammates yet", /<details[^>]*\bopen\b/.test(emptyHtml));
 
 console.log(failures ? `\n${failures} failing` : "\nall passed");
 process.stdout.write("", () => process.exit(failures ? 1 : 0));

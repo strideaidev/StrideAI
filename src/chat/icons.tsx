@@ -111,6 +111,14 @@ export const IconUsers = icon(
     <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" />
   </>,
 );
+/** A person with a spark: an AI teammate, as opposed to IconUsers for real people. */
+export const IconTeammate = icon(
+  <>
+    <circle cx="9" cy="9" r="3.5" />
+    <path d="M2.5 20.5a6.5 6.5 0 0 1 13 0" />
+    <path d="M18.5 2.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor" stroke="none" />
+  </>,
+);
 export const IconCalendar = icon(
   <>
     <rect x="3" y="5" width="18" height="16" rx="2" />

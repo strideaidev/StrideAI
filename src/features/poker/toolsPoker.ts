@@ -125,7 +125,7 @@ async function startPoker(ctx: AgentContext, args: ToolArgs) {
     field: fieldName,
     facilitator: ctx.userName,
     items: items.map((item) => ({ id: item.workItemId, title: item.title, readiness: item.readiness, references: item.references })),
-    note: "Teammates see the session at the top of their StrideAI chat and join from there. Votes stay sealed until you reveal them.",
+    note: "People in the team see the session at the top of their StrideAI chat and join from there. Votes stay sealed until you reveal them.",
   };
 }
 

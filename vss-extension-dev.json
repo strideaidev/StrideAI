@@ -223,9 +223,9 @@
         ".strideai-free-dev-hub-group"
       ],
       "properties": {
-        "name": "Team",
+        "name": "AI teammates",
         "order": 2,
-        "iconName": "People",
+        "iconName": "TriggerAuto",
         "uri": "dist/team.html"
       }
     },

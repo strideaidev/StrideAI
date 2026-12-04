@@ -1,6 +1,6 @@
 import * as React from "react";
 import { SKILL_IDS } from "../../assistant/skills";
-import { IconExternal, IconPlus, IconUsers } from "../../chat/icons";
+import { IconExternal, IconPlus, IconSpark, IconTeammate } from "../../chat/icons";
 import { InlineText } from "../../chat/markdown";
 import { t } from "../../i18n";
 import { safeHref } from "../../lib/safeUrl";
@@ -53,7 +53,7 @@ export interface TeamPageProps {
   onSaved: () => void;
 }
 
-/** The Team page: every teammate as a card, where it comes from, and a form that writes a new one into the wiki. */
+/** The AI teammates page: what a teammate is, every teammate as a card, where it comes from, and a form that writes a new one into the wiki. */
 export function TeamPage({
   project,
   library,
@@ -66,12 +66,15 @@ export function TeamPage({
   onSaved,
 }: TeamPageProps): React.JSX.Element {
   const [creating, setCreating] = React.useState(false);
+  // The explanation stays open while there are no teammates yet; after that it is as the person left it.
+  const [what, setWhat] = React.useState<boolean>();
+  const whatOpen = what ?? library.teammates.length === 0;
   const root = settings.wikiRoot;
   const repos = !settings.enabled ? t("teamReposOff") : settings.repositories.length ? settings.repositories.join(", ") : t("teamReposAll");
   return (
     <div className="team-page">
       <header className="team-head">
-        <IconUsers size={20} />
+        <IconTeammate size={20} />
         <div className="grow">
           <h1>{t("teamTitle")}</h1>
           <p className="hint">{t("teamHint")}</p>
@@ -93,6 +96,23 @@ export function TeamPage({
           }}
         />
       )}
+      <details className="card team-what" open={whatOpen}>
+        <summary
+          onClick={(event) => {
+            event.preventDefault();
+            setWhat(!whatOpen);
+          }}
+        >
+          {t("teamWhatTitle")}
+        </summary>
+        <p>{t("teamWhatBody")}</p>
+        <ul>
+          <li>{t("teamWhatNotPerson")}</li>
+          <li>{t("teamWhatAccess")}</li>
+          <li>{t("teamWhatApproval")}</li>
+          <li>{t("teamWhatDuties")}</li>
+        </ul>
+      </details>
       <div className="team-grid">
         {library.teammates.map((teammate) => {
           const duties = teammate.duties;
@@ -105,10 +125,15 @@ export function TeamPage({
             <article className="team-card" key={teammate.id}>
               <div className="team-card-head">
                 <span className="team-avatar" aria-hidden="true">
-                  {teammate.name.slice(0, 1).toUpperCase()}
+                  <IconSpark size={16} />
                 </span>
                 <div className="grow">
-                  <strong>{teammate.name}</strong>
+                  <strong>
+                    {teammate.name}
+                    <span className="ai-mark" title={t("teammateNotPerson")}>
+                      {t("aiMark")}
+                    </span>
+                  </strong>
                   <small className="muted">{sourceLabel(teammate)}</small>
                 </div>
               </div>
@@ -264,7 +289,11 @@ function NewTeammateForm({
             maxLength={60}
             onChange={(event) => setFields({ ...fields, name: event.target.value })}
           />
-          {duplicate && <small className="error-text">{t("teamDuplicate", { id })}</small>}
+          {duplicate ? (
+            <small className="error-text">{t("teamDuplicate", { id })}</small>
+          ) : (
+            <small className="hint">{t("teamNameHint")}</small>
+          )}
         </div>
         <div className="field grow">
           <label htmlFor="team-description">{t("teamDescription")}</label>
