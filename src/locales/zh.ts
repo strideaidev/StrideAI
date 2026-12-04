@@ -1270,6 +1270,8 @@ export const zh: Messages = {
     "根據 #{id} 的驗收準則，為正常路徑、失敗情況與邊界案例撰寫測試案例，附上具體步驟與預期結果，並提議建立它們且連結到項目。",
   studioBreakdown: "分解",
   studioBreakdownHint: "下一層的子項目",
+  studioBacklogDoc: "從文件新增",
+  studioBacklogDocHint: "上傳文件，並在此項目底下設計項目",
   studioBreakdownPrompt:
     "將 #{id} 分解為小型且獨立的子項目，並附上描述與驗收準則，然後以 draft_breakdown 將它們顯示為大綱，讓我在建立前可以編輯。",
   studioDiagram: "圖表",
@@ -1452,8 +1454,11 @@ export const zh: Messages = {
   intakeEditHint: "在這裡編輯，或告訴 StrideAI 要變更什麼。建立時仍會要求您的核准。",
   intakeProposed: "這些項目正在下方等候您的核准。",
   attachFiles:
-    "附加檔案：PDF、Word (.docx)、會議逐字稿 (.vtt、.srt)、螢幕擷取畫面、.md、.txt 或 .csv。SharePoint 或 OneDrive 的檔案請先下載。也可以將檔案拖放到這裡。",
-  composerAttachHint: "使用迴紋針附加 PDF、Word、會議逐字稿或螢幕擷取畫面，或將檔案拖放到這裡。SharePoint 或 OneDrive 的檔案請先下載。",
+    "上傳檔案：PDF、Word (.docx)、會議文字記錄 (.vtt、.srt)、螢幕擷取畫面、.md、.txt 或 .csv。SharePoint 或 OneDrive 的檔案請先下載。您也可以將檔案拖放到這裡。",
+  composerAttachHint:
+    "使用迴紋針上傳文件、會議文字記錄或螢幕擷取畫面，或將其拖放到這裡，StrideAI 就會據此草擬 Epic、Feature 與故事。SharePoint 或 OneDrive 的檔案請先下載。",
+  composerLinkHint: "StrideAI 無法開啟 SharePoint、OneDrive 或 Teams 連結。請下載檔案，再上傳到這裡。",
+  chooseFile: "選擇檔案",
   composerDropHint: "將 PDF、Word、逐字稿或螢幕擷取畫面拖放到這裡即可附加",
   documentLimit: "每則訊息最多可附加 {count} 份文件。",
   documentEmpty: "有一份文件沒有可讀取的文字，因此已略過。",
@@ -2299,6 +2304,14 @@ export const zh: Messages = {
   capBugTitle: "從螢幕擷取畫面建立 Bug",
   capBugDetail: "貼上螢幕擷取畫面，由 StrideAI 撰寫 Bug",
   capBugPrompt: "為我貼上的螢幕擷取畫面記錄 Bug：",
+  capBacklogDocTitle: "從文件建立待辦項目",
+  capBacklogDocDetail: "上傳需求文件、會議記錄或文字記錄，即可取得可供檢閱的 Epic、Feature 與故事",
+  capBacklogDocWords:
+    "上傳 upload 檔案 文件 會議 文字記錄 逐字稿 記錄 筆記 需求 規格 sharepoint onedrive teams word pdf epic feature 故事 story",
+  backlogDocPrompt: "請依據附加的文件設計待辦項目：Epic、Feature 與使用者故事，供我檢閱。",
+  backlogDocUnderPrompt: "請依據附加的文件設計 #{id} 底下的工作，供我檢閱。",
+  backlogDocChat: "待辦項目 · {name}",
+  backlogDocParentOnly: "#{id} 不是 Epic 或 Feature，因此無法在其底下新增項目。請開啟 Epic 或 Feature，或上傳文件以從最上層開始。",
   capImplementTitle: "實作工作項目",
   capImplementDetail: "在新分支上撰寫程式碼，並建立連結的提取要求",
   capImplementPrompt: "在新分支上實作此項目並開啟提取要求：工作項目 #",

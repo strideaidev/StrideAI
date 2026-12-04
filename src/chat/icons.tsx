@@ -150,6 +150,7 @@ export const IconSave = icon(
   </>,
 );
 export const IconDownload = icon(<path d="M12 4v11M7 10l5 5 5-5M5 20h14" />);
+export const IconUpload = icon(<path d="M12 16V5M7 10l5-5 5 5M5 20h14" />);
 export const IconExpand = icon(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />);
 export const IconInfo = icon(
   <>

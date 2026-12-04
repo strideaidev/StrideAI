@@ -146,6 +146,22 @@ const de: typeof en = {
   backlogUndoAll: "Alles rückgängig ({count})",
   backlogRecycledTitle: "{count} Arbeitselemente in den Papierkorb verschoben",
   backlogRecycledHint: "Sie können sie im Papierkorb unter Boards wiederherstellen.",
+
+  uploadBody:
+    "Laden Sie ein Anforderungsdokument, Besprechungsnotizen oder ein Besprechungstranskript hoch. StrideAI entwirft Epics, Features und User Storys, die Sie prüfen. Nichts wird erstellt, bevor Sie zustimmen.",
+  uploadDrop: "oder hier ablegen",
+  uploadTypes: "PDF, Word (.docx), Transkripte (.vtt, .srt), .md, .txt, .csv · bis zu {count} Dateien, je {size} MB",
+  uploadUnder: "Die neuen Elemente kommen unter #{id}.",
+  uploadHelpLink: "Meine Datei liegt in SharePoint, OneDrive oder Teams",
+  uploadHelpTitle: "So kommt Ihre Datei hierher",
+  uploadHelpTeams:
+    "Teams-Besprechung: Öffnen Sie in Teams die Zusammenfassung der Besprechung und laden Sie das Transkript herunter (.docx oder .vtt). Fehlt die Download-Option, fragen Sie die Organisatorin oder den Organisator: Standardmäßig können nur Organisatoren es herunterladen.",
+  uploadHelpSharePoint:
+    "SharePoint oder OneDrive: Wählen Sie die Datei aus, wählen Sie Herunterladen und wählen Sie sie dann hier aus. StrideAI kann keine SharePoint- oder OneDrive-Links öffnen, weil es keine Anmeldung bei Ihrem Microsoft 365 hat.",
+  uploadHelpOffice: "PowerPoint, Excel, altes Word (.doc): zuerst als PDF speichern.",
+  uploadHelpRecordings: "Aufzeichnungen: Audio und Video werden nicht gelesen. Nutzen Sie das Transkript.",
+  uploadHelpWiki: "Azure DevOps-Wikiseite: kein Hochladen nötig. Nennen Sie die Seite in Ihrer Nachricht.",
+  uploadHelpPrivacy: "Die Datei wird in Ihrem Browser gelesen. Ihr Text geht an das KI-Modell, das Ihr Projekt verwendet.",
 };
 
 export default de;

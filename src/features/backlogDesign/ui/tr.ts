@@ -144,6 +144,22 @@ const tr: typeof en = {
   backlogUndoAll: "Tümünü geri al ({count})",
   backlogRecycledTitle: "{count} iş öğesi Geri Dönüşüm Kutusu'na taşındı",
   backlogRecycledHint: "Boards'taki Geri Dönüşüm Kutusu'ndan geri yükleyebilirsiniz.",
+
+  uploadBody:
+    "Bir gereksinim belgesi, toplantı notları veya toplantı dökümü yükleyin. StrideAI incelemeniz için epic, feature ve kullanıcı hikâyeleri tasarlar. Siz onaylamadan hiçbir şey oluşturulmaz.",
+  uploadDrop: "ya da buraya bırakın",
+  uploadTypes: "PDF, Word (.docx), dökümler (.vtt, .srt), .md, .txt, .csv · en çok {count} dosya, her biri {size} MB",
+  uploadUnder: "Yeni öğeler #{id} altına eklenir.",
+  uploadHelpLink: "Dosyam SharePoint, OneDrive veya Teams'te",
+  uploadHelpTitle: "Dosyanızı buraya getirme",
+  uploadHelpTeams:
+    "Teams toplantısı: Teams'te toplantının özetini açın ve dökümü indirin (.docx veya .vtt). İndirme seçeneği yoksa düzenleyene sorun: varsayılan olarak yalnızca düzenleyenler indirebilir.",
+  uploadHelpSharePoint:
+    "SharePoint veya OneDrive: dosyayı seçin, İndir'e basın, sonra burada seçin. StrideAI, Microsoft 365 hesabınızda oturum açmadığı için SharePoint veya OneDrive bağlantılarını açamaz.",
+  uploadHelpOffice: "PowerPoint, Excel, eski Word (.doc): önce PDF olarak kaydedin.",
+  uploadHelpRecordings: "Kayıtlar: ses ve video okunmaz. Dökümü kullanın.",
+  uploadHelpWiki: "Azure DevOps wiki sayfası: yükleme gerekmez. Mesajınızda sayfanın adını yazın.",
+  uploadHelpPrivacy: "Dosya tarayıcınızda okunur. Metni, projenizin kullandığı yapay zekâ modeline gider.",
 };
 
 export default tr;

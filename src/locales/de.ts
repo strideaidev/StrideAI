@@ -1256,6 +1256,8 @@ export const de: Messages = {
     "Schreibe aus den Akzeptanzkriterien von #{id} Testfälle für den Normalfall, die Fehler und die Grenzfälle mit konkreten Schritten und erwarteten Ergebnissen, und schlage vor, sie verknüpft mit dem Element anzulegen.",
   studioBreakdown: "Aufteilen",
   studioBreakdownHint: "Untergeordnete Elemente eine Ebene tiefer",
+  studioBacklogDoc: "Aus einem Dokument hinzufügen",
+  studioBacklogDocHint: "Ein Dokument hochladen und die Elemente unter diesem entwerfen",
   studioBreakdownPrompt:
     "Teile #{id} in kleine, unabhängige untergeordnete Elemente mit Beschreibungen und Akzeptanzkriterien auf und zeige sie mit draft_breakdown als Gliederung, damit ich sie vor dem Anlegen bearbeiten kann.",
   studioDiagram: "Diagramm",
@@ -1447,9 +1449,12 @@ export const de: Messages = {
   intakeEditHint: "Hier bearbeiten oder StrideAI sagen, was sich ändern soll. Das Erstellen fragt weiterhin nach Freigabe.",
   intakeProposed: "Die Elemente warten unten auf eure Freigabe.",
   attachFiles:
-    "Dateien anhängen: PDF, Word (.docx), Besprechungstranskripte (.vtt, .srt), Screenshots, .md, .txt oder .csv. Laden Sie Dateien aus SharePoint oder OneDrive zuerst herunter. Sie können Dateien auch hierher ziehen.",
+    "Dateien hochladen: PDF, Word (.docx), Besprechungstranskripte (.vtt, .srt), Screenshots, .md, .txt oder .csv. Laden Sie Dateien aus SharePoint oder OneDrive zuerst herunter. Sie können Dateien auch hierher ziehen.",
   composerAttachHint:
-    "Hängen Sie PDF, Word, Besprechungstranskripte oder Screenshots mit der Büroklammer an oder ziehen Sie sie hierher. Laden Sie Dateien aus SharePoint oder OneDrive zuerst herunter.",
+    "Laden Sie mit der Büroklammer ein Dokument, ein Besprechungstranskript oder einen Screenshot hoch oder ziehen Sie es hierher, und StrideAI entwirft daraus Epics, Features und Storys. Laden Sie Dateien aus SharePoint oder OneDrive zuerst herunter.",
+  composerLinkHint:
+    "StrideAI kann keine Links zu SharePoint, OneDrive oder Teams öffnen. Laden Sie die Datei herunter und laden Sie sie stattdessen hier hoch.",
+  chooseFile: "Datei auswählen",
   composerDropHint: "PDF, Word, Transkripte oder Screenshots hier ablegen, um sie anzuhängen",
   documentLimit: "Pro Nachricht können bis zu {count} Dokumente angehängt werden.",
   documentEmpty: "Ein Dokument enthielt keinen lesbaren Text und wurde weggelassen.",
@@ -2325,6 +2330,16 @@ export const de: Messages = {
   capBugTitle: "Bug aus einem Screenshot",
   capBugDetail: "Screenshot einfügen, StrideAI schreibt den Bug",
   capBugPrompt: "Erfasse einen Bug für den Screenshot, den ich einfüge: ",
+  capBacklogDocTitle: "Backlog aus einem Dokument",
+  capBacklogDocDetail:
+    "Laden Sie ein Anforderungsdokument, Besprechungsnotizen oder ein Transkript hoch und erhalten Sie Epics, Features und Storys zur Prüfung",
+  capBacklogDocWords:
+    "hochladen upload datei dokument besprechung meeting transkript notizen anforderungen spezifikation sharepoint onedrive teams word pdf epic feature story",
+  backlogDocPrompt: "Entwirf aus dem angehängten Dokument ein Backlog: Epics, Features und User Storys, die ich prüfen kann.",
+  backlogDocUnderPrompt: "Entwirf aus dem angehängten Dokument die Arbeit unter #{id}, damit ich sie prüfen kann.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} ist kein Epic oder Feature, daher können darunter keine neuen Elemente angelegt werden. Öffnen Sie ein Epic oder Feature oder laden Sie das Dokument hoch, um von oben zu beginnen.",
   capImplementTitle: "Arbeitselement umsetzen",
   capImplementDetail: "Code auf einem neuen Branch und ein verknüpfter Pull Request",
   capImplementPrompt: "Setze dies auf einem neuen Branch um und öffne einen Pull Request: Arbeitselement #",

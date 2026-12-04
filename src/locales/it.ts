@@ -1338,6 +1338,8 @@ export const it: Messages = {
     "A partire dai criteri di accettazione di #{id}, scrivi test case per il percorso principale, gli errori e i casi limite, con passaggi concreti e risultati previsti, e proponi di crearli collegati all'elemento.",
   studioBreakdown: "Scomponi",
   studioBreakdownHint: "Elementi figlio al livello inferiore",
+  studioBacklogDoc: "Aggiungi da un documento",
+  studioBacklogDocHint: "Carica un documento e progetta gli elementi sotto questo",
   studioBreakdownPrompt:
     "Scomponi #{id} in elementi figlio piccoli e autonomi con descrizioni e criteri di accettazione, e mostrali come struttura con draft_breakdown in modo che io possa modificarli prima di crearli.",
   studioDiagram: "Diagramma",
@@ -1528,9 +1530,11 @@ export const it: Messages = {
   intakeEditHint: "Modifica qui o indica a StrideAI che cosa cambiare. La creazione chiede comunque la tua approvazione.",
   intakeProposed: "Gli elementi sono in attesa della tua approvazione qui sotto.",
   attachFiles:
-    "Allega file: PDF, Word (.docx), trascrizioni di riunioni (.vtt, .srt), screenshot, .md, .txt o .csv. Scarica prima i file da SharePoint o OneDrive. Puoi anche trascinare i file qui.",
+    "Carica file: PDF, Word (.docx), trascrizioni di riunioni (.vtt, .srt), screenshot, .md, .txt o .csv. Da SharePoint o OneDrive, scarica prima il file. Puoi anche trascinare i file qui.",
   composerAttachHint:
-    "Allega PDF, Word, trascrizioni di riunioni o screenshot con la graffetta, oppure trascinali qui. Scarica prima i file da SharePoint o OneDrive.",
+    "Carica un documento, la trascrizione di una riunione o uno screenshot con la graffetta, oppure trascinalo qui, e StrideAI ne ricava epic, feature e story. Da SharePoint o OneDrive, scarica prima il file.",
+  composerLinkHint: "StrideAI non può aprire i link di SharePoint, OneDrive o Teams. Scarica il file e caricalo qui.",
+  chooseFile: "Scegli un file",
   composerDropHint: "Rilascia PDF, Word, trascrizioni o screenshot per allegarli",
   documentLimit: "Puoi allegare fino a {count} documenti per messaggio.",
   documentEmpty: "Un documento non conteneva testo leggibile ed è stato escluso.",
@@ -2404,6 +2408,16 @@ export const it: Messages = {
   capBugTitle: "Bug da uno screenshot",
   capBugDetail: "Incolla uno screenshot, StrideAI scrive il bug",
   capBugPrompt: "Registra un bug per lo screenshot che sto incollando: ",
+  capBacklogDocTitle: "Backlog da un documento",
+  capBacklogDocDetail:
+    "Carica un documento dei requisiti, appunti di riunione o una trascrizione e ottieni epic, feature e story da rivedere",
+  capBacklogDocWords:
+    "carica caricare upload file documento riunione trascrizione appunti note requisiti specifica sharepoint onedrive teams word pdf epic feature story",
+  backlogDocPrompt: "Progetta un backlog dal documento allegato: epic, feature e user story da farmi rivedere.",
+  backlogDocUnderPrompt: "Progetta il lavoro sotto #{id} dal documento allegato, da farmi rivedere.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} non è un Epic né un Feature, quindi i nuovi elementi non possono andare sotto di esso. Apri un Epic o un Feature, oppure carica il documento per partire dall'alto.",
   capImplementTitle: "Implementa un elemento di lavoro",
   capImplementDetail: "Codice in un nuovo ramo e una richiesta pull collegata",
   capImplementPrompt: "Implementa questo in un nuovo ramo e apri una richiesta pull: elemento di lavoro #",

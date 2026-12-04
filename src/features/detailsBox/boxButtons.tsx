@@ -13,6 +13,7 @@ import {
   IconSearch,
   IconSpark,
   IconStar,
+  IconUpload,
 } from "../../chat/icons";
 import { t } from "../../i18n";
 import { boxActions, BOX_ACTIONS, moreBoxActions, StudioAction } from "../studio/actions";
@@ -57,6 +58,7 @@ const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   catchUp: IconRetry,
   delivery: IconPipeline,
   implement: IconBranch,
+  backlogDoc: IconUpload,
 };
 
 /**

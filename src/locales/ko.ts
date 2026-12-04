@@ -1297,6 +1297,8 @@ export const ko: Messages = {
     "#{id}의 수락 기준에서 정상 경로, 실패, 극단적 사례에 대한 테스트 사례를 구체적인 단계와 예상 결과와 함께 작성하고, 항목에 연결하여 만들도록 제안해 주세요.",
   studioBreakdown: "세분화",
   studioBreakdownHint: "한 단계 아래 수준의 자식 항목",
+  studioBacklogDoc: "문서에서 추가",
+  studioBacklogDocHint: "문서를 업로드하고 이 항목 아래의 항목을 설계합니다",
   studioBreakdownPrompt:
     "#{id}을(를) 설명과 수락 기준이 있는 작고 독립적인 자식 항목으로 세분화하고, 만들기 전에 편집할 수 있도록 draft_breakdown으로 개요를 보여 주세요.",
   studioDiagram: "다이어그램",
@@ -1484,9 +1486,11 @@ export const ko: Messages = {
   intakeEditHint: "여기에서 편집하거나 StrideAI에 변경할 내용을 알려 주세요. 만들 때도 승인을 요청합니다.",
   intakeProposed: "항목이 아래에서 승인을 기다리고 있습니다.",
   attachFiles:
-    "파일 첨부: PDF, Word(.docx), 회의 대본(.vtt, .srt), 스크린샷, .md, .txt, .csv. SharePoint나 OneDrive 파일은 먼저 다운로드하세요. 파일을 여기로 끌어다 놓을 수도 있습니다.",
+    "파일 업로드: PDF, Word(.docx), 회의 대본(.vtt, .srt), 스크린샷, .md, .txt 또는 .csv. SharePoint 또는 OneDrive의 파일은 먼저 다운로드하세요. 파일을 여기에 놓아도 됩니다.",
   composerAttachHint:
-    "클립 버튼으로 PDF, Word, 회의 대본, 스크린샷을 첨부하거나 여기로 끌어다 놓으세요. SharePoint나 OneDrive 파일은 먼저 다운로드하세요.",
+    "클립 단추로 문서, 회의 대본 또는 스크린샷을 업로드하거나 여기에 놓으면 StrideAI가 에픽, 기능, 스토리 초안을 만듭니다. SharePoint 또는 OneDrive의 파일은 먼저 다운로드하세요.",
+  composerLinkHint: "StrideAI는 SharePoint, OneDrive 또는 Teams 링크를 열 수 없습니다. 파일을 다운로드한 다음 여기에 업로드하세요.",
+  chooseFile: "파일 선택",
   composerDropHint: "PDF, Word, 대본, 스크린샷을 놓아 첨부하세요",
   documentLimit: "메시지당 최대 {count}개의 문서를 첨부할 수 있습니다.",
   documentEmpty: "읽을 수 있는 텍스트가 없는 문서가 있어 제외했습니다.",
@@ -2344,6 +2348,15 @@ export const ko: Messages = {
   capBugTitle: "스크린샷에서 버그 만들기",
   capBugDetail: "스크린샷을 붙여넣으면 StrideAI가 버그를 작성합니다",
   capBugPrompt: "붙여넣는 스크린샷으로 버그를 기록해 주세요: ",
+  capBacklogDocTitle: "문서로 백로그 만들기",
+  capBacklogDocDetail: "요구 사항 문서, 회의 노트 또는 대본을 업로드하면 검토할 에픽, 기능, 스토리를 받습니다",
+  capBacklogDocWords:
+    "업로드 upload 파일 문서 회의 미팅 대본 녹취록 트랜스크립트 노트 메모 요구 사항 요구사항 사양 sharepoint onedrive teams word pdf 에픽 epic 기능 feature 스토리 story",
+  backlogDocPrompt: "첨부한 문서로 백로그를 설계해 주세요. 제가 검토할 에픽, 기능, 사용자 스토리가 필요합니다.",
+  backlogDocUnderPrompt: "첨부한 문서로 #{id} 아래의 작업을 설계해 주세요. 제가 검토하겠습니다.",
+  backlogDocChat: "백로그 · {name}",
+  backlogDocParentOnly:
+    "#{id}은(는) 에픽이나 기능이 아니므로 그 아래에 새 항목을 추가할 수 없습니다. 에픽 또는 기능을 열거나 문서를 업로드하여 맨 위에서 시작하세요.",
   capImplementTitle: "작업 항목 구현",
   capImplementDetail: "새 분기의 코드와 연결된 끌어오기 요청",
   capImplementPrompt: "새 분기에서 구현하고 끌어오기 요청을 열어 주세요: 작업 항목 #",

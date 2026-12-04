@@ -71,6 +71,7 @@ const SUITES = {
   quickSums: "sdkModels",
   taskTemplates: "sdkModels",
   sprintGoals: "sdkModels",
+  uploadDoor: "sdkModels",
 };
 
 const config = (sdk, names) => ({

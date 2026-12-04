@@ -1337,6 +1337,8 @@ export const pt: Messages = {
     "A partir dos critérios de aceitação de #{id}, escreva casos de teste para o caminho feliz, as falhas e os casos extremos, com etapas concretas e resultados esperados, e proponha criá-los vinculados ao item.",
   studioBreakdown: "Dividir",
   studioBreakdownHint: "Itens filhos no nível imediatamente abaixo",
+  studioBacklogDoc: "Adicionar de um documento",
+  studioBacklogDocHint: "Envie um documento e projete os itens sob este",
   studioBreakdownPrompt:
     "Divida #{id} em itens filhos pequenos e independentes, com descrições e critérios de aceitação, e mostre-os como uma estrutura com draft_breakdown para que eu possa editá-los antes de criá-los.",
   studioDiagram: "Diagrama",
@@ -1525,9 +1527,11 @@ export const pt: Messages = {
   intakeEditHint: "Edite aqui ou diga ao StrideAI o que alterar. A criação ainda pede a sua aprovação.",
   intakeProposed: "Os itens estão aguardando sua aprovação abaixo.",
   attachFiles:
-    "Anexar arquivos: PDF, Word (.docx), transcrições de reuniões (.vtt, .srt), capturas de tela, .md, .txt ou .csv. Baixe antes os arquivos do SharePoint ou OneDrive. Você também pode soltar arquivos aqui.",
+    "Enviar arquivos: PDF, Word (.docx), transcrições de reunião (.vtt, .srt), capturas de tela, .md, .txt ou .csv. Do SharePoint ou do OneDrive, baixe o arquivo primeiro. Você também pode soltar arquivos aqui.",
   composerAttachHint:
-    "Anexe PDF, Word, transcrições de reuniões ou capturas de tela com o clipe, ou solte-os aqui. Baixe antes os arquivos do SharePoint ou OneDrive.",
+    "Envie um documento, uma transcrição de reunião ou uma captura de tela com o clipe, ou solte aqui, e o StrideAI elabora epics, features e histórias a partir dele. Do SharePoint ou do OneDrive, baixe o arquivo primeiro.",
+  composerLinkHint: "O StrideAI não consegue abrir links do SharePoint, do OneDrive ou do Teams. Baixe o arquivo e envie-o aqui.",
+  chooseFile: "Escolher um arquivo",
   composerDropHint: "Solte PDF, Word, transcrições ou capturas de tela para anexá-los",
   documentLimit: "Você pode anexar até {count} documentos por mensagem.",
   documentEmpty: "Um documento não tinha texto legível e foi deixado de fora.",
@@ -2396,6 +2400,16 @@ export const pt: Messages = {
   capBugTitle: "Bug a partir de uma captura de tela",
   capBugDetail: "Cole uma captura de tela, e o StrideAI escreve o bug",
   capBugPrompt: "Registre um bug para a captura de tela que estou colando: ",
+  capBacklogDocTitle: "Backlog a partir de um documento",
+  capBacklogDocDetail:
+    "Envie um documento de requisitos, notas de reunião ou uma transcrição e receba epics, features e histórias para revisar",
+  capBacklogDocWords:
+    "enviar carregar upload arquivo documento reunião transcrição notas requisitos especificação sharepoint onedrive teams word pdf epic feature história",
+  backlogDocPrompt: "Projete um backlog a partir do documento anexado: epics, features e histórias de usuário para eu revisar.",
+  backlogDocUnderPrompt: "Projete o trabalho sob #{id} a partir do documento anexado, para eu revisar.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} não é um Epic nem um Feature, então novos itens não podem ficar sob ele. Abra um Epic ou um Feature, ou envie o documento para começar do topo.",
   capImplementTitle: "Implementar um item de trabalho",
   capImplementDetail: "Código em um novo branch e um pull request vinculado",
   capImplementPrompt: "Implemente isto em um novo branch e abra um pull request: item de trabalho #",

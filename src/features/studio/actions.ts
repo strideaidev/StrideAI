@@ -44,6 +44,11 @@ export interface StudioAction {
   toggle?: "realTime" | "deliveryTrack" | "taskTemplates";
   /** Only for bugs (the project's bug type): hidden on every other item. */
   bugOnly?: boolean;
+  /**
+   * Starts from a file the person picks: the tile opens the file picker and the Details box panel shows an upload card,
+   * instead of running at once. It shows only on items known to be on one of its levels.
+   */
+  upload?: boolean;
 }
 
 /** Whether a tile shows: its area is on and, when it has one, its own feature switch too. */
@@ -139,6 +144,16 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     optionSuffix: "studioBreakdownType",
     group: "plan",
     levels: ABOVE_TASKS,
+  },
+  {
+    id: "backlogDoc",
+    label: "studioBacklogDoc",
+    description: "studioBacklogDocHint",
+    prompt: "backlogDocUnderPrompt",
+    group: "plan",
+    levels: ["portfolio"],
+    skill: "intake",
+    upload: true,
   },
   {
     id: "templates",
@@ -311,7 +326,10 @@ export const STUDIO_ACTIONS: StudioAction[] = [
 export function actionsForLevel(actions: StudioAction[], level: LevelKind | undefined, bug = false): StudioAction[] {
   return STUDIO_GROUPS.flatMap((group) =>
     actions.filter(
-      (action) => action.group === group && (!action.bugOnly || bug) && (!level || !action.levels || action.levels.includes(level)),
+      (action) =>
+        action.group === group &&
+        (!action.bugOnly || bug) &&
+        (action.upload ? !!level && !!action.levels?.includes(level) : !level || !action.levels || action.levels.includes(level)),
     ),
   );
 }
@@ -395,7 +413,7 @@ export function studioRequest(
 
 /** The one-click buttons of the Details box for each level, most useful first. */
 export const BOX_ACTIONS: Record<LevelKind | "bug" | "unknown", string[]> = {
-  portfolio: ["quality", "analyze", "delivery", "breakdown"],
+  portfolio: ["quality", "analyze", "delivery", "breakdown", "backlogDoc"],
   requirement: ["quality", "delivery", "codeImpact", "estimate", "templates"],
   task: ["improve", "find", "delivery", "impact"],
   /** Delivery shows the fix status: where the fix's pull requests, builds and environments went. */

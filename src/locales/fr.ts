@@ -1262,6 +1262,8 @@ export const fr: Messages = {
     "À partir des critères d'acceptation de #{id}, écris des cas de test pour le chemin nominal, les échecs et les cas limites, avec des étapes concrètes et des résultats attendus, et propose de les créer liés à l'élément.",
   studioBreakdown: "Découper",
   studioBreakdownHint: "Éléments enfants au niveau inférieur",
+  studioBacklogDoc: "Ajouter depuis un document",
+  studioBacklogDocHint: "Chargez un document et concevez les éléments sous celui-ci",
   studioBreakdownPrompt:
     "Découpe #{id} en petits éléments enfants indépendants avec descriptions et critères d'acceptation, et affiche-les sous forme de plan avec draft_breakdown pour que je puisse les modifier avant de les créer.",
   studioDiagram: "Diagramme",
@@ -1450,9 +1452,11 @@ export const fr: Messages = {
   intakeEditHint: "Modifiez ici ou dites à StrideAI quoi changer. La création demande toujours votre approbation.",
   intakeProposed: "Les éléments attendent votre approbation ci-dessous.",
   attachFiles:
-    "Joindre des fichiers : PDF, Word (.docx), transcriptions de réunion (.vtt, .srt), captures, .md, .txt ou .csv. Téléchargez d'abord les fichiers SharePoint ou OneDrive. Vous pouvez aussi déposer des fichiers ici.",
+    "Charger des fichiers : PDF, Word (.docx), transcriptions de réunion (.vtt, .srt), captures d'écran, .md, .txt ou .csv. Depuis SharePoint ou OneDrive, téléchargez d'abord le fichier. Vous pouvez aussi déposer des fichiers ici.",
   composerAttachHint:
-    "Joignez des PDF, Word, transcriptions de réunion ou captures avec le trombone, ou déposez-les ici. Téléchargez d'abord les fichiers SharePoint ou OneDrive.",
+    "Chargez un document, une transcription de réunion ou une capture d'écran avec le trombone, ou déposez-le ici, et StrideAI en tire des epics, des features et des stories. Depuis SharePoint ou OneDrive, téléchargez d'abord le fichier.",
+  composerLinkHint: "StrideAI ne peut pas ouvrir les liens SharePoint, OneDrive ou Teams. Téléchargez le fichier, puis chargez-le ici.",
+  chooseFile: "Choisir un fichier",
   composerDropHint: "Déposez des PDF, Word, transcriptions ou captures pour les joindre",
   documentLimit: "Vous pouvez joindre jusqu'à {count} documents par message.",
   documentEmpty: "Un document ne contenait aucun texte lisible et a été ignoré.",
@@ -2326,6 +2330,16 @@ export const fr: Messages = {
   capBugTitle: "Bug à partir d'une capture d'écran",
   capBugDetail: "Collez une capture d'écran, StrideAI rédige le bug",
   capBugPrompt: "Crée un bug pour la capture d'écran que je colle : ",
+  capBacklogDocTitle: "Backlog à partir d'un document",
+  capBacklogDocDetail:
+    "Chargez un document d'exigences, des notes de réunion ou une transcription et obtenez des epics, des features et des stories à relire",
+  capBacklogDocWords:
+    "charger téléverser upload fichier document réunion transcription notes exigences spécification sharepoint onedrive teams word pdf epic feature story",
+  backlogDocPrompt: "Conçois un backlog à partir du document joint : epics, features et user stories que je validerai.",
+  backlogDocUnderPrompt: "Conçois le travail sous #{id} à partir du document joint, pour que je le valide.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} n'est ni un Epic ni un Feature : de nouveaux éléments ne peuvent pas être placés dessous. Ouvrez un Epic ou un Feature, ou chargez le document pour partir du haut.",
   capImplementTitle: "Implémenter un élément de travail",
   capImplementDetail: "Code sur une nouvelle branche et pull request liée",
   capImplementPrompt: "Implémente ceci sur une nouvelle branche et ouvre une pull request : élément de travail #",

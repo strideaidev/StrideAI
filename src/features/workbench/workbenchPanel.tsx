@@ -60,7 +60,7 @@ export function WorkbenchPanel({
   initial?: { teams: AdoTeam[]; iterations: TeamIteration[]; resolved: ResolvedScope };
 }): React.JSX.Element {
   const [open, setOpen] = React.useState(() => {
-    if (initial || start) return true;
+    if (initial || start?.ids || start?.query) return true;
     try {
       return localStorage.getItem(WORKBENCH_OPEN_KEY) === "1";
     } catch {

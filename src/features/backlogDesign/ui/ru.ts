@@ -143,6 +143,22 @@ const ru: typeof en = {
   backlogUndoAll: "Отменить всё ({count})",
   backlogRecycledTitle: "Перемещено в корзину рабочих элементов: {count}",
   backlogRecycledHint: "Их можно восстановить из корзины в Boards.",
+
+  uploadBody:
+    "Загрузите документ с требованиями, заметки со встречи или расшифровку встречи. StrideAI спроектирует эпики, фичи и пользовательские истории, которые вы проверите. Ничего не создается, пока вы не утвердите.",
+  uploadDrop: "или перетащите его сюда",
+  uploadTypes: "PDF, Word (.docx), расшифровки (.vtt, .srt), .md, .txt, .csv · до {count} файлов, каждый до {size} МБ",
+  uploadUnder: "Новые элементы появятся под #{id}.",
+  uploadHelpLink: "Мой файл в SharePoint, OneDrive или Teams",
+  uploadHelpTitle: "Как доставить файл сюда",
+  uploadHelpTeams:
+    "Встреча в Teams: откройте в Teams резюме встречи и скачайте расшифровку (.docx или .vtt). Если скачать нельзя, попросите организатора: по умолчанию скачивать могут только организаторы.",
+  uploadHelpSharePoint:
+    "SharePoint или OneDrive: выберите файл, нажмите «Скачать», затем выберите его здесь. StrideAI не может открывать ссылки SharePoint и OneDrive, потому что не входит в ваш Microsoft 365.",
+  uploadHelpOffice: "PowerPoint, Excel, старый Word (.doc): сначала сохраните как PDF.",
+  uploadHelpRecordings: "Записи: аудио и видео не читаются. Используйте расшифровку.",
+  uploadHelpWiki: "Страница вики Azure DevOps: загружать ничего не нужно. Назовите страницу в сообщении.",
+  uploadHelpPrivacy: "Файл читается в вашем браузере. Его текст отправляется модели ИИ, которую использует ваш проект.",
 };
 
 export default ru;

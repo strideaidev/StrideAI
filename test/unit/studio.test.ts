@@ -104,7 +104,7 @@ check(
     !html.includes(">MoSCoW fit<") &&
     html.includes(">Gherkin<") &&
     html.includes(">Deutsch<") &&
-    (html.match(/class="studio-run"/g) || []).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly).length,
+    (html.match(/class="studio-run"/g) || []).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly && !action.upload).length,
   html.slice(0, 300),
 );
 check(
@@ -113,7 +113,7 @@ check(
     renderToStaticMarkup(React.createElement(StudioPanel, { workItemId: 1, lenses, disabled: true, onRun: () => undefined })).match(
       /class="studio-run" disabled=""/g,
     ) || []
-  ).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly).length,
+  ).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly && !action.upload).length,
 );
 check(
   "tiles: every title and hint is short in every language, so no tile shows a paragraph",
@@ -219,7 +219,7 @@ check(
   !forTask.includes("breakdown") &&
     !forTask.includes("tests") &&
     forTask.includes("improve") &&
-    actionsForLevel(STUDIO_ACTIONS, undefined).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly).length &&
+    actionsForLevel(STUDIO_ACTIONS, undefined).length === STUDIO_ACTIONS.filter((action) => !action.bugOnly && !action.upload).length &&
     actionsForLevel(STUDIO_ACTIONS, "portfolio")
       .map((action) => STUDIO_GROUPS.indexOf(action.group))
       .every((index, position, list) => position === 0 || list[position - 1] <= index),
@@ -360,7 +360,19 @@ check(
     "box: every button is a real action that fits its level",
     (["portfolio", "requirement", "task"] as const).every((level) =>
       BOX_ACTIONS[level].every((id) => actionsForLevel(STUDIO_ACTIONS, level).some((action) => action.id === id)),
-    ) && ids("portfolio") === "quality,analyze,delivery,breakdown",
+    ) && ids("portfolio") === "quality,analyze,delivery,breakdown,backlogDoc",
+  );
+  // Add from a document needs a parent that can hold a backlog: only on items known to be an Epic or Feature.
+  check(
+    "box: Add from a document shows on portfolio items only, never on an unknown level, and waits for a file",
+    actionsForLevel(STUDIO_ACTIONS, "portfolio").some((action) => action.id === "backlogDoc") &&
+      !actionsForLevel(STUDIO_ACTIONS, "requirement").some((action) => action.id === "backlogDoc") &&
+      !actionsForLevel(STUDIO_ACTIONS, undefined).some((action) => action.id === "backlogDoc") &&
+      !ids("unknown").includes("backlogDoc") &&
+      !moreBoxActions("unknown", DEFAULT_FEATURES).some((action) => action.id === "backlogDoc") &&
+      ids("portfolio", { ...DEFAULT_FEATURES, off: ["intake"] }) === "quality,analyze,delivery,breakdown" &&
+      STUDIO_ACTIONS.find((action) => action.id === "backlogDoc")?.upload === true &&
+      !STUDIO_ACTIONS.find((action) => action.id === "backlogDoc")?.pipeline,
   );
   check(
     "box: a bug gets its own set with Inspect bug first; Fix status shows once delivery exists",
@@ -387,7 +399,7 @@ check(
   check("box: no buttons when Studio is off", ids("portfolio", { ...DEFAULT_FEATURES, studio: false }) === "");
   check(
     "box: an area that is off drops its button",
-    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "delivery,breakdown",
+    ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }) === "delivery,breakdown,backlogDoc",
     ids("portfolio", { ...DEFAULT_FEATURES, off: ["backlog"] }),
   );
   check(
@@ -572,9 +584,10 @@ check(
   );
   check(
     "box buttons: one accent button with an icon per action, none without actions",
-    (html.match(/class="btn box-action"/g) || []).length === 4 &&
-      (html.match(/<svg/g) || []).length === 4 &&
+    (html.match(/class="btn box-action"/g) || []).length === 5 &&
+      (html.match(/<svg/g) || []).length === 5 &&
       html.includes("Break down") &&
+      html.includes("Add from a document") &&
       renderToStaticMarkup(React.createElement(BoxButtons, { actions: [], onOpen: () => undefined })) === "",
     html,
   );
@@ -607,7 +620,7 @@ check(
     "box buttons: none while the level loads, the level's set once loaded, the general set when unknown",
     ids("portfolio", false) === "" &&
       ids(undefined, false) === "" &&
-      ids("portfolio", true) === "quality,analyze,delivery,breakdown" &&
+      ids("portfolio", true) === "quality,analyze,delivery,breakdown,backlogDoc" &&
       ids(undefined, true) === "delivery,improve,criteria,quality" &&
       shownBoxActions(undefined, "portfolio", true).length === 0,
     [ids("portfolio", true), ids(undefined, true)],
