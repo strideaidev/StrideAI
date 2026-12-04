@@ -72,6 +72,13 @@ check(
     parseDeepLink({ ids: "1", action: "delete_everything" })?.action === undefined &&
     parseDeepLink({ ids: Array.from({ length: 100 }, (_, i) => i + 1).join(",") })?.ids?.length === 60,
 );
+// Add from a document: one item, never the Workbench, and no upload without an item.
+check(
+  "deep link: Add from a document carries one item and nothing for the Workbench",
+  JSON.stringify(parseDeepLink({ ids: "4312,4313", action: "backlogDoc" })) === JSON.stringify({ upload: 4312 }) &&
+    parseDeepLink({ action: "backlogDoc" }) === undefined &&
+    parseDeepLink({ ids: "x", action: "backlogDoc" }) === undefined,
+);
 check(
   "deep link: a query needs a GUID; nothing useful gives undefined",
   parseDeepLink({ query: "6f1b2c3d-1111-2222-3333-444455556666" })?.query === "6f1b2c3d-1111-2222-3333-444455556666" &&

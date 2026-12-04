@@ -5,6 +5,7 @@ import {
   adoEnvironment,
   getFieldDefinitions,
   getPullRequest,
+  getWorkItemsBatch,
   initializeAdo,
   listBacklogLevels,
   workItemUrl,
@@ -156,7 +157,8 @@ import { splitChoices } from "../assistant/choices";
 import { AssistantTurn, DocumentStrip, ImageStrip, latestImages, ToolMessage, toTurns, UndoActions, UndoContext } from "./turns";
 import { ApprovalCard } from "./approvalCard";
 import { allowedTools, blockedBy, blockedOutput, DOCUMENT_WRITE_BLOCKED, readsBefore, withoutWrites } from "../assistant/guardrails";
-import { documentsInPlay } from "../features/intake/documents";
+import { DOCUMENT_TYPES, documentsInPlay, isDocumentFile, MAX_DOCUMENTS, readChatDocuments } from "../features/intake/documents";
+import { featureOn } from "../features/switchboard/features";
 import { applyUndo, UndoRecord } from "../assistant/undo";
 import { BUILT_IN_RULES, customRules, findSecrets, redactMessages, redactText } from "../assistant/redact";
 import { ChatSidebar } from "./chatSidebar";
@@ -185,6 +187,11 @@ const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({
 // Open estimation sessions show above the chat, but their card code waits until the page has drawn.
 const PokerInvites = React.lazy(() => import("../features/poker/cardsPoker").then((module) => ({ default: module.PokerInvites })));
 const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
+const UploadCard = React.lazy(() =>
+  import(/* webpackChunkName: "backlog-upload" */ "../features/backlogDesign/uploadCard").then((module) => ({
+    default: module.UploadCard,
+  })),
+);
 const pageLoading = (
   <div className="boot">
     <span className="spinner large" />
@@ -790,7 +797,11 @@ export function ChatApp(): React.JSX.Element {
    * result. No chat turn is involved, so nothing wanders off; the conversation keeps the call and its result, so
    * "Continue in chat" picks up from there. With `fresh`, the action starts its own chat, like a Studio tile.
    */
-  const runOneClick = async (tool: string, args: ToolArgs, fresh?: { title: string; studio: string; prompt: string }) => {
+  const runOneClick = async (
+    tool: string,
+    args: ToolArgs,
+    fresh?: { title: string; studio: string; prompt: string; documents?: ChatDocument[] },
+  ) => {
     if (!online || runningId || runningRef.current || !project || !configured || limitStopped || WRITE_TOOLS.has(tool)) return;
     const base = fresh
       ? { ...newConversation(EMBEDDED ? focus : undefined), studio: fresh.studio, title: fresh.title }
@@ -813,7 +824,9 @@ export function ChatApp(): React.JSX.Element {
       ...base,
       messages: [
         ...base.messages,
-        ...(fresh ? [{ role: "user" as const, content: fresh.prompt }] : []),
+        ...(fresh
+          ? [{ role: "user" as const, content: fresh.prompt, ...(fresh.documents?.length ? { documents: fresh.documents } : {}) }]
+          : []),
         {
           role: "assistant",
           content: null,
@@ -834,7 +847,7 @@ export function ChatApp(): React.JSX.Element {
     const startedAt = Date.now();
     try {
       ctx.complete = (system, user) => callModel(model, system, user, controller.signal);
-      ctx.documents = documentsInPlay(base.messages);
+      ctx.documents = documentsInPlay(current.messages);
       const output = await executeTool(ctx, tool, args);
       if (controller.signal.aborted) return;
       current = commit({ ...current, messages: [...current.messages, { role: "tool", tool_call_id: callId, content: output }] });
@@ -971,6 +984,71 @@ export function ChatApp(): React.JSX.Element {
   const sendRef = React.useRef(send);
   sendRef.current = send;
 
+  // Backlog from a document: picking or dropping a file starts the design at once, in its own chat, with no typing.
+  // The same hidden file picker serves the chat start, the sidebar, the catalogue and the Studio tile.
+  const backlogFileRef = React.useRef<HTMLInputElement>(null);
+  const backlogUnderRef = React.useRef<number | undefined>(undefined);
+  /** The Epic or Feature a right-click on a backlog asked to add items under. */
+  const [uploadUnder, setUploadUnder] = React.useState<number>();
+  const uploadOn = configured && !limitStopped && featureOn(settings.shared.features, "intake");
+  const backlogFromFiles = async (files: File[], underId?: number) => {
+    if (!files.length || !online || runningId || runningRef.current || !project || !uploadOn) return;
+    try {
+      const picked = files.filter((file) => isDocumentFile(file));
+      if (!picked.length) throw new Error(t("documentType", { name: files[0].name, types: DOCUMENT_TYPES.join(", ") }));
+      const { documents: read } = await readChatDocuments(picked.slice(0, MAX_DOCUMENTS));
+      if (!read.length) throw new Error(t("documentEmpty"));
+      // Like any attached document, it is kept with its secrets hidden.
+      const attached = read.map((file) => {
+        countSecrets(file.text);
+        return { ...file, text: redactText(file.text, secretRules).text };
+      });
+      setUploadUnder(undefined);
+      await runOneClick(
+        "design_backlog",
+        { source: read.map((file) => file.name).join(", "), ...(underId ? { underId } : {}) },
+        {
+          title: t("backlogDocChat", { name: read[0].name }),
+          studio: "backlogDoc",
+          prompt: underId ? t("backlogDocUnderPrompt", { id: underId }) : t("backlogDocPrompt"),
+          documents: attached,
+        },
+      );
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    }
+  };
+  const pickBacklogFile = (underId?: number) => {
+    backlogUnderRef.current = underId;
+    backlogFileRef.current?.click();
+  };
+  /** What the catalogue's "Backlog from a document" does: on an Epic or Feature the new items go under it. */
+  const onUpload = uploadOn
+    ? () =>
+        pickBacklogFile(
+          ON_WORK_ITEM && focus && levelOf(backlogLevels, focus.type)?.kind === "portfolio" ? focus.id : EMBEDDED ? undefined : uploadUnder,
+        )
+    : undefined;
+  // "Add from a document" on a backlog's right-click menu lands here with the item: only an Epic or Feature can be the parent.
+  React.useEffect(() => {
+    const id = deepLink?.upload;
+    if (!IS_HUB || !id || !project) return undefined;
+    let live = true;
+    Promise.all([getWorkItemsBatch(project, [id]), listBacklogLevels(project)])
+      .then(([items, levels]) => {
+        if (!live) return;
+        const type = String(items[0]?.fields["System.WorkItemType"] || "");
+        if (levelOf(levels, type)?.kind === "portfolio") setUploadUnder(id);
+        else setError(t("backlogDocParentOnly", { id }));
+      })
+      .catch((reason: unknown) => {
+        if (live) setError(reason instanceof Error ? reason.message : String(reason));
+      });
+    return () => {
+      live = false;
+    };
+  }, [deepLink, project]);
+
   // The side panel opened from the Details box runs its action as soon as the model, the item and its levels are known.
   // It shows only that action's result and its Apply or Create button; "Continue in chat" brings back the conversation.
   const panelAction =
@@ -984,7 +1062,8 @@ export function ChatApp(): React.JSX.Element {
     if (HOST_MODE !== "panel" || panelStarted.current || !focus || !configured || !levelsLoaded || limitStopped || !online) return;
     panelStarted.current = true;
     const action = STUDIO_ACTIONS.find((candidate) => candidate.id === panelStart()?.action);
-    if (!action || !settings.shared.features.studio || !actionOn(settings.shared.features, action)) return;
+    // An action that starts from a file waits for the person to pick one.
+    if (!action || action.upload || !settings.shared.features.studio || !actionOn(settings.shared.features, action)) return;
     const { prompt, title } = studioRequest(action, focus.id, {
       lenses: availableLenses(settings.shared.health),
       childTypes: childLevel(backlogLevels, focus.type)?.types || [],
@@ -1241,6 +1320,7 @@ export function ChatApp(): React.JSX.Element {
 
   const startNewChat = () => {
     setActiveId(undefined);
+    setUploadUnder(undefined);
     setError("");
     setEditFrom(undefined);
     showChat();
@@ -1413,7 +1493,9 @@ export function ChatApp(): React.JSX.Element {
   const promptChoices: PromptChoice[] = [
     ...teamPrompts.map((prompt) => ({ title: prompt.title, prompt: prompt.prompt, team: true, badge: prompt.category })),
     ...suggestions.map((suggestion) => ({ title: t(suggestion.title), prompt: t(suggestion.prompt) })),
-    ...capabilities().map((capability) => ({ title: capability.title, prompt: capability.prompt, badge: groupLabels[capability.group] })),
+    ...capabilities()
+      .filter((capability) => !capability.upload)
+      .map((capability) => ({ title: capability.title, prompt: capability.prompt, badge: groupLabels[capability.group] })),
   ].filter((choice, index, all) => all.findIndex((other) => other.prompt === choice.prompt) === index);
   const suggestionCards = [
     ...teamPrompts.map(teamPromptCard),
@@ -1507,6 +1589,17 @@ export function ChatApp(): React.JSX.Element {
                 <div
                   className={`app ${EMBEDDED ? "embedded sidebar-hidden" : sidebarOpen ? "" : "sidebar-hidden"} ${panelFocused ? "panel-focused" : ""}`}
                 >
+                  <input
+                    ref={backlogFileRef}
+                    type="file"
+                    accept={DOCUMENT_TYPES.join(",")}
+                    multiple
+                    hidden
+                    onChange={(event) => {
+                      void backlogFromFiles(Array.from(event.target.files || []), backlogUnderRef.current);
+                      event.target.value = "";
+                    }}
+                  />
                   {!EMBEDDED && (
                     <ChatSidebar
                       conversations={conversations}
@@ -1524,6 +1617,14 @@ export function ChatApp(): React.JSX.Element {
                         if (window.innerWidth <= 760) setSidebarOpen(false);
                       }}
                       onNew={startNewChat}
+                      onBacklogDoc={
+                        uploadOn
+                          ? () => {
+                              startNewChat();
+                              pickBacklogFile();
+                            }
+                          : undefined
+                      }
                       onOpen={openConversation}
                       onRemove={removeConversation}
                       onOpenSettings={() => {
@@ -1769,7 +1870,17 @@ export function ChatApp(): React.JSX.Element {
                             nearBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 120;
                           }}
                         >
-                          {!active || !active.messages.length ? (
+                          {(!active || !active.messages.length) && panelAction?.upload && focus && uploadOn ? (
+                            <div className="thread-inner">
+                              <React.Suspense fallback={pageLoading}>
+                                <UploadCard
+                                  underId={focus.id}
+                                  disabled={!!runningId || !online}
+                                  onFiles={(files) => void backlogFromFiles(files, focus.id)}
+                                />
+                              </React.Suspense>
+                            </div>
+                          ) : !active || !active.messages.length ? (
                             <React.Suspense fallback={pageLoading}>
                               <ChatWelcome
                                 firstName={firstName}
@@ -1785,6 +1896,15 @@ export function ChatApp(): React.JSX.Element {
                                 keyConnectionName={keyConnection?.name}
                                 onSaveKey={saveKey}
                               >
+                                {!EMBEDDED && uploadOn && !active?.shared && (
+                                  <React.Suspense fallback={null}>
+                                    <UploadCard
+                                      underId={uploadUnder}
+                                      disabled={!!runningId || !online}
+                                      onFiles={(files) => void backlogFromFiles(files, uploadUnder)}
+                                    />
+                                  </React.Suspense>
+                                )}
                                 {!EMBEDDED || focus ? (
                                   <React.Suspense fallback={pageLoading}>
                                     <Explorer
@@ -1792,6 +1912,7 @@ export function ChatApp(): React.JSX.Element {
                                       teamPrompts={teamPrompts}
                                       {...roleProps}
                                       onPick={applySuggestion}
+                                      onUpload={onUpload}
                                       projectId={project?.id}
                                     />
                                   </React.Suspense>
@@ -1979,6 +2100,13 @@ export function ChatApp(): React.JSX.Element {
                                     setExploreOpen(false);
                                     applySuggestion(prompt, edit);
                                   }}
+                                  onUpload={
+                                    onUpload &&
+                                    (() => {
+                                      setExploreOpen(false);
+                                      onUpload();
+                                    })
+                                  }
                                 />
                               </React.Suspense>
                             </div>
@@ -2003,8 +2131,10 @@ export function ChatApp(): React.JSX.Element {
                                 lenses={availableLenses(settings.shared.health)}
                                 disabled={!!runningId}
                                 onRun={(prompt, title, studio) => {
-                                  const pipeline = STUDIO_ACTIONS.find((action) => action.id === studio)?.pipeline;
-                                  if (pipeline) void runOneClick(pipeline, { id: focus.id }, { title, studio, prompt });
+                                  const action = STUDIO_ACTIONS.find((candidate) => candidate.id === studio);
+                                  const pipeline = action?.pipeline;
+                                  if (action?.upload) pickBacklogFile(focus.id);
+                                  else if (pipeline) void runOneClick(pipeline, { id: focus.id }, { title, studio, prompt });
                                   else send(prompt, [], [], { title, studio });
                                 }}
                               />

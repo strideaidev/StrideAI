@@ -144,6 +144,22 @@ const pt: typeof en = {
   backlogUndoAll: "Desfazer tudo ({count})",
   backlogRecycledTitle: "{count} itens de trabalho movidos para a Lixeira",
   backlogRecycledHint: "Você pode restaurá-los na Lixeira em Boards.",
+
+  uploadBody:
+    "Envie um documento de requisitos, notas de reunião ou a transcrição de uma reunião. O StrideAI projeta epics, features e histórias de usuário para você revisar. Nada é criado até você aprovar.",
+  uploadDrop: "ou solte aqui",
+  uploadTypes: "PDF, Word (.docx), transcrições (.vtt, .srt), .md, .txt, .csv · até {count} arquivos, {size} MB cada",
+  uploadUnder: "Os novos itens ficam sob #{id}.",
+  uploadHelpLink: "Meu arquivo está no SharePoint, no OneDrive ou no Teams",
+  uploadHelpTitle: "Como trazer seu arquivo para cá",
+  uploadHelpTeams:
+    "Reunião do Teams: abra a recapitulação da reunião no Teams e baixe a transcrição (.docx ou .vtt). Se não houver opção de download, peça ao organizador: por padrão, só os organizadores podem baixá-la.",
+  uploadHelpSharePoint:
+    "SharePoint ou OneDrive: selecione o arquivo, escolha Baixar e depois escolha-o aqui. O StrideAI não consegue abrir links do SharePoint ou do OneDrive porque não entra no seu Microsoft 365.",
+  uploadHelpOffice: "PowerPoint, Excel, Word antigo (.doc): salve como PDF primeiro.",
+  uploadHelpRecordings: "Gravações: áudio e vídeo não são lidos. Use a transcrição.",
+  uploadHelpWiki: "Página da wiki do Azure DevOps: não é preciso enviar nada. Cite a página na sua mensagem.",
+  uploadHelpPrivacy: "O arquivo é lido no seu navegador. O texto dele vai para o modelo de IA que o seu projeto usa.",
 };
 
 export default pt;

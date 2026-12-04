@@ -144,6 +144,22 @@ const cs: typeof en = {
   backlogUndoAll: "Vrátit vše ({count})",
   backlogRecycledTitle: "Přesunuto {count} pracovních položek do Koše",
   backlogRecycledHint: "Můžete je obnovit z Koše v Boards.",
+
+  uploadBody:
+    "Nahrajte dokument s požadavky, poznámky ze schůzky nebo přepis schůzky. StrideAI navrhne epicy, feature a uživatelské příběhy, které zkontrolujete. Nic se nevytvoří, dokud to neschválíte.",
+  uploadDrop: "nebo ho sem přetáhněte",
+  uploadTypes: "PDF, Word (.docx), přepisy (.vtt, .srt), .md, .txt, .csv · až {count} souborů, každý do {size} MB",
+  uploadUnder: "Nové položky se zařadí pod #{id}.",
+  uploadHelpLink: "Můj soubor je ve službě SharePoint, OneDrive nebo Teams",
+  uploadHelpTitle: "Jak sem soubor dostat",
+  uploadHelpTeams:
+    "Schůzka v Teams: otevřete v Teams rekapitulaci schůzky a stáhněte přepis (.docx nebo .vtt). Pokud možnost stažení chybí, požádejte organizátora: ve výchozím nastavení ho mohou stáhnout jen organizátoři.",
+  uploadHelpSharePoint:
+    "SharePoint nebo OneDrive: vyberte soubor, zvolte Stáhnout a pak ho vyberte tady. StrideAI neumí otevřít odkazy na SharePoint ani OneDrive, protože se nepřihlašuje k vašemu Microsoft 365.",
+  uploadHelpOffice: "PowerPoint, Excel, starý Word (.doc): nejdřív uložte jako PDF.",
+  uploadHelpRecordings: "Nahrávky: zvuk a video se nečtou. Použijte přepis.",
+  uploadHelpWiki: "Stránka wiki Azure DevOps: není třeba nic nahrávat. Uveďte název stránky ve zprávě.",
+  uploadHelpPrivacy: "Soubor se čte ve vašem prohlížeči. Jeho text se odešle modelu AI, který používá váš projekt.",
 };
 
 export default cs;

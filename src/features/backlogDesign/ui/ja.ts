@@ -143,6 +143,22 @@ const ja: typeof en = {
   backlogUndoAll: "すべて元に戻す ({count})",
   backlogRecycledTitle: "{count} 件の作業項目をごみ箱に移動しました",
   backlogRecycledHint: "Boards のごみ箱から復元できます。",
+
+  uploadBody:
+    "要件ドキュメント、会議メモ、会議の文字起こしをアップロードしてください。StrideAI が確認用のエピック、機能、ユーザー ストーリーを設計します。承認するまで何も作成されません。",
+  uploadDrop: "またはここにドロップ",
+  uploadTypes: "PDF、Word (.docx)、文字起こし (.vtt、.srt)、.md、.txt、.csv · 最大 {count} ファイル、各 {size} MB まで",
+  uploadUnder: "新しい項目は #{id} の配下に作成されます。",
+  uploadHelpLink: "ファイルが SharePoint、OneDrive、Teams にある場合",
+  uploadHelpTitle: "ファイルをここに持ってくる方法",
+  uploadHelpTeams:
+    "Teams 会議: Teams で会議のまとめを開き、文字起こしをダウンロードします (.docx または .vtt)。ダウンロードのオプションがない場合は開催者に依頼してください。既定では開催者だけがダウンロードできます。",
+  uploadHelpSharePoint:
+    "SharePoint または OneDrive: ファイルを選択して [ダウンロード] を選び、ここで選択します。StrideAI はお使いの Microsoft 365 にサインインしないため、SharePoint や OneDrive のリンクを開けません。",
+  uploadHelpOffice: "PowerPoint、Excel、古い Word (.doc): 先に PDF として保存してください。",
+  uploadHelpRecordings: "録画・録音: 音声とビデオは読み取れません。文字起こしを使ってください。",
+  uploadHelpWiki: "Azure DevOps の Wiki ページ: アップロードは不要です。メッセージでページ名を指定してください。",
+  uploadHelpPrivacy: "ファイルはブラウザー内で読み取られます。そのテキストは、プロジェクトで使用している AI モデルに送信されます。",
 };
 
 export default ja;

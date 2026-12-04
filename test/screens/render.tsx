@@ -7,6 +7,7 @@ import * as path from "path";
 import { CardActionsContext } from "../../src/chat/cards";
 import { ResultCard } from "../../src/chat/resultCard";
 import { TeammateBar } from "../../src/features/teammates/teammateBar";
+import { UploadCard } from "../../src/features/backlogDesign/uploadCard";
 import { LibraryEditor } from "../../src/features/teammates/libraryEditor";
 import { HealthTab } from "../../src/features/health/healthTab";
 import { BUILT_IN_LENSES, scoreItem, summarizeHealth } from "../../src/features/health/lenses";
@@ -103,6 +104,9 @@ const teammates: Teammate[] = [
   },
 ];
 page("teammates-bar", <TeammateBar teammates={teammates} active="architect" disabled={false} onChange={() => undefined} />, 780);
+
+// ---- Backlog from a document: the upload card on the chat start, with its help open ----
+page("upload-card", <UploadCard helpOpen onFiles={() => undefined} />, 780);
 
 // ---- Teammates: project library in Settings ----
 const files = [

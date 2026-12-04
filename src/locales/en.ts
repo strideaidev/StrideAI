@@ -1228,6 +1228,8 @@ export const en = {
     "From the acceptance criteria of #{id}, write test cases for the happy path, the failures, and the edge cases, with concrete steps and expected results, and propose creating them linked to the item.",
   studioBreakdown: "Break down",
   studioBreakdownHint: "Child items on the next level down",
+  studioBacklogDoc: "Add from a document",
+  studioBacklogDocHint: "Upload a document and design the items under this one",
   studioBreakdownPrompt:
     "Break #{id} down into small, self-contained child items with descriptions and acceptance criteria, and show them as an outline with draft_breakdown so I can edit them before creating them.",
   studioDiagram: "Diagram",
@@ -1414,9 +1416,11 @@ export const en = {
   intakeEditHint: "Edit here or tell StrideAI what to change. Creating still asks for your approval.",
   intakeProposed: "The items are waiting for your approval below.",
   attachFiles:
-    "Attach files: PDF, Word (.docx), meeting transcripts (.vtt, .srt), screenshots, .md, .txt or .csv. Download SharePoint or OneDrive files first. You can also drop files here.",
+    "Upload files: PDF, Word (.docx), meeting transcripts (.vtt, .srt), screenshots, .md, .txt or .csv. From SharePoint or OneDrive, download the file first. You can also drop files here.",
   composerAttachHint:
-    "Attach PDF, Word, meeting transcripts or screenshots with the paperclip, or drop them here. Download SharePoint or OneDrive files first.",
+    "Upload a document, meeting transcript or screenshot with the paperclip, or drop it here, and StrideAI drafts epics, features and stories from it. From SharePoint or OneDrive, download the file first.",
+  composerLinkHint: "StrideAI can't open SharePoint, OneDrive or Teams links. Download the file and upload it here instead.",
+  chooseFile: "Choose a file",
   composerDropHint: "Drop PDF, Word, transcripts or screenshots to attach them",
   documentLimit: "You can attach up to {count} documents per message.",
   documentEmpty: "A document had no readable text and was left out.",
@@ -2279,6 +2283,15 @@ export const en = {
   capBugTitle: "Bug from a screenshot",
   capBugDetail: "Paste a screenshot, StrideAI writes the bug",
   capBugPrompt: "Log a bug for the screenshot I'm pasting: ",
+  capBacklogDocTitle: "Backlog from a document",
+  capBacklogDocDetail: "Upload a requirements document, meeting notes or a transcript and get epics, features and stories to review",
+  capBacklogDocWords:
+    "upload file document meeting transcript notes requirements specification sharepoint onedrive teams word pdf epic feature story",
+  backlogDocPrompt: "Design a backlog from the attached document: epics, features and user stories that I approve first.",
+  backlogDocUnderPrompt: "Design the work under #{id} from the attached document, for me to approve first.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} is not an Epic or Feature, so new items can't go under it. Open an Epic or Feature, or upload the document to start from the top.",
   capImplementTitle: "Implement a work item",
   capImplementDetail: "Code on a new branch and a linked pull request",
   capImplementPrompt: "Implement this on a new branch and open a pull request: work item #",

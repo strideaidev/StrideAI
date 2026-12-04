@@ -142,6 +142,23 @@ const en = {
   backlogUndoAll: "Undo all ({count})",
   backlogRecycledTitle: "Moved {count} work items to the Recycle Bin",
   backlogRecycledHint: "You can restore them from the Recycle Bin in Boards.",
+
+  // The upload card: the door to the designer that needs no typing.
+  uploadBody:
+    "Upload a requirements document, meeting notes or a meeting transcript. StrideAI designs epics, features and user stories for you to review. Nothing is created until you approve.",
+  uploadDrop: "or drop it here",
+  uploadTypes: "PDF, Word (.docx), transcripts (.vtt, .srt), .md, .txt, .csv · up to {count} files, {size} MB each",
+  uploadUnder: "The new items go under #{id}.",
+  uploadHelpLink: "My file is in SharePoint, OneDrive or Teams",
+  uploadHelpTitle: "Getting your file here",
+  uploadHelpTeams:
+    "Teams meeting: open the meeting's recap in Teams and download the transcript (.docx or .vtt). If there is no download option, ask the organizer: by default only organizers can download it.",
+  uploadHelpSharePoint:
+    "SharePoint or OneDrive: select the file, choose Download, then choose it here. StrideAI can't open SharePoint or OneDrive links because it has no sign-in to your Microsoft 365.",
+  uploadHelpOffice: "PowerPoint, Excel, old Word (.doc): save as PDF first.",
+  uploadHelpRecordings: "Recordings: audio and video aren't read. Use the transcript.",
+  uploadHelpWiki: "Azure DevOps wiki page: no upload needed. Name the page in your message.",
+  uploadHelpPrivacy: "The file is read in your browser. Its text goes to the AI model your project uses.",
 };
 
 export default en;

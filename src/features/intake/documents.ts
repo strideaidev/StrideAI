@@ -177,6 +177,26 @@ export function toChatDocument(
 /** How many user messages back an attached document still travels in full. */
 const RECENT_MESSAGES = 6;
 
+/**
+ * Reads picked files into chat documents, leaving out the ones without readable text (`empty` counts them). The chat
+ * keeps the first part of a long file; its full text is kept in this browser for Backlog design, which reads all of it.
+ */
+export async function readChatDocuments(files: File[]): Promise<{ documents: ChatDocument[]; empty: number }> {
+  const read = await Promise.all(files.map(readDocument));
+  const kept = read.filter((file) => file.text.trim());
+  const documents = kept.map((file) => toChatDocument(file.name, file.text, undefined, file));
+  await Promise.all(
+    documents.map((document, index) => {
+      const { fence } = document;
+      if (document.chars <= document.text.length || !fence) return undefined;
+      return import(/* webpackChunkName: "backlog-text" */ "../backlogDesign/draftStore")
+        .then(({ saveFullText }) => saveFullText(fence, kept[index].text))
+        .catch(() => undefined);
+    }),
+  );
+  return { documents, empty: read.length - kept.length };
+}
+
 /** The documents the model still reads in full: those attached in the last few user messages. */
 export function documentsInPlay(messages: readonly ApiMessage[]): ChatDocument[] {
   let lastUser = -1;

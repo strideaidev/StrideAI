@@ -61,6 +61,10 @@ interface Spec {
   /** Put the prompt in the message box to finish it instead of sending it. */
   edit?: boolean;
   requires?: string[];
+  /** Starts from a file the person picks instead of a message: the card opens the file picker. */
+  upload?: boolean;
+  /** Extra words the search finds it by, such as where people keep their files. */
+  words?: MessageKey;
 }
 
 const SPECS: Spec[] = [
@@ -221,6 +225,17 @@ const SPECS: Spec[] = [
     detail: "suggestBreakdownDetail",
     prompt: "suggestBreakdownPrompt",
   },
+  {
+    id: "backlogDoc",
+    group: "items",
+    kind: "change",
+    title: "capBacklogDocTitle",
+    detail: "capBacklogDocDetail",
+    prompt: "backlogDocPrompt",
+    requires: ["intake"],
+    upload: true,
+    words: "capBacklogDocWords",
+  },
   { id: "tests", group: "items", kind: "change", title: "suggestTestsTitle", detail: "suggestTestsDetail", prompt: "suggestTestsPrompt" },
   {
     id: "refine",
@@ -293,6 +308,10 @@ export interface Capability {
   detail: string;
   prompt: string;
   edit: boolean;
+  /** Starts from a file the person picks: the card opens the file picker instead of sending the prompt. */
+  upload?: boolean;
+  /** Extra words the search finds it by. */
+  words?: string;
 }
 
 /** Everything StrideAI can do, in the current interface language. */
@@ -307,6 +326,8 @@ export function capabilities(): Capability[] {
       detail: t(spec.detail),
       prompt: t(spec.prompt),
       edit: !!spec.edit,
+      ...(spec.upload ? { upload: true } : {}),
+      ...(spec.words ? { words: t(spec.words) } : {}),
     }),
   );
 }

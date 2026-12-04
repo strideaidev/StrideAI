@@ -1313,6 +1313,8 @@ export const cs: Messages = {
     "Z kritérií přijetí #{id} napište testovací případy pro úspěšnou cestu, selhání a hraniční případy s konkrétními kroky a očekávanými výsledky a navrhněte jejich vytvoření s propojením na položku.",
   studioBreakdown: "Rozdělit",
   studioBreakdownHint: "Podřízené položky o úroveň níže",
+  studioBacklogDoc: "Přidat z dokumentu",
+  studioBacklogDocHint: "Nahrajte dokument a navrhněte položky pod touto položkou",
   studioBreakdownPrompt:
     "Rozdělte #{id} na malé, samostatné podřízené položky s popisy a kritérii přijetí a zobrazte je jako osnovu pomocí draft_breakdown, abych je mohl před vytvořením upravit.",
   studioDiagram: "Diagram",
@@ -1500,9 +1502,11 @@ export const cs: Messages = {
   intakeEditHint: "Upravte to zde nebo řekněte StrideAI, co změnit. Vytvoření i tak vyžaduje vaše schválení.",
   intakeProposed: "Položky čekají na vaše schválení níže.",
   attachFiles:
-    "Připojit soubory: PDF, Word (.docx), přepisy schůzek (.vtt, .srt), snímky obrazovky, .md, .txt nebo .csv. Soubory ze SharePointu nebo OneDrivu nejdřív stáhněte. Soubory sem můžete také přetáhnout.",
+    "Nahrát soubory: PDF, Word (.docx), přepisy schůzek (.vtt, .srt), snímky obrazovky, .md, .txt nebo .csv. Soubor ze SharePointu nebo OneDrivu si nejdřív stáhněte. Soubory sem můžete také přetáhnout.",
   composerAttachHint:
-    "Připojte PDF, Word, přepisy schůzek nebo snímky obrazovky sponkou, nebo je sem přetáhněte. Soubory ze SharePointu nebo OneDrivu nejdřív stáhněte.",
+    "Nahrajte sponkou dokument, přepis schůzky nebo snímek obrazovky, nebo ho sem přetáhněte, a StrideAI z něj připraví epicy, feature a příběhy. Soubor ze SharePointu nebo OneDrivu si nejdřív stáhněte.",
+  composerLinkHint: "StrideAI neumí otevřít odkazy na SharePoint, OneDrive ani Teams. Stáhněte soubor a nahrajte ho sem.",
+  chooseFile: "Vybrat soubor",
   composerDropHint: "Pusťte sem PDF, Word, přepisy nebo snímky obrazovky a připojte je",
   documentLimit: "Ke zprávě můžete připojit nejvýše {count} dokumentů.",
   documentEmpty: "Jeden dokument neobsahoval čitelný text a byl vynechán.",
@@ -2367,6 +2371,15 @@ export const cs: Messages = {
   capBugTitle: "Chyba ze snímku obrazovky",
   capBugDetail: "Vložte snímek obrazovky a StrideAI chybu sepíše",
   capBugPrompt: "Zaznamenejte chybu podle snímku obrazovky, který vkládám: ",
+  capBacklogDocTitle: "Backlog z dokumentu",
+  capBacklogDocDetail: "Nahrajte dokument s požadavky, poznámky ze schůzky nebo přepis a získejte epicy, feature a příběhy ke kontrole",
+  capBacklogDocWords:
+    "nahrát nahrání upload soubor dokument schůzka porada přepis poznámky požadavky specifikace sharepoint onedrive teams word pdf epic feature příběh story",
+  backlogDocPrompt: "Navrhni z přiloženého dokumentu backlog: epicy, feature a uživatelské příběhy, které zkontroluji.",
+  backlogDocUnderPrompt: "Navrhni z přiloženého dokumentu práci pod #{id}, kterou zkontroluji.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} není Epic ani Feature, takže pod něj nelze přidat nové položky. Otevřete Epic nebo Feature, nebo nahrajte dokument a začněte odshora.",
   capImplementTitle: "Implementovat pracovní položku",
   capImplementDetail: "Kód v nové větvi a propojená žádost o přijetí změn",
   capImplementPrompt: "Implementujte to v nové větvi a otevřete žádost o přijetí změn: pracovní položka #",

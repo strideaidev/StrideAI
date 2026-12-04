@@ -9,8 +9,7 @@ import {
   documentTitle,
   isDocumentFile,
   MAX_DOCUMENTS,
-  readDocument,
-  toChatDocument,
+  readChatDocuments,
 } from "../features/intake/documents";
 
 export interface PromptChoice {
@@ -135,6 +134,14 @@ export interface ComposerProps {
   exploreOpen?: boolean;
 }
 
+/** Links StrideAI cannot open: it has no sign-in to SharePoint, OneDrive or Teams, so the file has to be uploaded. */
+const CLOUD_LINK = /https?:\/\/[^\s/]*(sharepoint\.com|onedrive\.live\.com|1drv\.ms|teams\.microsoft\.com|teams\.live\.com)\b/i;
+
+/** Whether the typed text holds a SharePoint, OneDrive or Teams link. */
+export function hasCloudLink(text: string): boolean {
+  return CLOUD_LINK.test(text);
+}
+
 /** The message box: autocomplete for #work items, !pull requests, @people and /prompts, plus screenshots. */
 export function Composer({
   project,
@@ -253,20 +260,8 @@ export function Composer({
       return;
     }
     try {
-      const read = await Promise.all(files.slice(0, room).map(readDocument));
-      const kept = read.filter((file) => file.text.trim());
-      const added = kept.map((file) => toChatDocument(file.name, file.text, undefined, file));
-      // The chat keeps the first part of a long file; a backlog design reads all of it, from this browser.
-      added.forEach((document, index) => {
-        // A long document keeps its full text in this browser for Backlog design, which reads all of it.
-        if (document.chars > document.text.length && document.fence) {
-          const { fence } = document;
-          void import(/* webpackChunkName: "backlog-text" */ "../features/backlogDesign/draftStore")
-            .then(({ saveFullText }) => saveFullText(fence, kept[index].text))
-            .catch(() => undefined);
-        }
-      });
-      if (added.length < read.length) onError(t("documentEmpty"));
+      const { documents: added, empty } = await readChatDocuments(files.slice(0, room));
+      if (empty) onError(t("documentEmpty"));
       onDocuments([...documents, ...added]);
       if (files.length > room) onError(t("documentLimit", { count: MAX_DOCUMENTS }));
     } catch (error) {
@@ -376,6 +371,15 @@ export function Composer({
             </span>
           ))}
         </div>
+      )}
+      {onDocuments && enabled && hasCloudLink(value) && (
+        <p className="composer-link-hint" role="status">
+          <IconPaperclip size={13} />
+          <span>{t("composerLinkHint")}</span>
+          <button type="button" className="link-button" disabled={running} onClick={() => fileRef.current?.click()}>
+            {t("chooseFile")}
+          </button>
+        </p>
       )}
       <div className="composer-row">
         {onExplore && (

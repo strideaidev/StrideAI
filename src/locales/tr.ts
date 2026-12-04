@@ -1236,6 +1236,8 @@ export const tr: Messages = {
     "#{id} kabul ölçütlerinden mutlu yol, hatalar ve uç durumlar için somut adımlar ve beklenen sonuçlarla test senaryoları yaz ve bunları öğeye bağlı olarak oluşturmayı öner.",
   studioBreakdown: "Parçala",
   studioBreakdownHint: "Bir alt seviyedeki alt öğeler",
+  studioBacklogDoc: "Belgeden ekle",
+  studioBacklogDocHint: "Bir belge yükleyin ve öğeleri bu öğenin altında tasarlayın",
   studioBreakdownPrompt:
     "#{id} öğesini açıklamaları ve kabul ölçütleriyle küçük, bağımsız alt öğelere parçala ve oluşturmadan önce düzenleyebilmem için draft_breakdown ile bir taslak olarak göster.",
   studioDiagram: "Diyagram",
@@ -1423,9 +1425,11 @@ export const tr: Messages = {
   intakeEditHint: "Burada düzenleyin ya da StrideAI'ya neyi değiştireceğini söyleyin. Oluşturma yine onayınızı ister.",
   intakeProposed: "Öğeler aşağıda onayınızı bekliyor.",
   attachFiles:
-    "Dosya ekleyin: PDF, Word (.docx), toplantı dökümleri (.vtt, .srt), ekran görüntüleri, .md, .txt veya .csv. SharePoint veya OneDrive dosyalarını önce indirin. Dosyaları buraya sürükleyip bırakabilirsiniz de.",
+    "Dosya yükleyin: PDF, Word (.docx), toplantı dökümleri (.vtt, .srt), ekran görüntüleri, .md, .txt veya .csv. SharePoint veya OneDrive'daki dosyayı önce indirin. Dosyaları buraya da bırakabilirsiniz.",
   composerAttachHint:
-    "PDF, Word, toplantı dökümü veya ekran görüntülerini ataçla ekleyin ya da buraya sürükleyin. SharePoint veya OneDrive dosyalarını önce indirin.",
+    "Ataçla bir belge, toplantı dökümü veya ekran görüntüsü yükleyin ya da buraya bırakın; StrideAI bundan epic, feature ve hikâyeler hazırlar. SharePoint veya OneDrive'daki dosyayı önce indirin.",
+  composerLinkHint: "StrideAI, SharePoint, OneDrive veya Teams bağlantılarını açamaz. Dosyayı indirip buraya yükleyin.",
+  chooseFile: "Dosya seç",
   composerDropHint: "Eklemek için PDF, Word, döküm veya ekran görüntülerini buraya bırakın",
   documentLimit: "Mesaj başına en fazla {count} belge ekleyebilirsiniz.",
   documentEmpty: "Bir belgede okunabilir metin yoktu ve dışarıda bırakıldı.",
@@ -2289,6 +2293,16 @@ export const tr: Messages = {
   capBugTitle: "Ekran görüntüsünden hata",
   capBugDetail: "Ekran görüntüsünü yapıştırın, StrideAI hatayı yazsın",
   capBugPrompt: "Yapıştırdığım ekran görüntüsü için bir hata kaydet: ",
+  capBacklogDocTitle: "Belgeden backlog",
+  capBacklogDocDetail:
+    "Bir gereksinim belgesi, toplantı notları veya toplantı dökümü yükleyin; incelemeniz için epic, feature ve hikâyeler hazırlansın",
+  capBacklogDocWords:
+    "yükle yükleme upload dosya belge doküman toplantı döküm transkript notlar gereksinim şartname sharepoint onedrive teams word pdf epic feature hikaye hikâye",
+  backlogDocPrompt: "Ekteki belgeden bir backlog tasarla: incelemem için epic, feature ve kullanıcı hikâyeleri.",
+  backlogDocUnderPrompt: "Ekteki belgeden #{id} altındaki işleri incelemem için tasarla.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} bir Epic veya Feature değil, bu yüzden altına yeni öğe eklenemez. Bir Epic veya Feature açın ya da en üstten başlamak için belgeyi yükleyin.",
   capImplementTitle: "Bir iş öğesini geliştir",
   capImplementDetail: "Yeni bir branch'te kod ve bağlı pull request",
   capImplementPrompt: "Bunu yeni bir branch'te geliştir ve pull request aç: iş öğesi #",

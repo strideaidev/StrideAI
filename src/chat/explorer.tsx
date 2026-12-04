@@ -14,7 +14,7 @@ import {
   teamPromptCard,
 } from "../assistant/explore";
 import { getLanguage, t } from "../i18n";
-import { IconBoard, IconChart, IconComment, IconDownload, IconEdit, IconPin, IconSearch, IconUsers } from "./icons";
+import { IconBoard, IconChart, IconComment, IconDownload, IconEdit, IconPin, IconSearch, IconUpload, IconUsers } from "./icons";
 import { Role, ROLES, TeamPrompt } from "../settings/settingsStore";
 
 export { teamPromptCard } from "../assistant/explore";
@@ -41,6 +41,8 @@ interface ExplorerProps {
   role?: Role | "";
   onRole?: (role: Role | "") => void;
   onPick: (prompt: string, edit: boolean) => void;
+  /** Opens the file picker for a capability that starts from a file; without it those capabilities are left out. */
+  onUpload?: () => void;
   /** Inside the message box panel instead of the empty chat. */
   compact?: boolean;
   /** Enables personal favourites and recent prompts, kept in this browser per project. */
@@ -80,11 +82,24 @@ function Star({ entry }: { entry: Favourite }): React.JSX.Element | null {
   );
 }
 
-function ExploreItem({ capability, onPick }: { capability: Capability; onPick: ExplorerProps["onPick"] }): React.JSX.Element {
-  const Icon = KIND_ICONS[capability.kind];
+function ExploreItem({
+  capability,
+  onPick,
+  onUpload,
+}: {
+  capability: Capability;
+  onPick: ExplorerProps["onPick"];
+  onUpload?: () => void;
+}): React.JSX.Element {
+  const Icon = capability.upload ? IconUpload : KIND_ICONS[capability.kind];
   return (
     <div className="explore-item-wrap">
-      <button type="button" className="explore-item" onClick={() => onPick(capability.prompt, capability.edit)} title={capability.prompt}>
+      <button
+        type="button"
+        className="explore-item"
+        onClick={() => (capability.upload ? onUpload?.() : onPick(capability.prompt, capability.edit))}
+        title={capability.upload ? capability.detail : capability.prompt}
+      >
         <span className={`explore-icon kind-${capability.kind}`} aria-hidden="true">
           <Icon size={16} />
         </span>
@@ -94,13 +109,24 @@ function ExploreItem({ capability, onPick }: { capability: Capability; onPick: E
         </span>
         <em className={`explore-kind kind-${capability.kind}`}>{t(KIND_LABELS[capability.kind])}</em>
       </button>
-      <Star entry={{ title: capability.title, prompt: capability.prompt, ...(capability.edit ? { edit: true } : {}) }} />
+      {!capability.upload && (
+        <Star entry={{ title: capability.title, prompt: capability.prompt, ...(capability.edit ? { edit: true } : {}) }} />
+      )}
     </div>
   );
 }
 
 /** Everything StrideAI can do, grouped, with what each one gives back; picking one asks it or starts the message. */
-export function Explorer({ suggested, teamPrompts = [], role = "", onRole, onPick, compact, projectId }: ExplorerProps): React.JSX.Element {
+export function Explorer({
+  suggested,
+  teamPrompts = [],
+  role = "",
+  onRole,
+  onPick,
+  onUpload,
+  compact,
+  projectId,
+}: ExplorerProps): React.JSX.Element {
   const hasSuggested = suggested.length > 0 || !!onRole;
   const [favourites, setFavourites] = React.useState<Favourite[]>(() => (projectId ? loadFavourites(projectId) : []));
   const recents = React.useMemo(() => (projectId ? loadRecents(projectId) : []), [projectId]);
@@ -131,10 +157,13 @@ export function Explorer({ suggested, teamPrompts = [], role = "", onRole, onPic
       row.removeEventListener("scroll", update);
     };
   }, []);
-  const all = capabilities();
+  // A capability that starts from a file needs the page's file picker.
+  const all = capabilities().filter((item) => !item.upload || !!onUpload);
   const query = search.trim().toLocaleLowerCase(getLanguage());
   const matches = (text: string) => text.toLocaleLowerCase(getLanguage()).includes(query);
-  const found = query ? all.filter((item) => matches(item.title) || matches(item.detail) || matches(item.prompt)) : [];
+  const found = query
+    ? all.filter((item) => matches(item.title) || matches(item.detail) || matches(item.prompt) || matches(item.words || ""))
+    : [];
   const teamCards = teamPrompts.length ? teamPrompts.map(teamPromptCard) : suggested.filter((item) => item.team);
   const foundTeam = query ? teamCards.filter((item) => matches(item.title) || matches(item.prompt) || matches(item.badge || "")) : [];
   const tabs: { id: ExploreGroup | "suggested" | "team" | "mine"; label: string }[] = [
@@ -206,7 +235,7 @@ export function Explorer({ suggested, teamPrompts = [], role = "", onRole, onPic
           <div className="explore-grid">
             {foundTeam.length > 0 && <div className="suggestions explore-team">{suggestionButtons(foundTeam)}</div>}
             {found.map((item) => (
-              <ExploreItem key={item.id} capability={item} onPick={onPick} />
+              <ExploreItem key={item.id} capability={item} onPick={onPick} onUpload={onUpload} />
             ))}
             {!found.length && !foundTeam.length && <p className="explore-empty">{t("exploreNoMatch")}</p>}
           </div>
@@ -249,7 +278,7 @@ export function Explorer({ suggested, teamPrompts = [], role = "", onRole, onPic
                 {pinned.length > 0 && <div className="suggestions">{suggestionButtons(pinned)}</div>}
                 <div className="explore-grid role-starts">
                   {quickStarts(role).map((item) => (
-                    <ExploreItem key={item.id} capability={item} onPick={onPick} />
+                    <ExploreItem key={item.id} capability={item} onPick={onPick} onUpload={onUpload} />
                   ))}
                 </div>
               </>
@@ -271,7 +300,7 @@ export function Explorer({ suggested, teamPrompts = [], role = "", onRole, onPic
             {all
               .filter((item) => item.group === group)
               .map((item) => (
-                <ExploreItem key={item.id} capability={item} onPick={onPick} />
+                <ExploreItem key={item.id} capability={item} onPick={onPick} onUpload={onUpload} />
               ))}
           </div>
         )}

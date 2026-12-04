@@ -1318,6 +1318,8 @@ export const ja: Messages = {
     "#{id} の受け入れ基準から、正常系、失敗、エッジ ケースのテスト ケースを具体的な手順と期待される結果付きで作成し、項目にリンクして作成することを提案してください。",
   studioBreakdown: "分割",
   studioBreakdownHint: "1 つ下のレベルの子項目",
+  studioBacklogDoc: "ドキュメントから追加",
+  studioBacklogDocHint: "ドキュメントをアップロードして、この項目の配下の項目を設計します",
   studioBreakdownPrompt:
     "#{id} を、説明と受け入れ基準を備えた小さく独立した子項目に分割し、作成前に編集できるよう draft_breakdown でアウトラインとして表示してください。",
   studioDiagram: "図",
@@ -1508,9 +1510,12 @@ export const ja: Messages = {
   intakeEditHint: "ここで編集するか、変更内容を StrideAI に伝えてください。作成時にも承認が求められます。",
   intakeProposed: "項目は下で承認を待っています。",
   attachFiles:
-    "ファイルを添付: PDF、Word (.docx)、会議の文字起こし (.vtt、.srt)、スクリーンショット、.md、.txt、.csv。SharePoint や OneDrive のファイルは先にダウンロードしてください。ここにドラッグして添付することもできます。",
+    "ファイルをアップロード: PDF、Word (.docx)、会議の文字起こし (.vtt、.srt)、スクリーンショット、.md、.txt、.csv。SharePoint や OneDrive のファイルは先にダウンロードしてください。ここにドロップすることもできます。",
   composerAttachHint:
-    "クリップのボタンで PDF、Word、会議の文字起こし、スクリーンショットを添付するか、ここにドラッグしてください。SharePoint や OneDrive のファイルは先にダウンロードしてください。",
+    "クリップのボタンでドキュメント、会議の文字起こし、スクリーンショットをアップロードするか、ここにドロップすると、StrideAI がエピック、機能、ストーリーを作成します。SharePoint や OneDrive のファイルは先にダウンロードしてください。",
+  composerLinkHint:
+    "StrideAI は SharePoint、OneDrive、Teams のリンクを開けません。ファイルをダウンロードして、ここにアップロードしてください。",
+  chooseFile: "ファイルを選択",
   composerDropHint: "PDF、Word、文字起こし、スクリーンショットをドロップして添付",
   documentLimit: "1 つのメッセージに添付できるドキュメントは {count} 件までです。",
   documentEmpty: "読み取れるテキストがないドキュメントがあったため、除外しました。",
@@ -2376,6 +2381,15 @@ export const ja: Messages = {
   capBugTitle: "スクリーンショットからバグを作成",
   capBugDetail: "スクリーンショットを貼り付けると、StrideAI がバグを作成",
   capBugPrompt: "貼り付けるスクリーンショットのバグを登録してください: ",
+  capBacklogDocTitle: "ドキュメントからバックログ",
+  capBacklogDocDetail: "要件ドキュメント、会議メモ、文字起こしをアップロードすると、確認用のエピック、機能、ストーリーが作成されます",
+  capBacklogDocWords:
+    "アップロード upload ファイル ドキュメント 文書 会議 ミーティング 文字起こし トランスクリプト メモ 議事録 要件 仕様 sharepoint onedrive teams word pdf エピック epic 機能 feature ストーリー story",
+  backlogDocPrompt: "添付のドキュメントからバックログを設計してください。確認用のエピック、機能、ユーザー ストーリーをお願いします。",
+  backlogDocUnderPrompt: "添付のドキュメントから #{id} の配下の作業を設計してください。確認します。",
+  backlogDocChat: "バックログ · {name}",
+  backlogDocParentOnly:
+    "#{id} はエピックでも機能でもないため、その配下に新しい項目を追加できません。エピックまたは機能を開くか、ドキュメントをアップロードして最上位から始めてください。",
   capImplementTitle: "作業項目を実装",
   capImplementDetail: "新しいブランチ上のコードと、リンクされたプル リクエスト",
   capImplementPrompt: "新しいブランチで実装し、プル リクエストを作成してください: 作業項目 #",

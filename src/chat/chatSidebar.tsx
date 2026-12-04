@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Conversation } from "../assistant/conversations";
 import { t } from "../i18n";
-import { IconAlert, IconChart, IconPlus, IconSettings, IconTeammate, IconTrash, IconUsers } from "./icons";
+import { IconAlert, IconChart, IconPlus, IconSettings, IconTeammate, IconTrash, IconUpload, IconUsers } from "./icons";
 
 function groupByDate(conversations: Conversation[]): { label: string; items: Conversation[] }[] {
   const startOfToday = new Date().setHours(0, 0, 0, 0);
@@ -31,6 +31,8 @@ export interface ChatSidebarProps {
   qualityOpen?: boolean;
   onOpenQuality?: () => void;
   onNew: () => void;
+  /** Starts a backlog from a document the person picks; the row is left out without it. */
+  onBacklogDoc?: () => void;
   onOpen: (id: string) => void;
   onRemove: (id: string) => void;
   onOpenSettings: () => void;
@@ -46,6 +48,7 @@ export function ChatSidebar({
   qualityOpen,
   onOpenQuality,
   onNew,
+  onBacklogDoc,
   onOpen,
   onRemove,
   onOpenSettings,
@@ -58,6 +61,12 @@ export function ChatSidebar({
           <IconPlus size={16} />
           {t("newChat")}
         </button>
+        {onBacklogDoc && (
+          <button type="button" className="sidebar-link" title={t("capBacklogDocDetail")} onClick={onBacklogDoc}>
+            <IconUpload size={16} />
+            <span className="sidebar-link-text">{t("capBacklogDocTitle")}</span>
+          </button>
+        )}
         {onOpenQuality && (
           <button
             type="button"

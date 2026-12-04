@@ -68,7 +68,7 @@ function culture(): string {
  * Opens the StrideAI hub on the picked items. The address comes from Azure DevOps itself: this menu's own page is served
  * from the extension's file host, so its location says nothing about the organization.
  */
-async function open(link: { ids?: number[]; query?: string; action?: string }): Promise<void> {
+async function open(link: { ids?: number[]; query?: string; action?: string; upload?: number }): Promise<void> {
   const ado = await currentProject();
   const navigation = await SDK.getService<{ navigate(url: string): void }>(CommonServiceIds.HostNavigationService);
   navigation.navigate(hubUrl(ado.collectionUri, ado.name, link));
@@ -99,6 +99,15 @@ void SDK.ready().then(() => {
           ...WORKBENCH_ACTION_IDS.map((action) => ({ id: `strideai-${action}`, text: LABELS[action], action: run(action) })),
           { id: "strideai-sep", text: "", separator: true },
           { id: "strideai-workbench", text: "Open in Workbench…", action: run() },
+          {
+            id: "strideai-backlog-doc",
+            text: "Add from a document…",
+            title: "Upload a document and design the items under this Epic or Feature",
+            action: (clicked: unknown) => {
+              const [first] = pickedAtClick(clicked, shown);
+              if (first) void open({ upload: first });
+            },
+          },
           ...((await quickSumsOn())
             ? [
                 {

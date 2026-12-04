@@ -3127,6 +3127,119 @@ form.setup-card {
   margin-top: 2px;
 }
 
+/* Backlog from a document: the upload card on the chat start and in the Details box panel. */
+
+.upload-card {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 760px;
+  padding: 14px 16px;
+  border: 1px dashed var(--ai-border-strong);
+  border-radius: 14px;
+  background: var(--ai-surface);
+  text-align: left;
+}
+
+.upload-card.over {
+  border-color: var(--ai-accent);
+  background: var(--ai-accent-soft);
+}
+
+.upload-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ai-accent-soft);
+  color: var(--ai-accent);
+}
+
+.upload-text {
+  min-width: 0;
+}
+
+.upload-text > strong {
+  font-size: 14px;
+}
+
+.upload-text p {
+  margin: 2px 0 0;
+  color: var(--ai-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.upload-text .upload-under {
+  color: var(--ai-text);
+  font-weight: 600;
+}
+
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.upload-text .upload-types {
+  margin: 8px 0 4px;
+  font-size: 12px;
+}
+
+.upload-text > .link-button {
+  margin: 0 0 0 -4px;
+  color: var(--ai-accent);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.upload-help {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ai-bg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.upload-help ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.upload-help li + li {
+  margin-top: 4px;
+}
+
+.composer-link-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ai-accent-soft);
+  color: var(--ai-text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.composer-link-hint svg {
+  flex: none;
+}
+
+.composer-link-hint span {
+  flex: 1;
+  min-width: 180px;
+}
+
 /* Settings */
 
 .settings {

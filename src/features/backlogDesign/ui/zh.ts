@@ -143,6 +143,21 @@ const zh: typeof en = {
   backlogUndoAll: "全部復原 ({count})",
   backlogRecycledTitle: "已將 {count} 個工作項目移至資源回收筒",
   backlogRecycledHint: "您可以從 Boards 的資源回收筒還原。",
+
+  uploadBody: "上傳需求文件、會議記錄或會議文字記錄。StrideAI 會設計 Epic、Feature 與使用者故事供您檢閱。在您核准之前不會建立任何項目。",
+  uploadDrop: "或拖放到這裡",
+  uploadTypes: "PDF、Word (.docx)、文字記錄 (.vtt、.srt)、.md、.txt、.csv · 最多 {count} 個檔案，每個 {size} MB",
+  uploadUnder: "新項目會放在 #{id} 底下。",
+  uploadHelpLink: "我的檔案在 SharePoint、OneDrive 或 Teams",
+  uploadHelpTitle: "如何把檔案帶到這裡",
+  uploadHelpTeams:
+    "Teams 會議：在 Teams 中開啟會議的重點回顧，然後下載文字記錄 (.docx 或 .vtt)。如果沒有下載選項，請洽詢召集人：預設只有召集人可以下載。",
+  uploadHelpSharePoint:
+    "SharePoint 或 OneDrive：選取檔案，選擇 [下載]，然後在這裡選擇該檔案。StrideAI 不會登入您的 Microsoft 365，因此無法開啟 SharePoint 或 OneDrive 連結。",
+  uploadHelpOffice: "PowerPoint、Excel、舊版 Word (.doc)：請先另存為 PDF。",
+  uploadHelpRecordings: "錄製內容：不會讀取音訊與視訊。請使用文字記錄。",
+  uploadHelpWiki: "Azure DevOps Wiki 頁面：不需要上傳。請在訊息中指出頁面名稱。",
+  uploadHelpPrivacy: "檔案會在您的瀏覽器中讀取。其文字會傳送到您專案使用的 AI 模型。",
 };
 
 export default zh;

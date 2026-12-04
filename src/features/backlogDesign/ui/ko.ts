@@ -143,6 +143,22 @@ const ko: typeof en = {
   backlogUndoAll: "모두 실행 취소 ({count})",
   backlogRecycledTitle: "작업 항목 {count}개를 휴지통으로 옮겼습니다",
   backlogRecycledHint: "Boards의 휴지통에서 복원할 수 있습니다.",
+
+  uploadBody:
+    "요구 사항 문서, 회의 노트 또는 회의 대본을 업로드하세요. StrideAI가 검토할 에픽, 기능, 사용자 스토리를 설계합니다. 승인하기 전에는 아무것도 만들어지지 않습니다.",
+  uploadDrop: "또는 여기에 놓기",
+  uploadTypes: "PDF, Word(.docx), 대본(.vtt, .srt), .md, .txt, .csv · 최대 {count}개 파일, 각 {size}MB",
+  uploadUnder: "새 항목은 #{id} 아래에 만들어집니다.",
+  uploadHelpLink: "파일이 SharePoint, OneDrive 또는 Teams에 있습니다",
+  uploadHelpTitle: "파일을 여기로 가져오는 방법",
+  uploadHelpTeams:
+    "Teams 모임: Teams에서 모임 요약을 열고 대본(.docx 또는 .vtt)을 다운로드하세요. 다운로드 옵션이 없으면 이끌이에게 요청하세요. 기본적으로 이끌이만 다운로드할 수 있습니다.",
+  uploadHelpSharePoint:
+    "SharePoint 또는 OneDrive: 파일을 선택하고 다운로드를 선택한 다음 여기에서 선택하세요. StrideAI는 사용자의 Microsoft 365에 로그인하지 않으므로 SharePoint 또는 OneDrive 링크를 열 수 없습니다.",
+  uploadHelpOffice: "PowerPoint, Excel, 이전 Word(.doc): 먼저 PDF로 저장하세요.",
+  uploadHelpRecordings: "녹음/녹화: 오디오와 비디오는 읽지 않습니다. 대본을 사용하세요.",
+  uploadHelpWiki: "Azure DevOps 위키 페이지: 업로드가 필요 없습니다. 메시지에 페이지 이름을 적으세요.",
+  uploadHelpPrivacy: "파일은 브라우저에서 읽습니다. 텍스트는 프로젝트에서 사용하는 AI 모델로 전송됩니다.",
 };
 
 export default ko;

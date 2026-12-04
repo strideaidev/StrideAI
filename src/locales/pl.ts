@@ -1327,6 +1327,8 @@ export const pl: Messages = {
     "Na podstawie kryteriów akceptacji #{id} napisz przypadki testowe dla ścieżki pozytywnej, błędów i przypadków brzegowych, z konkretnymi krokami i oczekiwanymi wynikami, i zaproponuj ich utworzenie z powiązaniem z elementem.",
   studioBreakdown: "Podziel",
   studioBreakdownHint: "Elementy podrzędne na następnym niższym poziomie",
+  studioBacklogDoc: "Dodaj z dokumentu",
+  studioBacklogDocHint: "Prześlij dokument i zaprojektuj elementy pod tym elementem",
   studioBreakdownPrompt:
     "Podziel #{id} na małe, samodzielne elementy podrzędne z opisami i kryteriami akceptacji i pokaż je jako konspekt za pomocą draft_breakdown, abym mógł je edytować przed utworzeniem.",
   studioDiagram: "Diagram",
@@ -1516,9 +1518,11 @@ export const pl: Messages = {
   intakeEditHint: "Edytuj tutaj lub powiedz StrideAI, co zmienić. Tworzenie nadal wymaga Twojego zatwierdzenia.",
   intakeProposed: "Elementy oczekują na Twoje zatwierdzenie poniżej.",
   attachFiles:
-    "Dołącz pliki: PDF, Word (.docx), transkrypcje spotkań (.vtt, .srt), zrzuty ekranu, .md, .txt lub .csv. Pliki z SharePoint lub OneDrive najpierw pobierz. Możesz też przeciągnąć pliki tutaj.",
+    "Prześlij pliki: PDF, Word (.docx), transkrypcje spotkań (.vtt, .srt), zrzuty ekranu, .md, .txt lub .csv. Plik z SharePoint lub OneDrive najpierw pobierz. Możesz też upuścić pliki tutaj.",
   composerAttachHint:
-    "Dołącz PDF, Word, transkrypcje spotkań lub zrzuty ekranu spinaczem albo przeciągnij je tutaj. Pliki z SharePoint lub OneDrive najpierw pobierz.",
+    "Prześlij spinaczem dokument, transkrypcję spotkania lub zrzut ekranu albo upuść go tutaj, a StrideAI przygotuje z niego epiki, funkcje i historyjki. Plik z SharePoint lub OneDrive najpierw pobierz.",
+  composerLinkHint: "StrideAI nie może otwierać linków do SharePoint, OneDrive ani Teams. Pobierz plik i prześlij go tutaj.",
+  chooseFile: "Wybierz plik",
   composerDropHint: "Upuść PDF, Word, transkrypcje lub zrzuty ekranu, aby je dołączyć",
   documentLimit: "Do jednej wiadomości możesz dołączyć maksymalnie {count} dokumentów.",
   documentEmpty: "Jeden z dokumentów nie zawierał czytelnego tekstu i został pominięty.",
@@ -2391,6 +2395,16 @@ export const pl: Messages = {
   capBugTitle: "Usterka ze zrzutu ekranu",
   capBugDetail: "Wklej zrzut ekranu, a StrideAI opisze usterkę",
   capBugPrompt: "Zarejestruj usterkę na podstawie wklejanego zrzutu ekranu: ",
+  capBacklogDocTitle: "Backlog z dokumentu",
+  capBacklogDocDetail:
+    "Prześlij dokument z wymaganiami, notatki ze spotkania lub transkrypcję i otrzymaj epiki, funkcje i historyjki do przejrzenia",
+  capBacklogDocWords:
+    "prześlij przesyłanie wgraj upload plik dokument spotkanie transkrypcja notatki wymagania specyfikacja sharepoint onedrive teams word pdf epik epic feature funkcja historyjka story",
+  backlogDocPrompt: "Zaprojektuj backlog na podstawie załączonego dokumentu: epiki, funkcje i historyjki użytkownika do mojego przeglądu.",
+  backlogDocUnderPrompt: "Zaprojektuj pracę pod #{id} na podstawie załączonego dokumentu, do mojego przeglądu.",
+  backlogDocChat: "Backlog · {name}",
+  backlogDocParentOnly:
+    "#{id} nie jest epikiem ani funkcją, więc nowe elementy nie mogą trafić pod ten element. Otwórz epik lub funkcję albo prześlij dokument, aby zacząć od góry.",
   capImplementTitle: "Zaimplementuj element roboczy",
   capImplementDetail: "Kod w nowej gałęzi i powiązane żądanie ściągnięcia",
   capImplementPrompt: "Zaimplementuj to w nowej gałęzi i otwórz żądanie ściągnięcia: element roboczy #",

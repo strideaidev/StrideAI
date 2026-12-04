@@ -144,6 +144,22 @@ const pl: typeof en = {
   backlogUndoAll: "Cofnij wszystko ({count})",
   backlogRecycledTitle: "Przeniesiono {count} elementów roboczych do Kosza",
   backlogRecycledHint: "Możesz je przywrócić z Kosza w Boards.",
+
+  uploadBody:
+    "Prześlij dokument z wymaganiami, notatki ze spotkania lub transkrypcję spotkania. StrideAI zaprojektuje epiki, funkcje i historyjki użytkownika do Twojego przeglądu. Nic nie zostanie utworzone, dopóki tego nie zatwierdzisz.",
+  uploadDrop: "lub upuść go tutaj",
+  uploadTypes: "PDF, Word (.docx), transkrypcje (.vtt, .srt), .md, .txt, .csv · do {count} plików, każdy do {size} MB",
+  uploadUnder: "Nowe elementy trafią pod #{id}.",
+  uploadHelpLink: "Mój plik jest w SharePoint, OneDrive lub Teams",
+  uploadHelpTitle: "Jak dostarczyć tu plik",
+  uploadHelpTeams:
+    "Spotkanie w Teams: otwórz podsumowanie spotkania w Teams i pobierz transkrypcję (.docx lub .vtt). Jeśli nie ma opcji pobierania, poproś organizatora: domyślnie tylko organizatorzy mogą ją pobrać.",
+  uploadHelpSharePoint:
+    "SharePoint lub OneDrive: zaznacz plik, wybierz Pobierz, a potem wybierz go tutaj. StrideAI nie może otwierać linków do SharePoint ani OneDrive, ponieważ nie loguje się do Twojego Microsoft 365.",
+  uploadHelpOffice: "PowerPoint, Excel, stary Word (.doc): najpierw zapisz jako PDF.",
+  uploadHelpRecordings: "Nagrania: dźwięk i wideo nie są odczytywane. Użyj transkrypcji.",
+  uploadHelpWiki: "Strona wiki Azure DevOps: nie trzeba nic przesyłać. Podaj nazwę strony w wiadomości.",
+  uploadHelpPrivacy: "Plik jest odczytywany w Twojej przeglądarce. Jego tekst trafia do modelu AI używanego w Twoim projekcie.",
 };
 
 export default pl;
