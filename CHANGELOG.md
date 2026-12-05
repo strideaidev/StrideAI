@@ -2,6 +2,15 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.95.0
+
+**For organization administrators:** this version asks for three new read-only permissions: Analytics, Graph and Identity. An administrator approves them once in **Organization settings > Extensions** before the update installs; until then the organization stays on 0.94.2. StrideAI never changes people, groups or memberships.
+
+- **Faster history charts.** Burnup below an Epic or Feature, the team's cumulative flow and Real time read their history from Azure DevOps Analytics in a few queries. Real time measures up to 200 items instead of 40. When Analytics is off or closed to you, StrideAI reads the history item by item as before.
+- **Find anyone in the organization.** Person fields in Backlog from a document offer **Someone else…** to search the whole organization by name or email, and the chat can find people and list who is in a security group such as Project Administrators.
+- **See which page starts slowly.** **Settings > Check setup** now shows how long each StrideAI page took to open the last time, step by step (connect, server check, project, settings, language), and marks a page that took more than 5 seconds. Send it along when a page feels slow, on Azure DevOps Server above all.
+- **Lighter start.** Settings, the StrideAI box and the other small pages load less code, and the chat loads its settings while it reads your saved chats.
+
 ## 0.94.2
 
 - **Teammates are now called AI teammates.** People asked whether a teammate is AI or a colleague. The menu entry, the page, the Settings tab and the buttons say **AI teammates** in all 13 languages. Every teammate card and chat chip carries an **AI** mark, the row above the message box reads **Ask AI**, and answers given in a role are signed "Name (AI teammate)". A box **What is an AI teammate?** on the page says it plainly: it is AI and not a person in your team, it uses your model and your Azure DevOps permissions, and it changes nothing without your approval. Asking one never messages, assigns or notifies anyone.
