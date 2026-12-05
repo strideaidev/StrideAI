@@ -10,6 +10,7 @@ import { loadSettings } from "../../settings/settingsStore";
 import { loadSums, LoadedSums } from "./loadSums";
 import { StateGroup, SUMS_LIMIT } from "./sums";
 import { st } from "./text";
+import { finishStart } from "../../platform/startTimes";
 
 type View = { state: "loading" } | { state: "note"; text: string } | { state: "ready"; data: LoadedSums };
 
@@ -94,6 +95,7 @@ export function SumsApp(): React.JSX.Element {
         const project = await initializeAdo();
         const settings = await loadSettings(project);
         setLanguage(settings.uiLanguage || detectLanguage());
+        finishStart("sums");
         SDK.notifyLoadSucceeded();
         const ids = selectedIds(configurationOrNothing());
         if (!settings.shared.features.quickSums) setView({ state: "note", text: st("off") });

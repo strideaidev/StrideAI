@@ -52,6 +52,7 @@ export const es: Messages = {
   checkProblems: "Se encontraron {count} problema(s). Consulta los detalles arriba.",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}, API REST {api}",
+  checkStartup: "Tiempo de inicio: {page}",
   checkAddress: "Dirección del servidor",
   checkAddressDiffers:
     "Se usa {used}. La URL pública configurada del servidor es {server}, que este navegador no puede usar, así que StrideAI usa la dirección que abriste.",

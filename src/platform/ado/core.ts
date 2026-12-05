@@ -1,4 +1,5 @@
 import * as SDK from "azure-devops-extension-sdk";
+import { markStart } from "../startTimes";
 import { CommonServiceIds, ILocationService, IProjectPageService } from "../hostServices";
 import { errorText } from "../../lib/errors";
 
@@ -68,9 +69,11 @@ function browserCollectionUri(serviceLocation: string): string {
 
 export async function initializeAdo(): Promise<AdoProject> {
   await SDK.ready();
+  markStart("connect");
   const location = await SDK.getService<ILocationService>(CommonServiceIds.LocationService);
   const serviceLocation = await location.getServiceLocation();
   if (!serviceLocation) throw new Error("Azure DevOps did not provide the current collection URL.");
+  markStart("address");
   let hosted = /(^|\.)dev\.azure\.com$|\.visualstudio\.com$/i.test(new URL(serviceLocation).hostname);
   let serverVersion = "";
   try {
@@ -81,8 +84,12 @@ export async function initializeAdo(): Promise<AdoProject> {
     // Older hosts do not describe themselves; the URL decides.
   }
   environment = { hosted, serverVersion, serviceLocation, collectionUri: serviceLocation };
-  if (!hosted) environment = { ...environment, ...(await findReachableCollection(serviceLocation)) };
+  if (!hosted) {
+    environment = { ...environment, ...(await findReachableCollection(serviceLocation)) };
+    markStart("server check");
+  }
   const project = await currentProject(environment.collectionUri);
+  markStart("project");
   if (!project) {
     throw new Error(
       "StrideAI could not tell which project this page belongs to. Open it from a project's menu or from Project settings, then reload the page.",

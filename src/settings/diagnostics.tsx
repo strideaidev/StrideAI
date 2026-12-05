@@ -15,6 +15,7 @@ import { copyText } from "../lib/clipboard";
 import { t } from "../i18n";
 import { IconAlert, IconCheck, IconClose, IconCopy } from "../chat/icons";
 import { errorText } from "../lib/errors";
+import { describeStart, readStartTimes } from "../platform/startTimes";
 import { checkExtensionData, hasProjectSettings, LoadedSettings, ModelOption } from "./settingsStore";
 
 type CheckState = "ok" | "warn" | "error" | "info";
@@ -24,6 +25,9 @@ interface CheckResult {
   state: CheckState;
   detail: string;
 }
+
+/** A page that takes longer than this to show is marked as slow. */
+const SLOW_START = 5000;
 
 const MARKS: Record<CheckState, string> = { ok: "✓", warn: "!", error: "✗", info: "i" };
 
@@ -82,6 +86,14 @@ export function CheckSetupCard({
       detail:
         env.problem || (differs ? t("checkAddressDiffers", { used: env.collectionUri, server: env.serviceLocation }) : env.collectionUri),
     });
+    // How long each StrideAI page took to start the last time it opened in this browser, slowest first.
+    for (const record of readStartTimes().sort((a, b) => b.total - a.total)) {
+      push({
+        label: t("checkStartup", { page: record.page }),
+        state: record.total > SLOW_START ? "warn" : "info",
+        detail: describeStart(record),
+      });
+    }
     // Cached project data could hide a broken connection, so the checks below read Azure DevOps directly.
     await invalidate(`${project.id}|types`);
     await invalidate(`${project.id}|repos`);

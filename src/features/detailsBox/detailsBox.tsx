@@ -20,6 +20,7 @@ import type { ExecPoint } from "../testExecution/execution";
 import { lastLook, noteVisit } from "../deliveryTrack/catchUp";
 import { TrackSection } from "../deliveryTrack/trackStrip";
 import type { TrackInput, TrackTests } from "../deliveryTrack/track";
+import { finishStart, markStart } from "../../platform/startTimes";
 
 // Sprint goals is off unless turned on, so its line and its words load only for projects that use it.
 const GoalLine = React.lazy(() =>
@@ -46,10 +47,12 @@ export function DetailsBox(): React.JSX.Element {
         const adoProject = await initializeAdo();
         const loaded = await loadSettings(adoProject);
         await loadLanguage(loaded.uiLanguage || detectLanguage()).catch(() => undefined);
+        markStart("language");
         setProject(adoProject);
         setFeatures(loaded.shared.features);
         watchWorkItemForm(setFocus);
         setReady(true);
+        finishStart("details box");
         SDK.notifyLoadSucceeded();
       })
       .catch((reason: unknown) => {

@@ -1,11 +1,8 @@
 import type { SuspiciousPassage } from "../features/intake/documentSafety";
 import { errorText } from "../lib/errors";
-
-export type Provider = "azure" | "openai" | "anthropic" | "compatible";
-
-export const PROVIDERS: Provider[] = ["azure", "openai", "anthropic", "compatible"];
-
-export type ModelTier = "fast" | "smart";
+import { keyRequired, ModelTarget, ModelTier, Provider, supportsEmbeddings } from "./providers";
+export { endpointRequired, keyRequired, PROVIDERS, supportsEmbeddings } from "./providers";
+export type { ModelTarget, ModelTier, Provider } from "./providers";
 
 /** How long a reasoning model thinks before it answers. */
 export type ReasoningEffort = "low" | "medium" | "high";
@@ -16,25 +13,6 @@ const DEFAULT_ENDPOINTS: Partial<Record<Provider, string>> = {
 };
 const ANTHROPIC_VERSION = "2023-06-01";
 const MAX_OUTPUT_TOKENS = 8192;
-
-/** One model on one connection, ready to call. */
-export interface ModelTarget {
-  provider: Provider;
-  endpoint: string;
-  /** Azure only; empty uses the v1 API. */
-  apiVersion?: string;
-  apiKey: string;
-  model: string;
-}
-
-export function endpointRequired(provider: Provider): boolean {
-  return provider === "azure" || provider === "compatible";
-}
-
-/** Self-hosted OpenAI-compatible servers often run without a key. */
-export function keyRequired(provider: Provider): boolean {
-  return provider !== "compatible";
-}
 
 export interface ToolCall {
   id: string;
@@ -659,11 +637,6 @@ function versionedChatCompletionsUrl(endpoint: string, deployment: string, apiVe
   const url = new URL(`${base}/openai/deployments/${encodeURIComponent(deployment)}/chat/completions`);
   url.searchParams.set("api-version", apiVersion);
   return url.toString();
-}
-
-/** Whether a connection can turn text into vectors: every OpenAI-compatible provider; Anthropic has no embeddings API. */
-export function supportsEmbeddings(provider: Provider): boolean {
-  return provider !== "anthropic";
 }
 
 /** Embedding models that accept a `dimensions` parameter and keep their meaning when shortened. */

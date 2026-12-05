@@ -134,6 +134,7 @@ export const ru: Messages = {
   checkProblems: "Найдено проблем: {count}. Подробности см. выше.",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}, REST API {api}",
+  checkStartup: "Время запуска: {page}",
   checkAddress: "Адрес сервера",
   checkAddressDiffers:
     "Используется {used}. Настроенный общедоступный URL-адрес сервера — {server}, но этот браузер не может его использовать, поэтому StrideAI использует открытый вами адрес.",

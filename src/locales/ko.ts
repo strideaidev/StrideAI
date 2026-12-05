@@ -128,6 +128,7 @@ export const ko: Messages = {
   checkProblems: "문제가 {count}개 발견되었습니다. 위의 세부 정보를 참조하세요.",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}, REST API {api}",
+  checkStartup: "시작 시간: {page}",
   checkAddress: "서버 주소",
   checkAddressDiffers:
     "{used}을(를) 사용합니다. 서버에 구성된 공용 URL은 {server}이지만 이 브라우저에서 사용할 수 없으므로 StrideAI는 사용자가 연 주소를 사용합니다.",

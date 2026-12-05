@@ -5,6 +5,9 @@ import * as SDK from "azure-devops-extension-sdk";
 import { DetailsBox } from "../features/detailsBox/detailsBox";
 import { watchTheme } from "../platform/theme";
 import "../style.css";
+import { markStart } from "../platform/startTimes";
+
+markStart("scripts");
 
 watchTheme();
 SDK.init({ loaded: false, applyTheme: true });

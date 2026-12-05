@@ -119,6 +119,7 @@ export const zh: Messages = {
   checkProblems: "發現 {count} 個問題。請參閱上方的詳細資料。",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}，REST API {api}",
+  checkStartup: "啟動時間：{page}",
   checkAddress: "伺服器位址",
   checkAddressDiffers: "正在使用 {used}。伺服器設定的公用 URL 為 {server}，但此瀏覽器無法使用，因此 StrideAI 會使用您開啟的位址。",
   checkProject: "讀取此專案",

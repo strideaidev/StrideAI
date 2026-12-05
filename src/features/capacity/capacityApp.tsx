@@ -10,6 +10,7 @@ import { localToday } from "../../lib/dates";
 import { loadSettings } from "../../settings/settingsStore";
 import { CapacityPanel } from "./capacityView";
 import { CapacityOverview, loadCapacityOverview, MAX_TEAMS, SprintChoice } from "./loadCapacity";
+import { finishStart } from "../../platform/startTimes";
 
 interface Saved {
   teams: string[];
@@ -79,6 +80,7 @@ export function CapacityApp(): React.JSX.Element {
           setMode("date");
           setDate(saved.date);
         }
+        finishStart("capacity");
         SDK.notifyLoadSucceeded();
       })
       .catch((reason: unknown) => {

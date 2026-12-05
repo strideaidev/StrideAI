@@ -6,7 +6,8 @@ import { ActionKind } from "../settings/settingsStore";
 import { LOAD_SKILLS, loadSkills } from "./skills";
 import { ROLE_TOOL_FEATURES } from "../features/rolePacks/tools";
 import { roleFeature } from "../features/rolePacks/catalog";
-import { featureOn, toolSwitchedOff } from "../features/switchboard/features";
+import { featureOn } from "../features/switchboard/features";
+import { toolSwitchedOff } from "../features/switchboard/toolSwitch";
 import { isRoleReport } from "../features/rolePacks/report";
 
 /** Tools that change Azure DevOps; they run only after the user approves them on a card. */

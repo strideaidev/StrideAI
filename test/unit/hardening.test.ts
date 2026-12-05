@@ -6,12 +6,14 @@ import { utf8, zip } from "../../src/lib/zip";
 import { executeTool, readOnlyRunTool } from "../../src/assistant/agent";
 import { DecisionDeps, runDecision } from "../../src/assistant/approvals";
 import { DEFAULT_SAFETY } from "../../src/settings/settingsStore";
-import { DEFAULT_FEATURES, toolSwitchedOff } from "../../src/features/switchboard/features";
+import { DEFAULT_FEATURES } from "../../src/features/switchboard/features";
+import { toolSwitchedOff } from "../../src/features/switchboard/toolSwitch";
 import { BUILT_IN_SKILL_IDS, skillTurningOff } from "../../src/assistant/skills";
 import { maskedPassage, setEmbeddingSecretRules } from "../../src/features/wikiSearch/semantic";
 import { BUILT_IN_RULES, customRules } from "../../src/assistant/redact";
 import * as fs from "fs";
 import * as path from "path";
+import { describeStart, finishStart, markStart, readStartTimes, resetStartForTests } from "../../src/platform/startTimes";
 
 let failures = 0;
 function check(name: string, condition: unknown, detail?: unknown) {
@@ -287,6 +289,43 @@ const throws = (run: () => unknown, pattern: RegExp) => {
   setEmbeddingSecretRules([]);
   check("wiki: nothing masked when the project turned Hide secrets off", maskedPassage(`key ${sampleKey}`).includes(sampleKey));
   setEmbeddingSecretRules(BUILT_IN_RULES);
+
+  // Start-up timings: each page keeps its last start, steps are shown as the time each one took.
+  const stored = new Map<string, string>();
+  const realStorage = (globalThis as any).localStorage;
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+  };
+  resetStartForTests();
+  markStart("scripts");
+  markStart("connect");
+  finishStart("details box");
+  finishStart("details box again");
+  const starts = readStartTimes();
+  check("start: one record for the page, later finishes ignored", starts.length === 1 && starts[0].page === "details box", starts);
+  check(
+    "start: steps end with show and line reads in seconds",
+    starts[0].steps.map((entry) => entry.step).join(",") === "scripts,connect,show" &&
+      /^\d+\.\d s \(scripts /.test(describeStart(starts[0])),
+    describeStart(starts[0]),
+  );
+  check(
+    "start: step times are the gaps between marks",
+    describeStart({
+      page: "x",
+      when: "",
+      total: 3500,
+      steps: [
+        { step: "a", at: 500 },
+        { step: "b", at: 3000 },
+        { step: "show", at: 3500 },
+      ],
+    }) === "3.5 s (a 0.5 s, b 2.5 s, show 0.5 s)",
+  );
+  stored.set("strideai.startTimes", "not json");
+  check("start: unreadable storage gives no records", readStartTimes().length === 0);
+  (globalThis as any).localStorage = realStorage;
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);
