@@ -131,6 +131,7 @@ import { QuotaPill } from "../features/usage/quotaPill";
 import { useSharedChat } from "../features/sharedChats/useSharedChat";
 import { useTeammates } from "../features/teammates/useTeammates";
 import { findTeammate } from "../features/teammates/loader";
+import type { Teammate } from "../features/teammates/spec";
 import { teammateTools } from "../features/teammates/tools";
 import { TeammateBar } from "../features/teammates/teammateBar";
 import { StudioPanel } from "../features/studio/studioPanel";
@@ -145,11 +146,8 @@ import { setEmbeddingSecretRules } from "../features/wikiSearch/semantic";
 import { rememberRecent } from "./favourites";
 import { ErrorBoundary } from "./errorBoundary";
 import { DeepLink, takeDeepLink } from "../platform/deepLink";
-import { dutyKey, isDue } from "../features/desk/desk";
-import { claimRun, finishRun } from "../features/desk/deskStore";
-import { prepareDuty } from "../features/desk/runDuty";
-import { DeskEntry, deskEntries, DeskPanel } from "../features/desk/deskPanel";
-import { useDeskRuns } from "../features/desk/useDeskRuns";
+import { DeskPanel } from "../features/desk/deskPanel";
+import { DeskSend, useDesk } from "../features/desk/useDesk";
 import { TeamPage } from "../features/team/teamPage";
 import { availableLenses } from "../features/health/lenses";
 import { actionOn, isBugType, STUDIO_ACTIONS, studioRequest } from "../features/studio/actions";
@@ -193,6 +191,9 @@ const UploadCard = React.lazy(() =>
     default: module.UploadCard,
   })),
 );
+/** A stable empty list, so the desk hook does not reload when it has no teammates. */
+const NO_TEAMMATES: readonly Teammate[] = [];
+
 const pageLoading = (
   <div className="boot">
     <span className="spinner large" />
@@ -1101,40 +1102,18 @@ export function ChatApp(): React.JSX.Element {
       { title: t("sprintGoalChatTitle"), studio: "sprintGoal", prompt: t("sprintGoalPrompt") },
     );
   }, [deepLink, configured, limitStopped, online, settings.shared]);
-  // Desk: due duties of teammates run here, in this browser, one at a time, while the chat is idle, and only for a person
-  // who turned that on: duties come from files anyone with repository access can change, and they use this person's key.
-  const deskRuns = useDeskRuns(project, IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : []);
+  // Desk duties start chats through the latest send; see useDesk for when they run.
+  const deskSendRef = React.useRef<DeskSend>(() => undefined);
+  deskSendRef.current = (prompt, options) => sendRef.current(prompt, [], [], { ...options, studio: "desk" });
   const deskBusy = !!runningId || !!runningRef.current || !online || limitStopped;
-  const runDuty = React.useCallback(
-    async (entry: DeskEntry, force: boolean) => {
-      if (!project) return;
-      const key = dutyKey(entry.teammate.id, entry.duty);
-      if (!force && !isDue(entry.duty, deskRuns.runs[key])) return;
-      if (!(await claimRun(project.id, key, userName || userId))) return;
-      deskRuns.refresh();
-      try {
-        const prepared = await prepareDuty(project, entry.duty);
-        if (!prepared) {
-          await finishRun(project.id, key, { items: 0 });
-          return;
-        }
-        const title = t("deskChatTitle", { teammate: entry.teammate.name, task: entry.duty.task.slice(0, 50) });
-        const conversationId = sendRef.current(prepared.prompt, [], [], { title, studio: "desk", teammate: entry.teammate.id });
-        await finishRun(project.id, key, { items: prepared.ids.length, ...(conversationId ? { conversationId } : {}) });
-      } catch (error) {
-        await finishRun(project.id, key, { error: errorText(error).slice(0, 200) });
-      } finally {
-        deskRuns.refresh();
-      }
-    },
-    [project, deskRuns, userName, userId],
-  );
-  const deskEntryList = React.useMemo(() => deskEntries(deskRuns.teammates, deskRuns.runs), [deskRuns.teammates, deskRuns.runs]);
-  React.useEffect(() => {
-    if (!settings.deskAuto || deskBusy || !deskRuns.loaded) return;
-    const due = deskEntryList.find((entry) => isDue(entry.duty, entry.run));
-    if (due) void runDuty(due, false);
-  }, [settings.deskAuto, deskBusy, deskRuns.loaded, deskRuns.tick, deskEntryList, runDuty]);
+  const desk = useDesk({
+    project,
+    teammates: IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : NO_TEAMMATES,
+    busy: deskBusy,
+    auto: !!settings.deskAuto,
+    runner: userName || userId,
+    send: deskSendRef,
+  });
   const setDeskAuto = React.useCallback((on: boolean) => {
     setSettings((current) => ({ ...current, deskAuto: on }));
     void saveDeskAuto(on).catch(() => undefined);
@@ -1777,11 +1756,12 @@ export function ChatApp(): React.JSX.Element {
                           project={project}
                           library={teammates}
                           settings={settings.shared.teammates}
-                          runs={deskRuns.runs}
+                          runs={desk.runs}
                           busy={deskBusy}
                           onChat={chatWithTeammate}
                           onRunDuties={(teammate) => {
-                            for (const entry of deskEntryList.filter((item) => item.teammate.id === teammate.id)) void runDuty(entry, true);
+                            for (const entry of desk.entries.filter((item) => item.teammate.id === teammate.id))
+                              void desk.runDuty(entry, true);
                           }}
                           onOpenSettings={() => openSettings("teammates")}
                           onSaved={reloadTeammates}
@@ -2163,12 +2143,12 @@ export function ChatApp(): React.JSX.Element {
                           {IS_HUB && project && configured && !active?.shared && settings.shared.features.desk && (
                             <ErrorBoundary>
                               <DeskPanel
-                                entries={deskEntryList}
+                                entries={desk.entries}
                                 waiting={deskWaiting}
                                 disabled={deskBusy}
                                 auto={!!settings.deskAuto}
                                 onAuto={setDeskAuto}
-                                onRun={(entry) => void runDuty(entry, true)}
+                                onRun={(entry) => void desk.runDuty(entry, true)}
                                 onOpen={(id) => {
                                   setActiveId(id);
                                   setView("chat");
