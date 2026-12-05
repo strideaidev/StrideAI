@@ -440,6 +440,8 @@ export const zh: Messages = {
   queryText: "WIQL",
   toolListTeams: "已列出小組",
   toolTeamCapacity: "已讀取容量：{team}，{sprint}",
+  toolFindPeople: "已搜尋人員：{text}",
+  toolGroupMembers: "已讀取群組成員：{group}",
   toolCreateSprint: "建立衝刺「{name}」",
   toolListTestPlans: "已列出測試計劃",
   toolListTestSuites: "已讀取測試計劃 {id} 的套件",

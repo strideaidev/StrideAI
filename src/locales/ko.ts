@@ -456,6 +456,8 @@ export const ko: Messages = {
   queryText: "WIQL",
   toolListTeams: "팀 나열함",
   toolTeamCapacity: "용량 읽음: {team}, {sprint}",
+  toolFindPeople: "사용자 찾음: {text}",
+  toolGroupMembers: "그룹 구성원 읽음: {group}",
   toolCreateSprint: '스프린트 "{name}" 만들기',
   toolListTestPlans: "테스트 계획 나열함",
   toolListTestSuites: "테스트 계획 {id}의 도구 모음 읽음",

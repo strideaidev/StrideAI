@@ -466,6 +466,8 @@ export const ja: Messages = {
   queryText: "WIQL",
   toolListTeams: "チームを一覧表示しました",
   toolTeamCapacity: "キャパシティを読み取りました: {team}、{sprint}",
+  toolFindPeople: "ユーザーを検索しました: {text}",
+  toolGroupMembers: "グループのメンバーを読み取りました: {group}",
   toolCreateSprint: 'スプリント "{name}" を作成',
   toolListTestPlans: "テスト計画を一覧表示しました",
   toolListTestSuites: "テスト計画 {id} のスイートを読み取りました",

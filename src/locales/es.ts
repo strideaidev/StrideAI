@@ -396,6 +396,8 @@ export const es: Messages = {
   queryText: "WIQL",
   toolListTeams: "Equipos listados",
   toolTeamCapacity: "Capacidad leída: {team}, {sprint}",
+  toolFindPeople: "Personas buscadas: {text}",
+  toolGroupMembers: "Miembros del grupo leídos: {group}",
   toolCreateSprint: 'Crear el sprint "{name}"',
   toolListTestPlans: "Planes de pruebas listados",
   toolListTestSuites: "Conjuntos del plan de pruebas {id} leídos",

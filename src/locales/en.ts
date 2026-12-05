@@ -381,6 +381,8 @@ export const en = {
   queryText: "WIQL",
   toolListTeams: "Listed teams",
   toolTeamCapacity: "Read capacity: {team}, {sprint}",
+  toolFindPeople: "Looked for people: {text}",
+  toolGroupMembers: "Read group members: {group}",
   toolCreateSprint: 'Create sprint "{name}"',
   toolListTestPlans: "Listed test plans",
   toolListTestSuites: "Read suites of test plan {id}",

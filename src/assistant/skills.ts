@@ -29,6 +29,7 @@ export const CORE_TOOLS: ReadonlySet<string> = new Set([
   "run_query",
   "list_iterations",
   "list_teams",
+  "find_people",
   "list_work_item_types",
   "get_work_item_type_fields",
   "add_work_item_comment",
@@ -45,11 +46,13 @@ export const CORE_TOOLS: ReadonlySet<string> = new Set([
 export const SKILLS: Skill[] = [
   {
     id: "sprints",
-    summary: "sprint status and health, daily stand-ups, team capacity, creating sprints, moving unfinished work to the next sprint",
+    summary:
+      "sprint status and health, daily stand-ups, team capacity, creating sprints, moving unfinished work to the next sprint, who is in a security group",
     tools: [
       "list_team_work_items",
       "get_team_capacity",
       "get_capacity_overview",
+      "get_group_members",
       "get_sprint_report",
       "create_sprint",
       "draft_sprint_goal",

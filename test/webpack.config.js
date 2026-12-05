@@ -72,6 +72,7 @@ const SUITES = {
   taskTemplates: "sdkModels",
   sprintGoals: "sdkModels",
   uploadDoor: "sdkModels",
+  people: "sdkModels",
 };
 
 const config = (sdk, names) => ({

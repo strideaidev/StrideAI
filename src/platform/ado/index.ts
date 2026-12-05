@@ -29,3 +29,5 @@ export {
   validIterationName,
 } from "./teams";
 export * from "./wiki";
+export * from "./analytics";
+export * from "./people";

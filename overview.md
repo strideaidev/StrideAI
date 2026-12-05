@@ -764,8 +764,11 @@ It goes only to the approved model endpoints, and your provider's data terms app
 | Release (read, write, execute, and manage) | Read releases and approve or reject deployments |
 | Test management (read and write) | Read test plans and results; create suites and record outcomes |
 | Wiki (read and write) | Search and read wiki pages; save pages you approve, documents you save, and the monthly reports administrators publish |
+| Analytics (read) | Read work item history in one query for burnup, cumulative flow, and real time, so long periods and large sprints load quickly; when Analytics is off or closed to you, StrideAI reads the history item by item as before |
+| Graph (read) | Find people anywhere in the organization by the first letters of their name, to assign work to someone outside the team (Azure DevOps Services) |
+| Identity (read) | Find people by full name or email and list who is in a security group, such as Project Administrators |
 
-StrideAI doesn't ask for the Advanced Security permission, so it installs and updates the same way on Azure DevOps Services and every supported Azure DevOps Server version.
+StrideAI only reads Analytics, Graph, and Identity; it never changes people, groups, or memberships. It doesn't ask for the Advanced Security permission, so it installs and updates the same way on Azure DevOps Services and every supported Azure DevOps Server version.
 
 The pipeline tasks don't use these permissions: they run with the pipeline's own identity and its permissions in your project.
 

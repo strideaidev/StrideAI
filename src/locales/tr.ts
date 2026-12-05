@@ -388,6 +388,8 @@ export const tr: Messages = {
   queryText: "WIQL",
   toolListTeams: "Takımlar listelendi",
   toolTeamCapacity: "Kapasite okundu: {team}, {sprint}",
+  toolFindPeople: "Kişiler arandı: {text}",
+  toolGroupMembers: "Grup üyeleri okundu: {group}",
   toolCreateSprint: '"{name}" sprintini oluştur',
   toolListTestPlans: "Test planları listelendi",
   toolListTestSuites: "{id} numaralı test planının suite'leri okundu",

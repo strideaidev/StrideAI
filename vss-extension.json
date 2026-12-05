@@ -201,7 +201,10 @@
     "vso.build_execute",
     "vso.release_manage",
     "vso.test_write",
-    "vso.wiki_write"
+    "vso.wiki_write",
+    "vso.analytics",
+    "vso.graph",
+    "vso.identity"
   ],
   "icons": {
     "default": "images/strideai-icon.png"

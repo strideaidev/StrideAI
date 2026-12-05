@@ -9,7 +9,7 @@ import { t } from "../../i18n";
 import { tb, UiKey, useBacklogTexts } from "./texts";
 import { errorText } from "../../lib/errors";
 import { AppEnvContext } from "../../platform/appEnv";
-import { listTeamMembers, workItemUrl } from "../../platform/ado";
+import { findPeople, listTeamMembers, Person, workItemUrl } from "../../platform/ado";
 import { DEFAULT_SCALE } from "../estimate/estimate";
 import { needsAttention } from "./checks";
 import { buildEntries, entryCounts, MAX_CREATE } from "./createPlan";
@@ -1033,6 +1033,58 @@ function usePeople(team: Draft["team"]): { name: string; value: string }[] {
   return people;
 }
 
+const FIND_SOMEONE = "\u0000find";
+
+/** Finds someone outside the team by name or email, across the organization. */
+function PersonFinder({ onPick }: { onPick(person: Person): void }): React.JSX.Element {
+  const env = React.useContext(AppEnvContext);
+  const [text, setText] = React.useState("");
+  const [state, setState] = React.useState<{ busy?: boolean; found?: Person[]; error?: string }>({});
+  const search = () => {
+    if (!env || text.trim().length < 2) return;
+    setState({ busy: true });
+    findPeople(env.project, text)
+      .then((found) => setState({ found }))
+      .catch((error) => setState({ error: errorText(error) }));
+  };
+  return (
+    <div className="bd-find-person">
+      <input
+        className="input"
+        type="text"
+        value={text}
+        autoFocus
+        placeholder={tb("backlogFindSomeoneHint")}
+        aria-label={tb("backlogFindSomeoneHint")}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            search();
+          }
+        }}
+      />
+      <button type="button" className="btn btn-ghost small" onClick={search} disabled={state.busy || text.trim().length < 2}>
+        <IconSearch /> {tb("backlogFindSomeoneSearch")}
+      </button>
+      {state.error && <p className="hint">{state.error}</p>}
+      {state.found && !state.found.length && <p className="hint">{tb("backlogFindSomeoneNone")}</p>}
+      {!!state.found?.length && (
+        <ul className="bd-find-results">
+          {state.found.map((person) => (
+            <li key={`${person.name}|${person.email || ""}`}>
+              <button type="button" className="link-button" onClick={() => onPick(person)}>
+                {person.name}
+                {person.email ? ` (${person.email})` : ""}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function FieldRow({
   spec,
   value,
@@ -1049,6 +1101,7 @@ function FieldRow({
   onSkip(): void;
 }): React.JSX.Element {
   const people = usePeople(spec.kind === "identity" ? team : undefined);
+  const [finding, setFinding] = React.useState(false);
   const raw = value?.value;
   const shownDefault = raw === undefined && spec.defaultValue !== undefined ? String(spec.defaultValue) : "";
   let input: React.JSX.Element;
@@ -1083,20 +1136,35 @@ function FieldRow({
     );
   } else if (spec.kind === "identity") {
     input = (
-      <select
-        id={inputId}
-        className="input"
-        value={raw === undefined ? "" : String(raw)}
-        onChange={(event) => onChange(event.target.value || undefined)}
-      >
-        <option value="">{tb("backlogNobodyYet")}</option>
-        {raw !== undefined && !people.some((person) => person.value === raw) && <option value={String(raw)}>{String(raw)}</option>}
-        {people.map((person) => (
-          <option key={person.value} value={person.value}>
-            {person.name}
-          </option>
-        ))}
-      </select>
+      <>
+        <select
+          id={inputId}
+          className="input"
+          value={finding ? FIND_SOMEONE : raw === undefined ? "" : String(raw)}
+          onChange={(event) => {
+            if (event.target.value === FIND_SOMEONE) return setFinding(true);
+            setFinding(false);
+            onChange(event.target.value || undefined);
+          }}
+        >
+          <option value="">{tb("backlogNobodyYet")}</option>
+          {raw !== undefined && !people.some((person) => person.value === raw) && <option value={String(raw)}>{String(raw)}</option>}
+          {people.map((person) => (
+            <option key={person.value} value={person.value}>
+              {person.name}
+            </option>
+          ))}
+          <option value={FIND_SOMEONE}>{tb("backlogFindSomeone")}</option>
+        </select>
+        {finding && (
+          <PersonFinder
+            onPick={(person) => {
+              setFinding(false);
+              onChange(person.email || person.name);
+            }}
+          />
+        )}
+      </>
     );
   } else if (spec.kind === "html" || (spec.kind === "text" && String(raw ?? "").length > 80)) {
     input = (

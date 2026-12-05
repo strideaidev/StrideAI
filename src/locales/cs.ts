@@ -465,6 +465,8 @@ export const cs: Messages = {
   queryText: "WIQL",
   toolListTeams: "Vypsány týmy",
   toolTeamCapacity: "Načtena kapacita: {team}, {sprint}",
+  toolFindPeople: "Vyhledány osoby: {text}",
+  toolGroupMembers: "Načteni členové skupiny: {group}",
   toolCreateSprint: "Vytvořit sprint „{name}“",
   toolListTestPlans: "Vypsány testovací plány",
   toolListTestSuites: "Načteny sady testovacího plánu {id}",
