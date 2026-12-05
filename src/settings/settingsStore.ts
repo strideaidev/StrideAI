@@ -6,8 +6,9 @@ import {
   setProjectProperty,
   SETTINGS_PROPERTY as PROJECT_PROPERTY,
 } from "../platform/ado";
-import { keyRequired, ModelTarget, ModelTier, Provider, PROVIDERS, supportsEmbeddings } from "../assistant/chatClient";
+import { keyRequired, ModelTarget, ModelTier, Provider, PROVIDERS, supportsEmbeddings } from "../assistant/providers";
 import { extensionData, isMissingDocument } from "../platform/extensionData";
+import { markStart } from "../platform/startTimes";
 import { Language, toLanguage } from "../i18n";
 import { HealthSettings, normalizeHealth } from "../features/health/lenses";
 import { DEFAULT_GROUNDING, GroundingSettings, normalizeGrounding } from "../features/grounding/grounding";
@@ -738,6 +739,7 @@ export async function loadSettings(project: AdoProject): Promise<LoadedSettings>
     loadPreferences().catch(() => ({ uiLanguage: "" as const, role: "" as const, deskAuto: false })),
     canManageProjectSettings(project),
   ]);
+  markStart("settings");
   return {
     shared: loaded.shared,
     personalKeys: personal.keys,

@@ -52,6 +52,7 @@ export const tr: Messages = {
   checkProblems: "{count} sorun bulundu. Ayrıntılar yukarıda.",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}, REST API {api}",
+  checkStartup: "Açılış süresi: {page}",
   checkAddress: "Sunucu adresi",
   checkAddressDiffers:
     "{used} kullanılıyor. Sunucunun yapılandırılmış genel adresi {server}; bu tarayıcı bu adresi kullanamıyor, bu yüzden StrideAI açtığınız adresi kullanıyor.",

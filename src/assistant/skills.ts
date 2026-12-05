@@ -6,39 +6,10 @@ import { ROLE_SKILLS } from "../features/rolePacks/skills";
 // Playbooks from the team's repositories join the built-in skills under the ID "playbook:<name>".
 
 export const LOAD_SKILLS = "load_skills";
-export const PLAYBOOK_PREFIX = "playbook:";
-
-export const SKILL_IDS = [
-  "sprints",
-  "estimation",
-  "safe",
-  "backlog",
-  "charts",
-  "documents",
-  "queries",
-  "tests",
-  "pullrequests",
-  "code",
-  "pipelines",
-  "wiki",
-  "security",
-  "screenshots",
-  "intake",
-  "visualize",
-  "bulk",
-  "discovery",
-  "qa-quality",
-  "qa-insights",
-  "product-owner",
-  "scrum-master",
-  "manager",
-  "rte",
-  "pipeline-quality",
-] as const;
-export const BUILT_IN_SKILL_IDS: readonly string[] = SKILL_IDS;
-export type BuiltInSkillId = (typeof SKILL_IDS)[number];
-export type PlaybookSkillId = `${typeof PLAYBOOK_PREFIX}${string}`;
-export type SkillId = BuiltInSkillId | PlaybookSkillId;
+export { BUILT_IN_SKILL_IDS, PLAYBOOK_PREFIX, SKILL_IDS } from "./skillIds";
+export type { BuiltInSkillId, PlaybookSkillId, SkillId } from "./skillIds";
+import { PLAYBOOK_PREFIX } from "./skillIds";
+import type { BuiltInSkillId, PlaybookSkillId, SkillId } from "./skillIds";
 
 export interface Skill {
   id: SkillId;

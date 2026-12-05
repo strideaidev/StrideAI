@@ -11,6 +11,7 @@ import { loadSettings } from "../../settings/settingsStore";
 import { changeSavedUnits, loadMaturity, loadSavedUnits, MaturityResult, MaturityUnit, SavedUnit } from "./loadMaturity";
 import { maturityCsv, MaturityPanel } from "./maturityView";
 import { mt } from "./text";
+import { finishStart } from "../../platform/startTimes";
 
 type Kind = MaturityUnit["kind"];
 
@@ -83,6 +84,7 @@ export function MaturityApp(): React.JSX.Element {
           setValue(saved.value);
           setPipeline(saved.pipeline);
         }
+        finishStart("maturity");
         SDK.notifyLoadSucceeded();
       })
       .catch((reason: unknown) => {

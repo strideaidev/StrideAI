@@ -34,7 +34,8 @@ import { SPRINT_GOAL_MESSAGES } from "../../src/features/sprintGoals/messages";
 import messagesEn from "../../src/features/sprintGoals/messages.en";
 import { GOAL_TEXT } from "../../src/features/sprintGoals/text";
 import textEn from "../../src/features/sprintGoals/text.en";
-import { DEFAULT_FEATURES, normalizeFeatures, toolSwitchedOff } from "../../src/features/switchboard/features";
+import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
+import { toolSwitchedOff } from "../../src/features/switchboard/toolSwitch";
 import { hubUrl, parseDeepLink } from "../../src/platform/deepLink";
 
 (globalThis as any).window = globalThis;

@@ -131,6 +131,7 @@ export const ja: Messages = {
   checkProblems: "{count} 件の問題が見つかりました。上記の詳細を参照してください。",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}、REST API {api}",
+  checkStartup: "起動時間: {page}",
   checkAddress: "サーバー アドレス",
   checkAddressDiffers:
     "{used} を使用しています。サーバーに構成されているパブリック URL は {server} ですが、このブラウザーでは使用できないため、StrideAI は開いたアドレスを使用します。",

@@ -5,6 +5,9 @@ import { BoardsApp } from "../features/boards/boardsApp";
 import { watchTheme } from "../platform/theme";
 import { installZoom } from "../platform/zoom";
 import "../style.css";
+import { markStart } from "../platform/startTimes";
+
+markStart("scripts");
 
 watchTheme();
 installZoom();

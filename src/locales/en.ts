@@ -50,6 +50,7 @@ export const en = {
   checkProblems: "{count} problem(s) found. See the details above.",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}, REST API {api}",
+  checkStartup: "Start-up time: {page}",
   checkAddress: "Server address",
   checkAddressDiffers:
     "Using {used}. The server's configured public URL is {server}, which this browser can't use, so StrideAI uses the address you opened.",

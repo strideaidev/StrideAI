@@ -131,6 +131,7 @@ export const cs: Messages = {
   checkProblems: "Počet nalezených problémů: {count}. Podrobnosti najdete výše.",
   checkEnvironment: "Azure DevOps",
   checkServer: "Azure DevOps Server {version}, REST API {api}",
+  checkStartup: "Doba spuštění: {page}",
   checkAddress: "Adresa serveru",
   checkAddressDiffers:
     "Používá se {used}. Nakonfigurovaná veřejná adresa URL serveru je {server}, kterou tento prohlížeč nemůže použít, proto StrideAI používá adresu, kterou jste otevřeli.",

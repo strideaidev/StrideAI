@@ -12,6 +12,7 @@ import { errorText } from "../../lib/errors";
 import { friendlyText } from "../../chat/friendlyError";
 import { runReadTool, ToolRun } from "./pinRunner";
 import { loadSettings } from "../../settings/settingsStore";
+import { finishStart } from "../../platform/startTimes";
 
 type PinResult = Partial<ToolRun>;
 
@@ -64,6 +65,7 @@ export function BoardsApp(): React.JSX.Element {
         const list = await listBoards(adoProject.id);
         setBoards(list);
         setBoardId(list[0]?.id);
+        finishStart("boards");
         SDK.notifyLoadSucceeded();
       })
       .catch((reason: unknown) => {

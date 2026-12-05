@@ -29,6 +29,7 @@ import {
 import { GoalCard, GoalHistory, outcomeLabel } from "./goalView";
 import { readItems, sprintItems, teamSprints } from "./loadGoal";
 import { gt } from "./text";
+import { finishStart } from "../../platform/startTimes";
 
 interface Navigation {
   getPageRoute(): Promise<{ routeValues?: Record<string, unknown> } | undefined>;
@@ -109,6 +110,7 @@ export function GoalApp(): React.JSX.Element {
         const adoProject = await initializeAdo();
         const settings = await loadSettings(adoProject);
         setLanguage(settings.uiLanguage || detectLanguage());
+        finishStart("sprint goal");
         SDK.notifyLoadSucceeded();
         if (!settings.shared.features.sprintGoals) return setNote(gt("off"));
         const own = currentTeam();

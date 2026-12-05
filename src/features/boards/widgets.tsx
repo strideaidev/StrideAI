@@ -39,6 +39,7 @@ import { OUTCOME_LABEL } from "../testExecution/executionStrip";
 import { ExecutionBody } from "../testExecution/executionView";
 import { loadExecution } from "../testExecution/loadExecution";
 import { buildReport, ExecutionReport } from "../testExecution/report";
+import { finishStart, markStart } from "../../platform/startTimes";
 
 export type WidgetKind = "visual" | "budget" | "sprint" | "impact" | "rollup" | "capacity" | "tests" | "maturity" | "realtime" | "goal";
 
@@ -214,6 +215,8 @@ function base(): Promise<Base> {
       const language = settings.uiLanguage || detectLanguage();
       await loadLanguage(language).catch(() => undefined);
       setLanguage(language);
+      markStart("language");
+      finishStart("widget");
       const user = SDK.getUser();
       const ctx: AgentContext = {
         project,

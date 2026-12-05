@@ -164,6 +164,7 @@ import { BUILT_IN_RULES, customRules, findSecrets, redactMessages, redactText } 
 import { ChatSidebar } from "./chatSidebar";
 import { useWatch } from "../features/watch/watchFeed";
 import { useOnline } from "../platform/online";
+import { finishStart, markStart } from "../platform/startTimes";
 
 const SETTINGS_ONLY = HOST_MODE === "settings";
 
@@ -328,7 +329,11 @@ export function ChatApp(): React.JSX.Element {
       .then(async () => {
         const adoProject = await initializeAdo();
         const user = SDK.getUser();
+        // Settings don't depend on the saved chats, so both load at the same time.
+        const settingsLoad = loadSettings(adoProject);
+        settingsLoad.catch(() => undefined);
         await initConversations(adoProject.id, user.id);
+        markStart("conversations");
         setDetectedLanguage(detectLanguage());
         setProject(adoProject);
         void sweepCache().catch(() => undefined);
@@ -367,8 +372,9 @@ export function ChatApp(): React.JSX.Element {
         setUserName(user.displayName || user.name || "");
         setUserId(user.id);
         setConversations(loadConversations(adoProject.id));
-        const loaded = await loadSettings(adoProject);
+        const loaded = await settingsLoad;
         await loadLanguage(loaded.uiLanguage || detectLanguage()).catch(() => undefined);
+        markStart("language");
         setDisabledSkills(loaded.shared.features.off);
         setSettings(loaded);
         if (IS_HUB) {
@@ -378,6 +384,7 @@ export function ChatApp(): React.JSX.Element {
         }
         setLoading(false);
         window.clearTimeout(timer);
+        finishStart(`chat ${HOST_MODE}`);
         SDK.notifyLoadSucceeded();
       })
       .catch((reason: unknown) => {
