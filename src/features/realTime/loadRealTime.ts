@@ -7,11 +7,13 @@ import { mapLimit } from "../../lib/async";
 import {
   AdoProject,
   AdoTeam,
+  analyticsByIds,
   canManageProjectSettings,
   getBuild,
   getPullRequest,
   getWorkItem,
   getWorkItemsMany,
+  getWorkItemsWithRelations,
   getWorkItemUpdates,
   getTeamDaysOff,
   listTeamIterations,
@@ -34,8 +36,10 @@ import {
   WorkingCalendar,
 } from "./realTime";
 
-/** The most items measured at once; each one costs a read of its history. */
+/** The most items measured at once when each one costs a read of its history (no Analytics). */
 export const MAX_ITEMS = 40;
+/** The most items measured at once when Analytics answers all their histories in a few queries. */
+export const MAX_ITEMS_ANALYTICS = 200;
 const MAX_DESCENDANTS = 400;
 const MAX_LINKS = 80;
 const ORIGINAL_ESTIMATE = "Microsoft.VSTS.Scheduling.OriginalEstimate";
@@ -86,6 +90,57 @@ export function artifactLinks(updates: readonly WorkItemUpdate[]): string[] {
     for (const relation of update.relations?.removed || []) if (relation.rel === "ArtifactLink") links.delete(relation.url);
   }
   return [...links];
+}
+
+interface RevisionRow {
+  WorkItemId: number;
+  Revision: number;
+  ChangedDate?: string;
+  State?: string | null;
+  Blocked?: string | null;
+  TagNames?: string | null;
+  AssignedTo?: { UserName?: string | null } | null;
+}
+
+/**
+ * Every item's history from Analytics, shaped like REST updates (only the fields real time reads, and only when they
+ * changed), so the calculation stays the same. Links come from the items as they are now.
+ */
+export async function historiesFromAnalytics(
+  project: AdoProject,
+  ids: number[],
+): Promise<{ updates: WorkItemUpdate[][]; links: string[][] }> {
+  const rows = await analyticsByIds<RevisionRow>(
+    project,
+    ids,
+    (idFilter) =>
+      `WorkItemRevisions?$filter=${idFilter}&$select=WorkItemId,Revision,ChangedDate,State,Blocked,TagNames&$expand=AssignedTo($select=UserName)&$orderby=WorkItemId,Revision`,
+  );
+  if (!rows.length) throw new Error("Analytics has no history for these items yet.");
+  const byItem = new Map<number, RevisionRow[]>();
+  for (const row of rows) byItem.set(row.WorkItemId, [...(byItem.get(row.WorkItemId) || []), row]);
+  const updates = ids.map((id) => {
+    const list = (byItem.get(id) || []).sort((a, b) => a.Revision - b.Revision);
+    let previous: RevisionRow | undefined;
+    return list.map((row) => {
+      const fields: NonNullable<WorkItemUpdate["fields"]> = { "System.ChangedDate": { newValue: row.ChangedDate } };
+      const changed = <K extends keyof RevisionRow>(key: K) => !previous || (previous[key] ?? null) !== (row[key] ?? null);
+      if (changed("State") && row.State) fields["System.State"] = { newValue: row.State };
+      const person = row.AssignedTo?.UserName || undefined;
+      if (!previous || (previous.AssignedTo?.UserName || undefined) !== person)
+        fields["System.AssignedTo"] = { newValue: person ? { displayName: person } : undefined };
+      if (changed("Blocked")) fields["Microsoft.VSTS.CMMI.Blocked"] = { newValue: row.Blocked ?? undefined };
+      if (changed("TagNames")) fields["System.Tags"] = { newValue: row.TagNames ?? undefined };
+      previous = row;
+      return { rev: row.Revision, revisedDate: row.ChangedDate, fields };
+    });
+  });
+  const current = await getWorkItemsWithRelations(project, ids);
+  const relationsOf = new Map(current.map((item) => [item.id, item.relations || []]));
+  const links = ids.map((id) =>
+    (relationsOf.get(id) || []).filter((relation) => relation.rel === "ArtifactLink").map((relation) => relation.url),
+  );
+  return { updates, links };
 }
 
 export function linkIds(links: readonly string[], kind: "pullRequest" | "build"): number[] {
@@ -140,8 +195,14 @@ export async function getRealTime(ctx: AgentContext, args: ToolArgs): Promise<Re
     measured = all.filter((item) => isRequirement(String(item.fields["System.WorkItemType"] || "")));
     scope = { kind: "sprint", team: selected.teamInfo.name, sprint: selected.sprintPath || "" };
   }
-  const truncated = measured.length > MAX_ITEMS ? measured.length - MAX_ITEMS : undefined;
-  measured = measured.slice(0, MAX_ITEMS);
+  // Analytics reads every history in a few queries, so more items fit; without it each item costs one request.
+  const fromAnalytics = await historiesFromAnalytics(
+    project,
+    measured.slice(0, MAX_ITEMS_ANALYTICS).map((item) => item.id),
+  ).catch(() => undefined);
+  const limit = fromAnalytics ? MAX_ITEMS_ANALYTICS : MAX_ITEMS;
+  const truncated = measured.length > limit ? measured.length - limit : undefined;
+  measured = measured.slice(0, limit);
 
   const team = await findTeam(project, scope.kind === "sprint" ? scope.team : optionalString(args.team)).catch(() => undefined);
   const workingDays = team ? (await teamSetup(project, team).catch(() => undefined))?.workingDays : undefined;
@@ -153,8 +214,10 @@ export async function getRealTime(ctx: AgentContext, args: ToolArgs): Promise<Re
     ...(workingDays?.length ? { workingDays } : {}),
   };
 
-  const histories = await mapLimit(measured, 6, (item) => getWorkItemUpdates(project, item.id).catch(() => [] as WorkItemUpdate[]));
-  const links = histories.map(artifactLinks);
+  const histories =
+    fromAnalytics?.updates ??
+    (await mapLimit(measured, 6, (item) => getWorkItemUpdates(project, item.id).catch(() => [] as WorkItemUpdate[])));
+  const links = fromAnalytics?.links ?? histories.map(artifactLinks);
   const prIds = [...new Set(links.flatMap((list) => linkIds(list, "pullRequest")))].slice(0, MAX_LINKS);
   const buildIds = [...new Set(links.flatMap((list) => linkIds(list, "build")))].slice(0, MAX_LINKS);
   let partial = false;

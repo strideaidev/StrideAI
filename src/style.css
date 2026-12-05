@@ -10988,6 +10988,22 @@ body[data-mode="sums"] #root {
   height: auto;
 }
 
+.bd-find-person {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.bd-find-person .input {
+  flex: 1 1 160px;
+}
+.bd-find-results {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 18px;
+}
 .bd-field-meta {
   display: flex;
   justify-content: flex-end;

@@ -471,6 +471,8 @@ export const ru: Messages = {
   queryText: "WIQL",
   toolListTeams: "Получен список команд",
   toolTeamCapacity: "Прочитана емкость: {team}, {sprint}",
+  toolFindPeople: "Найдены пользователи: {text}",
+  toolGroupMembers: "Прочитаны участники группы: {group}",
   toolCreateSprint: "Создать спринт «{name}»",
   toolListTestPlans: "Получен список планов тестирования",
   toolListTestSuites: "Прочитаны наборы плана тестирования {id}",

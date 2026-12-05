@@ -20,6 +20,18 @@ export const SPRINT_TOOLS: ToolDefinition[] = [
     team: { type: "string", description: "Team name to include members for" },
   }),
   defineTool(
+    "find_people",
+    "Find people anywhere in the organization by name or email, for example to assign work to someone outside the team. Returns names and emails to put in an identity field.",
+    { text: { type: "string", description: "The first letters of a name, a full name, or an email" } },
+    ["text"],
+  ),
+  defineTool(
+    "get_group_members",
+    "List who is in a security group or team, such as Project Administrators, Contributors, or a release approvers group. Groups inside the group are listed, not opened.",
+    { group: { type: "string", description: "Group name, for example Project Administrators or [Project]\\Readers" } },
+    ["group"],
+  ),
+  defineTool(
     "get_team_capacity",
     "Get a team's sprint capacity from Azure Boards: hours per day per person and activity, days off, working days, and total and remaining capacity in hours.",
     {
@@ -63,6 +75,10 @@ export function sprintToolLabel(name: string, args: ToolArgs): string | undefine
       return t("toolListIterations");
     case "list_teams":
       return t("toolListTeams");
+    case "find_people":
+      return t("toolFindPeople", { text: str("text") || "–" });
+    case "get_group_members":
+      return t("toolGroupMembers", { group: str("group") || "–" });
     case "get_team_capacity":
       return t("toolTeamCapacity", { team: str("team") || "–", sprint: str("sprint") || "current" });
     case "create_sprint":

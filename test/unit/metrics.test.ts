@@ -11,6 +11,7 @@ import {
   toneFor,
 } from "../../src/features/metrics/metrics";
 import { wiqlAsOf } from "../../src/features/metrics/toolsMetrics";
+import { resetAnalyticsState } from "../../src/platform/ado/analytics";
 import { flowMetrics } from "../../src/features/metrics/insights";
 
 (globalThis as any).window = globalThis;
@@ -234,8 +235,49 @@ const throws = (task: () => unknown) => {
     items[id].closed && items[id].closed! < day ? "Closed" : items[id].active && items[id].active! < day ? "Active" : "New";
   const wiqls: string[] = [];
   const asOfReads: string[] = [];
+  let analyticsOn = false;
+  let analyticsCalls = 0;
+  const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  /** A small stand-in for Analytics' WorkItemSnapshot: a day's row is the item as it was at the end of that day. */
+  const snapshotRows = (apply: string) => {
+    const keys = [...apply.matchAll(/DateSK eq (\d{8})/g)].map((match) => match[1]);
+    const ids = /WorkItemId in \(([\d,]+)\)/.exec(apply)?.[1].split(",").map(Number);
+    const types = /WorkItemType in \(([^)]*)\)/
+      .exec(apply)?.[1]
+      .split(",")
+      .map((type) => type.replace(/'/g, ""));
+    const doneAfter = /CompletedDate ge (\d{4}-\d{2}-\d{2})/.exec(apply)?.[1];
+    const sized = apply.includes("with sum as Size");
+    const groups = new Map<string, any>();
+    for (const key of keys) {
+      const day = nextDay(`${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`);
+      for (const id of Object.keys(items).map(Number)) {
+        const item = items[id];
+        if (item.created >= day || (ids && !ids.includes(id)) || (types && !types.includes(item.type))) continue;
+        const state = stateAt(id, day);
+        if (doneAfter && state === "Closed" && item.closed! < doneAfter) continue;
+        const group = `${key}|${item.type}|${state}`;
+        const row = groups.get(group) || {
+          DateSK: Number(key),
+          WorkItemType: item.type,
+          State: state,
+          Count: 0,
+          ...(sized ? { Size: 0 } : {}),
+        };
+        row.Count++;
+        if (sized) row.Size += item.points;
+        groups.set(group, row);
+      }
+    }
+    return [...groups.values()];
+  };
   (globalThis as any).fetch = async (url: string, init: RequestInit = {}) => {
     const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
+    if (url.includes("/_odata/")) {
+      analyticsCalls++;
+      if (!analyticsOn) return json({ message: "Analytics is not enabled" }, 403);
+      return json({ value: snapshotRows(decodeURIComponent(url)) });
+    }
     if (url.includes("/_apis/wit/fields")) return json({ value: fields });
     if (url.includes("/_apis/wit/workitemtypes")) {
       return json({
@@ -451,6 +493,36 @@ const throws = (task: () => unknown) => {
     "cumulative flow: default scope is the team's backlog",
     wiqls.some((query) => query.includes("[System.AreaPath] UNDER 'Shop'") && query.includes("[System.State] <> 'Removed'")),
     wiqls.slice(-1),
+  );
+
+  // With Analytics: the same charts from a few queries, and no reads back in time.
+  resetAnalyticsState();
+  analyticsOn = true;
+  analyticsCalls = 0;
+  const readsBefore = asOfReads.length;
+  const burnAnalytics = JSON.parse(
+    await executeTool(ctx, "get_burnup", { rootId: 100, weeks: 8, unit: "points", targetDate: "2026-11-20" }),
+  );
+  const cfdAnalytics = JSON.parse(await executeTool(ctx, "get_cumulative_flow", { team: "Shop Team", weeks: 6 }));
+  analyticsOn = false;
+  resetAnalyticsState();
+  check(
+    "analytics: burnup and cumulative flow come from Analytics without reads back in time",
+    burnAnalytics.history === "analytics" &&
+      cfdAnalytics.history === "analytics" &&
+      asOfReads.length === readsBefore &&
+      analyticsCalls === 2,
+    { burn: burnAnalytics.history, cfd: cfdAnalytics.history, reads: asOfReads.length - readsBefore, analyticsCalls },
+  );
+  check("analytics: the burnup matches the item-by-item read", JSON.stringify(burnAnalytics.points) === JSON.stringify(burn.points), {
+    analytics: burnAnalytics.points,
+    rest: burn.points,
+  });
+  check(
+    "analytics: the cumulative flow matches the item-by-item read",
+    JSON.stringify(cfdAnalytics.counts) === JSON.stringify(cfd.counts) &&
+      JSON.stringify(cfdAnalytics.states) === JSON.stringify(cfd.states),
+    { analytics: cfdAnalytics.counts, rest: cfd.counts },
   );
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");

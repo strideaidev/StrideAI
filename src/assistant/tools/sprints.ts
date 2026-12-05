@@ -19,6 +19,8 @@ import {
   teamAreaClause,
   TeamIteration,
   WorkItem,
+  findPeople,
+  groupMembers,
 } from "../../platform/ado";
 import { daysIn, workingDaysBetween } from "../../lib/calendar";
 import { teamSetup } from "../../features/capacity/teamSetup";
@@ -87,6 +89,20 @@ async function runSprintTool(ctx: AgentContext, name: string, args: ToolArgs): P
         })),
         otherTeams: teams.filter((candidate) => candidate.id !== team.id).map((candidate) => candidate.name),
       };
+    }
+    case "find_people": {
+      const text = optionalString(args.text) || "";
+      if (text.trim().length < 2) throw new Error("Give at least two letters of a name, or an email.");
+      const people = await findPeople(project, text);
+      return people.length
+        ? { count: people.length, people }
+        : { count: 0, people, note: "Nobody matched. Try the person's full name or email." };
+    }
+    case "get_group_members": {
+      const name = optionalString(args.group) || "";
+      const found = await groupMembers(project, name);
+      if (!found) return { error: `No group named '${name}' was found in this project or organization.` };
+      return { group: found.group, count: found.members.length, members: found.members, ...(found.more ? { more: found.more } : {}) };
     }
     case "get_team_capacity":
       return teamCapacity(ctx, args);

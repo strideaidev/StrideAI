@@ -8,6 +8,7 @@ import { setLanguage } from "../../src/i18n";
 import { actionOn, STUDIO_ACTIONS } from "../../src/features/studio/actions";
 import { DEFAULT_FEATURES, normalizeFeatures, workHours } from "../../src/features/switchboard/features";
 import { artifactLinks, linkIds } from "../../src/features/realTime/loadRealTime";
+import { resetAnalyticsState } from "../../src/platform/ado/analytics";
 import {
   DEFAULT_CALENDAR,
   focusAdjusted,
@@ -264,8 +265,51 @@ const fields = (id: number) =>
       "Microsoft.VSTS.Scheduling.CompletedWork": 12,
     },
   })[id] || {};
+let analyticsOn = false;
+let analyticsCalls = 0;
+let updateCalls = 0;
+/** The stand-in's updates as Analytics revisions: every revision carries the item's whole state at that moment. */
+const revisionsOf = (id: number) => {
+  let state: unknown = null;
+  let person: unknown = null;
+  let blocked: unknown = null;
+  let tags: unknown = null;
+  return ((updatesOf[id] || []) as any[]).map((entry) => {
+    const fields = entry.fields || {};
+    if (fields["System.State"]) state = fields["System.State"].newValue;
+    if (fields["System.AssignedTo"]) person = fields["System.AssignedTo"].newValue?.displayName ?? null;
+    if (fields["Microsoft.VSTS.CMMI.Blocked"]) blocked = fields["Microsoft.VSTS.CMMI.Blocked"].newValue ?? null;
+    if (fields["System.Tags"]) tags = fields["System.Tags"].newValue ?? null;
+    return {
+      WorkItemId: id,
+      Revision: entry.rev,
+      ChangedDate: fields["System.ChangedDate"]?.newValue,
+      State: state,
+      Blocked: blocked,
+      TagNames: tags,
+      AssignedTo: person ? { UserName: person } : null,
+    };
+  });
+};
 (globalThis as any).fetch = async (url: string) => {
   const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
+  if (url.includes("/_odata/")) {
+    analyticsCalls++;
+    if (!analyticsOn) return json({ message: "Analytics is not enabled" }, 403);
+    const ids = (/WorkItemId in \(([\d,]+)\)/.exec(decodeURIComponent(url))?.[1] || "").split(",").map(Number);
+    return json({ value: ids.flatMap(revisionsOf) });
+  }
+  if (new URL(url).searchParams.get("$expand") === "relations" && new URL(url).searchParams.has("ids")) {
+    const ids = (new URL(url).searchParams.get("ids") || "").split(",").map(Number);
+    return json({
+      value: ids.map((id) => ({
+        id,
+        fields: fields(id),
+        relations: artifactLinks((updatesOf[id] || []) as any).map((link) => ({ rel: "ArtifactLink", url: link })),
+      })),
+    });
+  }
+  if (url.includes("/updates")) updateCalls++;
   if (url.includes("permissionevaluationbatch")) return json({ evaluations: [{ value: admin }] });
   if (url.includes("/teams?")) return json({ value: [{ id: "t1", name: "Shop Team" }] });
   if (url.includes("/teamdaysoff"))
@@ -366,6 +410,21 @@ const fields = (id: number) =>
     "tool: a team day off in the sprint is not counted",
     holiday.calendar.daysOff?.join() === "2026-11-02" && !holiday.items?.[0]?.phases.working,
     holiday,
+  );
+  // Analytics answers every history in one query; the result is the same as reading each item's updates.
+  resetAnalyticsState();
+  analyticsOn = true;
+  analyticsCalls = 0;
+  updateCalls = 0;
+  const viaAnalytics = JSON.parse(await executeTool(ctx, "get_real_time", { id: 100 }));
+  analyticsOn = false;
+  resetAnalyticsState();
+  check("analytics: one query and no per-item updates", analyticsCalls === 1 && updateCalls === 0, { analyticsCalls, updateCalls });
+  check(
+    "analytics: same phases, totals and markers as the item-by-item read",
+    JSON.stringify(viaAnalytics.items?.map((item: any) => [item.id, item.phases, item.finished])) ===
+      JSON.stringify(feature.items?.map((item: any) => [item.id, item.phases, item.finished])) && viaAnalytics.total === feature.total,
+    { analytics: viaAnalytics.items, rest: feature.items },
   );
   const tab = renderToStaticMarkup(React.createElement(FeaturesTab, { features: DEFAULT_FEATURES, onChange: () => undefined }));
   check(

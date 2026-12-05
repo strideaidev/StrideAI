@@ -1,7 +1,13 @@
 import {
   AdoProject,
   AdoTeam,
+  analyticsByIds,
+  analyticsQuery,
+  analyticsSizeProperty,
+  dateKey,
+  dateKeyFilter,
   FieldDefinition,
+  odataIn,
   findSavedQuery,
   getFieldDefinitions,
   getTeamAreas,
@@ -329,6 +335,35 @@ async function snapshots(
   return { list, capped };
 }
 
+/** One row of a grouped Analytics snapshot: how many items of a type were in a state at the end of a day. */
+interface FlowRow {
+  DateSK: number;
+  WorkItemType: string;
+  State: string;
+  Count: number;
+  Size?: number | null;
+}
+
+/**
+ * The Analytics day that matches each chart date. A REST snapshot of a past date is taken at its start (midnight UTC),
+ * which is the end of the day before; today's point is the items as they are now, which is today's row.
+ */
+function analyticsDays(dates: string[], today: string): Map<string, number> {
+  return new Map(dates.map((date) => [date, dateKey(date >= today ? today : addDays(date, -1))]));
+}
+
+/** Groups Analytics snapshot rows per chart date; dates without rows get an empty list. */
+function rowsPerDate(rows: FlowRow[], days: Map<string, number>): Map<string, FlowRow[]> {
+  const byKey = new Map<number, FlowRow[]>();
+  for (const row of rows) byKey.set(row.DateSK, [...(byKey.get(row.DateSK) || []), row]);
+  return new Map([...days].map(([date, key]) => [date, byKey.get(key) || []]));
+}
+
+function groupedSnapshot(filter: string, sizeProperty?: string): string {
+  const sum = sizeProperty ? `,${sizeProperty} with sum as Size` : "";
+  return `WorkItemSnapshot?$apply=filter(${filter})/groupby((DateSK,WorkItemType,State),aggregate($count as Count${sum}))`;
+}
+
 async function descendants(project: AdoProject, rootId: number): Promise<number[]> {
   const tree = await queryByWiql(
     project,
@@ -348,6 +383,70 @@ async function descendants(project: AdoProject, rootId: number): Promise<number[
 
 function historyWeeks(value: unknown, fallback: number, max: number): number {
   return Math.max(1, Math.min(max, typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : fallback));
+}
+
+type States = Awaited<ReturnType<typeof stateCategories>>;
+
+/** Burnup points for fixed items from Analytics; undefined when Analytics can't size them the way REST would. */
+async function burnupFromAnalytics(
+  project: AdoProject,
+  ids: number[],
+  dates: string[],
+  today: string,
+  states: States,
+  pointsField: string | undefined,
+): Promise<BurnupPoint[] | undefined> {
+  const sizeProperty = pointsField ? analyticsSizeProperty(pointsField) : undefined;
+  if (pointsField && !sizeProperty) return undefined;
+  const days = analyticsDays(dates, today);
+  const types = odataIn("WorkItemType", states.requirementTypes);
+  const rows = await analyticsByIds<FlowRow>(project, ids, (idFilter) =>
+    groupedSnapshot([dateKeyFilter([...days.values()]), idFilter, types].filter(Boolean).join(" and "), sizeProperty),
+  );
+  // No rows at all means Analytics has nothing for these items yet (new, or still filling); REST knows better then.
+  if (!rows.length) return undefined;
+  const round = (value: number) => Math.round(value * 10) / 10;
+  return [...rowsPerDate(rows, days)].map(([date, list]) => {
+    let scope = 0;
+    let done = 0;
+    for (const row of list) {
+      const category = states.category(row.WorkItemType, row.State);
+      if (category === "Removed") continue;
+      const size = sizeProperty ? Number(row.Size) || 0 : row.Count;
+      scope += size;
+      if (category === "Completed") done += size;
+    }
+    return { date, scope: round(scope), done: round(done) };
+  });
+}
+
+/**
+ * A team's flow per chart date from Analytics: its backlog items in the team's areas, leaving out those already finished
+ * when the chart starts. One list of rows per date, in the order of `dates`.
+ */
+async function flowFromAnalytics(
+  project: AdoProject,
+  team: AdoTeam,
+  dates: string[],
+  today: string,
+  start: string,
+  states: States,
+): Promise<FlowRow[][] | undefined> {
+  // Team ids are GUIDs; anything else must not reach the query text.
+  if (!/^[\w-]+$/.test(team.id)) throw new Error("Analytics needs the team's id.");
+  const days = analyticsDays(dates, today);
+  const filter = [
+    dateKeyFilter([...days.values()]),
+    odataIn("WorkItemType", states.requirementTypes),
+    `Teams/any(team:team/TeamSK eq ${team.id})`,
+    `(StateCategory ne 'Completed' or CompletedDate ge ${start}T00:00:00Z)`,
+  ]
+    .filter(Boolean)
+    .join(" and ");
+  const rows = await analyticsQuery<FlowRow>(project, groupedSnapshot(filter));
+  if (!rows.length) throw new Error("Analytics has no history for this team yet.");
+  const perDate = rowsPerDate(rows, days);
+  return dates.map((date) => perDate.get(date) || []);
 }
 
 async function burnup(ctx: AgentContext, args: ToolArgs) {
@@ -371,19 +470,29 @@ async function burnup(ctx: AgentContext, args: ToolArgs) {
     !rootId || states.requirementTypes.some((type) => type.toLowerCase() === String(item.fields["System.WorkItemType"]).toLowerCase());
   const ids = rootId ? await descendants(project, rootId) : undefined;
   if (ids && !ids.length) return { error: `#${rootId} has no items below it.` };
-  const { list, capped } = await snapshots(project, teamInfo, dates, fields, rootId ? { ids } : { wiql });
-  const size = (item: WorkItem) => (pointsField ? Number(item.fields[pointsField]) || 0 : 1);
-  const points: BurnupPoint[] = list.map(({ date, items }) => {
-    const live = items.filter(
-      (item) => countable(item) && states.category(item.fields["System.WorkItemType"], item.fields["System.State"]) !== "Removed",
-    );
-    const done = live.filter((item) => states.category(item.fields["System.WorkItemType"], item.fields["System.State"]) === "Completed");
-    return {
-      date,
-      scope: Math.round(live.reduce((sum, item) => sum + size(item), 0) * 10) / 10,
-      done: Math.round(done.reduce((sum, item) => sum + size(item), 0) * 10) / 10,
-    };
-  });
+  const round = (value: number) => Math.round(value * 10) / 10;
+  // Below an epic or feature, Analytics answers every date in a few queries and without the item cap.
+  const fromAnalytics = ids ? await burnupFromAnalytics(project, ids, dates, today, states, pointsField).catch(() => undefined) : undefined;
+  let points: BurnupPoint[];
+  let capped = false;
+  if (fromAnalytics) {
+    points = fromAnalytics;
+  } else {
+    const snapshot = await snapshots(project, teamInfo, dates, fields, rootId ? { ids } : { wiql });
+    capped = snapshot.capped;
+    const size = (item: WorkItem) => (pointsField ? Number(item.fields[pointsField]) || 0 : 1);
+    points = snapshot.list.map(({ date, items }) => {
+      const live = items.filter(
+        (item) => countable(item) && states.category(item.fields["System.WorkItemType"], item.fields["System.State"]) !== "Removed",
+      );
+      const done = live.filter((item) => states.category(item.fields["System.WorkItemType"], item.fields["System.State"]) === "Completed");
+      return {
+        date,
+        scope: round(live.reduce((sum, item) => sum + size(item), 0)),
+        done: round(done.reduce((sum, item) => sum + size(item), 0)),
+      };
+    });
+  }
   // Without history the chart has nothing to draw, so say so instead of offering an empty chart.
   const tooNew = missingHistory(
     points.map((point) => point.date),
@@ -411,6 +520,7 @@ async function burnup(ctx: AgentContext, args: ToolArgs) {
     targetDate,
     daysLate: targetDate && forecastDate ? daysBetween(targetDate, forecastDate) : undefined,
     capped: capped || undefined,
+    ...(fromAnalytics ? { history: "analytics" } : {}),
     note: rootId
       ? "Counts the backlog items below the item today, as they were on each date; items moved out of it earlier are not counted."
       : undefined,
@@ -429,8 +539,12 @@ async function cumulativeFlow(ctx: AgentContext, args: ToolArgs) {
   const start = addDays(today, -weeks * 7);
   const dates = snapshotDates(start, today, weeks <= 4 ? 29 : 20);
   const query = await queryText(project, args);
+  // The team's own flow (no query given) comes from Analytics in one call; a custom query, or no Analytics, uses REST.
+  const fromAnalytics = query.wiql
+    ? undefined
+    : await flowFromAnalytics(project, teamInfo, dates, today, start, states).catch(() => undefined);
   let wiql = query.wiql;
-  if (!wiql) {
+  if (!wiql && !fromAnalytics) {
     const areas = await getTeamAreas(project, teamInfo);
     const done = states.statesIn(["Completed"], states.requirementTypes);
     const closedField = ["Microsoft.VSTS.Common.ClosedDate", "Microsoft.VSTS.Common.StateChangeDate"].find((field) =>
@@ -447,26 +561,41 @@ async function cumulativeFlow(ctx: AgentContext, args: ToolArgs) {
       .filter(Boolean)
       .join(" ");
   }
-  const { list, capped } = await snapshots(project, teamInfo, dates, ["System.Id", "System.WorkItemType", "System.State"], { wiql });
   const typeOf = new Map<string, string>();
-  const doneAtStart = new Set(
-    (list[0]?.items || [])
-      .filter((item) => states.category(item.fields["System.WorkItemType"], item.fields["System.State"]) === "Completed")
-      .map((item) => item.id),
-  );
-  const counts = list.map(({ items }) => {
-    const byState: Record<string, number> = {};
-    for (const item of items) {
-      const state = String(item.fields["System.State"] || "");
-      const category = states.category(item.fields["System.WorkItemType"], state);
-      if (category === "Removed" || doneAtStart.has(item.id)) continue;
-      typeOf.set(state, String(item.fields["System.WorkItemType"]));
-      byState[state] = (byState[state] || 0) + 1;
-    }
-    return byState;
-  });
+  let counts: Record<string, number>[];
+  let capped = false;
+  if (fromAnalytics) {
+    counts = fromAnalytics.map((rows) => {
+      const byState: Record<string, number> = {};
+      for (const row of rows) {
+        if (states.category(row.WorkItemType, row.State) === "Removed") continue;
+        typeOf.set(row.State, row.WorkItemType);
+        byState[row.State] = (byState[row.State] || 0) + row.Count;
+      }
+      return byState;
+    });
+  } else {
+    const snapshot = await snapshots(project, teamInfo, dates, ["System.Id", "System.WorkItemType", "System.State"], { wiql });
+    capped = snapshot.capped;
+    const doneAtStart = new Set(
+      (snapshot.list[0]?.items || [])
+        .filter((item) => states.category(item.fields["System.WorkItemType"], item.fields["System.State"]) === "Completed")
+        .map((item) => item.id),
+    );
+    counts = snapshot.list.map(({ items }) => {
+      const byState: Record<string, number> = {};
+      for (const item of items) {
+        const state = String(item.fields["System.State"] || "");
+        const category = states.category(item.fields["System.WorkItemType"], state);
+        if (category === "Removed" || doneAtStart.has(item.id)) continue;
+        typeOf.set(state, String(item.fields["System.WorkItemType"]));
+        byState[state] = (byState[state] || 0) + 1;
+      }
+      return byState;
+    });
+  }
   const tooNew = missingHistory(
-    list.map(({ date }) => date),
+    dates,
     counts.map((snapshot) => Object.values(snapshot).reduce((sum, count) => sum + count, 0)),
     "cumulative flow diagram",
   );
@@ -483,6 +612,7 @@ async function cumulativeFlow(ctx: AgentContext, args: ToolArgs) {
     counts: counts.map((snapshot) => order.map((state) => snapshot[state] || 0)),
     summary: flowSummary(dates, counts, categoryOf),
     capped: capped || undefined,
+    ...(fromAnalytics ? { history: "analytics" } : {}),
     note: "Items already finished when the chart starts are left out.",
   };
 }
