@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ErrorNote } from "../../chat/errorNote";
 import * as SDK from "azure-devops-extension-sdk";
+import { AddToDashboardButton } from "../dashboards/dashboardButton";
 import { AdoProject, AdoTeam, initializeAdo, listMyTeams, listProjectTeams } from "../../platform/ado";
 import { detectLanguage, loadLanguage, setLanguage, t } from "../../i18n";
 import { errorText } from "../../lib/errors";
@@ -49,6 +50,7 @@ function currentTeamId(): string {
 export function CapacityApp(): React.JSX.Element {
   const [project, setProject] = React.useState<AdoProject>();
   const [enabled, setEnabled] = React.useState(true);
+  const [dashboardsOn, setDashboardsOn] = React.useState(false);
   const [allTeams, setAllTeams] = React.useState<AdoTeam[]>([]);
   const [chosen, setChosen] = React.useState<string[]>([]);
   const [mode, setMode] = React.useState<"current" | "date">("current");
@@ -69,6 +71,7 @@ export function CapacityApp(): React.JSX.Element {
         setLanguage(language);
         setProject(adoProject);
         setEnabled(settings.shared.features.capacity);
+        setDashboardsOn(settings.shared.features.dashboards);
         const teams = await listProjectTeams(adoProject);
         setAllTeams(teams);
         const saved = readSaved(adoProject);
@@ -130,6 +133,17 @@ export function CapacityApp(): React.JSX.Element {
           <h1>{t("capacityTitle")}</h1>
           <p className="hint">{t("capacityPageHint")}</p>
         </div>
+        {project && enabled && dashboardsOn && chosen.length > 0 && (
+          <AddToDashboardButton
+            project={project}
+            widget={{
+              kind: "capacity",
+              name: t("capacityTitle"),
+              config: chosen.length === 1 ? { teams: chosen, sprint: "current" } : { teams: chosen },
+              teamId: chosen[0],
+            }}
+          />
+        )}
       </div>
       {error && <ErrorNote error={error} />}
       {!enabled ? (

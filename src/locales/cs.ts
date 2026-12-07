@@ -2714,4 +2714,12 @@ export const cs: Messages = {
   errorNotFound: "Azure DevOps nenašel, co je k tomu potřeba. Možná to bylo přejmenováno nebo odstraněno.",
   errorBusy: "Azure DevOps je právě zaneprázdněný nebo nedostupný. Zkuste to znovu za minutu.",
   errorDetails: "Podrobnosti",
+  dashAdd: "Přidat na řídicí panel",
+  dashReview: "Řídicí panel revize sprintu",
+  tabAlerts: "Upozornění",
+  toolAddToDashboard: "Přidávání na řídicí panel",
+  toolCreateAlert: "Nastavování upozornění",
+  toolListAlerts: "Načtena vaše upozornění",
+  checkAccess: "Oprávnění: {area}",
+  checkAccessFallback: "StrideAI pak použije pomalejší cestu, takže vše dál funguje.",
 };

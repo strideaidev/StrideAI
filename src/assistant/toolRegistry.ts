@@ -39,6 +39,8 @@ import { qualityTools, deliveryTools, portfolioTools } from "../features/rolePac
 import { testExecutionTools } from "../features/testExecution/definitions";
 import { testRunTools } from "../features/testRun/definitions";
 import { testReportTools } from "../features/testReport/definitions";
+import { dashboardTools } from "../features/dashboards/definitions";
+import { alertTools } from "../features/alerts/definitions";
 
 /** Every tool the agent can call, grouped by module, in the order the model sees them. A new feature adds its module here. */
 export const TOOL_MODULES: readonly ToolModule[] = [
@@ -82,6 +84,8 @@ export const TOOL_MODULES: readonly ToolModule[] = [
   qualityTools,
   deliveryTools,
   portfolioTools,
+  dashboardTools,
+  alertTools,
 ];
 
 export const ALL_TOOLS: readonly ToolDefinition[] = TOOL_MODULES.flatMap((entry) => entry.tools);

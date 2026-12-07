@@ -29,6 +29,10 @@ export interface FeatureSettings {
   taskTemplates: boolean;
   /** Sprint goals: the Goal tab of a sprint, the line in the box, the widget and the AI draft. A newer feature, so off until turned on. */
   sprintGoals: boolean;
+  /** Add to dashboard and the Sprint review dashboard. They change team dashboards, so off until turned on. */
+  dashboards: boolean;
+  /** Notify me: email alerts each person sets up for themselves. A newer feature, so off until turned on. */
+  alerts: boolean;
   /** The hour the working day starts and ends for Real time, in each person's own time zone (0 to 24). */
   workStart: number;
   workEnd: number;
@@ -48,6 +52,8 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   quickSums: false,
   taskTemplates: false,
   sprintGoals: false,
+  dashboards: false,
+  alerts: false,
   workStart: 9,
   workEnd: 17,
 };
@@ -80,6 +86,8 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     quickSums: source.quickSums === true,
     taskTemplates: source.taskTemplates === true,
     sprintGoals: source.sprintGoals === true,
+    dashboards: source.dashboards === true,
+    alerts: source.alerts === true,
     ...workHours(source),
   };
 }
@@ -100,4 +108,7 @@ export const TOOL_SWITCHES: Readonly<Record<string, Switch>> = {
   get_test_execution: "testTracker",
   apply_task_template: "taskTemplates",
   draft_sprint_goal: "sprintGoals",
+  add_to_dashboard: "dashboards",
+  create_alert: "alerts",
+  list_alerts: "alerts",
 };

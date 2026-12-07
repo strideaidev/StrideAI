@@ -11328,3 +11328,70 @@ body[data-mode="sums"] #root {
 .pk-status a {
   white-space: nowrap;
 }
+
+/* Add to dashboard, the Sprint review dashboard and Settings > Alerts. */
+.dashboard-add {
+  margin: 4px 0 0;
+}
+
+.dashboard-panel .input {
+  width: auto;
+  min-width: 160px;
+}
+
+.review-panel {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.review-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.alerts-tab {
+  display: grid;
+  gap: 12px;
+}
+
+.alerts-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.alerts-form label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.alerts-form .input {
+  width: auto;
+  min-width: 160px;
+}
+
+.alerts-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerts-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ai-surface);
+  font-size: 13px;
+}
+
+.alerts-list li.muted {
+  opacity: 0.7;
+}

@@ -2639,4 +2639,12 @@ export const zh: Messages = {
   errorNotFound: "Azure DevOps 找不到所需的項目，它可能已重新命名或刪除。",
   errorBusy: "Azure DevOps 目前忙碌或無法連線。請在一分鐘後再試一次。",
   errorDetails: "詳細資料",
+  dashAdd: "新增到儀表板",
+  dashReview: "衝刺檢閱儀表板",
+  tabAlerts: "通知",
+  toolAddToDashboard: "正在新增到儀表板",
+  toolCreateAlert: "正在設定通知",
+  toolListAlerts: "已讀取您的通知",
+  checkAccess: "權限：{area}",
+  checkAccessFallback: "StrideAI 會改用較慢的方式，所以一切仍可運作。",
 };

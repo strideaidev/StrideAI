@@ -1135,6 +1135,7 @@ export function ChatApp(): React.JSX.Element {
     }),
     [],
   );
+  const dashboardsOn = settings.shared.features.dashboards;
   const pinActions = React.useMemo<PinActions | undefined>(
     () =>
       project
@@ -1150,12 +1151,15 @@ export function ChatApp(): React.JSX.Element {
                 pinnedAt: new Date().toISOString(),
               });
               if (!pin) throw new Error(t("pinNotAllowed"));
-              await pinToBoard(project.id, board, pin);
-              return boardsUrl(project.collectionUri, project.name);
+              const saved = await pinToBoard(project.id, board, pin);
+              const kept =
+                saved.pins.find((item) => item.tool === pin.tool && JSON.stringify(item.args) === JSON.stringify(pin.args)) || pin;
+              return { url: boardsUrl(project.collectionUri, project.name), boardId: saved.id, pinId: kept.id };
             },
+            ...(dashboardsOn ? { dashboardProject: project } : {}),
           }
         : undefined,
-    [project, userName],
+    [project, userName, dashboardsOn],
   );
   const documentActions = React.useMemo(() => (project ? docActions(project) : undefined), [project]);
   const canAsk = configured && !limitStopped;

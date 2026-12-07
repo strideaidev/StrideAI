@@ -13,6 +13,9 @@ import { friendlyText } from "../../chat/friendlyError";
 import { runReadTool, ToolRun } from "./pinRunner";
 import { loadSettings } from "../../settings/settingsStore";
 import { finishStart } from "../../platform/startTimes";
+import { AddToDashboardButton } from "../dashboards/dashboardButton";
+
+const SprintReviewPanel = React.lazy(() => import(/* webpackChunkName: "sprint-review" */ "../dashboards/sprintReviewPanel"));
 
 type PinResult = Partial<ToolRun>;
 
@@ -41,6 +44,7 @@ export function BoardsApp(): React.JSX.Element {
   const [error, setError] = React.useState("");
   const [renaming, setRenaming] = React.useState<string>();
   const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const [reviewOpen, setReviewOpen] = React.useState(false);
 
   React.useEffect(() => {
     SDK.ready()
@@ -145,6 +149,11 @@ export function BoardsApp(): React.JSX.Element {
             <h1>{t("boardsTitle")}</h1>
             <p className="hint">{t("boardsIntro")}</p>
           </div>
+          {ctx.features?.dashboards && (
+            <button type="button" className="btn" aria-expanded={reviewOpen} onClick={() => setReviewOpen(!reviewOpen)}>
+              {t("dashReview")}
+            </button>
+          )}
           {board && board.pins.length > 0 && (
             <button type="button" className="btn" onClick={() => refresh(board.pins)}>
               <IconRetry size={15} />
@@ -152,6 +161,11 @@ export function BoardsApp(): React.JSX.Element {
             </button>
           )}
         </header>
+        {reviewOpen && ctx.features && (
+          <React.Suspense fallback={<p className="hint">{t("loading")}</p>}>
+            <SprintReviewPanel project={project} features={ctx.features} userName={ctx.userName} onClose={() => setReviewOpen(false)} />
+          </React.Suspense>
+        )}
         {error && (
           <p className="error-banner" role="alert">
             {error}
@@ -300,6 +314,13 @@ export function BoardsApp(): React.JSX.Element {
                       </section>
                     ) : (
                       <ResultCard name={pin.tool} content={result.content || "{}"} collapsed={false} />
+                    )}
+                    {ctx.features?.dashboards && (
+                      <AddToDashboardButton
+                        project={project}
+                        widget={{ kind: "visual", name: pin.title, config: { boardId: board.id, pinId: pin.id } }}
+                        small
+                      />
                     )}
                   </article>
                 );

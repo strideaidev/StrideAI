@@ -5,9 +5,12 @@ import {
   apiLevelLabel,
   canManageProjectSettings,
   getProjectInfo,
+  listProjectTeams,
   listRepositories,
   listWorkItemTypes,
 } from "../platform/ado";
+import * as SDK from "azure-devops-extension-sdk";
+import { accessAreas } from "../platform/ado/access";
 import { invalidate } from "../platform/cache";
 import { completeChat } from "../assistant/chatClient";
 import { modelErrorLine } from "../assistant/modelErrors";
@@ -124,6 +127,28 @@ export function CheckSetupCard({
       state: "ok",
       detail: t("checkFound", { count: (await listRepositories(project)).length }),
     }));
+    // One small read per permission area, so an administrator sees which of StrideAI's permissions work here.
+    const teams = await listProjectTeams(project).catch(() => []);
+    let teamId = "";
+    try {
+      teamId = SDK.getTeamContext().id;
+    } catch {
+      teamId = "";
+    }
+    const team = teams.find((item) => item.id === teamId) || teams[0];
+    for (const area of accessAreas()) {
+      const label = t("checkAccess", { area: area.area });
+      try {
+        await area.probe(project, team);
+        push({ label, state: "ok", detail: t("checkReady") });
+      } catch (error) {
+        push({
+          label,
+          state: area.fallback ? "warn" : "error",
+          detail: area.fallback ? `${errorText(error)} ${t("checkAccessFallback")}` : errorText(error),
+        });
+      }
+    }
     if (!options.length) push({ label: t("checkModels"), state: "warn", detail: t("checkNoModels") });
     for (const option of options) {
       const label = option.label;

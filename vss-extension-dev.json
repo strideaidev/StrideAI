@@ -179,7 +179,9 @@
     "vso.wiki_write",
     "vso.analytics",
     "vso.graph",
-    "vso.identity"
+    "vso.identity",
+    "vso.dashboards_manage",
+    "vso.notification_write"
   ],
   "icons": {
     "default": "images/strideai-icon.png"

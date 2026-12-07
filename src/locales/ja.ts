@@ -2721,4 +2721,12 @@ export const ja: Messages = {
   errorNotFound: "必要なものが Azure DevOps で見つかりませんでした。名前が変更されたか削除された可能性があります。",
   errorBusy: "Azure DevOps は現在混雑しているか、接続できません。1 分後にもう一度お試しください。",
   errorDetails: "詳細",
+  dashAdd: "ダッシュボードに追加",
+  dashReview: "スプリント レビュー ダッシュボード",
+  tabAlerts: "アラート",
+  toolAddToDashboard: "ダッシュボードに追加しています",
+  toolCreateAlert: "アラートを設定しています",
+  toolListAlerts: "アラートを読み取りました",
+  checkAccess: "アクセス許可: {area}",
+  checkAccessFallback: "StrideAI は遅い方法に切り替えるので、すべて引き続き動作します。",
 };

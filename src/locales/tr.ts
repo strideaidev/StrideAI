@@ -2619,4 +2619,12 @@ export const tr: Messages = {
   texWidgetRemaining: "Kalan sayılanlar",
   texWidgetWeekdays: "İş günleri",
   texWidgetHolidays: "Tatiller (YYYY-AA-GG, virgülle ayrılmış)",
+  dashAdd: "Panoya ekle",
+  dashReview: "Sprint incelemesi panosu",
+  tabAlerts: "Uyarılar",
+  toolAddToDashboard: "Panoya ekleniyor",
+  toolCreateAlert: "Uyarı kuruluyor",
+  toolListAlerts: "Uyarılarınız okundu",
+  checkAccess: "İzin: {area}",
+  checkAccessFallback: "StrideAI daha yavaş yola geçer, yani her şey yine çalışır.",
 };

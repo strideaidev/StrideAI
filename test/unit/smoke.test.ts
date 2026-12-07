@@ -196,6 +196,8 @@ check(
       quickSums: false,
       taskTemplates: false,
       sprintGoals: false,
+      dashboards: false,
+      alerts: false,
       workStart: 9,
       workEnd: 17,
     }),

@@ -2754,4 +2754,12 @@ export const it: Messages = {
   errorNotFound: "Azure DevOps non ha trovato ciò che serve. Potrebbe essere stato rinominato o eliminato.",
   errorBusy: "Azure DevOps è occupato o non raggiungibile in questo momento. Riprova tra un minuto.",
   errorDetails: "Dettagli",
+  dashAdd: "Aggiungi al dashboard",
+  dashReview: "Dashboard di revisione dello sprint",
+  tabAlerts: "Avvisi",
+  toolAddToDashboard: "Aggiunta a un dashboard",
+  toolCreateAlert: "Impostazione di un avviso",
+  toolListAlerts: "Letti i tuoi avvisi",
+  checkAccess: "Autorizzazione: {area}",
+  checkAccessFallback: "StrideAI usa allora la via più lenta, quindi tutto continua a funzionare.",
 };

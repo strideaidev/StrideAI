@@ -154,7 +154,7 @@ for (const [file, prefix] of [
     `${file}: the dialog is external content at dist/sums.html`,
     dialog?.type === "ms.vss-web.external-content" && dialog.properties?.uri === "dist/sums.html",
   );
-  check(`${file}: still the ten scopes`, manifest.scopes.length === 10, manifest.scopes);
+  check(`${file}: still the twelve scopes`, manifest.scopes.length === 12, manifest.scopes);
 }
 const webpackConfig = readFileSync(join(root, "webpack.config.js"), "utf8");
 check(

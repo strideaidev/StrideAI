@@ -2607,6 +2607,14 @@ export const en = {
   texWidgetRemaining: "Counted as remaining",
   texWidgetWeekdays: "Working days",
   texWidgetHolidays: "Holidays (YYYY-MM-DD, separated by commas)",
+  dashAdd: "Add to dashboard",
+  dashReview: "Sprint review dashboard",
+  tabAlerts: "Alerts",
+  toolAddToDashboard: "Adding to a dashboard",
+  toolCreateAlert: "Setting up an alert",
+  toolListAlerts: "Read your alerts",
+  checkAccess: "Permission: {area}",
+  checkAccessFallback: "StrideAI falls back to the slower way, so everything still works.",
 };
 
 export type Messages = typeof en;

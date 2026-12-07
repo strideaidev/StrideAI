@@ -47,7 +47,7 @@ export const SKILLS: Skill[] = [
   {
     id: "sprints",
     summary:
-      "sprint status and health, daily stand-ups, team capacity, creating sprints, moving unfinished work to the next sprint, who is in a security group",
+      "sprint status and health, daily stand-ups, team capacity, creating sprints, moving unfinished work to the next sprint, who is in a security group, email alerts (notify me when…)",
     tools: [
       "list_team_work_items",
       "get_team_capacity",
@@ -56,6 +56,8 @@ export const SKILLS: Skill[] = [
       "get_sprint_report",
       "create_sprint",
       "draft_sprint_goal",
+      "create_alert",
+      "list_alerts",
     ],
     guide: [
       "- Capacity questions (kapasite) mean the capacity configured in Azure Boards: call get_team_capacity. Its card shows the hours per person and days off, so say only who is over or under capacity and what to rebalance. If no capacity is configured, say so and offer to show the planned work instead.",
@@ -65,9 +67,10 @@ export const SKILLS: Skill[] = [
       "- Sprint rollover: find the sprint's unfinished items (get_sprint_report or run_query), get the next sprint's exact path, then call update_work_items once with System.IterationPath set to it. Include unfinished child tasks, leave completed and removed items, and list what will move before calling it.",
       "- create_sprint creates an iteration with dates and adds it to the team.",
       "- When the user asks for a sprint goal, call draft_sprint_goal (team and sprint when they named them): its card holds the draft and the items that carry it, which the user edits and saves, so don't repeat them in text.",
+      "- When the user wants to be told, notified or emailed when something happens (an item gets blocked or done, a new bug, a pipeline fails, changes below an epic), call create_alert; Azure DevOps sends the emails. For what they already have, call list_alerts. They manage alerts in Settings > Alerts.",
     ],
     match:
-      /sprint|stand-?up|daily|scrum|capacit|kapasite|günlük|burn-?down|roll-?over|carry over|iteration|iterasyon|triage|Kapazität|capacidad|capacité|capacità|pojemnoś|capacidade|kapacit|спринт|ёмкост|емкост|стендап|スプリント|キャパシティ|スタンドアップ|스프린트|스탠드업|衝刺|站立會議/i,
+      /notify|alert me|email me|e-?mail alert|set up an alert|let me know when|bildir|haber ver|benachrichtig|avis[ae]|notific|avvis|powiadom|upozorn|уведом|оповещ|通知|알림|sprint|stand-?up|daily|scrum|capacit|kapasite|günlük|burn-?down|roll-?over|carry over|iteration|iterasyon|triage|Kapazität|capacidad|capacité|capacità|pojemnoś|capacidade|kapacit|спринт|ёмкост|емкост|стендап|スプリント|キャパシティ|スタンドアップ|스프린트|스탠드업|衝刺|站立會議/i,
   },
   {
     id: "estimation",
@@ -140,15 +143,16 @@ export const SKILLS: Skill[] = [
   {
     id: "charts",
     summary:
-      "timelines and Gantt charts, roadmaps, what-if schedule changes, KPI tiles and formulas, burnup and release forecasts, cumulative flow and bottlenecks",
-    tools: ["get_timeline", "reschedule_work_items", "get_metric_tiles", "get_burnup", "get_cumulative_flow"],
+      "timelines and Gantt charts, roadmaps, what-if schedule changes, KPI tiles and formulas, burnup and release forecasts, cumulative flow and bottlenecks, putting charts on a dashboard",
+    tools: ["get_timeline", "reschedule_work_items", "get_metric_tiles", "get_burnup", "get_cumulative_flow", "add_to_dashboard"],
     guide: [
       "- For timelines, Gantt charts, roadmaps, 'where are we on delivery', status per project, and what-if questions about slips, call get_timeline; the chat draws it as an interactive chart, so summarize the key points (end date, what is late and why, the critical path) instead of listing every item. For a roadmap per delivery project use groupBy 'project'. Only call reschedule_work_items when the user asks to apply date changes.",
       "- For KPIs, numbers 'as a tile', ratios between queries (such as bugs per story or % done), sums or averages of a field, and color rules such as 'red above 5', call get_metric_tiles. Write a flat WIQL query per number, name each query, and put the arithmetic in formula; never calculate the numbers yourself. When the user asks why a tile has its value or color, run its query with run_query.",
+      "- When the user wants a chart or a StrideAI widget on an Azure DevOps dashboard, or a sprint review dashboard, call add_to_dashboard (widget chart with the chart tool and the arguments you drew it with). It only adds; say which dashboard it went on and give its link.",
       "- For burnup, release progress, 'will we make it', and scope creep, call get_burnup (rootId for an epic or feature, or a flat query). For cumulative flow, bottlenecks, and growing work in progress, call get_cumulative_flow. The chat draws these charts; explain the forecast, its range, and what changed instead of repeating the numbers. Only offer a burnup, burndown, or cumulative flow chart you can draw: when a chart tool answers notEnoughHistory, tell the person plainly that there isn't enough history yet, offer the current numbers or a list instead, and don't offer that chart again in this chat.",
     ],
     match:
-      /timeline|gantt|roadmap|schedul|what[- ]if|slip|\blate\b|overdue|delay|deadline|\bKPI|tile|metric|ratio|percent|%|burn-?up|cumul|kumulativ|kümülatif|\bCFD\b|bottleneck|chart|graph|visual|scope creep|make it|zaman çizelgesi|yol haritası|gecik|kutucuk|metrik|oran|grafik|çizelge|Zeitleiste|Zeitplan|Diagramm|Kachel|chronologie|feuille de route|graphique|tuile|cronograma|línea de tiempo|hoja de ruta|gráfic|mosaico|grafico|tabella di marcia|ritard|wykres|harmonogram|oś czasu|opóźni|roteiro|atras|časov|zpožd|график|диаграмм|дорожн|задерж|グラフ|チャート|タイムライン|ロードマップ|ガント|차트|그래프|타임라인|로드맵|간트|圖表|時間軸|路線圖|甘特/i,
+      /dashboard|pano|timeline|gantt|roadmap|schedul|what[- ]if|slip|\blate\b|overdue|delay|deadline|\bKPI|tile|metric|ratio|percent|%|burn-?up|cumul|kumulativ|kümülatif|\bCFD\b|bottleneck|chart|graph|visual|scope creep|make it|zaman çizelgesi|yol haritası|gecik|kutucuk|metrik|oran|grafik|çizelge|Zeitleiste|Zeitplan|Diagramm|Kachel|chronologie|feuille de route|graphique|tuile|cronograma|línea de tiempo|hoja de ruta|gráfic|mosaico|grafico|tabella di marcia|ritard|wykres|harmonogram|oś czasu|opóźni|roteiro|atras|časov|zpožd|график|диаграмм|дорожн|задерж|グラフ|チャート|タイムライン|ロードマップ|ガント|차트|그래프|타임라인|로드맵|간트|圖表|時間軸|路線圖|甘特/i,
   },
   {
     id: "documents",
