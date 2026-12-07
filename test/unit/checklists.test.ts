@@ -47,7 +47,15 @@ import type { WorkItem } from "../../src/platform/ado";
 (globalThis as any).window = globalThis;
 (globalThis as any).DOMParser = class {
   parseFromString(text: string) {
-    return { body: { textContent: text.replace(/<[^>]+>/g, "").replace(/[<>]/g, "") } };
+    // Keep only the text outside angle brackets, one character at a time.
+    let out = "";
+    let inTag = false;
+    for (const ch of text) {
+      if (ch === "<") inTag = true;
+      else if (ch === ">") inTag = false;
+      else if (!inTag) out += ch;
+    }
+    return { body: { textContent: out } };
   }
 };
 (globalThis as any).document = { documentElement: { lang: "en" }, body: { dataset: {} } };
