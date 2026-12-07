@@ -1128,6 +1128,7 @@ page(
   "team-page",
   <TeamPage
     project={demoProject}
+    loading={false}
     library={{
       teammates: [
         {

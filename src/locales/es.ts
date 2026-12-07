@@ -828,6 +828,7 @@ export const es: Messages = {
   teammatesOrder: "Si dos fuentes definen el mismo ID, la biblioteca de configuración gana al wiki y el wiki a los repositorios.",
   teamDuplicate: "Ya existe un compañero con el ID {id}; elige otro nombre.",
   teamWikiMissing: "Este proyecto aún no tiene wiki. Créalo una vez en Información general → Wiki e inténtalo de nuevo.",
+  teamLoading: "Buscando compañeros de IA…",
   teamTitle: "Compañeros de IA",
   teamHint:
     "Asistentes de IA con un rol. No son personas: al preguntar a uno, nadie de tu equipo recibe un mensaje, una asignación ni un aviso.",

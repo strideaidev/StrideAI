@@ -243,12 +243,14 @@ export interface FileChange {
 /** The commit an empty repository's first push starts from. */
 export const EMPTY_COMMIT = "0000000000000000000000000000000000000000";
 
-/** Whether a file or folder exists at a commit. */
-export async function pathExists(project: AdoProject, repositoryId: string, path: string, commitId: string): Promise<boolean> {
+/** Whether a file or folder exists at a commit, or on the default branch as it is now. */
+export async function pathExists(project: AdoProject, repositoryId: string, path: string, commitId?: string): Promise<boolean> {
   const url = new URL(projectApi(project, `git/repositories/${encodeURIComponent(repositoryId)}/items`));
   url.searchParams.set("path", path);
-  url.searchParams.set("versionDescriptor.version", commitId);
-  url.searchParams.set("versionDescriptor.versionType", "commit");
+  if (commitId) {
+    url.searchParams.set("versionDescriptor.version", commitId);
+    url.searchParams.set("versionDescriptor.versionType", "commit");
+  }
   // Without $format=json Azure DevOps answers with the file's raw content, which isn't JSON.
   url.searchParams.set("$format", "json");
   url.searchParams.set("includeContent", "false");

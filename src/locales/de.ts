@@ -827,6 +827,7 @@ export const de: Messages = {
   teammatesOrder: "Definieren zwei Quellen dieselbe ID, gewinnt die Einstellungs-Bibliothek vor dem Wiki und das Wiki vor den Repositorys.",
   teamDuplicate: "Ein Teammitglied mit der ID {id} gibt es schon; wähle einen anderen Namen.",
   teamWikiMissing: "Dieses Projekt hat noch kein Wiki. Lege es einmal unter Übersicht → Wiki an und versuche es erneut.",
+  teamLoading: "KI-Teammitglieder werden gesucht…",
   teamTitle: "KI-Teammitglieder",
   teamHint:
     "KI-Assistenten mit einer Rolle. Sie sind keine Personen: Wenn du eines fragst, wird niemand in deinem Team angeschrieben, zugewiesen oder benachrichtigt.",

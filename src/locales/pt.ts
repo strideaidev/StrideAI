@@ -910,6 +910,7 @@ export const pt: Messages = {
     "Quando duas fontes definem o mesmo ID, a biblioteca de Configurações prevalece sobre a wiki, e a wiki sobre os repositórios.",
   teamDuplicate: "Já existe um colega de equipe com o ID {id}; escolha outro nome.",
   teamWikiMissing: "Este projeto ainda não tem wiki. Crie-a uma vez em Visão geral → Wiki e tente novamente.",
+  teamLoading: "Procurando colegas de equipe de IA…",
   teamTitle: "Colegas de equipe de IA",
   teamHint:
     "Assistentes de IA com uma função. Não são pessoas: perguntar a um deles não envia mensagem, atribuição nem notificação a ninguém da sua equipe.",

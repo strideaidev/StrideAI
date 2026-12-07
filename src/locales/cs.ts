@@ -893,6 +893,7 @@ export const cs: Messages = {
   teammatesOrder: "Když dva zdroje definují stejné ID, má knihovna v Nastavení přednost před wiki a wiki před úložišti.",
   teamDuplicate: "Kolega s ID {id} už existuje; zvolte jiný název.",
   teamWikiMissing: "Tento projekt zatím nemá wiki. Vytvořte ji jednou v části Přehled → Wiki a zkuste to znovu.",
+  teamLoading: "Hledají se AI kolegové…",
   teamTitle: "AI kolegové",
   teamHint:
     "AI asistenti s rolí. Nejsou to lidé: když se některého zeptáte, nikomu z vašeho týmu se nepošle zpráva, přiřazení ani oznámení.",

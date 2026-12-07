@@ -810,6 +810,7 @@ export const en = {
   teammatesOrder: "When two sources define the same ID, the Settings library wins over the wiki, and the wiki over repositories.",
   teamDuplicate: "A teammate with the ID {id} already exists; pick another name.",
   teamWikiMissing: "This project has no wiki yet. Create it once under Overview → Wiki, then try again.",
+  teamLoading: "Looking for AI teammates…",
   teamTitle: "AI teammates",
   teamHint: "AI assistants with a role. They are not people: asking one never messages, assigns or notifies anyone in your team.",
   teamChat: "Chat",

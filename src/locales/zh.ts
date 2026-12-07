@@ -864,6 +864,7 @@ export const zh: Messages = {
   teammatesOrder: "當兩個來源定義相同的識別碼時，[設定] 程式庫優先於 Wiki，Wiki 優先於存放庫。",
   teamDuplicate: "識別碼為 {id} 的隊友已存在；請選擇其他名稱。",
   teamWikiMissing: "此專案還沒有 Wiki。請先在 [概觀] → [Wiki] 下建立一次，然後再試一次。",
+  teamLoading: "正在尋找 AI 隊友…",
   teamTitle: "AI 隊友",
   teamHint: "具有角色的 AI 助理。他們不是真人：向他們提問不會傳送訊息、指派或通知給小組中的任何人。",
   teamChat: "聊天",

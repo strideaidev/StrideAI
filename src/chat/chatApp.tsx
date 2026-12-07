@@ -433,7 +433,13 @@ export function ChatApp(): React.JSX.Element {
   } = useUsageLimits({ project, userId, userName, settings, options, choice, chosen });
   // The connection that still needs this person's key before they can chat.
   const keyConnection = configured ? undefined : (chosen || options.find((option) => !option.ready))?.connection;
-  const { library: teammates, reload: reloadTeammates } = useTeammates(project, settings.shared.teammates);
+  // Not before the settings are read: until then every repository would be searched, whichever ones the project chose.
+  const {
+    library: teammates,
+    settled: settledTeammates,
+    loading: teammatesLoading,
+    reload: reloadTeammates,
+  } = useTeammates(loading ? undefined : project, settings.shared.teammates);
   /** The teammate chosen for the next new chat. */
   const [draftTeammate, setDraftTeammate] = React.useState<string>();
   const teammateId = active ? active.teammate : draftTeammate;
@@ -1108,7 +1114,7 @@ export function ChatApp(): React.JSX.Element {
   const deskBusy = !!runningId || !!runningRef.current || !online || limitStopped;
   const desk = useDesk({
     project,
-    teammates: IS_HUB && configured && settings.shared.features.desk ? teammates.teammates : NO_TEAMMATES,
+    teammates: IS_HUB && configured && settings.shared.features.desk ? settledTeammates.teammates : NO_TEAMMATES,
     busy: deskBusy,
     auto: !!settings.deskAuto,
     runner: userName || userId,
@@ -1266,7 +1272,7 @@ export function ChatApp(): React.JSX.Element {
   proposeRef.current = propose;
 
   // New StrideAI Watch findings arrive as their own chat; embedded tabs about one item don't show them.
-  const watch = useWatch(project, !EMBEDDED, setConversations, teammates.teammates);
+  const watch = useWatch(project, !EMBEDDED, setConversations, settledTeammates.teammates);
   const [undoBusy, setUndoBusy] = React.useState<string>();
   /** Puts back what an approved change set, and tells the model in that change's result that it was undone. */
   const undoChange = async (toolCallId: string) => {
@@ -1755,6 +1761,7 @@ export function ChatApp(): React.JSX.Element {
                         <TeamPage
                           project={project}
                           library={teammates}
+                          loading={teammatesLoading}
                           settings={settings.shared.teammates}
                           runs={desk.runs}
                           busy={deskBusy}

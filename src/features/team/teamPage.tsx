@@ -44,6 +44,8 @@ function sourceLabel(teammate: { source: Teammate["source"] }): string {
 export interface TeamPageProps {
   project: AdoProject;
   library: TeammateLibrary;
+  /** Some sources are still being read, so more teammates may come. */
+  loading: boolean;
   settings: TeammateSettings;
   runs: Record<string, DutyRun>;
   busy: boolean;
@@ -57,6 +59,7 @@ export interface TeamPageProps {
 export function TeamPage({
   project,
   library,
+  loading,
   settings,
   runs,
   busy,
@@ -68,7 +71,7 @@ export function TeamPage({
   const [creating, setCreating] = React.useState(false);
   // The explanation stays open while there are no teammates yet; after that it is as the person left it.
   const [what, setWhat] = React.useState<boolean>();
-  const whatOpen = what ?? library.teammates.length === 0;
+  const whatOpen = what ?? (!loading && library.teammates.length === 0);
   const root = settings.wikiRoot;
   const repos = !settings.enabled ? t("teamReposOff") : settings.repositories.length ? settings.repositories.join(", ") : t("teamReposAll");
   return (
@@ -113,6 +116,11 @@ export function TeamPage({
           <li>{t("teamWhatDuties")}</li>
         </ul>
       </details>
+      {loading && (
+        <p className="hint" role="status">
+          <span className="spinner tiny" /> {t("teamLoading")}
+        </p>
+      )}
       <div className="team-grid">
         {library.teammates.map((teammate) => {
           const duties = teammate.duties;

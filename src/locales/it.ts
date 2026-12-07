@@ -913,6 +913,7 @@ export const it: Messages = {
   teammatesOrder: "Quando due origini definiscono lo stesso ID, la libreria delle Impostazioni prevale sul wiki e il wiki sui repository.",
   teamDuplicate: "Esiste già un collega con l'ID {id}; scegli un altro nome.",
   teamWikiMissing: "Questo progetto non ha ancora un wiki. Crealo una volta in Panoramica → Wiki, quindi riprova.",
+  teamLoading: "Ricerca dei colleghi AI…",
   teamTitle: "Colleghi AI",
   teamHint:
     "Assistenti AI con un ruolo. Non sono persone: fare una domanda a uno di loro non invia messaggi, assegnazioni o notifiche a nessuno del tuo team.",
