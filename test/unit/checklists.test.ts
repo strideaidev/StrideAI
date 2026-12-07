@@ -47,7 +47,7 @@ import type { WorkItem } from "../../src/platform/ado";
 (globalThis as any).window = globalThis;
 (globalThis as any).DOMParser = class {
   parseFromString(text: string) {
-    return { body: { textContent: text.replace(/<[^>]+>/g, "") } };
+    return { body: { textContent: text.replace(/<[^>]+>/g, "").replace(/[<>]/g, "") } };
   }
 };
 (globalThis as any).document = { documentElement: { lang: "en" }, body: { dataset: {} } };
