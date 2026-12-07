@@ -27,6 +27,19 @@ const storage = new Map<string, string>();
   removeItem: (k: string) => storage.delete(k),
 };
 
+// The sample items below have fixed dates and several charts count back from today, so this suite's clock starts on a
+// fixed day; on a real clock the items slide out of the charts' range as the weeks pass.
+const RealDate = Date;
+const clockShift = RealDate.parse("2026-12-01T12:00:00Z") - RealDate.now();
+(globalThis as any).Date = class extends RealDate {
+  constructor(...args: unknown[]) {
+    super(...((args.length ? args : [RealDate.now() + clockShift]) as [number]));
+  }
+  static now() {
+    return RealDate.now() + clockShift;
+  }
+};
+
 let failures = 0;
 function check(name: string, condition: unknown, detail?: unknown) {
   if (condition) console.log(`ok   ${name}`);

@@ -285,10 +285,24 @@ const repoFiles: Record<string, Record<string, string>> = {
   },
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const folderChecks: string[] = [];
+const refChecks: string[] = [];
+let manyRepos = 0;
+let wikiGate: Promise<void> | undefined;
+let running = 0;
+let mostRunning = 0;
 (globalThis as any).fetch = async (input: string) => {
   const url = new URL(input);
   const path = decodeURIComponent(url.pathname);
   if (path.endsWith("/git/repositories")) {
+    if (manyRepos)
+      return json({
+        value: Array.from({ length: manyRepos }, (_, index) => ({
+          id: `m${index}`,
+          name: `Many ${index}`,
+          defaultBranch: "refs/heads/main",
+        })),
+      });
     return json({
       value: [
         { id: "r1", name: "Fabrikam", defaultBranch: "refs/heads/main" },
@@ -298,6 +312,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
       ],
     });
   }
+  if (path.endsWith("/wiki/wikis")) await wikiGate;
   if (path.endsWith("/wiki/wikis")) return json({ value: [{ id: "w1", name: "Fabrikam.wiki", type: "projectWiki" }] });
   if (path.endsWith("/wiki/wikis/w1/pages")) {
     const page = url.searchParams.get("path") || "";
@@ -324,10 +339,21 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     return pages[page] ? json({ path: page, content: pages[page], remoteUrl: `https://w${page}` }) : json({ message: "not found" }, 404);
   }
   const repo = /repositories\/([^/]+)\//.exec(path)?.[1] || "";
+  if (path.endsWith("/refs")) refChecks.push(repo);
   if (path.endsWith("/refs")) return json({ value: [{ name: "refs/heads/main", objectId: `commit-${repo}` }] });
   if (path.endsWith("/items")) {
     const files = repoFiles[repo] || {};
     const file = url.searchParams.get("path");
+    if (file === "/.strideai") {
+      folderChecks.push(repo);
+      if (manyRepos) {
+        running++;
+        mostRunning = Math.max(mostRunning, running);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        running--;
+      }
+      return Object.keys(files).length ? json({ path: file, isFolder: true }) : json({ message: "TF401174: not found" }, 404);
+    }
     if (file) {
       const content = files[file];
       return content === undefined ? json({ message: "not found" }, 404) : json({ content, contentMetadata: { isBinary: false } });
@@ -392,6 +418,54 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     library.sources,
   );
   check("loader: source commit recorded", library.teammates.find((teammate) => teammate.id === "architect")?.source.commit === "commit-r2");
+
+  // ---- Quick to open: few requests, a few at a time, and what is found shows before the rest is read ----
+  const ALL = { enabled: true, repositories: [], wiki: true, wikiRoot: "/StrideAI" };
+  check(
+    "loader: a repository without the folder costs one request, an empty one none",
+    folderChecks.filter((id) => id === "r4").length === 1 && !refChecks.includes("r4") && !folderChecks.includes("r3"),
+    { folderChecks, refChecks },
+  );
+  await loadTeammateLibrary(project, ALL, known);
+  check("loader: the next page doesn't ask again", folderChecks.length === 3, folderChecks);
+  await loadTeammateLibrary(project, ALL, known, true);
+  check("loader: Reload asks every repository again", folderChecks.length === 6, folderChecks);
+  let openWiki: () => void = () => undefined;
+  wikiGate = new Promise((resolve) => (openWiki = resolve));
+  const early: string[] = [];
+  let earlyIssues = 0;
+  let reposShown: () => void = () => undefined;
+  const bothRepos = new Promise<void>((resolve) => (reposShown = resolve));
+  const slow = loadTeammateLibrary(project, ALL, known, false, [], (part) => {
+    const po = part.teammates.find((teammate) => teammate.id === "product-owner");
+    early.push(`${part.teammates.map((teammate) => teammate.id).join("+")}@${po?.source.repository}`);
+    earlyIssues += part.issues.length;
+    if (part.sources.length === 2) reposShown();
+  });
+  await bothRepos;
+  check(
+    "loader: teammates from repositories show while the wiki is still being read",
+    early[early.length - 1] === "architect+product-owner@Fabrikam",
+    early,
+  );
+  openWiki();
+  wikiGate = undefined;
+  const complete = await slow;
+  check(
+    "loader: the wiki still wins when it answers last",
+    complete.teammates.find((teammate) => teammate.id === "product-owner")?.source.repository === "Wiki" &&
+      early[early.length - 1].endsWith("@Wiki"),
+    early,
+  );
+  check("loader: problems are only listed once everything is read", earlyIssues === 0 && complete.issues.length > 0, complete.issues);
+  manyRepos = 25;
+  await loadTeammateLibrary({ ...project, id: "many" }, { ...ALL, wiki: false }, known, false, []);
+  check(
+    "loader: 25 repositories without teammates cost 25 requests, four at a time",
+    folderChecks.filter((id) => id.startsWith("m")).length === 25 && !refChecks.some((id) => id.startsWith("m")) && mostRunning === 4,
+    { mostRunning },
+  );
+  manyRepos = 0;
 
   const filtered = await loadTeammateLibrary(
     project,

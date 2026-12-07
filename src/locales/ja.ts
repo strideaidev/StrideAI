@@ -896,6 +896,7 @@ export const ja: Messages = {
   teammatesOrder: "2 つのソースで同じ ID が定義されている場合は、設定のライブラリが Wiki より優先され、Wiki がリポジトリより優先されます。",
   teamDuplicate: "ID {id} のチームメイトは既に存在します。別の名前を選択してください。",
   teamWikiMissing: "このプロジェクトにはまだ Wiki がありません。[概要] → [Wiki] で一度作成してから、もう一度お試しください。",
+  teamLoading: "AI チームメイトを探しています…",
   teamTitle: "AI チームメイト",
   teamHint: "役割を持つ AI アシスタントです。人ではありません。質問しても、チームの誰にもメッセージ、割り当て、通知は送られません。",
   teamChat: "チャット",

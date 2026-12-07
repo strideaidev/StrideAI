@@ -834,6 +834,7 @@ export const fr: Messages = {
     "Quand deux sources définissent le même ID, la bibliothèque des paramètres l'emporte sur le wiki, et le wiki sur les dépôts.",
   teamDuplicate: "Un coéquipier avec l'ID {id} existe déjà ; choisissez un autre nom.",
   teamWikiMissing: "Ce projet n'a pas encore de wiki. Créez-le une fois dans Vue d'ensemble → Wiki, puis réessayez.",
+  teamLoading: "Recherche des coéquipiers IA…",
   teamTitle: "Coéquipiers IA",
   teamHint:
     "Des assistants IA dotés d'un rôle. Ce ne sont pas des personnes : en interroger un n'envoie aucun message, aucune affectation ni aucune notification à votre équipe.",

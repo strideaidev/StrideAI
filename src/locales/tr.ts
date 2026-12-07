@@ -815,6 +815,7 @@ export const tr: Messages = {
   teammatesOrder: "İki kaynak aynı kimliği tanımlarsa Ayarlar kitaplığı wiki'ye, wiki de depolara üstün gelir.",
   teamDuplicate: "{id} kimlikli bir takım arkadaşı zaten var; başka bir ad seçin.",
   teamWikiMissing: "Bu projenin henüz wiki'si yok. Genel Bakış → Wiki altında bir kez oluşturun ve yeniden deneyin.",
+  teamLoading: "Yapay zekâ takım arkadaşları aranıyor…",
   teamTitle: "Yapay zekâ takım arkadaşları",
   teamHint:
     "Bir rolü olan yapay zekâ asistanları. İnsan değiller: birine soru sormak takımınızdaki hiç kimseye mesaj, atama veya bildirim göndermez.",

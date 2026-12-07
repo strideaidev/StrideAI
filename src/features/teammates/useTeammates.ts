@@ -40,12 +40,24 @@ interface Loaded {
   error: string;
 }
 
-/** The teammates and playbooks of the project, loaded once per settings change and on demand. */
+/**
+ * The teammates and playbooks of the project, loaded once per settings change and on demand. The first time, `library`
+ * already holds the ones found so far while the rest are still being read; `settled` is only ever a complete list, for
+ * work that must not start on half of one.
+ */
 export function useTeammates(
   project: AdoProject | undefined,
   settings: TeammateSettings,
-): { library: TeammateLibrary; files: LibraryFile[]; loading: boolean; error: string; reload: () => void } {
+): {
+  library: TeammateLibrary;
+  settled: TeammateLibrary;
+  files: LibraryFile[];
+  loading: boolean;
+  error: string;
+  reload: () => void;
+} {
   const [round, setRound] = React.useState(0);
+  const [early, setEarly] = React.useState<TeammateLibrary>(EMPTY_LIBRARY);
   const [loaded, setLoaded] = React.useState<Loaded>({ stamp: "", library: EMPTY_LIBRARY, files: [], error: "" });
   const key = settingsKey(settings);
   const stamp = `${project?.id || ""}|${round}|${key}`;
@@ -55,7 +67,19 @@ export function useTeammates(
     listLibraryFiles(project.id)
       .catch(() => [] as LibraryFile[])
       .then(async (files) => {
-        const library = await loadTeammateLibrary(project, settingsFromKey(key), KNOWN_NAMES, round > 0, files);
+        const showEarly = (found: TeammateLibrary) => {
+          if (!live) return;
+          registerPlaybooks(found.playbooks);
+          setEarly(found);
+        };
+        const library = await loadTeammateLibrary(
+          project,
+          settingsFromKey(key),
+          KNOWN_NAMES,
+          round > 0,
+          files,
+          round > 0 ? undefined : showEarly,
+        );
         if (!live) return;
         registerPlaybooks(library.playbooks);
         setLoaded({ stamp, library, files, error: "" });
@@ -74,5 +98,12 @@ export function useTeammates(
       listeners.delete(reload);
     };
   }, [reload]);
-  return { library: loaded.library, files: loaded.files, loading: !!project && loaded.stamp !== stamp, error: loaded.error, reload };
+  return {
+    library: loaded.stamp ? loaded.library : early,
+    settled: loaded.library,
+    files: loaded.files,
+    loading: !!project && loaded.stamp !== stamp,
+    error: loaded.error,
+    reload,
+  };
 }

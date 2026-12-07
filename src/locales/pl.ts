@@ -905,6 +905,7 @@ export const pl: Messages = {
     "Gdy dwa źródła definiują ten sam identyfikator, biblioteka Ustawień ma pierwszeństwo przed wiki, a wiki przed repozytoriami.",
   teamDuplicate: "Członek zespołu o identyfikatorze {id} już istnieje; wybierz inną nazwę.",
   teamWikiMissing: "Ten projekt nie ma jeszcze wiki. Utwórz ją raz w obszarze Przegląd → Wiki, a następnie spróbuj ponownie.",
+  teamLoading: "Wyszukiwanie członków zespołu AI…",
   teamTitle: "Członkowie zespołu AI",
   teamHint:
     "Asystenci AI z określoną rolą. To nie są ludzie: zadanie im pytania nie wysyła nikomu z Twojego zespołu wiadomości, przypisania ani powiadomienia.",

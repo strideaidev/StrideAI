@@ -87,6 +87,7 @@ const html = renderToStaticMarkup(
     project,
     library: { teammates: [po, arch], playbooks: [], issues: [], sources: [], loadedAt: 0 },
     settings: { enabled: true, repositories: ["web"], wiki: true, wikiRoot: "/StrideAI" },
+    loading: false,
     runs: {},
     busy: false,
     onChat: () => undefined,
@@ -125,6 +126,7 @@ const emptyHtml = renderToStaticMarkup(
     project,
     library: { teammates: [], playbooks: [], issues: [], sources: [], loadedAt: 0 },
     settings: { enabled: true, repositories: [], wiki: true, wikiRoot: "/StrideAI" },
+    loading: false,
     runs: {},
     busy: false,
     onChat: () => undefined,
@@ -134,6 +136,24 @@ const emptyHtml = renderToStaticMarkup(
   }),
 );
 check("page: the explanation is open while there are no teammates yet", /<details[^>]*\bopen\b/.test(emptyHtml));
+const loadingHtml = renderToStaticMarkup(
+  React.createElement(TeamPage, {
+    project,
+    library: { teammates: [po], playbooks: [], issues: [], sources: [], loadedAt: 0 },
+    loading: true,
+    settings: { enabled: true, repositories: [], wiki: true, wikiRoot: "/StrideAI" },
+    runs: {},
+    busy: false,
+    onChat: () => undefined,
+    onRunDuties: () => undefined,
+    onOpenSettings: () => undefined,
+    onSaved: () => undefined,
+  }),
+);
+check(
+  "page: while sources are still read it says so and already shows the teammates found",
+  loadingHtml.includes("Looking for AI teammates") && loadingHtml.includes("Product Owner") && !html.includes("Looking for AI teammates"),
+);
 
 console.log(failures ? `\n${failures} failing` : "\nall passed");
 process.stdout.write("", () => process.exit(failures ? 1 : 0));

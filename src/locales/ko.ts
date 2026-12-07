@@ -883,6 +883,7 @@ export const ko: Messages = {
   teammatesOrder: "두 원본이 같은 ID를 정의하면 설정 라이브러리가 위키보다, 위키가 리포지토리보다 우선합니다.",
   teamDuplicate: "ID가 {id}인 팀원이 이미 있습니다. 다른 이름을 선택하세요.",
   teamWikiMissing: "이 프로젝트에는 아직 위키가 없습니다. 개요 → 위키에서 한 번 만든 다음 다시 시도하세요.",
+  teamLoading: "AI 팀원을 찾는 중…",
   teamTitle: "AI 팀원",
   teamHint: "역할이 있는 AI 도우미입니다. 사람이 아닙니다. 질문해도 팀의 누구에게도 메시지, 할당 또는 알림이 전송되지 않습니다.",
   teamChat: "채팅",

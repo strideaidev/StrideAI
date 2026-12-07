@@ -8,6 +8,7 @@ import {
   listRepositories,
   listRepositoryItems,
   listWikis,
+  pathExists,
   readRepositoryFile,
   Wiki,
   WikiPageNode,
@@ -27,6 +28,8 @@ import {
   TeammateLibrary,
   TEAMMATES_FOLDER,
 } from "./spec";
+import { mapLimit } from "../../lib/async";
+import { cached, invalidate } from "../../platform/cache";
 import type { TeammateSettings } from "../../settings/settingsStore";
 import { LibraryFile, LIBRARY_SOURCE, libraryPath, listLibraryFiles } from "./libraryStore";
 
@@ -53,6 +56,25 @@ interface RepositoryFiles {
   issues: FileIssue[];
 }
 
+/** How long "this repository has no .strideai folder" is believed; Reload asks again at once. */
+const FOLDER_TTL = 5 * 60 * 1000;
+/**
+ * Repositories read at the same time. A browser sends six requests at once to an Azure DevOps Server, so the other two
+ * stay free for what the person clicks meanwhile.
+ */
+const REPOSITORIES_AT_ONCE = 4;
+
+/**
+ * Whether the repository has a .strideai folder. Most don't, and this answers with one small request instead of two;
+ * the answer is kept, so opening the next page doesn't ask every repository again.
+ */
+async function hasTeammatesFolder(project: AdoProject, repo: GitRepository, fresh: boolean): Promise<boolean> {
+  const key = `${project.id}|repo|${repo.id}|has-teammates`;
+  if (fresh) await invalidate(key);
+  // When it can't be told, the full read finds out why and reports it.
+  return cached(key, { ttl: FOLDER_TTL }, () => pathExists(project, repo.id, TEAMMATES_FOLDER)).catch(() => true);
+}
+
 async function readRepository(
   project: AdoProject,
   repo: GitRepository,
@@ -61,6 +83,7 @@ async function readRepository(
 ): Promise<RepositoryFiles | undefined> {
   const issues: FileIssue[] = [];
   const note = (path: string, message: string) => issues.push({ repository: repo.name, path, message });
+  if (!repo.defaultBranch || !(await hasTeammatesFolder(project, repo, fresh))) return undefined;
   const commit = await getBranchHead(project, repo, fresh).catch(() => undefined);
   if (!commit) return undefined;
   let items: { path: string; isFolder: boolean }[];
@@ -187,8 +210,12 @@ async function readWiki(project: AdoProject, settings: TeammateSettings, known: 
       return [];
     }
   };
-  const agentPages = (await children(`${root}/${WIKI_TEAMMATES}`)).slice(0, MAX_TEAMMATES);
-  const playbookPages = (await children(`${root}/${WIKI_PLAYBOOKS}`)).slice(0, MAX_PLAYBOOKS);
+  const [allAgentPages, allPlaybookPages] = await Promise.all([
+    children(`${root}/${WIKI_TEAMMATES}`),
+    children(`${root}/${WIKI_PLAYBOOKS}`),
+  ]);
+  const agentPages = allAgentPages.slice(0, MAX_TEAMMATES);
+  const playbookPages = allPlaybookPages.slice(0, MAX_PLAYBOOKS);
   if (!agentPages.length && !playbookPages.length) return undefined;
   const repo: GitRepository = { id: `wiki:${wiki.id}`, name: WIKI_SOURCE };
   const read = async (path: string) => {
@@ -238,7 +265,8 @@ async function readWiki(project: AdoProject, settings: TeammateSettings, known: 
 /**
  * Reads the teammates and playbooks the project uses: the ones written in StrideAI's settings first, then the
  * project wiki, then the .strideai folders of the chosen repositories (when enabled). On duplicate IDs the first
- * source wins.
+ * source wins. `onEarly` gets what has been found so far each time a source answers, without the list of problems,
+ * which is only true once everything is read.
  */
 export async function loadTeammateLibrary(
   project: AdoProject,
@@ -246,15 +274,28 @@ export async function loadTeammateLibrary(
   known: KnownNames,
   fresh = false,
   libraryFiles?: LibraryFile[],
+  onEarly?: (library: TeammateLibrary) => void,
 ): Promise<TeammateLibrary> {
+  const results: (RepositoryFiles | undefined)[] = [];
+  const found = (place: number, result: RepositoryFiles | undefined) => {
+    results[place] = result;
+    if (result && onEarly) onEarly({ ...mergeSources(results, known), issues: [] });
+  };
+  found(0, readLibraryFiles(libraryFiles ?? (await listLibraryFiles(project.id).catch(() => [])), known));
+  const readRepositories = async () => {
+    const repositories = settings.enabled ? chosenRepositories(await listRepositories(project), settings) : [];
+    const places = repositories.map((repo, index) => ({ repo, place: index + 2 }));
+    await mapLimit(places, REPOSITORIES_AT_ONCE, async ({ repo, place }) =>
+      found(place, await readRepository(project, repo, known, fresh)),
+    );
+  };
+  await Promise.all([settings.wiki ? readWiki(project, settings, known).then((wiki) => found(1, wiki)) : undefined, readRepositories()]);
+  return mergeSources(results, known);
+}
+
+/** One library from the sources in the order they win on duplicate IDs; a source not read yet is an empty place. */
+function mergeSources(results: (RepositoryFiles | undefined)[], known: KnownNames): TeammateLibrary {
   const library: TeammateLibrary = { teammates: [], playbooks: [], issues: [], sources: [], loadedAt: Date.now() };
-  const own = readLibraryFiles(libraryFiles ?? (await listLibraryFiles(project.id).catch(() => [])), known);
-  const repositories = settings.enabled ? chosenRepositories(await listRepositories(project), settings) : [];
-  const [wiki, ...repos] = await Promise.all([
-    settings.wiki ? readWiki(project, settings, known) : Promise.resolve(undefined),
-    ...repositories.map((repo) => readRepository(project, repo, known, fresh)),
-  ]);
-  const results = [own, wiki, ...repos];
   const owners = new Map<string, string>();
   for (const result of results) {
     if (!result) continue;
