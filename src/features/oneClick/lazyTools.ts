@@ -4,8 +4,10 @@ import {
   ANALYZE_DELIVERY,
   ANALYZE_TOOLS,
   APPLY_TASK_TEMPLATE,
+  CHECK_CHECKLIST,
   CHECK_ITEM_QUALITY,
   CHECK_TEST_COVERAGE,
+  CHECKLIST_TOOLS,
   COVERAGE_TOOLS,
   DESCRIBE_PULL_REQUEST,
   DESCRIBE_TOOLS,
@@ -38,6 +40,7 @@ const LOADERS: Record<string, () => Promise<ToolModule>> = {
   [CHECK_ITEM_QUALITY]: async () => (await import("../health/toolsItemQuality")).itemQualityTools,
   [APPLY_TASK_TEMPLATE]: async () => (await import("../taskTemplates/toolsTemplates")).templateTools,
   [DRAFT_SPRINT_GOAL]: async () => (await import("../sprintGoals/toolsGoal")).goalTools,
+  [CHECK_CHECKLIST]: async () => (await import("../checklists/toolsChecklist")).checklistTools,
 };
 const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [SUGGEST_ESTIMATE]: "toolEstimate",
@@ -50,6 +53,7 @@ const LABELS: Record<string, Parameters<typeof t>[0]> = {
   [CHECK_ITEM_QUALITY]: "toolItemQuality",
   [APPLY_TASK_TEMPLATE]: "toolTemplates",
   [DRAFT_SPRINT_GOAL]: "toolSprintGoal",
+  [CHECK_CHECKLIST]: "toolChecklist",
 };
 
 export const oneClickTools: ToolModule = {
@@ -65,6 +69,7 @@ export const oneClickTools: ToolModule = {
     ...QUALITY_TOOLS,
     ...TEMPLATE_TOOLS,
     ...GOAL_TOOLS,
+    ...CHECKLIST_TOOLS,
   ],
   label: (name, args) =>
     name === WRITE_RELEASE_NOTES

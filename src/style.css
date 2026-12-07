@@ -11395,3 +11395,238 @@ body[data-mode="sums"] #root {
 .alerts-list li.muted {
   opacity: 0.7;
 }
+
+/* Checklists in the StrideAI box: a small ring per checklist on one line, a warning when work started or ended with lines
+   open, the lines to tick, and the templates form. The AI check card marks each line green, amber or red. */
+.cl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.cl-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.cl-sum-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-sum small,
+.cl-group-name,
+.cl-template small {
+  color: var(--ai-muted);
+}
+.cl-ring {
+  flex: none;
+}
+.cl-ring-track {
+  stroke: var(--ai-surface);
+}
+.cl-ring-done {
+  stroke: var(--ai-warning-text);
+}
+.cl-ring.full .cl-ring-done {
+  stroke: var(--ai-success-text);
+}
+.cl-warn {
+  margin: 0;
+  color: var(--ai-warning-text);
+  font-size: 12.5px;
+}
+.cl-body,
+.cl-templates,
+.cl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cl-group ul,
+.cl-templates ul,
+.cl-verdicts {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-group li,
+.cl-template {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+.cl-line {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+}
+.cl-line input {
+  margin: 2px 0 0;
+}
+.cl-done {
+  color: var(--ai-muted);
+  text-decoration: line-through;
+}
+.cl-remove {
+  border: 0;
+  background: none;
+  color: var(--ai-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cl-remove:hover,
+.cl-remove:focus-visible {
+  color: var(--ai-danger-text);
+}
+.cl-add {
+  display: flex;
+  gap: 6px;
+}
+.cl-add .input {
+  flex: 1;
+  min-width: 0;
+}
+.cl-actions,
+.cl-template-actions,
+.cl-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cl-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cl-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cl-form label.cl-line {
+  flex-direction: row;
+}
+.cl-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.cl-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+}
+.cl-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--ai-warning-text);
+}
+.cl-met .cl-dot {
+  background: var(--ai-success-text);
+}
+.cl-missing .cl-dot {
+  background: var(--ai-danger-text);
+}
+.cl-verdict-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cl-evidence {
+  color: var(--ai-muted);
+  font-style: italic;
+}
+.cl-clash {
+  color: var(--ai-warning-text);
+}
+
+/* Similar items and the parent in the StrideAI box: one line each, with a bar for progress or for how alike they are. */
+.rel,
+.rel-similar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rel-similar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rel-match {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 1px 0;
+}
+.rel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.rel-label,
+.rel-meta {
+  color: var(--ai-muted);
+  white-space: nowrap;
+}
+.rel-label {
+  font-weight: 600;
+}
+.rel-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ai-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rel-bar {
+  display: inline-block;
+  flex: none;
+  width: 54px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--ai-surface);
+}
+.rel-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ai-success-text);
+}
+.rel-alike span {
+  background: var(--ai-warning-text);
+}
+.rel-likely span {
+  background: var(--ai-danger-text);
+}
+.rel-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

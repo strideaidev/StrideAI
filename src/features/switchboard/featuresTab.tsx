@@ -5,6 +5,8 @@ import { FeatureSettings } from "./features";
 import { st } from "../quickSums/text";
 import { tt } from "../taskTemplates/text";
 import { gt } from "../sprintGoals/text";
+import { ct } from "../checklists/text";
+import { rt } from "../related/text";
 import { dt } from "../dashboards/text";
 import { at } from "../alerts/text";
 
@@ -217,6 +219,28 @@ export function FeaturesTab({
           <span>
             <strong>{gt("featureTitle")}</strong>
             <small>{gt("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.checklists}
+            onChange={(event) => onChange({ ...features, checklists: event.target.checked })}
+          />
+          <span>
+            <strong>{ct("featureTitle")}</strong>
+            <small>{ct("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.related}
+            onChange={(event) => onChange({ ...features, related: event.target.checked })}
+          />
+          <span>
+            <strong>{rt("featureTitle")}</strong>
+            <small>{rt("featureHint")}</small>
           </span>
         </label>
         <label className="check">

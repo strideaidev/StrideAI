@@ -12,6 +12,7 @@ import testReportMessages from "../features/testReport/messages.en";
 import testRunMessages from "../features/testRun/messages.en";
 import taskTemplateMessages from "../features/taskTemplates/messages.en";
 import sprintGoalMessages from "../features/sprintGoals/messages.en";
+import checklistMessages from "../features/checklists/messages.en";
 import qualityLensMessages from "../features/health/qualityMessages.en";
 
 /** English, the source language and fallback for every other language. */
@@ -30,6 +31,7 @@ export const en = {
   ...testRunMessages,
   ...taskTemplateMessages,
   ...sprintGoalMessages,
+  ...checklistMessages,
   ...qualityLensMessages,
   quotaLimit: "{percent} % of limit",
   quotaTeamTitle: "Monthly limit · team {team}",

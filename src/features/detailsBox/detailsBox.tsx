@@ -1,5 +1,7 @@
 // The StrideAI box on the Details tab of a work item: how far the items below it have come, and three one-click actions
-// that open the chat in a side panel, and with Sprint goals on, the goal of the item's sprint. It only reads; every
+// that open the chat in a side panel, and with Sprint goals on, the goal of the item's sprint. With Checklists on it
+// shows the item's checklist lines to tick, and with Similar items on its parent and the items most like it. Ticks live
+// in StrideAI's own data; a link to a duplicate goes into the open form and is saved only with the item. Every other
 // change still goes through the approval card in the panel.
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
@@ -26,6 +28,10 @@ import { finishStart, markStart } from "../../platform/startTimes";
 const GoalLine = React.lazy(() =>
   import(/* webpackChunkName: "goal-line" */ "../sprintGoals/goalLine").then((module) => ({ default: module.GoalLine })),
 );
+
+// Checklists and Similar items are off unless turned on, so their sections and words load only for projects that use them.
+const ChecklistSection = React.lazy(() => import(/* webpackChunkName: "box-checklist" */ "../checklists/checklistSection"));
+const RelatedSection = React.lazy(() => import(/* webpackChunkName: "box-related" */ "../related/relatedSection"));
 
 // Notify me is off unless turned on, so Follow below and its words load only for projects that use it.
 const FollowBelow = React.lazy(() => import(/* webpackChunkName: "follow-below" */ "../alerts/followBelow"));
@@ -147,6 +153,8 @@ export function DetailsBox(): React.JSX.Element {
       ? t(action.label)
       : undefined;
   };
+  const checklistAction = studioAction("checklist");
+  const checklistCheck = checklistAction && features?.studio && actionOn(features, checklistAction) ? checklistAction : undefined;
   const catchUp = studioAction("catchUp");
   const showCatchUp =
     !!catchUp && !!features?.studio && actionOn(features, catchUp) && visit?.id === focus?.id && visit?.since !== undefined;
@@ -175,9 +183,24 @@ export function DetailsBox(): React.JSX.Element {
           ) : (
             <p className="box-note">{t("boxNoChildren")}</p>
           ))}
+        {features?.related && project && (
+          <React.Suspense fallback={null}>
+            <RelatedSection key={focus.id} project={project} id={focus.id} />
+          </React.Suspense>
+        )}
         {features?.sprintGoals && project && (
           <React.Suspense fallback={null}>
             <GoalLine project={project} id={focus.id} />
+          </React.Suspense>
+        )}
+        {features?.checklists && project && (
+          <React.Suspense fallback={null}>
+            <ChecklistSection
+              project={project}
+              id={focus.id}
+              stamp={focus}
+              onCheck={checklistCheck ? () => open(checklistCheck) : undefined}
+            />
           </React.Suspense>
         )}
         <BoxButtons actions={actions} more={more} onOpen={open} />

@@ -41,7 +41,7 @@ export interface StudioAction {
    */
   pipeline?: string;
   /** A Settings > Features switch that also hides the tile when it is off. */
-  toggle?: "realTime" | "deliveryTrack" | "taskTemplates";
+  toggle?: "realTime" | "deliveryTrack" | "taskTemplates" | "checklists";
   /** Only for bugs (the project's bug type): hidden on every other item. */
   bugOnly?: boolean;
   /**
@@ -115,6 +115,15 @@ export const STUDIO_ACTIONS: StudioAction[] = [
     skill: "product-owner",
     group: "check",
     levels: ABOVE_TASKS,
+  },
+  {
+    id: "checklist",
+    label: "studioChecklist",
+    description: "studioChecklistHint",
+    prompt: "studioChecklistPrompt",
+    group: "check",
+    pipeline: "check_checklist",
+    toggle: "checklists",
   },
   {
     id: "analyze",

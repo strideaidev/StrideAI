@@ -11,6 +11,7 @@ import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
+import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
 import { QUALITY_MESSAGES } from "../features/quality/messages";
 import { qualityToolMessages } from "../features/quality/toolMessages";
@@ -30,6 +31,7 @@ export const es: Messages = {
   ...TEST_RUN_MESSAGES.es,
   ...TASK_TEMPLATE_MESSAGES.es,
   ...SPRINT_GOAL_MESSAGES.es,
+  ...CHECKLIST_MESSAGES.es,
   ...ROLE_MESSAGES.es,
   ...qualityToolMessages(QUALITY_MESSAGES.es),
   ...DELIVERY_MESSAGES.es,

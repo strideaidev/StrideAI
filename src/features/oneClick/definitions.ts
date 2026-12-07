@@ -13,6 +13,7 @@ export const INSPECT_BUG = "inspect_bug";
 export const CHECK_ITEM_QUALITY = "check_item_quality";
 export const APPLY_TASK_TEMPLATE = "apply_task_template";
 export const DRAFT_SPRINT_GOAL = "draft_sprint_goal";
+export const CHECK_CHECKLIST = "check_checklist";
 
 export const ESTIMATE_TOOLS: ToolDefinition[] = [
   defineTool(
@@ -148,5 +149,14 @@ export const GOAL_TOOLS: ToolDefinition[] = [
       goal: { type: "string", description: "Set by the sprint's Goal tab; leave out" },
     },
     [],
+  ),
+];
+
+export const CHECKLIST_TOOLS: ToolDefinition[] = [
+  defineTool(
+    CHECK_CHECKLIST,
+    "Check one work item against its checklist lines: the team's Definition of Ready and Definition of Done, the checklists for its type and the lines added to it. The model says for each line whether the item's own text shows it (met, unclear or missing) with the evidence. The result is a card next to the ticks. Nothing is ticked and the item is not changed. Use it when the user asks whether an item is ready, done, or meets its checklist or DoD/DoR.",
+    { id: { type: "integer", description: "The work item to check" } },
+    ["id"],
   ),
 ];
