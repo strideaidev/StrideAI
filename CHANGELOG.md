@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.96.1
+
+- **Fix:** **Sprint review dashboard** on Boards could not build the dashboard in most languages. Azure DevOps allows at most 32 characters for a dashboard name and 128 for its description, and StrideAI now keeps to both.
+
 ## 0.96.0
 
 **For organization administrators:** this version asks for two new permissions, Team dashboards (manage) and Notifications (write). An administrator approves them once in **Organization settings > Extensions** before the update installs; until then the organization stays on 0.95.0. Both new features are off until a project administrator turns them on in **Settings > Features**.
