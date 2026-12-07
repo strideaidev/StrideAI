@@ -2741,4 +2741,12 @@ export const ru: Messages = {
   errorNotFound: "Azure DevOps не нашел то, что для этого нужно. Возможно, это переименовали или удалили.",
   errorBusy: "Azure DevOps сейчас занят или недоступен. Повторите попытку через минуту.",
   errorDetails: "Подробности",
+  dashAdd: "Добавить на панель мониторинга",
+  dashReview: "Панель обзора спринта",
+  tabAlerts: "Оповещения",
+  toolAddToDashboard: "Добавление на панель мониторинга",
+  toolCreateAlert: "Настройка оповещения",
+  toolListAlerts: "Ваши оповещения прочитаны",
+  checkAccess: "Разрешение: {area}",
+  checkAccessFallback: "StrideAI тогда идёт более медленным путём, так что всё продолжает работать.",
 };

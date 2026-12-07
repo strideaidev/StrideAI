@@ -255,12 +255,14 @@ export async function findTeam(project: AdoProject, name: unknown): Promise<AdoT
   let teams = await listProjectTeams(project);
   const wanted = optionalString(name);
   if (wanted) {
-    let match = matchTeam(teams, wanted);
+    // Widget settings keep a team's ID, the chat its name.
+    const byIdOrName = (list: AdoTeam[]) => list.find((team) => team.id.toLowerCase() === wanted.toLowerCase()) || matchTeam(list, wanted);
+    let match = byIdOrName(teams);
     if (!match) {
       // The cached list may predate a new or renamed team.
       await invalidate(`${project.id}|teams`);
       teams = await listProjectTeams(project);
-      match = matchTeam(teams, wanted);
+      match = byIdOrName(teams);
     }
     if (!match) throw new Error(`Team '${wanted}' was not found. Teams: ${teams.map((candidate) => candidate.name).join(", ")}`);
     return match;

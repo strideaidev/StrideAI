@@ -2,6 +2,7 @@
 // remembered in this browser, then measure. Measuring reads 90 days of data, so it runs when asked, not on every change.
 import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
+import { AddToDashboardButton } from "../dashboards/dashboardButton";
 import { saveFile, toCsv } from "../../lib/files";
 import { ErrorNote } from "../../chat/errorNote";
 import { AdoProject, AdoTeam, initializeAdo, listBuildDefinitions, listProjectTeams } from "../../platform/ado";
@@ -51,6 +52,7 @@ export function unitOf(kind: Kind, value: string): MaturityUnit | undefined {
 export function MaturityApp(): React.JSX.Element {
   const [project, setProject] = React.useState<AdoProject>();
   const [enabled, setEnabled] = React.useState(true);
+  const [dashboardsOn, setDashboardsOn] = React.useState(false);
   const [teams, setTeams] = React.useState<AdoTeam[]>([]);
   const [pipelines, setPipelines] = React.useState<string[]>([]);
   const [kind, setKind] = React.useState<Kind>("project");
@@ -71,6 +73,7 @@ export function MaturityApp(): React.JSX.Element {
         setLanguage(language);
         setProject(adoProject);
         setEnabled(settings.shared.features.maturity);
+        setDashboardsOn(settings.shared.features.dashboards);
         const [teamList, definitions] = await Promise.all([
           listProjectTeams(adoProject).catch(() => [] as AdoTeam[]),
           listBuildDefinitions(adoProject).catch(() => []),
@@ -134,6 +137,24 @@ export function MaturityApp(): React.JSX.Element {
           <h1>{t("matTitle")}</h1>
           <p className="hint">{t("matPageHint")}</p>
         </div>
+        {project && enabled && dashboardsOn && (
+          <AddToDashboardButton
+            project={project}
+            widget={{
+              kind: "maturity",
+              name: t("matTitle"),
+              config: {
+                ...(kind === "team" && teams.find((team) => team.name === chosen)
+                  ? { team: teams.find((team) => team.name === chosen)!.id }
+                  : {}),
+                ...(kind === "area" && chosen.trim() ? { areaPath: chosen.trim() } : {}),
+                ...(kind === "tag" && chosen.trim() ? { tag: chosen.trim() } : {}),
+                ...(pipeline ? { pipeline } : {}),
+              },
+              teamId: kind === "team" ? teams.find((team) => team.name === chosen)?.id : undefined,
+            }}
+          />
+        )}
       </div>
       {error && <ErrorNote error={error} />}
       {!enabled ? (

@@ -27,6 +27,9 @@ const GoalLine = React.lazy(() =>
   import(/* webpackChunkName: "goal-line" */ "../sprintGoals/goalLine").then((module) => ({ default: module.GoalLine })),
 );
 
+// Notify me is off unless turned on, so Follow below and its words load only for projects that use it.
+const FollowBelow = React.lazy(() => import(/* webpackChunkName: "follow-below" */ "../alerts/followBelow"));
+
 /** The rollup of one item; anything for another item means the current one is still loading. */
 type Rollup = { id: number; state: "ready"; data: LoadedRollup } | { id: number; state: "error"; message: string };
 
@@ -178,6 +181,11 @@ export function DetailsBox(): React.JSX.Element {
           </React.Suspense>
         )}
         <BoxButtons actions={actions} more={more} onOpen={open} />
+        {features?.alerts && project && rollup?.state === "ready" && rollup.data.summary && (
+          <React.Suspense fallback={null}>
+            <FollowBelow key={focus.id} project={project} id={focus.id} />
+          </React.Suspense>
+        )}
         {showCatchUp && (
           <button type="button" className="box-link" onClick={() => open(catchUp)}>
             {t("dtrackCatchUpSince", {

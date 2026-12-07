@@ -5,6 +5,8 @@ import { FeatureSettings } from "./features";
 import { st } from "../quickSums/text";
 import { tt } from "../taskTemplates/text";
 import { gt } from "../sprintGoals/text";
+import { dt } from "../dashboards/text";
+import { at } from "../alerts/text";
 
 /** 0:00 to 24:00, the choices for the start and end of the working day. */
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
@@ -215,6 +217,24 @@ export function FeaturesTab({
           <span>
             <strong>{gt("featureTitle")}</strong>
             <small>{gt("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.dashboards}
+            onChange={(event) => onChange({ ...features, dashboards: event.target.checked })}
+          />
+          <span>
+            <strong>{dt("featureTitle")}</strong>
+            <small>{dt("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={features.alerts} onChange={(event) => onChange({ ...features, alerts: event.target.checked })} />
+          <span>
+            <strong>{at("featureTitle")}</strong>
+            <small>{at("featureHint")}</small>
           </span>
         </label>
         <label className="check">

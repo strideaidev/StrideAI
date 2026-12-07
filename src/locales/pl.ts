@@ -2740,4 +2740,12 @@ export const pl: Messages = {
   errorNotFound: "Azure DevOps nie znalazł tego, czego to wymaga. Mogło zostać przemianowane lub usunięte.",
   errorBusy: "Azure DevOps jest teraz zajęty lub nieosiągalny. Spróbuj ponownie za minutę.",
   errorDetails: "Szczegóły",
+  dashAdd: "Dodaj do pulpitu",
+  dashReview: "Pulpit przeglądu sprintu",
+  tabAlerts: "Alerty",
+  toolAddToDashboard: "Dodawanie do pulpitu",
+  toolCreateAlert: "Ustawianie alertu",
+  toolListAlerts: "Odczytano Twoje alerty",
+  checkAccess: "Uprawnienie: {area}",
+  checkAccessFallback: "StrideAI użyje wtedy wolniejszej drogi, więc wszystko nadal działa.",
 };

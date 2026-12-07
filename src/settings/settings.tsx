@@ -49,7 +49,9 @@ import { PromptsCard } from "./promptsCard";
 import { UsageCard } from "./usageCard";
 import { cleanKeys, cleanShared, sameSettings, sharingOf, withSection, SharedSection } from "./sharedDraft";
 
-export type SettingsStartTab = "check" | "usage" | "insights" | "activity" | "teammates" | "features" | "models" | "preferences";
+const AlertsTab = React.lazy(() => import(/* webpackChunkName: "alerts-tab" */ "../features/alerts/alertsTab"));
+
+export type SettingsStartTab = "check" | "usage" | "insights" | "activity" | "teammates" | "features" | "models" | "preferences" | "alerts";
 
 interface SettingsPageProps {
   project: AdoProject;
@@ -83,6 +85,7 @@ type Tab =
   | "preferences"
   | "project"
   | "memory"
+  | "alerts"
   | "check";
 /** The parts of the project settings that each tab saves on its own. */
 const SHARED_SECTIONS: SharedSection[] = [
@@ -115,9 +118,10 @@ const ADMIN_TABS: Tab[] = [
   "documents",
   "preferences",
   "memory",
+  "alerts",
   "check",
 ];
-const MEMBER_TABS: Tab[] = ["preferences", "usage", "activity", "project", "teammates", "memory", "check"];
+const MEMBER_TABS: Tab[] = ["preferences", "usage", "activity", "project", "teammates", "memory", "alerts", "check"];
 const TAB_LABELS: Record<Tab, MessageKey> = {
   models: "tabModels",
   usage: "tabUsage",
@@ -135,6 +139,7 @@ const TAB_LABELS: Record<Tab, MessageKey> = {
   preferences: "tabPreferences",
   project: "tabProject",
   memory: "tabMemory",
+  alerts: "tabAlerts",
   check: "checkSetupTitle",
 };
 
@@ -211,7 +216,8 @@ export function SettingsPage({
   const [busy, setBusy] = React.useState(false);
   const isAdmin = canManage !== false;
   const [tab, setTab] = React.useState<Tab>(startTab || (settings.canManage !== false ? "models" : "preferences"));
-  const tabs = isAdmin ? ADMIN_TABS : MEMBER_TABS;
+  // Alerts are each person's own, so every member sees the tab once the feature is on.
+  const tabs = (isAdmin ? ADMIN_TABS : MEMBER_TABS).filter((item) => item !== "alerts" || settings.shared.features.alerts);
   const activeTab = tabs.includes(tab) ? tab : tabs[0];
 
   const personalEdited = (base: LoadedSettings) =>
@@ -1117,6 +1123,11 @@ export function SettingsPage({
           )}
 
           {activeTab === "memory" && <MemoryCard project={project} />}
+          {activeTab === "alerts" && (
+            <React.Suspense fallback={<p className="hint">{t("loading")}</p>}>
+              <AlertsTab project={project} />
+            </React.Suspense>
+          )}
           {activeTab === "check" && <CheckSetupCard project={project} settings={settings} options={savedOptions} />}
         </div>
 

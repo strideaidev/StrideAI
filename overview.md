@@ -227,6 +227,12 @@ Add StrideAI widgets to your Azure DevOps dashboards:
 
 ![A dashboard with the AI budget, Sprint health, StrideAI impact, and StrideAI Visual widgets](images/overview/dashboard.png)
 
+**Add to dashboard** puts a widget on a team dashboard without opening the dashboard editor. It sits under a pinned chart, every pin on a board, and the Sprint capacity and Maturity pages: pick the team, the dashboard (or a new one) and the size, and the widget lands already set up below what is there. On **Boards**, **Sprint review dashboard** builds one dashboard for a team with the sprint's health, goal, capacity, burnup, cumulative flow, real time and a notes widget. It follows the current sprint, so it is right again every sprint without rebuilding. You need the right to edit the team's dashboards, and a project administrator turns the feature on in **Settings > Features**.
+
+### Notify me
+
+**Settings > Alerts** sets up email alerts that Azure DevOps sends you: when an item in a team moves to a state such as Blocked, when a new bug (of a priority you choose) lands in a team's area, or when a pipeline fails. Your own changes never send one. **Follow this and everything below** in the StrideAI box follows an Epic or Feature and up to 50 items under it in one click. You can also ask in the chat: "notify me when a story in Web moves to Blocked". Each alert shows in your Azure DevOps notification settings too, where you can edit it; turn it off or remove it in **Settings > Alerts**. On Azure DevOps Server, the emails go out when the server's mail settings are set up. A project administrator turns alerts on in **Settings > Features**.
+
 ### Reports and documents in your template
 
 Ask *"Prepare the Sprint 14 review as a document with the burnup"* or *"Write the monthly status report for the PMO"*. StrideAI writes the text, and the tables, key figures, and charts come straight from Azure DevOps: the sprint's results, any query, test results, a release's changes, or any chart from the chat. Preview the document in the chat, then:
@@ -767,8 +773,10 @@ It goes only to the approved model endpoints, and your provider's data terms app
 | Analytics (read) | Read work item history in one query for burnup, cumulative flow, and real time, so long periods and large sprints load quickly; when Analytics is off or closed to you, StrideAI reads the history item by item as before |
 | Graph (read) | Find people anywhere in the organization by the first letters of their name, to assign work to someone outside the team (Azure DevOps Services) |
 | Identity (read) | Find people by full name or email and list who is in a security group, such as Project Administrators |
+| Team dashboards (manage) | Put StrideAI widgets and pinned charts on a team dashboard you choose, and build a Sprint review dashboard, only when you select **Add to dashboard** or **Sprint review dashboard**; StrideAI adds widgets and dashboards and never removes or rearranges what is there |
+| Notifications (write) | Set up the email alerts you ask for in **Settings > Alerts**, the chat, or **Follow this and everything below**; Azure DevOps sends the emails, and StrideAI only changes or removes alerts it created |
 
-StrideAI only reads Analytics, Graph, and Identity; it never changes people, groups, or memberships. It doesn't ask for the Advanced Security permission, so it installs and updates the same way on Azure DevOps Services and every supported Azure DevOps Server version.
+StrideAI only reads Analytics, Graph, and Identity; it never changes people, groups, or memberships. Both dashboard and alert features are off until a project administrator turns them on in **Settings > Features**, and **Check setup** shows, permission by permission, which ones work for you. It doesn't ask for the Advanced Security permission, so it installs and updates the same way on Azure DevOps Services and every supported Azure DevOps Server version.
 
 The pipeline tasks don't use these permissions: they run with the pipeline's own identity and its permissions in your project.
 

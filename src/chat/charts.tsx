@@ -8,6 +8,7 @@ export { PinActionsContext, PinTargetContext } from "./pinContext";
 export type { PinActions, PinTarget } from "./pinContext";
 import { PinActions, PinActionsContext, PinTarget, PinTargetContext } from "./pinContext";
 import { toCsv, saveFile, fileSafe } from "../lib/files";
+import { AddToDashboardButton } from "../features/dashboards/dashboardButton";
 
 function PinPanel({
   target,
@@ -23,7 +24,7 @@ function PinPanel({
   const [boards, setBoards] = React.useState<string[]>([]);
   const [board, setBoard] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const [done, setDone] = React.useState<{ board: string; url: string }>();
+  const [done, setDone] = React.useState<{ board: string; url: string; boardId: string; pinId: string }>();
   const [error, setError] = React.useState("");
   const listId = `boards-${React.useId()}`;
   React.useEffect(() => {
@@ -46,8 +47,8 @@ function PinPanel({
     setBusy(true);
     setError("");
     try {
-      const url = await actions.pin(target, title, board);
-      setDone({ board: board.trim(), url });
+      const saved = await actions.pin(target, title, board);
+      setDone({ board: board.trim(), ...saved });
     } catch (reason) {
       setError(friendlyText(reason));
     } finally {
@@ -64,6 +65,13 @@ function PinPanel({
         <button type="button" className="link-button" onClick={onClose}>
           {t("pinClose")}
         </button>
+        {actions.dashboardProject && (
+          <AddToDashboardButton
+            project={actions.dashboardProject}
+            widget={{ kind: "visual", name: title, config: { boardId: done.boardId, pinId: done.pinId } }}
+            small
+          />
+        )}
       </div>
     );
   }

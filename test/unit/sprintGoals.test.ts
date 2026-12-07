@@ -362,7 +362,7 @@ for (const [file, prefix] of [
       widget.properties?.uri === "dist/widget.html",
   );
   check(`${file}: the widget's preview picture exists`, existsSync(join(root, String(widget?.properties?.previewImageUrl))));
-  check(`${file}: still the ten scopes`, manifest.scopes.length === 10, manifest.scopes);
+  check(`${file}: still the twelve scopes`, manifest.scopes.length === 12, manifest.scopes);
 }
 const webpackConfig = readFileSync(join(root, "webpack.config.js"), "utf8");
 check(

@@ -1,6 +1,7 @@
 import * as SDK from "azure-devops-extension-sdk";
 import { CommonServiceIds } from "./hostServices";
 import { configurationOrNothing } from "./sdkConfiguration";
+import { ownContribution } from "./contributions";
 
 /** The work item or pull request the chat was opened from. */
 export interface AgentFocus {
@@ -130,13 +131,6 @@ interface PageLayoutService {
   openPanel(contributionId: string, options: { title?: string; size?: number; configuration?: unknown; lightDismiss?: boolean }): void;
   openCustomDialog(contributionId: string, options: { title?: string; configuration?: unknown; lightDismiss?: boolean }): void;
   openMessageDialog(message: string, options?: { title?: string; showCancel?: boolean }): void;
-}
-
-/** One of this extension's own contributions. Their IDs start with the extension ID: strideai, or strideai-free-dev for the test listing. */
-function ownContribution(name: string): string {
-  const context = SDK.getExtensionContext() as { id: string; extensionId?: string };
-  const extension = context.extensionId || context.id.split(".").pop() || "strideai";
-  return `${context.id}.${extension}-${name}`;
 }
 
 /** Opens the StrideAI chat in a large side panel over the work item form, running `start.action` on it. */

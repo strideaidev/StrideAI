@@ -2650,4 +2650,12 @@ export const es: Messages = {
   texWidgetRemaining: "Cuenta como restante",
   texWidgetWeekdays: "Días laborables",
   texWidgetHolidays: "Festivos (AAAA-MM-DD, separados por comas)",
+  dashAdd: "Añadir al panel",
+  dashReview: "Panel de revisión del sprint",
+  tabAlerts: "Alertas",
+  toolAddToDashboard: "Añadiendo a un panel",
+  toolCreateAlert: "Configurando una alerta",
+  toolListAlerts: "Tus alertas leídas",
+  checkAccess: "Permiso: {area}",
+  checkAccessFallback: "StrideAI usa entonces el camino más lento, así que todo sigue funcionando.",
 };

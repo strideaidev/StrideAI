@@ -2746,4 +2746,12 @@ export const pt: Messages = {
   errorNotFound: "O Azure DevOps não encontrou o que isso precisa. Pode ter sido renomeado ou excluído.",
   errorBusy: "O Azure DevOps está ocupado ou inacessível agora. Tente novamente em um minuto.",
   errorDetails: "Detalhes",
+  dashAdd: "Adicionar ao painel",
+  dashReview: "Painel de revisão da sprint",
+  tabAlerts: "Alertas",
+  toolAddToDashboard: "Adicionando a um painel",
+  toolCreateAlert: "Configurando um alerta",
+  toolListAlerts: "Seus alertas lidos",
+  checkAccess: "Permissão: {area}",
+  checkAccessFallback: "O StrideAI usa então o caminho mais lento, então tudo continua funcionando.",
 };

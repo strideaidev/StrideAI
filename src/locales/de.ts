@@ -2662,4 +2662,12 @@ export const de: Messages = {
   texWidgetRemaining: "Als verbleibend gezählt",
   texWidgetWeekdays: "Arbeitstage",
   texWidgetHolidays: "Feiertage (JJJJ-MM-TT, durch Kommas getrennt)",
+  dashAdd: "Zum Dashboard hinzufügen",
+  dashReview: "Sprint-Review-Dashboard",
+  tabAlerts: "Benachrichtigungen",
+  toolAddToDashboard: "Wird zum Dashboard hinzugefügt",
+  toolCreateAlert: "Benachrichtigung wird eingerichtet",
+  toolListAlerts: "Deine Benachrichtigungen gelesen",
+  checkAccess: "Berechtigung: {area}",
+  checkAccessFallback: "StrideAI nimmt dann den langsameren Weg, alles funktioniert weiter.",
 };

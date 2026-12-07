@@ -2687,4 +2687,12 @@ export const ko: Messages = {
   errorNotFound: "Azure DevOps에서 필요한 항목을 찾지 못했습니다. 이름이 바뀌었거나 삭제되었을 수 있습니다.",
   errorBusy: "Azure DevOps가 지금 사용 중이거나 연결할 수 없습니다. 1분 후에 다시 시도하세요.",
   errorDetails: "세부 정보",
+  dashAdd: "대시보드에 추가",
+  dashReview: "스프린트 리뷰 대시보드",
+  tabAlerts: "알림",
+  toolAddToDashboard: "대시보드에 추가하는 중",
+  toolCreateAlert: "알림 설정 중",
+  toolListAlerts: "알림을 읽었습니다",
+  checkAccess: "권한: {area}",
+  checkAccessFallback: "StrideAI는 더 느린 방법으로 전환하므로 모든 기능이 계속 작동합니다.",
 };

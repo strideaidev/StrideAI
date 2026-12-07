@@ -2660,4 +2660,12 @@ export const fr: Messages = {
   texWidgetRemaining: "Compté comme restant",
   texWidgetWeekdays: "Jours ouvrés",
   texWidgetHolidays: "Jours fériés (AAAA-MM-JJ, séparés par des virgules)",
+  dashAdd: "Ajouter au tableau de bord",
+  dashReview: "Tableau de bord de revue de sprint",
+  tabAlerts: "Alertes",
+  toolAddToDashboard: "Ajout à un tableau de bord",
+  toolCreateAlert: "Création d’une alerte",
+  toolListAlerts: "Vos alertes lues",
+  checkAccess: "Autorisation : {area}",
+  checkAccessFallback: "StrideAI passe alors par le chemin plus lent, tout continue de fonctionner.",
 };
