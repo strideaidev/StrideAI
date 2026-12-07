@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.96.2
+
+- **Security:** the tool that packages StrideAI now uses glob 14.0.8, which closes GitHub advisory GHSA-c6wh-w8c3-cv3g. Nothing changes in the extension itself.
+
 ## 0.96.1
 
 - **Fix:** **Sprint review dashboard** on Boards could not build the dashboard in most languages. Azure DevOps allows at most 32 characters for a dashboard name and 128 for its description, and StrideAI now keeps to both.
