@@ -272,11 +272,12 @@ const subscriptions: Record<string, any> = {
 
   // ---- Switches ----
   check(
-    "features: both off by default and only on when set",
-    !DEFAULT_FEATURES.dashboards &&
-      !DEFAULT_FEATURES.alerts &&
-      normalizeFeatures({ dashboards: "yes" } as any).dashboards === false &&
-      normalizeFeatures({ alerts: true } as any).alerts === true,
+    "features: both on by default and only off when turned off under the current defaults",
+    DEFAULT_FEATURES.dashboards &&
+      DEFAULT_FEATURES.alerts &&
+      normalizeFeatures({ defaults: 2, dashboards: false } as any).dashboards === false &&
+      normalizeFeatures({ dashboards: false } as any).dashboards === true &&
+      normalizeFeatures({ defaults: 2, alerts: "no" } as any).alerts === true,
   );
   check(
     "tools: adding to a dashboard and creating an alert need the approval card",
@@ -285,7 +286,7 @@ const subscriptions: Record<string, any> = {
   check("tools: listing alerts doesn't", !WRITE_TOOLS.has("list_alerts"));
   const ctx: any = {
     project,
-    features: { ...DEFAULT_FEATURES },
+    features: { ...DEFAULT_FEATURES, dashboards: false, alerts: false },
     instructions: { general: "", perType: {} },
     uiLanguage: "en",
     contentLanguage: "",

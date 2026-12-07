@@ -223,22 +223,24 @@ const template = (over: Partial<ChecklistTemplate> = {}): ChecklistTemplate => (
 
 // Switches and wiring.
 {
-  check("both features are off by default", DEFAULT_FEATURES.checklists === false && DEFAULT_FEATURES.related === false);
+  check("both features are on by default", DEFAULT_FEATURES.checklists === true && DEFAULT_FEATURES.related === true);
   check(
     "stored switches are read",
-    normalizeFeatures({ checklists: true, related: true }).checklists &&
-      normalizeFeatures({ related: true }).related &&
-      !normalizeFeatures({ checklists: "yes" }).checklists,
+    !normalizeFeatures({ defaults: 2, checklists: false, related: true }).checklists &&
+      !normalizeFeatures({ defaults: 2, related: false }).related &&
+      normalizeFeatures({ checklists: false }).checklists &&
+      normalizeFeatures({ defaults: 2, checklists: "no" }).checklists,
   );
   const ON = { ...DEFAULT_FEATURES, checklists: true };
+  const OFF = { ...DEFAULT_FEATURES, checklists: false };
   check(
     "the AI check is refused while the switch is off",
-    !!toolSwitchedOff(DEFAULT_FEATURES, "check_checklist") && !toolSwitchedOff(ON, "check_checklist"),
+    !!toolSwitchedOff(OFF, "check_checklist") && !toolSwitchedOff(ON, "check_checklist"),
   );
   const action = STUDIO_ACTIONS.find((entry) => entry.id === "checklist")!;
   check(
     "the Studio tile runs the check and hides with the switch",
-    action.pipeline === "check_checklist" && !actionOn(DEFAULT_FEATURES, action) && actionOn(ON, action),
+    action.pipeline === "check_checklist" && !actionOn(OFF, action) && actionOn(ON, action),
   );
   check("the check's result shows as a card", CARD_TOOLS.has("check_checklist") && checklistCards.tools.includes("check_checklist"));
   check(
@@ -465,7 +467,9 @@ void (async () => {
     "deleting twice is fine; an item without lines is not sent to the model",
     typeof none.error === "string" && none.error.includes("no checklist lines") && prompts.length === 2,
   );
-  const off = JSON.parse(await executeTool({ ...ctx, features: DEFAULT_FEATURES }, "check_checklist", { id: 42 }));
+  const off = JSON.parse(
+    await executeTool({ ...ctx, features: { ...DEFAULT_FEATURES, checklists: false } }, "check_checklist", { id: 42 }),
+  );
   check("with the switch off the chat can't run the check", typeof off.error === "string" || String(off).includes("turned off"), off);
 
   const related = await loadRelated(project, 42);

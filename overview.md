@@ -776,7 +776,7 @@ It goes only to the approved model endpoints, and your provider's data terms app
 | Team dashboards (manage) | Put StrideAI widgets and pinned charts on a team dashboard you choose, and build a Sprint review dashboard, only when you select **Add to dashboard** or **Sprint review dashboard**; StrideAI adds widgets and dashboards and never removes or rearranges what is there |
 | Notifications (write) | Set up the email alerts you ask for in **Settings > Alerts**, the chat, or **Follow this and everything below**; Azure DevOps sends the emails, and StrideAI only changes or removes alerts it created |
 
-StrideAI only reads Analytics, Graph, and Identity; it never changes people, groups, or memberships. Both dashboard and alert features are off until a project administrator turns them on in **Settings > Features**, and **Check setup** shows, permission by permission, which ones work for you. It doesn't ask for the Advanced Security permission, so it installs and updates the same way on Azure DevOps Services and every supported Azure DevOps Server version.
+StrideAI only reads Analytics, Graph, and Identity; it never changes people, groups, or memberships. A project administrator can turn the dashboard and alert features off in **Settings > Features**, and **Check setup** shows, permission by permission, which ones work for you. It doesn't ask for the Advanced Security permission, so it installs and updates the same way on Azure DevOps Services and every supported Azure DevOps Server version.
 
 The pipeline tasks don't use these permissions: they run with the pipeline's own identity and its permissions in your project.
 

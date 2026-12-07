@@ -52,6 +52,8 @@ function quickSumsOn(): Promise<boolean> {
   sumsOn ??= menuSwitch(
     () => currentProject().then((ado) => savedSwitchOn(ado, "quickSums")),
     browserMemory(projectId && `strideai:menu:quickSums:${projectId}`),
+    undefined,
+    true,
   );
   return sumsOn();
 }

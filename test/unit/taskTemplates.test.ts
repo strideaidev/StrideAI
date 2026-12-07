@@ -331,21 +331,24 @@ const template = (extra: Partial<TaskTemplate> = {}): TaskTemplate => ({
   );
 }
 
-// Off until someone turns it on.
-check("Task templates is off by default", DEFAULT_FEATURES.taskTemplates === false && normalizeFeatures({}).taskTemplates === false);
+// On until a project administrator turns it off.
+check("Task templates is on by default", DEFAULT_FEATURES.taskTemplates === true && normalizeFeatures({}).taskTemplates === true);
 check(
-  "only a saved true turns it on",
-  normalizeFeatures({ taskTemplates: true }).taskTemplates && !normalizeFeatures({ taskTemplates: 1 }).taskTemplates,
+  "only a false saved under the current defaults turns it off",
+  !normalizeFeatures({ defaults: 2, taskTemplates: false }).taskTemplates &&
+    normalizeFeatures({ taskTemplates: false }).taskTemplates &&
+    normalizeFeatures({ defaults: 2, taskTemplates: 0 }).taskTemplates,
 );
 const ON = { ...DEFAULT_FEATURES, taskTemplates: true };
+const OFF = { ...DEFAULT_FEATURES, taskTemplates: false };
 check(
   "the tool is refused while the switch is off, and runs when it is on",
-  !!toolSwitchedOff(DEFAULT_FEATURES, "apply_task_template") && !toolSwitchedOff(ON, "apply_task_template"),
+  !!toolSwitchedOff(OFF, "apply_task_template") && !toolSwitchedOff(ON, "apply_task_template"),
 );
 check(
   "the box has no Task templates button while it is off",
-  !boxActions("requirement", DEFAULT_FEATURES).some((action) => action.id === "templates") &&
-    !moreBoxActions("portfolio", DEFAULT_FEATURES).some((action) => action.id === "templates"),
+  !boxActions("requirement", OFF).some((action) => action.id === "templates") &&
+    !moreBoxActions("portfolio", OFF).some((action) => action.id === "templates"),
 );
 check(
   "turned on: a button on stories and bugs, under More on features and epics, never on tasks",
@@ -475,7 +478,7 @@ void (async () => {
     "an item with no level below says so instead of showing an empty card",
     typeof onTask.error === "string" && onTask.error.includes("no backlog level below"),
   );
-  const off = JSON.parse(await executeTool({ ...ctx, features: DEFAULT_FEATURES }, "apply_task_template", { id: 42 }));
+  const off = JSON.parse(await executeTool({ ...ctx, features: OFF }, "apply_task_template", { id: 42 }));
   check("with the switch off the tool does not run", typeof off.error === "string" && off.error.includes("turned off"), off);
 
   const proposed: { tool: string; args: Record<string, unknown> }[] = [];

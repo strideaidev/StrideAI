@@ -37,12 +37,18 @@ export function browserMemory(
 
 /**
  * Starts reading the switch and returns how to ask for it: the fresh answer once it is there, before that the remembered
- * one, and with neither a short wait that ends in "off". A read that fails counts as off.
+ * one, and with neither a short wait that ends in the fallback. A read that fails counts as the fallback, off unless
+ * given.
  */
-export function menuSwitch(read: () => Promise<boolean>, memory: SwitchMemory, waitMs = FIRST_WAIT_MS): () => Promise<boolean> {
+export function menuSwitch(
+  read: () => Promise<boolean>,
+  memory: SwitchMemory,
+  waitMs = FIRST_WAIT_MS,
+  fallback = false,
+): () => Promise<boolean> {
   let answer: boolean | undefined;
   const fresh = read()
-    .catch(() => false)
+    .catch(() => fallback)
     .then((on) => {
       answer = on;
       memory.set(on);
@@ -51,6 +57,6 @@ export function menuSwitch(read: () => Promise<boolean>, memory: SwitchMemory, w
   return () => {
     const known = answer ?? memory.get();
     if (known !== undefined) return Promise.resolve(known);
-    return Promise.race([fresh, new Promise<boolean>((resolve) => setTimeout(() => resolve(false), waitMs))]);
+    return Promise.race([fresh, new Promise<boolean>((resolve) => setTimeout(() => resolve(fallback), waitMs))]);
   };
 }
