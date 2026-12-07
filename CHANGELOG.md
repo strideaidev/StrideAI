@@ -2,6 +2,17 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.96.0
+
+**For organization administrators:** this version asks for two new permissions, Team dashboards (manage) and Notifications (write). An administrator approves them once in **Organization settings > Extensions** before the update installs; until then the organization stays on 0.95.0. Both new features are off until a project administrator turns them on in **Settings > Features**.
+
+- **Add to dashboard.** A button under a pinned chart, under every pin on Boards, and on the Capacity and Maturity pages puts the widget on a team dashboard you pick, already set up and below what is there. StrideAI only adds: it never removes, moves or changes widgets or dashboards.
+- **Sprint review dashboard.** On Boards, one click builds a dashboard for a team with sprint health, goal, capacity, burnup, cumulative flow, real time and notes. It follows the current sprint, so it is right again every sprint.
+- **Notify me.** **Settings > Alerts** sets up email alerts that Azure DevOps sends you when an item in a team moves to a state such as Blocked, a new bug lands in a team's area, or a pipeline fails. **Follow this and everything below** in the StrideAI box follows an Epic or Feature and up to 50 items under it. You can also ask in the chat. StrideAI only changes alerts it created.
+- **Check setup shows each permission.** It now tests every permission StrideAI asks for with one read and says which ones work for you.
+- **AI teammates appear sooner.** The AI teammates page and the chat show each teammate as soon as it is found and send far fewer requests, which matters most on Azure DevOps Server.
+- **Fix:** a Maturity or Real time widget set to a team now finds that team.
+
 ## 0.95.0
 
 **For organization administrators:** this version asks for three new read-only permissions: Analytics, Graph and Identity. An administrator approves them once in **Organization settings > Extensions** before the update installs; until then the organization stays on 0.94.2. StrideAI never changes people, groups or memberships.
