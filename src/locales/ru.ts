@@ -11,6 +11,7 @@ import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
+import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 
 /** Russian. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const ru: Messages = {
@@ -26,6 +27,7 @@ export const ru: Messages = {
   ...TEST_RUN_MESSAGES.ru,
   ...TASK_TEMPLATE_MESSAGES.ru,
   ...SPRINT_GOAL_MESSAGES.ru,
+  ...CHECKLIST_MESSAGES.ru,
   rolesTitle: "Качество и рабочие области ролей",
   rolesHint: "Наглядные данные из вашего проекта. ИИ объясняет риски, а каждое изменение утверждаете вы.",
   rolesQuality: "Качество QA",

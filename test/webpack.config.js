@@ -70,6 +70,7 @@ const SUITES = {
   firstUse: "sdkModels",
   quickSums: "sdkModels",
   taskTemplates: "sdkModels",
+  checklists: "sdkModels",
   sprintGoals: "sdkModels",
   uploadDoor: "sdkModels",
   people: "sdkModels",

@@ -37,6 +37,7 @@ import { testExecutionCards } from "../features/testExecution/executionView";
 import { testRunCards } from "../features/testRun/cardsTestRun";
 import { templateCards } from "../features/taskTemplates/cardsTemplates";
 import { goalCards } from "../features/sprintGoals/cardsGoal";
+import { checklistCards } from "../features/checklists/cardsChecklist";
 
 /** Every card, grouped by feature. A new feature adds its module here. */
 const CARD_MODULES: readonly CardModule[] = [
@@ -77,6 +78,7 @@ const CARD_MODULES: readonly CardModule[] = [
   testRunCards,
   templateCards,
   goalCards,
+  checklistCards,
 ];
 
 const MODULE_OF = new Map(CARD_MODULES.flatMap((entry) => entry.tools.map((tool) => [tool, entry] as const)));

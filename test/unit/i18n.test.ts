@@ -29,6 +29,9 @@ import { REAL_TIME_MESSAGES } from "../../src/features/realTime/messages";
 import { TIME_TEXT_TRANSLATIONS } from "../../src/features/realTime/text.translations";
 import { SPRINT_GOAL_MESSAGES } from "../../src/features/sprintGoals/messages";
 import { GOAL_TEXT_TRANSLATIONS } from "../../src/features/sprintGoals/text.translations";
+import { CHECKLIST_MESSAGES } from "../../src/features/checklists/messages";
+import { CHECKLIST_TEXT_TRANSLATIONS } from "../../src/features/checklists/text.translations";
+import { RELATED_TEXT_TRANSLATIONS } from "../../src/features/related/text.translations";
 import { TASK_TEMPLATE_MESSAGES } from "../../src/features/taskTemplates/messages";
 import { TEMPLATE_TEXT_TRANSLATIONS } from "../../src/features/taskTemplates/text.translations";
 import { TEAM_MEMORY_MESSAGES } from "../../src/features/teamMemory/messages";
@@ -117,6 +120,8 @@ const ZH_TABLES: Record<string, unknown> = {
   realTimeCard: TIME_TEXT_TRANSLATIONS.zh,
   sprintGoals: [SPRINT_GOAL_MESSAGES.zh, GOAL_TEXT_TRANSLATIONS.zh],
   taskTemplates: [TASK_TEMPLATE_MESSAGES.zh, TEMPLATE_TEXT_TRANSLATIONS.zh],
+  checklists: [CHECKLIST_MESSAGES.zh, CHECKLIST_TEXT_TRANSLATIONS.zh],
+  related: RELATED_TEXT_TRANSLATIONS.zh,
   teamMemory: TEAM_MEMORY_MESSAGES.zh,
   testReport: TEST_REPORT_MESSAGES.zh,
   testReportCard: REPORT_TEXT_TRANSLATIONS.zh,

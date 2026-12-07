@@ -11,6 +11,7 @@ import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
+import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 
 /** Traditional Chinese. Keys and {placeholders} follow the English dictionary in en.ts. */
 export const zh: Messages = {
@@ -26,6 +27,7 @@ export const zh: Messages = {
   ...TEST_RUN_MESSAGES.zh,
   ...TASK_TEMPLATE_MESSAGES.zh,
   ...SPRINT_GOAL_MESSAGES.zh,
+  ...CHECKLIST_MESSAGES.zh,
   rolesTitle: "品質與角色工作區",
   rolesHint: "來自您專案的視覺化證據。AI 說明風險；每項變更都由您核准。",
   rolesQuality: "QA 品質",

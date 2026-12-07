@@ -196,6 +196,8 @@ check(
       quickSums: false,
       taskTemplates: false,
       sprintGoals: false,
+      checklists: false,
+      related: false,
       dashboards: false,
       alerts: false,
       workStart: 9,

@@ -1,6 +1,6 @@
 // The Azure DevOps REST API, one module per area. Everything else imports from here.
 export type { AdoEnvironment, AdoProject, AdoTeam, WorkItem, WorkItemRelation } from "./core";
-export { adoEnvironment, apiLevelLabel, failedStatus, initializeAdo, supportsApiVersion, workItemUrl } from "./core";
+export { adoEnvironment, apiLevelLabel, collectionUrl, failedStatus, initializeAdo, supportsApiVersion, workItemUrl } from "./core";
 export * from "./workItems";
 export * from "./queries";
 export * from "./projectSettings";

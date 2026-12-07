@@ -37,6 +37,7 @@ interface WorkItemFormService {
   getId(): Promise<number>;
   isNew(): Promise<boolean>;
   getFieldValues(fields: string[]): Promise<Record<string, unknown>>;
+  addWorkItemRelations(relations: { rel: string; url: string; attributes?: Record<string, unknown> }[]): Promise<void>;
 }
 
 interface HostNavigationService {
@@ -82,6 +83,15 @@ export function watchWorkItemForm(onChange: (focus: AgentFocus | undefined) => v
     onFieldChanged: () => undefined,
   }));
   void report();
+}
+
+/**
+ * Adds a link to the work item open in the form, without saving: it shows among the item's links and the person saves
+ * the item to keep it, or discards it. `url` is the linked item's API address.
+ */
+export async function addLinkToOpenForm(rel: string, url: string): Promise<void> {
+  const form = await SDK.getService<WorkItemFormService>("ms.vss-work-web.work-item-form");
+  await form.addWorkItemRelations([{ rel, url, attributes: {} }]);
 }
 
 /** The pull request shown by the pull request page, from the tab configuration or the page route. */
