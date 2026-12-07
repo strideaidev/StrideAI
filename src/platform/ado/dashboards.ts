@@ -62,13 +62,31 @@ async function getDashboard(project: AdoProject, team: AdoTeam, dashboardId: str
   return request<Dashboard>(dashboardsApi(project, team, `/${encodeURIComponent(dashboardId)}?${API}`));
 }
 
+/** Azure DevOps refuses a longer dashboard name (VS402422) or description (VS403360). */
+export const DASHBOARD_NAME_MAX = 32;
+export const DASHBOARD_DESCRIPTION_MAX = 128;
+
+/** Cuts text to at most max characters, at a word break with an ellipsis when it has to cut. */
+function fit(text: string, max: number): string {
+  const clean = text.trim().replace(/\s+/g, " ");
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** The name and description as Azure DevOps accepts them. */
+export function dashboardFields(name: string, description = ""): { name: string; description: string } {
+  return { name: fit(name, DASHBOARD_NAME_MAX), description: fit(description, DASHBOARD_DESCRIPTION_MAX) };
+}
+
 export async function createDashboard(project: AdoProject, team: AdoTeam, name: string, description = ""): Promise<DashboardSummary> {
-  const clean = name.trim().slice(0, 100);
-  if (!clean) throw new Error("Give the dashboard a name.");
+  const fields = dashboardFields(name, description);
+  if (!fields.name) throw new Error("Give the dashboard a name.");
   const created = await request<Dashboard>(dashboardsApi(project, team, `?${API}`), {
     method: "POST",
     headers: JSON_HEADERS,
-    body: JSON.stringify({ name: clean, description: description.slice(0, 500) }),
+    body: JSON.stringify(fields),
   });
   return { id: created.id, name: created.name };
 }

@@ -4,7 +4,14 @@ import * as React from "react";
 import * as SDK from "azure-devops-extension-sdk";
 import type { WidgetConfig, WidgetKind } from "../boards/widgets";
 import { AdoProject, AdoTeam, failedStatus, listProjectTeams } from "../../platform/ado";
-import { addWidgets, createDashboard, dashboardUrl, DashboardSummary, listTeamDashboards } from "../../platform/ado/dashboards";
+import {
+  addWidgets,
+  createDashboard,
+  DASHBOARD_NAME_MAX,
+  dashboardUrl,
+  DashboardSummary,
+  listTeamDashboards,
+} from "../../platform/ado/dashboards";
 import { errorText } from "../../lib/errors";
 import { strideWidget, WIDGET_SIZES } from "./catalog";
 import { dt } from "./text";
@@ -159,7 +166,7 @@ export function AddToDashboardPanel({
         <input
           className="input compact-input"
           value={newName}
-          maxLength={100}
+          maxLength={DASHBOARD_NAME_MAX}
           aria-label={dt("newName")}
           placeholder={dt("newName")}
           onChange={(event) => setNewName(event.target.value)}

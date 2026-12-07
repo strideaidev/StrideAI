@@ -7,7 +7,15 @@ import { executeTool, WRITE_TOOLS } from "../../src/assistant/agent";
 import { findTeam } from "../../src/assistant/toolkit";
 import { setLanguage } from "../../src/i18n";
 import { DEFAULT_FEATURES, normalizeFeatures } from "../../src/features/switchboard/features";
-import { addWidgets, DASHBOARD_COLUMNS, layoutWidgets, nextFreeRow } from "../../src/platform/ado/dashboards";
+import {
+  addWidgets,
+  DASHBOARD_COLUMNS,
+  DASHBOARD_DESCRIPTION_MAX,
+  DASHBOARD_NAME_MAX,
+  dashboardFields,
+  layoutWidgets,
+  nextFreeRow,
+} from "../../src/platform/ado/dashboards";
 import { ALERT_PREFIX, removeAlert, setAlertEnabled, subscriptionBody } from "../../src/platform/ado/notifications";
 import { buildAlert, BUILD_COMPLETED, WORK_ITEM_CHANGED } from "../../src/features/alerts/alerts";
 import { markdownWidget, strideWidget, WIDGET_SIZES } from "../../src/features/dashboards/catalog";
@@ -41,6 +49,19 @@ const project = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/
 const team = { id: "t-web", name: "Web" };
 
 // ---- Layout ----
+{
+  // Azure DevOps refuses names over 32 and descriptions over 128 characters (seen live on 0.96.0).
+  const long = dashboardFields("x".repeat(100), "word ".repeat(60));
+  check("dashboard: name fits Azure DevOps", long.name.length <= DASHBOARD_NAME_MAX, long.name.length);
+  check("dashboard: description fits Azure DevOps", long.description.length <= DASHBOARD_DESCRIPTION_MAX, long.description.length);
+  check("dashboard: a cut description ends at a word with an ellipsis", /word…$/.test(long.description), long.description);
+  check("dashboard: short values stay as they are", dashboardFields(" Sprint review ", "Hint").name === "Sprint review");
+  for (const [language, table] of [["en", dashEn], ...Object.entries(DASHBOARD_TEXT_TRANSLATIONS)] as [string, Record<string, string>][]) {
+    const fields = dashboardFields(table.reviewName || "", table.reviewHint || "");
+    check(`dashboard: ${language} Sprint review name is not cut`, fields.name === (table.reviewName || "").trim(), table.reviewName);
+    check(`dashboard: ${language} Sprint review description fits`, fields.description.length <= DASHBOARD_DESCRIPTION_MAX);
+  }
+}
 check("layout: an empty dashboard starts at row 1", nextFreeRow([]) === 1);
 check(
   "layout: new widgets go under the lowest one",
