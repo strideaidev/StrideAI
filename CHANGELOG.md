@@ -2,6 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.97.0
+
+Both new features are off until a project administrator turns them on in **Settings > Features**.
+
+- **Checklists with Definition of Ready and Done.** Set up Definition of Ready, Definition of Done and checklist templates for a work item type and, if you like, one team. The StrideAI box on each item shows them with a progress ring, lets you tick lines and add the item's own lines, and warns when an item is in progress with Ready lines open or resolved with Done lines open. **Check the checklist** in Studio (or the button in the box) asks the AI which lines the item already shows, with the evidence.
+- **Parent and similar items.** The StrideAI box shows the parent's progress and up to three items that look alike, with how alike they are. **Mark as duplicate** adds the link to the open form, and nothing is saved until you save the item.
+
 ## 0.96.2
 
 - **Security:** the tool that packages StrideAI now uses glob 14.0.8, which closes GitHub advisory GHSA-c6wh-w8c3-cv3g. Nothing changes in the extension itself.
