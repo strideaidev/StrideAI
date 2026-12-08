@@ -293,16 +293,19 @@ const item = (id: number, category: string, size?: number): GoalItem => ({
   );
 }
 
-// Off until someone turns it on.
-check("Sprint goals is off by default", DEFAULT_FEATURES.sprintGoals === false && normalizeFeatures({}).sprintGoals === false);
+// On until a project administrator turns it off.
+check("Sprint goals is on by default", DEFAULT_FEATURES.sprintGoals === true && normalizeFeatures({}).sprintGoals === true);
 check(
-  "only a saved true turns it on",
-  normalizeFeatures({ sprintGoals: true }).sprintGoals && !normalizeFeatures({ sprintGoals: "on" }).sprintGoals,
+  "only a false saved under the current defaults turns it off",
+  !normalizeFeatures({ defaults: 2, sprintGoals: false }).sprintGoals &&
+    normalizeFeatures({ sprintGoals: false }).sprintGoals &&
+    normalizeFeatures({ defaults: 2, sprintGoals: "off" }).sprintGoals,
 );
 const ON = { ...DEFAULT_FEATURES, sprintGoals: true };
+const OFF = { ...DEFAULT_FEATURES, sprintGoals: false };
 check(
   "the draft is refused while the switch is off",
-  !!toolSwitchedOff(DEFAULT_FEATURES, "draft_sprint_goal") && !toolSwitchedOff(ON, "draft_sprint_goal"),
+  !!toolSwitchedOff(OFF, "draft_sprint_goal") && !toolSwitchedOff(ON, "draft_sprint_goal"),
 );
 check(
   "drafting writes no work item, and its result is a card",
@@ -519,7 +522,7 @@ void (async () => {
     typeof empty.error === "string" && empty.error.includes("nothing to draft") && prompts.length === 3,
   );
   sprintIds = [201, 205, 211];
-  const off = JSON.parse(await executeTool({ ...ctx, features: DEFAULT_FEATURES }, "draft_sprint_goal", {}));
+  const off = JSON.parse(await executeTool({ ...ctx, features: OFF }, "draft_sprint_goal", {}));
   check("with the switch off the draft does not run", typeof off.error === "string" && off.error.includes("turned off"));
 
   const actions = { ask: () => undefined };
@@ -576,7 +579,7 @@ void (async () => {
       return today.getTime();
     }
   };
-  const offWidget = await loadGoalWidget(project, team, DEFAULT_FEATURES);
+  const offWidget = await loadGoalWidget(project, team, OFF);
   check("the widget says so when the feature is off", "message" in offWidget && offWidget.message.includes("turned off"));
   const noGoal = await loadGoalWidget(project, team, ON);
   check(

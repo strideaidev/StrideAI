@@ -1,6 +1,9 @@
 // Features switchboard: administrators turn whole areas of StrideAI off for a project. An area is a built-in skill, so
 // turning one off removes its tools, guidance, Studio and Workbench tiles, Explore entries, and cards in one place.
 import { BUILT_IN_SKILL_IDS, BuiltInSkillId } from "../../assistant/skillIds";
+import { FEATURE_DEFAULTS, newerOn } from "../../lib/featureDefaults";
+
+export { FEATURE_DEFAULTS, NEWER_SWITCHES, newerOn } from "../../lib/featureDefaults";
 
 export interface FeatureSettings {
   /** Built-in skills that are off for this project. */
@@ -23,20 +26,25 @@ export interface FeatureSettings {
   maturity: boolean;
   /** The delivery track in the StrideAI box and Catch me up. Read-only, so on unless turned off. */
   deliveryTrack: boolean;
-  /** Quick sums: totals of the selected work items from the context menu. A newer feature, so off until turned on. */
+  /** Quick sums: totals of the selected work items from the context menu. On unless turned off. */
   quickSums: boolean;
-  /** Task templates: saved sets of child items, applied from the box and Studio. A newer feature, so off until turned on. */
+  /** Task templates: saved sets of child items, applied from the box and Studio. On unless turned off. */
   taskTemplates: boolean;
-  /** Sprint goals: the Goal tab of a sprint, the line in the box, the widget and the AI draft. A newer feature, so off until turned on. */
+  /** Sprint goals: the Goal tab of a sprint, the line in the box, the widget and the AI draft. On unless turned off. */
   sprintGoals: boolean;
-  /** Checklists: Definition of Ready and Done and checklists in the box, and the AI check. A newer feature, so off until turned on. */
+  /** Checklists: Definition of Ready and Done and checklists in the box, and the AI check. On unless turned off. */
   checklists: boolean;
-  /** Similar items and the parent's summary in the box. A newer feature, so off until turned on. */
+  /** Similar items and the parent's summary in the box. On unless turned off. */
   related: boolean;
-  /** Add to dashboard and the Sprint review dashboard. They change team dashboards, so off until turned on. */
+  /** Add to dashboard and the Sprint review dashboard. They only add to team dashboards. On unless turned off. */
   dashboards: boolean;
-  /** Notify me: email alerts each person sets up for themselves. A newer feature, so off until turned on. */
+  /** Notify me: email alerts each person sets up for themselves. On unless turned off. */
   alerts: boolean;
+  /**
+   * Which defaults the saved switches were chosen under. 2 since 0.98.0, when the newer features became on by default:
+   * before that a saved false only meant nobody had turned the feature on yet, so it does not count as turned off.
+   */
+  defaults?: number;
   /** The hour the working day starts and ends for Real time, in each person's own time zone (0 to 24). */
   workStart: number;
   workEnd: number;
@@ -44,6 +52,7 @@ export interface FeatureSettings {
 
 export const DEFAULT_FEATURES: FeatureSettings = {
   off: [],
+  defaults: FEATURE_DEFAULTS,
   studio: true,
   workbench: true,
   desk: true,
@@ -53,13 +62,13 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   realTime: true,
   maturity: true,
   deliveryTrack: true,
-  quickSums: false,
-  taskTemplates: false,
-  sprintGoals: false,
-  checklists: false,
-  related: false,
-  dashboards: false,
-  alerts: false,
+  quickSums: true,
+  taskTemplates: true,
+  sprintGoals: true,
+  checklists: true,
+  related: true,
+  dashboards: true,
+  alerts: true,
   workStart: 9,
   workEnd: 17,
 };
@@ -80,6 +89,7 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
   );
   return {
     off: [...new Set(off)],
+    defaults: FEATURE_DEFAULTS,
     studio: source.studio !== false,
     workbench: source.workbench !== false,
     desk: source.desk !== false,
@@ -89,13 +99,13 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     realTime: source.realTime !== false,
     maturity: source.maturity !== false,
     deliveryTrack: source.deliveryTrack !== false,
-    quickSums: source.quickSums === true,
-    taskTemplates: source.taskTemplates === true,
-    sprintGoals: source.sprintGoals === true,
-    checklists: source.checklists === true,
-    related: source.related === true,
-    dashboards: source.dashboards === true,
-    alerts: source.alerts === true,
+    quickSums: newerOn(source, "quickSums"),
+    taskTemplates: newerOn(source, "taskTemplates"),
+    sprintGoals: newerOn(source, "sprintGoals"),
+    checklists: newerOn(source, "checklists"),
+    related: newerOn(source, "related"),
+    dashboards: newerOn(source, "dashboards"),
+    alerts: newerOn(source, "alerts"),
     ...workHours(source),
   };
 }

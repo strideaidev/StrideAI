@@ -76,12 +76,14 @@ const item = (state: string, category: string, fields: Record<string, unknown> =
   check("only the fields the project has are summed", limited.totals.length === 1 && limited.totals[0].field === POINTS);
 }
 
-// The switch is off until someone turns it on.
-check("Quick sums is off by default", DEFAULT_FEATURES.quickSums === false && normalizeFeatures({}).quickSums === false);
-check("Quick sums is off for settings saved before it existed", normalizeFeatures({ capacity: true, off: [] }).quickSums === false);
+// The switch is on until a project administrator turns it off.
+check("Quick sums is on by default", DEFAULT_FEATURES.quickSums === true && normalizeFeatures({}).quickSums === true);
+check("Quick sums is on for settings saved before it existed", normalizeFeatures({ capacity: true, off: [] }).quickSums === true);
+check("a false saved under the old defaults was not a choice, so it comes on", normalizeFeatures({ quickSums: false }).quickSums === true);
 check(
-  "only a saved true turns it on",
-  normalizeFeatures({ quickSums: true }).quickSums && !normalizeFeatures({ quickSums: "yes" }).quickSums,
+  "only a false saved under the current defaults turns it off",
+  normalizeFeatures({ defaults: 2, quickSums: false }).quickSums === false &&
+    normalizeFeatures({ defaults: 2, quickSums: "no" }).quickSums === true,
 );
 
 // What the menu hands the dialog.
@@ -229,20 +231,20 @@ void (async () => {
   );
   check("a longer selection is cut at the limit and says so", many.capped && many.sums.count === SUMS_LIMIT, many.sums.count);
 
-  check("the menu entry stays hidden while nothing is saved", (await savedSwitchOn(project, "quickSums")) === false);
+  check("the menu entry shows while nothing is saved", (await savedSwitchOn(project, "quickSums")) === true);
   saved = JSON.stringify({ features: { quickSums: false, capacity: true } });
-  check("a saved false keeps it hidden", (await savedSwitchOn(project, "quickSums")) === false);
-  saved = JSON.stringify({ features: { quickSums: true } });
-  check("a saved true shows it", (await savedSwitchOn(project, "quickSums")) === true);
-  check("another switch's value is not borrowed", (await savedSwitchOn(project, "sprintGoals")) === false);
+  check("a false saved under the old defaults still shows it", (await savedSwitchOn(project, "quickSums")) === true);
+  saved = JSON.stringify({ features: { defaults: 2, quickSums: false } });
+  check("a false saved under the current defaults hides it", (await savedSwitchOn(project, "quickSums")) === false);
+  check("another switch's value is not borrowed", (await savedSwitchOn(project, "sprintGoals")) === true);
   // What Settings > Features saves is what the menu reads.
-  const ticked = normalizeShared({});
-  ticked.features = { ...ticked.features, quickSums: true };
-  saved = JSON.stringify(cleanShared(ticked, {}));
-  check("ticking the switch in Settings is saved and shows the entry", (await savedSwitchOn(project, "quickSums")) === true);
-  check("it survives being read back", normalizeShared(JSON.parse(saved)).features.quickSums === true);
+  const unticked = normalizeShared({});
+  unticked.features = { ...unticked.features, quickSums: false };
+  saved = JSON.stringify(cleanShared(unticked, {}));
+  check("unticking the switch in Settings is saved and hides the entry", (await savedSwitchOn(project, "quickSums")) === false);
+  check("it survives being read back", normalizeShared(JSON.parse(saved)).features.quickSums === false);
   saved = JSON.stringify(cleanShared(normalizeShared({}), {}));
-  check("settings saved without touching the switch keep it off", (await savedSwitchOn(project, "quickSums")) === false);
+  check("settings saved without touching the switch keep it on", (await savedSwitchOn(project, "quickSums")) === true);
   // The menu never waits on the settings once it has an answer from an earlier page.
   const kept = new Map<string, string>();
   const keptStore = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
@@ -282,7 +284,16 @@ void (async () => {
   check("without a project there is nothing to remember under", browserMemory(undefined, () => keptStore).get() === undefined);
 
   saved = "{not json";
-  check("settings that can't be read keep it hidden", (await savedSwitchOn(project, "quickSums")) === false);
+  check("settings that can't be read show it", (await savedSwitchOn(project, "quickSums")) === true);
+  check(
+    "a menu switch given a fallback of on shows the entry while the first read is slow",
+    (await menuSwitch(
+      () => never,
+      browserMemory("switch:p4", () => keptStore),
+      20,
+      true,
+    )()) === true,
+  );
 
   if (failures) {
     console.log(`${failures} failed`);

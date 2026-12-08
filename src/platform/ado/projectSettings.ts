@@ -1,4 +1,5 @@
 import { AdoProject, collectionUrl, request } from "./core";
+import { newerOn } from "../../lib/featureDefaults";
 
 const PROJECT_NAMESPACE = "52d39943-cb85-4d7f-8fa8-c6baac873819";
 const MANAGE_PROJECT_PROPERTIES = 131072;
@@ -55,14 +56,15 @@ export async function setProjectProperty(project: AdoProject, name: string, valu
 export const SETTINGS_PROPERTY = "StrideAISettings";
 
 /**
- * Whether one Features switch that is off unless turned on is on, read straight from the saved settings. For pages too
- * small to load every setting, such as the context menu. Off when the settings can't be read.
+ * Whether one of the newer Features switches is on, read straight from the saved settings. For pages too small to load
+ * every setting, such as the context menu. On unless a project administrator turned it off; on when the settings can't
+ * be read.
  */
 export async function savedSwitchOn(project: AdoProject, name: string): Promise<boolean> {
   try {
     const saved = JSON.parse((await getProjectProperty(project, SETTINGS_PROPERTY)) || "{}") as { features?: Record<string, unknown> };
-    return saved.features?.[name] === true;
+    return newerOn(saved.features, name);
   } catch {
-    return false;
+    return true;
   }
 }
