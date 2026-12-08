@@ -2,6 +2,11 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.98.0
+
+- **Every feature is on.** Quick sums, Task templates, Sprint goals, Checklists with Definition of Ready and Done, Similar items and parent summary, Add to dashboard and Notify me are now on for every project. A project administrator can turn any of them off in **Settings > Features**, and that choice is kept.
+- **Fix:** the **Check the checklist** card now lines up each line with its dot and has room at the edges.
+
 ## 0.97.0
 
 Both new features are off until a project administrator turns them on in **Settings > Features**.
