@@ -11522,15 +11522,23 @@ body[data-mode="sums"] #root {
 .cl-form label.cl-line {
   flex-direction: row;
 }
+.data-card-body > .cl-card {
+  padding: 10px 12px 12px;
+}
+.cl-card .hint {
+  margin-bottom: 0;
+}
 .cl-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
 }
-.cl-verdict {
+/* Each verdict row keeps the dot next to its text, not the box's spread-out list rows. */
+.cl-verdicts .cl-verdict {
   display: flex;
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 8px;
   padding: 4px 0;
 }

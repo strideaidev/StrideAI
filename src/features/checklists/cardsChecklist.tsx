@@ -40,38 +40,40 @@ function ChecklistCheck({ data, collapsed }: { data: Dict; collapsed: boolean })
       {...(typeof item.url === "string" ? { url: item.url } : {})}
       collapsed={collapsed}
     >
-      <div className="cl-card-head">
-        <MiniRing done={met} total={total} label={ct("cardMet", { met, total })} />
-        <strong>{ct("cardMet", { met, total })}</strong>
-      </div>
-      {groups.map((group) => (
-        <div key={group.key} className="cl-group">
-          <small className="cl-group-name">{groupTitle(group)}</small>
-          <ul className="cl-verdicts">
-            {group.lines.map((line) => {
-              const verdict = verdicts.get(line.key);
-              const kind = verdict?.verdict || "unclear";
-              const clash =
-                line.done && kind === "missing" ? ct("tickedNoEvidence") : !line.done && kind === "met" ? ct("metNotTicked") : "";
-              return (
-                <li key={line.key} className={`cl-verdict cl-${kind}`}>
-                  <span className="cl-dot" aria-hidden="true" />
-                  <span className="cl-verdict-body">
-                    <span>
-                      {line.done ? "☑ " : "☐ "}
-                      {line.text}
-                      <small> · {ct(VERDICT_LABEL[kind])}</small>
-                    </span>
-                    {verdict?.evidence && <small className="cl-evidence">{verdict.evidence}</small>}
-                    {clash && <small className="cl-clash">{clash}</small>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+      <div className="cl-card">
+        <div className="cl-card-head">
+          <MiniRing done={met} total={total} label={ct("cardMet", { met, total })} />
+          <strong>{ct("cardMet", { met, total })}</strong>
         </div>
-      ))}
-      <p className="hint">{ct("cardNote")}</p>
+        {groups.map((group) => (
+          <div key={group.key} className="cl-group">
+            <small className="cl-group-name">{groupTitle(group)}</small>
+            <ul className="cl-verdicts">
+              {group.lines.map((line) => {
+                const verdict = verdicts.get(line.key);
+                const kind = verdict?.verdict || "unclear";
+                const clash =
+                  line.done && kind === "missing" ? ct("tickedNoEvidence") : !line.done && kind === "met" ? ct("metNotTicked") : "";
+                return (
+                  <li key={line.key} className={`cl-verdict cl-${kind}`}>
+                    <span className="cl-dot" aria-hidden="true" />
+                    <span className="cl-verdict-body">
+                      <span>
+                        {line.done ? "☑ " : "☐ "}
+                        {line.text}
+                        <small> · {ct(VERDICT_LABEL[kind])}</small>
+                      </span>
+                      {verdict?.evidence && <small className="cl-evidence">{verdict.evidence}</small>}
+                      {clash && <small className="cl-clash">{clash}</small>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <p className="hint">{ct("cardNote")}</p>
+      </div>
     </Card>
   );
 }
