@@ -1,11 +1,19 @@
-// The words of the chat start screen: the message box in the middle and the short row of starting points under it.
+// The words of the chat start screen: three ways in, the role picker and the message box hint.
 const en = {
-  startPlaceholder: "Ask StrideAI anything…",
-  startTip: "Tip: type # for a work item, ! for a pull request, @ for a person, / for a saved prompt",
-  startSuggestionsFor: "Suggestions for",
-  startEveryone: "Everyone",
-  startAllActions: "All {count} actions",
-  startWorkbench: "Workbench: one action on many items",
+  startIntro: "Pick where to start, or just type your question in the box below.",
+  startAskTitle: "Ask a question",
+  startAskBody: "About any work item, sprint, pull request or pipeline.",
+  startAskAction: "Type in the box below",
+  startDocBody: "Requirements or meeting notes become epics, features and stories.",
+  startBulkTitle: "One action, many items",
+  startBulkBody: "Run a check or a change on a whole sprint or a saved query.",
+  startBulkAction: "Open Workbench",
+  startRoleQuestion: "What is your role?",
+  startPopular: "Popular with every role",
+  startForRole: "Suggestions for {role}",
+  startAllActions: "See all {count} actions",
+  startComposerLabel: "Type your question here",
+  startPlaceholder: "e.g. Which stories in this sprint have no acceptance criteria?",
 };
 
 export default en;

@@ -186,7 +186,7 @@ const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({
 // Open estimation sessions show above the chat, but their card code waits until the page has drawn.
 const PokerInvites = React.lazy(() => import("../features/poker/cardsPoker").then((module) => ({ default: module.PokerInvites })));
 const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
-const StartChips = React.lazy(() => import("./startChips").then((module) => ({ default: module.StartChips })));
+const StartScreen = React.lazy(() => import("./startScreen").then((module) => ({ default: module.StartScreen })));
 const UploadCard = React.lazy(() =>
   import(/* webpackChunkName: "backlog-upload" */ "../features/backlogDesign/uploadCard").then((module) => ({
     default: module.UploadCard,
@@ -1568,8 +1568,8 @@ export function ChatApp(): React.JSX.Element {
         )}
       </div>
     ) : null;
-  // An empty chat on the full page puts the message box in the middle, with a few starting points under it.
-  const startCentered =
+  // An empty chat on the full page shows three ways in, the person's role and four suggestions.
+  const startScreen =
     !EMBEDDED &&
     view === "chat" &&
     configured &&
@@ -1656,7 +1656,7 @@ export function ChatApp(): React.JSX.Element {
                   )}
                   {!EMBEDDED && sidebarOpen && <div className="scrim" onClick={() => setSidebarOpen(false)} />}
 
-                  <main className={`main ${startCentered ? "start-centered" : ""}`}>
+                  <main className="main">
                     {EMBEDDED ? (
                       <header className="header">
                         <span className="focus-chip" title={focus?.label}>
@@ -1907,7 +1907,7 @@ export function ChatApp(): React.JSX.Element {
                             <React.Suspense fallback={pageLoading}>
                               <ChatWelcome
                                 firstName={firstName}
-                                intro={intro}
+                                intro={startScreen ? t("startIntro") : intro}
                                 problem={settings.problem || adoEnvironment().problem}
                                 onCheckSetup={() => {
                                   setCheckSetupFirst(true);
@@ -1919,7 +1919,7 @@ export function ChatApp(): React.JSX.Element {
                                 keyConnectionName={keyConnection?.name}
                                 onSaveKey={saveKey}
                               >
-                                {!startCentered && !EMBEDDED && uploadOn && !active?.shared && (
+                                {!startScreen && !EMBEDDED && uploadOn && !active?.shared && (
                                   <React.Suspense fallback={null}>
                                     <UploadCard
                                       underId={uploadUnder}
@@ -1929,7 +1929,34 @@ export function ChatApp(): React.JSX.Element {
                                     />
                                   </React.Suspense>
                                 )}
-                                {startCentered ? null : !EMBEDDED || focus ? (
+                                {startScreen ? (
+                                  <React.Suspense fallback={pageLoading}>
+                                    <StartScreen
+                                      suggested={suggestionCards}
+                                      role={settings.role || ""}
+                                      onRole={changeRole}
+                                      onPick={applySuggestion}
+                                      onAsk={() => inputRef.current?.focus()}
+                                      onUpload={onUpload}
+                                      onFiles={(files) => void backlogFromFiles(files, uploadUnder)}
+                                      uploadNote={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
+                                      onWorkbench={
+                                        IS_HUB && settings.shared.features.workbench
+                                          ? () => {
+                                              try {
+                                                localStorage.setItem(WORKBENCH_OPEN_KEY, "1");
+                                              } catch {
+                                                // Storage may be blocked; the Workbench still shows for this page.
+                                              }
+                                              setStartWorkbench(true);
+                                            }
+                                          : undefined
+                                      }
+                                      onExplore={() => setExploreOpen(true)}
+                                      disabled={!!runningId || !online}
+                                    />
+                                  </React.Suspense>
+                                ) : !EMBEDDED || focus ? (
                                   <React.Suspense fallback={pageLoading}>
                                     <Explorer
                                       suggested={suggestionCards}
@@ -2192,7 +2219,7 @@ export function ChatApp(): React.JSX.Element {
                               leftOpen: workbenchLeftOpen(),
                               upload: uploadLanding,
                             }) &&
-                            (!startCentered || startWorkbench || workbenchLeftOpen() || !!(deepLink?.ids || deepLink?.query)) && (
+                            (!startScreen || startWorkbench || workbenchLeftOpen() || !!(deepLink?.ids || deepLink?.query)) && (
                               <ErrorBoundary>
                                 <WorkbenchPanel
                                   start={deepLink}
@@ -2242,35 +2269,10 @@ export function ChatApp(): React.JSX.Element {
                             onError={setError}
                             onExplore={() => setExploreOpen(!exploreOpen)}
                             exploreOpen={exploreOpen}
-                            placeholder={startCentered ? t("startPlaceholder") : undefined}
+                            placeholder={startScreen ? t("startPlaceholder") : undefined}
+                            label={startScreen ? t("startComposerLabel") : undefined}
                           />
-                          {startCentered && (
-                            <React.Suspense fallback={null}>
-                              <StartChips
-                                suggested={suggestionCards}
-                                role={settings.role || ""}
-                                onRole={changeRole}
-                                onPick={applySuggestion}
-                                onUpload={onUpload}
-                                uploadNote={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
-                                onWorkbench={
-                                  IS_HUB && settings.shared.features.workbench
-                                    ? () => {
-                                        try {
-                                          localStorage.setItem(WORKBENCH_OPEN_KEY, "1");
-                                        } catch {
-                                          // Storage may be blocked; the Workbench still shows for this page.
-                                        }
-                                        setStartWorkbench(true);
-                                      }
-                                    : undefined
-                                }
-                                onExplore={() => setExploreOpen(true)}
-                                disabled={!!runningId || !online}
-                              />
-                            </React.Suspense>
-                          )}
-                          {!startCentered && configured && !limitStopped && !active?.shared && !active?.messages.length && (
+                          {!startScreen && configured && !limitStopped && !active?.shared && !active?.messages.length && (
                             <p className="composer-note composer-hint">
                               <IconPaperclip size={12} /> {t("composerAttachHint")}
                             </p>

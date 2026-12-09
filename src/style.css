@@ -3127,34 +3127,216 @@ form.setup-card {
   margin-top: 2px;
 }
 
-/* Start screen: on an empty chat the message box sits in the middle, under the greeting, with a few starting points under it. */
+/* Start screen: three ways in, the person's role and four suggestions; the message box below says where to type. */
 
-.main.start-centered .thread {
-  flex: none;
-  overflow: visible;
-}
-
-.main.start-centered .empty {
-  justify-content: flex-start;
-  min-height: 0;
-  padding: max(32px, 8vh) 24px 20px;
-}
-
-.main.start-centered .empty > p {
-  margin-bottom: 0;
-}
-
-.main.start-centered .composer-wrap {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  overflow-y: auto;
-}
-
-.main.start-centered .composer {
+.start-screen {
+  display: grid;
+  gap: 16px;
   width: 100%;
-  max-width: 680px;
-  padding: 12px 12px 12px 10px;
+  max-width: 820px;
+  text-align: left;
+}
+
+.start-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+
+/* Each way in has its own colour, in both themes, so the three cards don't look alike. */
+.start-door {
+  --tone: var(--ai-accent);
+  --tone-soft: var(--ai-accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--ai-border);
+  border-top: 3px solid var(--tone);
+  border-radius: 16px;
+  background: var(--ai-surface);
+  transition: border-color 0.12s;
+}
+
+.start-door.tone-doc {
+  --tone: var(--ai-info-text);
+  --tone-soft: rgba(15, 108, 189, 0.14);
+}
+
+.start-door.tone-bulk {
+  --tone: var(--ai-purple-text);
+  --tone-soft: rgba(119, 59, 147, 0.16);
+}
+
+.start-door.over {
+  border-style: dashed;
+  border-color: var(--tone);
+}
+
+.start-door strong {
+  font-size: 15px;
+}
+
+.start-door-body {
+  flex: 1;
+  color: var(--ai-muted);
+  font-size: 13px;
+}
+
+.start-door-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  color: var(--tone);
+  background: var(--tone-soft);
+}
+
+.start-door-action {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--tone);
+  background: var(--tone-soft);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.12s;
+}
+
+.start-door-action:hover:not(:disabled) {
+  border-color: var(--tone);
+}
+
+.start-door-action:disabled {
+  opacity: 0.5;
+}
+
+.start-note {
+  color: var(--ai-danger-text);
+  font-size: 12.5px;
+}
+
+/* The role picker: one slim row, nothing picked until the person picks. */
+.start-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.start-roles > strong {
+  margin-right: 4px;
+}
+
+.start-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--ai-border);
+  border-radius: 999px;
+  color: var(--ai-text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.start-role svg {
+  color: var(--ai-muted);
+}
+
+.start-role:hover {
+  background: var(--ai-hover);
+}
+
+.start-role.on {
+  border-color: var(--ai-accent);
+  color: var(--ai-accent);
+  background: var(--ai-accent-soft);
+  font-weight: 600;
+}
+
+.start-role.on svg {
+  color: var(--ai-accent);
+}
+
+.start-popular-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.start-popular-head .spacer {
+  flex: 1;
+}
+
+.start-popular-head .link-button {
+  margin: 0;
+}
+
+.start-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 8px;
+}
+
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ai-border);
+  border-radius: 12px;
+  color: var(--ai-text);
+  background: transparent;
+  text-align: left;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+.start-row:hover:not(:disabled) {
+  border-color: var(--ai-border-strong);
+  background: var(--ai-surface);
+}
+
+.start-row .explore-icon {
+  flex: none;
+  grid-row: auto;
+}
+
+.start-row .explore-icon.kind-answer {
+  color: var(--ai-accent);
+  background: var(--ai-accent-soft);
+}
+
+.start-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.start-row-text span {
+  overflow: hidden;
+  color: var(--ai-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.composer.called {
+  margin-top: 10px;
   border-width: 1.5px;
   border-color: var(--ai-accent);
   box-shadow:
@@ -3162,119 +3344,17 @@ form.setup-card {
     var(--ai-shadow);
 }
 
-.main.start-centered .composer-row {
-  align-items: center;
-}
-
-.main.start-centered .composer textarea {
-  min-height: 56px;
-  font-size: 16px;
-}
-
-.main.start-centered .composer-wrap > .composer-note:last-child {
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.start-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-}
-
-.start-tip {
-  margin: 12px 0 20px;
-  color: var(--ai-muted);
-  font-size: 12.5px;
-  text-align: center;
-}
-
-.start-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.start-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 7px 14px;
-  border: 1px solid var(--ai-border);
-  border-radius: 999px;
-  color: var(--ai-text);
-  background: var(--ai-surface);
-  font-size: 13px;
-  transition:
-    background 0.12s,
-    border-color 0.12s;
-}
-
-.start-chip span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.start-chip svg {
-  flex: none;
-  color: var(--ai-accent);
-}
-
-.start-chip:hover:not(:disabled) {
-  border-color: var(--ai-border-strong);
-  background: var(--ai-hover);
-}
-
-.start-chip:disabled {
-  opacity: 0.5;
-}
-
-.start-chips.quiet .start-chip {
-  color: var(--ai-muted);
-  background: transparent;
-}
-
-.start-chips.quiet .start-chip:hover:not(:disabled) {
-  color: var(--ai-text);
-}
-
-.start-note {
-  margin: 0 0 8px;
-  color: var(--ai-danger-text);
-  font-size: 12.5px;
-  text-align: center;
-}
-
-.start-role {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  color: var(--ai-muted);
-  font-size: 12.5px;
-}
-
-.start-role select {
-  padding: 2px 4px;
-  border: 0;
+.composer-label {
+  position: absolute;
+  top: -11px;
+  left: 22px;
+  padding: 0 8px;
   border-radius: 6px;
-  color: var(--ai-text);
-  background: transparent;
-  font: inherit;
+  color: #fff;
+  background: var(--ai-accent-fill);
+  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-}
-
-.start-role select:hover,
-.start-role select:focus-visible {
-  background: var(--ai-hover);
+  line-height: 20px;
 }
 
 /* Backlog from a document: the upload card on the chat start and in the Details box panel. */

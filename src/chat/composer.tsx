@@ -134,6 +134,8 @@ export interface ComposerProps {
   exploreOpen?: boolean;
   /** Replaces the usual hint in an empty message box, such as on the start screen. */
   placeholder?: string;
+  /** A label on the box's top edge that says where to type, shown on the start screen. */
+  label?: string;
 }
 
 /** Links StrideAI cannot open: it has no sign-in to SharePoint, OneDrive or Teams, so the file has to be uploaded. */
@@ -167,6 +169,7 @@ export function Composer({
   onExplore,
   exploreOpen,
   placeholder,
+  label,
 }: ComposerProps): React.JSX.Element {
   const [query, setQuery] = React.useState<Query>();
   const [suggestions, setSuggestions] = React.useState<Suggestion[]>([]);
@@ -293,7 +296,7 @@ export function Composer({
 
   return (
     <form
-      className={`composer ${enabled ? "" : "disabled"} ${dragging ? "dragging" : ""}`}
+      className={`composer ${enabled ? "" : "disabled"} ${dragging ? "dragging" : ""} ${label ? "called" : ""}`}
       onSubmit={(event) => {
         event.preventDefault();
         onSend();
@@ -311,6 +314,11 @@ export function Composer({
         void addFiles(Array.from(event.dataTransfer.files));
       }}
     >
+      {label && (
+        <span className="composer-label" aria-hidden="true">
+          {label}
+        </span>
+      )}
       {dragging && onDocuments && (
         <div className="composer-drop-hint" aria-hidden="true">
           {t("composerDropHint")}
