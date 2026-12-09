@@ -7,7 +7,8 @@ import { ChatWelcome, ChatWelcomeProps } from "../../src/chat/chatWelcome";
 import { Card, Pill } from "../../src/chat/cards";
 import { Composer, ComposerProps } from "../../src/chat/composer";
 import { StartScreen, StartScreenProps } from "../../src/chat/startScreen";
-import { quickStarts, SuggestedCard } from "../../src/assistant/explore";
+import { KIND_LABELS, quickStarts, SuggestedCard } from "../../src/assistant/explore";
+import { t } from "../../src/i18n";
 import { ROLES } from "../../src/settings/settingsStore";
 import { coreCards } from "../../src/chat/cardsCore";
 import { meter, positiveNumber } from "../../src/settings/limitWidgets";
@@ -202,6 +203,12 @@ check(
     count(asDeveloper, 'class="start-row"') === quickStarts("developer").length,
   asDeveloper,
 );
+check(
+  "start: a role's suggestions say what they give back",
+  quickStarts("developer").every((item) => asDeveloper.includes(`title="${t(KIND_LABELS[item.kind])}"`)),
+  asDeveloper,
+);
+check("start: general suggestions claim nothing they don't know", !start({}).includes('class="start-row" title='));
 const asOwner = start({ role: "productOwner" });
 check("start: a role keeps its own board", asOwner.includes(quickStarts("productOwner")[0].title), asOwner);
 const pinnedFirst = start({

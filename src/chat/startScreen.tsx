@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Capability, capabilities, quickStarts, ROLE_LABELS, SuggestedCard } from "../assistant/explore";
+import { Capability, capabilities, KIND_LABELS, quickStarts, ROLE_LABELS, SuggestedCard } from "../assistant/explore";
 import { MessageKey, t } from "../i18n";
 import { Role, ROLES } from "../settings/settingsStore";
 import {
@@ -77,7 +77,16 @@ export interface StartScreenProps {
   disabled?: boolean;
 }
 
-type Row = { key: string; title: string; detail: string; kind: Capability["kind"]; icon: IconType; run: () => void };
+type Row = {
+  key: string;
+  title: string;
+  detail: string;
+  kind: Capability["kind"];
+  icon: IconType;
+  /** What the action gives back, in words, where that is known: shown on hover and read out. */
+  gives?: string;
+  run: () => void;
+};
 
 /** The empty chat: three ways in, each in its own colour, a one-line role picker, and four suggestions for the role. */
 export function StartScreen({
@@ -112,6 +121,7 @@ export function StartScreen({
         detail: item.detail,
         kind: item.kind,
         icon: item.upload ? IconUpload : KIND_ICONS[item.kind],
+        gives: t(KIND_LABELS[item.kind]),
         run: () => (item.upload ? onUpload?.() : onPick(item.prompt, item.edit)),
       }))
     : suggested
@@ -215,7 +225,7 @@ export function StartScreen({
         {shown.map((row) => {
           const Icon = row.icon;
           return (
-            <button type="button" className="start-row" key={row.key} disabled={disabled} onClick={row.run}>
+            <button type="button" className="start-row" key={row.key} title={row.gives} disabled={disabled} onClick={row.run}>
               <span className={`explore-icon kind-${row.kind}`} aria-hidden="true">
                 <Icon size={15} />
               </span>
@@ -223,6 +233,7 @@ export function StartScreen({
                 <strong>{row.title}</strong>
                 <span>{row.detail}</span>
               </span>
+              {row.gives && <span className="sr-only">{row.gives}</span>}
             </button>
           );
         })}
