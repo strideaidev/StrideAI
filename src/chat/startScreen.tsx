@@ -52,10 +52,11 @@ const GENERAL: Partial<Record<MessageKey, { kind: Capability["kind"]; icon?: Ico
   suggestRefineTitle: { kind: "change" },
 };
 
-/** How many suggestions the start screen shows; everything else is one click away. */
+/** How many suggestions show before a role is picked; a role shows all of its quick starts. Everything else is one click away. */
 const SHOWN = 4;
+const SHOWN_FOR_ROLE = 6;
 
-interface StartScreenProps {
+export interface StartScreenProps {
   /** Team prompts and the page's general suggestions; pinned team prompts come first. */
   suggested: SuggestedCard[];
   role: Role | "";
@@ -67,8 +68,8 @@ interface StartScreenProps {
   onUpload?: () => void;
   /** A file dropped on the Backlog from a document card. */
   onFiles?: (files: File[]) => void;
-  /** Why the last file couldn't be used. */
-  uploadNote?: string;
+  /** Shows the file types and how to bring a file from SharePoint, OneDrive or Teams. */
+  onUploadHelp?: () => void;
   /** Opens the Workbench; without it that way in is left out. */
   onWorkbench?: () => void;
   /** Opens everything StrideAI can do. */
@@ -87,7 +88,7 @@ export function StartScreen({
   onAsk,
   onUpload,
   onFiles,
-  uploadNote,
+  onUploadHelp,
   onWorkbench,
   onExplore,
   disabled,
@@ -104,18 +105,15 @@ export function StartScreen({
       icon: IconPin,
       run: () => onPick(item.prompt, false),
     }));
-  // A role's own board is named after the role, which reads oddly as a suggestion; the list shows the role's tasks.
   const rows: Row[] = role
-    ? quickStarts(role)
-        .filter((item) => !item.id.startsWith("role"))
-        .map((item) => ({
-          key: item.id,
-          title: item.title,
-          detail: item.detail,
-          kind: item.kind,
-          icon: item.upload ? IconUpload : KIND_ICONS[item.kind],
-          run: () => (item.upload ? onUpload?.() : onPick(item.prompt, item.edit)),
-        }))
+    ? quickStarts(role).map((item) => ({
+        key: item.id,
+        title: item.title,
+        detail: item.detail,
+        kind: item.kind,
+        icon: item.upload ? IconUpload : KIND_ICONS[item.kind],
+        run: () => (item.upload ? onUpload?.() : onPick(item.prompt, item.edit)),
+      }))
     : suggested
         .filter((item) => !item.pinned)
         .map((item) => {
@@ -130,7 +128,7 @@ export function StartScreen({
             run: () => onPick(item.prompt, false),
           };
         });
-  const shown = [...pinned, ...rows].slice(0, SHOWN);
+  const shown = [...pinned, ...rows].slice(0, role ? SHOWN_FOR_ROLE : SHOWN);
   return (
     <div className="start-screen">
       <div className="start-doors">
@@ -148,7 +146,7 @@ export function StartScreen({
           <div
             className={`start-door tone-doc ${over ? "over" : ""}`}
             onDragOver={(event) => {
-              if (!onFiles || disabled) return;
+              if (!onFiles || disabled || !event.dataTransfer.types.includes("Files")) return;
               event.preventDefault();
               setOver(true);
             }}
@@ -168,7 +166,11 @@ export function StartScreen({
             <button type="button" className="start-door-action" disabled={disabled} onClick={onUpload}>
               {t("chooseFile")}
             </button>
-            {uploadNote && <span className="start-note">{uploadNote}</span>}
+            {onUploadHelp && (
+              <button type="button" className="start-door-help" onClick={onUploadHelp}>
+                {t("startDocHelp")}
+              </button>
+            )}
           </div>
         )}
         {onWorkbench && (

@@ -5,6 +5,7 @@ const en = {
   startAskBody: "About any work item, sprint, pull request or pipeline.",
   startAskAction: "Type in the box below",
   startDocBody: "Requirements or meeting notes become epics, features and stories.",
+  startDocHelp: "File types and SharePoint, OneDrive or Teams help",
   startBulkTitle: "One action, many items",
   startBulkBody: "Run a check or a change on a whole sprint or a saved query.",
   startBulkAction: "Open Workbench",

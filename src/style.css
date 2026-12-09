@@ -3215,9 +3215,18 @@ form.setup-card {
   opacity: 0.5;
 }
 
-.start-note {
-  color: var(--ai-danger-text);
-  font-size: 12.5px;
+.start-door-help {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  color: var(--ai-muted);
+  background: transparent;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.start-door-help:hover {
+  color: var(--ai-text);
 }
 
 /* The role picker: one slim row, nothing picked until the person picks. */
@@ -3363,7 +3372,7 @@ form.setup-card {
   display: flex;
   gap: 12px;
   width: 100%;
-  max-width: 760px;
+  max-width: 820px;
   padding: 14px 16px;
   border: 1px dashed var(--ai-border-strong);
   border-radius: 14px;
@@ -3371,7 +3380,8 @@ form.setup-card {
   text-align: left;
 }
 
-.upload-card + .explorer {
+.upload-card + .explorer,
+.upload-card + .start-screen {
   margin-top: 14px;
 }
 

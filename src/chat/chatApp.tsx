@@ -280,6 +280,8 @@ export function ChatApp(): React.JSX.Element {
   const [uploadRefused, setUploadRefused] = React.useState<number>();
   /** The Workbench opened from the start screen, which otherwise keeps it out of the way. */
   const [startWorkbench, setStartWorkbench] = React.useState(false);
+  /** The full upload card with its help open, asked for from the start screen. */
+  const [uploadHelp, setUploadHelp] = React.useState(false);
   const showChat = () => {
     setView("chat");
     setCheckSetupFirst(false);
@@ -1031,6 +1033,7 @@ export function ChatApp(): React.JSX.Element {
       setUploadUnder(undefined);
       setUploadLanding(false);
       setUploadRefused(undefined);
+      setUploadHelp(false);
       await runOneClick(
         "design_backlog",
         { source: read.map((file) => file.name).join(", "), ...(underId ? { underId } : {}) },
@@ -1332,6 +1335,7 @@ export function ChatApp(): React.JSX.Element {
     setUploadUnder(undefined);
     setUploadLanding(false);
     setUploadRefused(undefined);
+    setUploadHelp(false);
     setError("");
     setEditFrom(undefined);
     showChat();
@@ -1578,6 +1582,8 @@ export function ChatApp(): React.JSX.Element {
     (!active || !active.messages.length) &&
     !active?.shared &&
     !(panelAction?.upload && focus && uploadOn);
+  // Someone sent here to upload (a backlog's "Add from a document", the sidebar, or the card's help) gets the full upload card.
+  const uploadFocus = uploadOn && (uploadLanding || uploadUnder !== undefined || uploadRefused !== undefined || uploadHelp);
   const intro = !EMBEDDED
     ? t("intro", { project: project.name })
     : focus
@@ -1919,9 +1925,11 @@ export function ChatApp(): React.JSX.Element {
                                 keyConnectionName={keyConnection?.name}
                                 onSaveKey={saveKey}
                               >
-                                {!startScreen && !EMBEDDED && uploadOn && !active?.shared && (
+                                {(!startScreen || uploadFocus) && !EMBEDDED && uploadOn && !active?.shared && (
                                   <React.Suspense fallback={null}>
                                     <UploadCard
+                                      key={uploadHelp ? "help" : "card"}
+                                      helpOpen={uploadHelp}
                                       underId={uploadUnder}
                                       note={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
                                       disabled={!!runningId || !online}
@@ -1937,9 +1945,9 @@ export function ChatApp(): React.JSX.Element {
                                       onRole={changeRole}
                                       onPick={applySuggestion}
                                       onAsk={() => inputRef.current?.focus()}
-                                      onUpload={onUpload}
+                                      onUpload={uploadFocus ? undefined : onUpload}
                                       onFiles={(files) => void backlogFromFiles(files, uploadUnder)}
-                                      uploadNote={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
+                                      onUploadHelp={() => setUploadHelp(true)}
                                       onWorkbench={
                                         IS_HUB && settings.shared.features.workbench
                                           ? () => {
