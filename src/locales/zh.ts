@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { START_SCREEN_MESSAGES } from "../features/startScreen/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 
@@ -26,6 +27,7 @@ export const zh: Messages = {
   ...TEST_REPORT_MESSAGES.zh,
   ...TEST_RUN_MESSAGES.zh,
   ...TASK_TEMPLATE_MESSAGES.zh,
+  ...START_SCREEN_MESSAGES.zh,
   ...SPRINT_GOAL_MESSAGES.zh,
   ...CHECKLIST_MESSAGES.zh,
   rolesTitle: "品質與角色工作區",

@@ -138,7 +138,7 @@ import { StudioPanel } from "../features/studio/studioPanel";
 import { oneClickLine } from "../features/oneClick/modelJson";
 import { WorkbenchPanel } from "../features/workbench/workbenchPanel";
 import { ZoomControl } from "./zoomControl";
-import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
+import { showWorkbench, WORKBENCH_OPEN_KEY, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
 import { scheduleKnowledgeUpdates } from "../features/productKnowledge/schedule";
@@ -186,6 +186,7 @@ const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({
 // Open estimation sessions show above the chat, but their card code waits until the page has drawn.
 const PokerInvites = React.lazy(() => import("../features/poker/cardsPoker").then((module) => ({ default: module.PokerInvites })));
 const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
+const StartChips = React.lazy(() => import("./startChips").then((module) => ({ default: module.StartChips })));
 const UploadCard = React.lazy(() =>
   import(/* webpackChunkName: "backlog-upload" */ "../features/backlogDesign/uploadCard").then((module) => ({
     default: module.UploadCard,
@@ -277,6 +278,8 @@ export function ChatApp(): React.JSX.Element {
   const [uploadLanding, setUploadLanding] = React.useState(false);
   /** The item that link named when it is not an Epic or Feature: the upload card says so itself. */
   const [uploadRefused, setUploadRefused] = React.useState<number>();
+  /** The Workbench opened from the start screen, which otherwise keeps it out of the way. */
+  const [startWorkbench, setStartWorkbench] = React.useState(false);
   const showChat = () => {
     setView("chat");
     setCheckSetupFirst(false);
@@ -1565,6 +1568,16 @@ export function ChatApp(): React.JSX.Element {
         )}
       </div>
     ) : null;
+  // An empty chat on the full page puts the message box in the middle, with a few starting points under it.
+  const startCentered =
+    !EMBEDDED &&
+    view === "chat" &&
+    configured &&
+    !limitStopped &&
+    !keyConnection &&
+    (!active || !active.messages.length) &&
+    !active?.shared &&
+    !(panelAction?.upload && focus && uploadOn);
   const intro = !EMBEDDED
     ? t("intro", { project: project.name })
     : focus
@@ -1643,7 +1656,7 @@ export function ChatApp(): React.JSX.Element {
                   )}
                   {!EMBEDDED && sidebarOpen && <div className="scrim" onClick={() => setSidebarOpen(false)} />}
 
-                  <main className="main">
+                  <main className={`main ${startCentered ? "start-centered" : ""}`}>
                     {EMBEDDED ? (
                       <header className="header">
                         <span className="focus-chip" title={focus?.label}>
@@ -1906,7 +1919,7 @@ export function ChatApp(): React.JSX.Element {
                                 keyConnectionName={keyConnection?.name}
                                 onSaveKey={saveKey}
                               >
-                                {!EMBEDDED && uploadOn && !active?.shared && (
+                                {!startCentered && !EMBEDDED && uploadOn && !active?.shared && (
                                   <React.Suspense fallback={null}>
                                     <UploadCard
                                       underId={uploadUnder}
@@ -1916,7 +1929,7 @@ export function ChatApp(): React.JSX.Element {
                                     />
                                   </React.Suspense>
                                 )}
-                                {!EMBEDDED || focus ? (
+                                {startCentered ? null : !EMBEDDED || focus ? (
                                   <React.Suspense fallback={pageLoading}>
                                     <Explorer
                                       suggested={suggestionCards}
@@ -2178,7 +2191,8 @@ export function ChatApp(): React.JSX.Element {
                               deepLink: !!(deepLink?.ids || deepLink?.query),
                               leftOpen: workbenchLeftOpen(),
                               upload: uploadLanding,
-                            }) && (
+                            }) &&
+                            (!startCentered || startWorkbench || workbenchLeftOpen() || !!(deepLink?.ids || deepLink?.query)) && (
                               <ErrorBoundary>
                                 <WorkbenchPanel
                                   start={deepLink}
@@ -2228,8 +2242,35 @@ export function ChatApp(): React.JSX.Element {
                             onError={setError}
                             onExplore={() => setExploreOpen(!exploreOpen)}
                             exploreOpen={exploreOpen}
+                            placeholder={startCentered ? t("startPlaceholder") : undefined}
                           />
-                          {configured && !limitStopped && !active?.shared && !active?.messages.length && (
+                          {startCentered && (
+                            <React.Suspense fallback={null}>
+                              <StartChips
+                                suggested={suggestionCards}
+                                role={settings.role || ""}
+                                onRole={changeRole}
+                                onPick={applySuggestion}
+                                onUpload={onUpload}
+                                uploadNote={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
+                                onWorkbench={
+                                  IS_HUB && settings.shared.features.workbench
+                                    ? () => {
+                                        try {
+                                          localStorage.setItem(WORKBENCH_OPEN_KEY, "1");
+                                        } catch {
+                                          // Storage may be blocked; the Workbench still shows for this page.
+                                        }
+                                        setStartWorkbench(true);
+                                      }
+                                    : undefined
+                                }
+                                onExplore={() => setExploreOpen(true)}
+                                disabled={!!runningId || !online}
+                              />
+                            </React.Suspense>
+                          )}
+                          {!startCentered && configured && !limitStopped && !active?.shared && !active?.messages.length && (
                             <p className="composer-note composer-hint">
                               <IconPaperclip size={12} /> {t("composerAttachHint")}
                             </p>

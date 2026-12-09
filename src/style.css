@@ -3127,6 +3127,156 @@ form.setup-card {
   margin-top: 2px;
 }
 
+/* Start screen: on an empty chat the message box sits in the middle, under the greeting, with a few starting points under it. */
+
+.main.start-centered .thread {
+  flex: none;
+  overflow: visible;
+}
+
+.main.start-centered .empty {
+  justify-content: flex-start;
+  min-height: 0;
+  padding: max(32px, 8vh) 24px 20px;
+}
+
+.main.start-centered .empty > p {
+  margin-bottom: 0;
+}
+
+.main.start-centered .composer-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.main.start-centered .composer {
+  width: 100%;
+  max-width: 680px;
+  padding: 12px 12px 12px 10px;
+  border-width: 1.5px;
+  border-color: var(--ai-accent);
+  box-shadow:
+    0 0 0 4px var(--ai-accent-soft),
+    var(--ai-shadow);
+}
+
+.main.start-centered .composer-row {
+  align-items: center;
+}
+
+.main.start-centered .composer textarea {
+  min-height: 56px;
+  font-size: 16px;
+}
+
+.main.start-centered .composer-wrap > .composer-note:last-child {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.start-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.start-tip {
+  margin: 12px 0 20px;
+  color: var(--ai-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.start-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.start-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 7px 14px;
+  border: 1px solid var(--ai-border);
+  border-radius: 999px;
+  color: var(--ai-text);
+  background: var(--ai-surface);
+  font-size: 13px;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+.start-chip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.start-chip svg {
+  flex: none;
+  color: var(--ai-accent);
+}
+
+.start-chip:hover:not(:disabled) {
+  border-color: var(--ai-border-strong);
+  background: var(--ai-hover);
+}
+
+.start-chip:disabled {
+  opacity: 0.5;
+}
+
+.start-chips.quiet .start-chip {
+  color: var(--ai-muted);
+  background: transparent;
+}
+
+.start-chips.quiet .start-chip:hover:not(:disabled) {
+  color: var(--ai-text);
+}
+
+.start-note {
+  margin: 0 0 8px;
+  color: var(--ai-danger-text);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.start-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ai-muted);
+  font-size: 12.5px;
+}
+
+.start-role select {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ai-text);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.start-role select:hover,
+.start-role select:focus-visible {
+  background: var(--ai-hover);
+}
+
 /* Backlog from a document: the upload card on the chat start and in the Details box panel. */
 
 .upload-card {

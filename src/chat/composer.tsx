@@ -132,6 +132,8 @@ export interface ComposerProps {
   /** Opens what StrideAI can do, above the message box. */
   onExplore?: () => void;
   exploreOpen?: boolean;
+  /** Replaces the usual hint in an empty message box, such as on the start screen. */
+  placeholder?: string;
 }
 
 /** Links StrideAI cannot open: it has no sign-in to SharePoint, OneDrive or Teams, so the file has to be uploaded. */
@@ -164,6 +166,7 @@ export function Composer({
   onError,
   onExplore,
   exploreOpen,
+  placeholder,
 }: ComposerProps): React.JSX.Element {
   const [query, setQuery] = React.useState<Query>();
   const [suggestions, setSuggestions] = React.useState<Suggestion[]>([]);
@@ -421,7 +424,7 @@ export function Composer({
           rows={1}
           value={value}
           disabled={!enabled}
-          placeholder={enabled ? t("messagePlaceholderTips") : disabledText || t("finishSetup")}
+          placeholder={enabled ? placeholder || t("messagePlaceholderTips") : disabledText || t("finishSetup")}
           aria-label={t("message")}
           aria-autocomplete="list"
           aria-expanded={open}
