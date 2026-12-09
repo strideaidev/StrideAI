@@ -3218,6 +3218,7 @@ form.setup-card {
 .start-door-help {
   align-self: flex-start;
   padding: 2px 0;
+  text-align: left;
   border: 0;
   color: var(--ai-muted);
   background: transparent;

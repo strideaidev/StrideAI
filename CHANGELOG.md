@@ -2,6 +2,10 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.98.1
+
+- **A simpler first screen.** An empty chat now shows three ways in, each in its own colour: **Ask a question**, **Backlog from a document** and **One action, many items** (the Workbench). Under them, **What is your role?** offers every role in one row, with none picked for you, and the suggestions follow the role you pick. The message box is marked **Type your question here**. Search, favourites, team prompts and every other action are behind **See all actions** and the grid button in the message box.
+
 ## 0.98.0
 
 - **Every feature is on.** Quick sums, Task templates, Sprint goals, Checklists with Definition of Ready and Done, Similar items and parent summary, Add to dashboard and Notify me are now on for every project. A project administrator can turn any of them off in **Settings > Features**, and that choice is kept.

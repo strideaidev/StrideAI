@@ -32,7 +32,9 @@ webpack(config, (error, stats) => {
     const name = file.replace(/\.html$/, "");
     const width = /wireframe|team-page/.test(name)
       ? 1180
-      : /library|lenses|hosted|bulk|discovery|impact|quality-lens|knowledge|rewrite|generated|workbench|presets|features|desk/.test(name)
+      : /library|lenses|hosted|bulk|discovery|impact|quality-lens|knowledge|rewrite|generated|workbench|presets|features|desk|start-screen/.test(
+            name,
+          )
         ? 900
         : 820;
     execFileSync(
