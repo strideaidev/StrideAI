@@ -8,6 +8,9 @@ import { CardActionsContext } from "../../src/chat/cards";
 import { ResultCard } from "../../src/chat/resultCard";
 import { TeammateBar } from "../../src/features/teammates/teammateBar";
 import { UploadCard } from "../../src/features/backlogDesign/uploadCard";
+import { ChatWelcome } from "../../src/chat/chatWelcome";
+import { Composer } from "../../src/chat/composer";
+import { StartScreen } from "../../src/chat/startScreen";
 import { LibraryEditor } from "../../src/features/teammates/libraryEditor";
 import { HealthTab } from "../../src/features/health/healthTab";
 import { BUILT_IN_LENSES, scoreItem, summarizeHealth } from "../../src/features/health/lenses";
@@ -104,6 +107,61 @@ const teammates: Teammate[] = [
   },
 ];
 page("teammates-bar", <TeammateBar teammates={teammates} active="architect" disabled={false} onChange={() => undefined} />, 780);
+
+// ---- The chat start: three ways in, the role row and the role's suggestions, with the labelled message box ----
+const startSuggestions = (["suggestExplain", "suggestBreakdown", "suggestStandup", "suggestHealth"] as const).map((name) => ({
+  key: `${name}Title`,
+  title: t(`${name}Title`),
+  detail: t(`${name}Detail`),
+  prompt: t(`${name}Prompt`),
+  team: false,
+}));
+page(
+  "start-screen",
+  <>
+    <ChatWelcome
+      firstName="Jordan"
+      intro={t("startIntro")}
+      onCheckSetup={() => undefined}
+      hasModels
+      onSetUp={() => undefined}
+      onSaveKey={() => Promise.resolve(true)}
+    >
+      <StartScreen
+        suggested={startSuggestions}
+        role="scrumMaster"
+        onRole={() => undefined}
+        onPick={() => undefined}
+        onAsk={() => undefined}
+        onUpload={() => undefined}
+        onUploadHelp={() => undefined}
+        onWorkbench={() => undefined}
+        onExplore={() => undefined}
+      />
+    </ChatWelcome>
+    <Composer
+      project={project}
+      value=""
+      onChange={() => undefined}
+      images={[]}
+      onImages={() => undefined}
+      documents={[]}
+      onDocuments={() => undefined}
+      onSend={() => undefined}
+      onStop={() => undefined}
+      enabled
+      running={false}
+      canStop={false}
+      prompts={[]}
+      inputRef={React.createRef<HTMLTextAreaElement>()}
+      onError={() => undefined}
+      onExplore={() => undefined}
+      placeholder={t("startPlaceholder")}
+      label={t("startComposerLabel")}
+    />
+  </>,
+  900,
+);
 
 // ---- Backlog from a document: the upload card on the chat start, with its help open ----
 page("upload-card", <UploadCard helpOpen onFiles={() => undefined} />, 780);

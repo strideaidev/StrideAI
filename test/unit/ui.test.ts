@@ -6,6 +6,10 @@ import { ChatSidebar, ChatSidebarProps } from "../../src/chat/chatSidebar";
 import { ChatWelcome, ChatWelcomeProps } from "../../src/chat/chatWelcome";
 import { Card, Pill } from "../../src/chat/cards";
 import { Composer, ComposerProps } from "../../src/chat/composer";
+import { StartScreen, StartScreenProps } from "../../src/chat/startScreen";
+import { KIND_LABELS, quickStarts, SuggestedCard } from "../../src/assistant/explore";
+import { t } from "../../src/i18n";
+import { ROLES } from "../../src/settings/settingsStore";
 import { coreCards } from "../../src/chat/cardsCore";
 import { meter, positiveNumber } from "../../src/settings/limitWidgets";
 import { clampZoom, stepZoom, zoomKey } from "../../src/platform/zoom";
@@ -152,6 +156,77 @@ check(
   offline,
 );
 check("composer: offline still allows typing", /<textarea(?![^>]*disabled)[^>]*>/.test(offline), offline);
+
+const called = composer({ value: "", label: "Type your question here", placeholder: "e.g. an example" });
+check(
+  "composer: the start screen labels the box and shows an example",
+  called.includes("composer-label") && called.includes("Type your question here") && called.includes('placeholder="e.g. an example"'),
+  called,
+);
+check("composer: no label away from the start screen", !composer({}).includes("composer-label"));
+
+// ---------- Start screen ----------
+
+const general: SuggestedCard[] = ["One", "Two", "Three", "Four", "Five"].map((title) => ({
+  key: title,
+  title,
+  detail: `${title} detail`,
+  prompt: `${title} prompt`,
+  team: false,
+}));
+const start = (props: Partial<StartScreenProps>) =>
+  html(
+    React.createElement(StartScreen, {
+      suggested: general,
+      role: "",
+      onRole: noop,
+      onPick: noop,
+      onAsk: noop,
+      onUpload: noop,
+      onWorkbench: noop,
+      onExplore: noop,
+      ...props,
+    } as StartScreenProps),
+  );
+const count = (markup: string, text: string) => markup.split(text).length - 1;
+const first = start({});
+check("start: three ways in", count(first, 'class="start-door ') === 3, first);
+check("start: every role is offered", count(first, 'class="start-role ') === ROLES.length, first);
+check("start: no role is picked in advance", !first.includes('aria-pressed="true"'), first);
+check("start: four popular suggestions before a role is picked", count(first, 'class="start-row"') === 4 && !first.includes("Five"), first);
+check("start: every action stays one click away", /See all \d+ actions/.test(first), first);
+const asDeveloper = start({ role: "developer" });
+check("start: the picked role is marked", count(asDeveloper, 'aria-pressed="true"') === 1, asDeveloper);
+check(
+  "start: a role shows all of its quick starts",
+  quickStarts("developer").every((item) => asDeveloper.includes(item.title)) &&
+    count(asDeveloper, 'class="start-row"') === quickStarts("developer").length,
+  asDeveloper,
+);
+check(
+  "start: a role's suggestions say what they give back",
+  quickStarts("developer").every((item) => asDeveloper.includes(`title="${t(KIND_LABELS[item.kind])}"`)),
+  asDeveloper,
+);
+check("start: general suggestions claim nothing they don't know", !start({}).includes('class="start-row" title='));
+const asOwner = start({ role: "productOwner" });
+check("start: a role keeps its own board", asOwner.includes(quickStarts("productOwner")[0].title), asOwner);
+const pinnedFirst = start({
+  role: "developer",
+  suggested: [{ key: "team", title: "Team pinned prompt", detail: "", prompt: "p", team: true, pinned: true }, ...general],
+});
+check(
+  "start: a pinned team prompt comes first",
+  pinnedFirst.indexOf("Team pinned prompt") > 0 &&
+    pinnedFirst.indexOf("Team pinned prompt") < pinnedFirst.indexOf(quickStarts("developer")[0].title, pinnedFirst.indexOf("start-rows")),
+  pinnedFirst,
+);
+const noDoors = start({ onUpload: undefined, onWorkbench: undefined });
+check(
+  "start: ways in that are switched off are left out",
+  count(noDoors, 'class="start-door ') === 1 && !noDoors.includes("Open Workbench") && !noDoors.includes("Choose a file"),
+  noDoors,
+);
 
 // ---------- Cards ----------
 

@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { START_SCREEN_MESSAGES } from "../features/startScreen/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 import { ROLE_MESSAGES } from "../features/rolePacks/messages";
@@ -30,6 +31,7 @@ export const es: Messages = {
   ...TEST_REPORT_MESSAGES.es,
   ...TEST_RUN_MESSAGES.es,
   ...TASK_TEMPLATE_MESSAGES.es,
+  ...START_SCREEN_MESSAGES.es,
   ...SPRINT_GOAL_MESSAGES.es,
   ...CHECKLIST_MESSAGES.es,
   ...ROLE_MESSAGES.es,

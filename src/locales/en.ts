@@ -11,6 +11,7 @@ import coverageMessages from "../features/coverage/messages.en";
 import testReportMessages from "../features/testReport/messages.en";
 import testRunMessages from "../features/testRun/messages.en";
 import taskTemplateMessages from "../features/taskTemplates/messages.en";
+import startScreenMessages from "../features/startScreen/messages.en";
 import sprintGoalMessages from "../features/sprintGoals/messages.en";
 import checklistMessages from "../features/checklists/messages.en";
 import qualityLensMessages from "../features/health/qualityMessages.en";
@@ -30,6 +31,7 @@ export const en = {
   ...testReportMessages,
   ...testRunMessages,
   ...taskTemplateMessages,
+  ...startScreenMessages,
   ...sprintGoalMessages,
   ...checklistMessages,
   ...qualityLensMessages,

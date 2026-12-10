@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { START_SCREEN_MESSAGES } from "../features/startScreen/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 
@@ -26,6 +27,7 @@ export const pt: Messages = {
   ...TEST_REPORT_MESSAGES.pt,
   ...TEST_RUN_MESSAGES.pt,
   ...TASK_TEMPLATE_MESSAGES.pt,
+  ...START_SCREEN_MESSAGES.pt,
   ...SPRINT_GOAL_MESSAGES.pt,
   ...CHECKLIST_MESSAGES.pt,
   rolesTitle: "Espaço de trabalho de qualidade e funções",

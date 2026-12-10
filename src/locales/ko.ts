@@ -10,6 +10,7 @@ import { COVERAGE_MESSAGES } from "../features/coverage/messages";
 import { TEST_REPORT_MESSAGES } from "../features/testReport/messages";
 import { TEST_RUN_MESSAGES } from "../features/testRun/messages";
 import { TASK_TEMPLATE_MESSAGES } from "../features/taskTemplates/messages";
+import { START_SCREEN_MESSAGES } from "../features/startScreen/messages";
 import { SPRINT_GOAL_MESSAGES } from "../features/sprintGoals/messages";
 import { CHECKLIST_MESSAGES } from "../features/checklists/messages";
 
@@ -26,6 +27,7 @@ export const ko: Messages = {
   ...TEST_REPORT_MESSAGES.ko,
   ...TEST_RUN_MESSAGES.ko,
   ...TASK_TEMPLATE_MESSAGES.ko,
+  ...START_SCREEN_MESSAGES.ko,
   ...SPRINT_GOAL_MESSAGES.ko,
   ...CHECKLIST_MESSAGES.ko,
   rolesTitle: "품질 및 역할 작업 영역",

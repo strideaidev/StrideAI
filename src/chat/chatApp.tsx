@@ -138,7 +138,7 @@ import { StudioPanel } from "../features/studio/studioPanel";
 import { oneClickLine } from "../features/oneClick/modelJson";
 import { WorkbenchPanel } from "../features/workbench/workbenchPanel";
 import { ZoomControl } from "./zoomControl";
-import { showWorkbench, workbenchLeftOpen } from "../features/workbench/workbench";
+import { showWorkbench, WORKBENCH_OPEN_KEY, workbenchLeftOpen } from "../features/workbench/workbench";
 import { SEARCH_SOURCES } from "../features/grounding/toolsGrounding";
 import { warmWikiSearch } from "../features/wikiSearch/warm";
 import { scheduleKnowledgeUpdates } from "../features/productKnowledge/schedule";
@@ -186,6 +186,7 @@ const ChatWelcome = React.lazy(() => import("./chatWelcome").then((module) => ({
 // Open estimation sessions show above the chat, but their card code waits until the page has drawn.
 const PokerInvites = React.lazy(() => import("../features/poker/cardsPoker").then((module) => ({ default: module.PokerInvites })));
 const Explorer = React.lazy(() => import("./explorer").then((module) => ({ default: module.Explorer })));
+const StartScreen = React.lazy(() => import("./startScreen").then((module) => ({ default: module.StartScreen })));
 const UploadCard = React.lazy(() =>
   import(/* webpackChunkName: "backlog-upload" */ "../features/backlogDesign/uploadCard").then((module) => ({
     default: module.UploadCard,
@@ -277,6 +278,10 @@ export function ChatApp(): React.JSX.Element {
   const [uploadLanding, setUploadLanding] = React.useState(false);
   /** The item that link named when it is not an Epic or Feature: the upload card says so itself. */
   const [uploadRefused, setUploadRefused] = React.useState<number>();
+  /** The Workbench opened from the start screen, which otherwise keeps it out of the way. */
+  const [startWorkbench, setStartWorkbench] = React.useState(false);
+  /** The full upload card with its help open, asked for from the start screen. */
+  const [uploadHelp, setUploadHelp] = React.useState(false);
   const showChat = () => {
     setView("chat");
     setCheckSetupFirst(false);
@@ -1028,6 +1033,7 @@ export function ChatApp(): React.JSX.Element {
       setUploadUnder(undefined);
       setUploadLanding(false);
       setUploadRefused(undefined);
+      setUploadHelp(false);
       await runOneClick(
         "design_backlog",
         { source: read.map((file) => file.name).join(", "), ...(underId ? { underId } : {}) },
@@ -1329,6 +1335,7 @@ export function ChatApp(): React.JSX.Element {
     setUploadUnder(undefined);
     setUploadLanding(false);
     setUploadRefused(undefined);
+    setUploadHelp(false);
     setError("");
     setEditFrom(undefined);
     showChat();
@@ -1565,6 +1572,18 @@ export function ChatApp(): React.JSX.Element {
         )}
       </div>
     ) : null;
+  // An empty chat on the full page shows three ways in, the person's role and four suggestions.
+  const startScreen =
+    !EMBEDDED &&
+    view === "chat" &&
+    configured &&
+    !limitStopped &&
+    !keyConnection &&
+    (!active || !active.messages.length) &&
+    !active?.shared &&
+    !(panelAction?.upload && focus && uploadOn);
+  // Someone sent here to upload (a backlog's "Add from a document", the sidebar, or the card's help) gets the full upload card.
+  const uploadFocus = uploadOn && (uploadLanding || uploadUnder !== undefined || uploadRefused !== undefined || uploadHelp);
   const intro = !EMBEDDED
     ? t("intro", { project: project.name })
     : focus
@@ -1894,7 +1913,7 @@ export function ChatApp(): React.JSX.Element {
                             <React.Suspense fallback={pageLoading}>
                               <ChatWelcome
                                 firstName={firstName}
-                                intro={intro}
+                                intro={startScreen ? t("startIntro") : intro}
                                 problem={settings.problem || adoEnvironment().problem}
                                 onCheckSetup={() => {
                                   setCheckSetupFirst(true);
@@ -1906,9 +1925,11 @@ export function ChatApp(): React.JSX.Element {
                                 keyConnectionName={keyConnection?.name}
                                 onSaveKey={saveKey}
                               >
-                                {!EMBEDDED && uploadOn && !active?.shared && (
+                                {(!startScreen || uploadFocus) && !EMBEDDED && uploadOn && !active?.shared && (
                                   <React.Suspense fallback={null}>
                                     <UploadCard
+                                      key={uploadHelp ? "help" : "card"}
+                                      helpOpen={uploadHelp}
                                       underId={uploadUnder}
                                       note={uploadRefused ? t("backlogDocParentOnly", { id: uploadRefused }) : undefined}
                                       disabled={!!runningId || !online}
@@ -1916,7 +1937,34 @@ export function ChatApp(): React.JSX.Element {
                                     />
                                   </React.Suspense>
                                 )}
-                                {!EMBEDDED || focus ? (
+                                {startScreen ? (
+                                  <React.Suspense fallback={pageLoading}>
+                                    <StartScreen
+                                      suggested={suggestionCards}
+                                      role={settings.role || ""}
+                                      onRole={changeRole}
+                                      onPick={applySuggestion}
+                                      onAsk={() => inputRef.current?.focus()}
+                                      onUpload={uploadFocus ? undefined : onUpload}
+                                      onFiles={(files) => void backlogFromFiles(files, uploadUnder)}
+                                      onUploadHelp={() => setUploadHelp(true)}
+                                      onWorkbench={
+                                        IS_HUB && settings.shared.features.workbench
+                                          ? () => {
+                                              try {
+                                                localStorage.setItem(WORKBENCH_OPEN_KEY, "1");
+                                              } catch {
+                                                // Storage may be blocked; the Workbench still shows for this page.
+                                              }
+                                              setStartWorkbench(true);
+                                            }
+                                          : undefined
+                                      }
+                                      onExplore={() => setExploreOpen(true)}
+                                      disabled={!!runningId || !online}
+                                    />
+                                  </React.Suspense>
+                                ) : !EMBEDDED || focus ? (
                                   <React.Suspense fallback={pageLoading}>
                                     <Explorer
                                       suggested={suggestionCards}
@@ -2178,7 +2226,8 @@ export function ChatApp(): React.JSX.Element {
                               deepLink: !!(deepLink?.ids || deepLink?.query),
                               leftOpen: workbenchLeftOpen(),
                               upload: uploadLanding,
-                            }) && (
+                            }) &&
+                            (!startScreen || startWorkbench || workbenchLeftOpen() || !!(deepLink?.ids || deepLink?.query)) && (
                               <ErrorBoundary>
                                 <WorkbenchPanel
                                   start={deepLink}
@@ -2228,8 +2277,10 @@ export function ChatApp(): React.JSX.Element {
                             onError={setError}
                             onExplore={() => setExploreOpen(!exploreOpen)}
                             exploreOpen={exploreOpen}
+                            placeholder={startScreen ? t("startPlaceholder") : undefined}
+                            label={startScreen ? t("startComposerLabel") : undefined}
                           />
-                          {configured && !limitStopped && !active?.shared && !active?.messages.length && (
+                          {!startScreen && configured && !limitStopped && !active?.shared && !active?.messages.length && (
                             <p className="composer-note composer-hint">
                               <IconPaperclip size={12} /> {t("composerAttachHint")}
                             </p>
