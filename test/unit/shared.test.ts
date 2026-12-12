@@ -27,6 +27,9 @@ import {
   signValue,
 } from "../../src/features/sharedChats/sharedCrypto";
 
+import { createSharedSession, ensureIdentity, listContacts, sharedStatus } from "../../src/features/sharedChats/sharedStore";
+import { store } from "../stubs/sdkPoker.js";
+
 let failures = 0;
 function check(name: string, condition: unknown, detail?: unknown) {
   if (condition) console.log(`ok   ${name}`);
@@ -271,6 +274,40 @@ function check(name: string, condition: unknown, detail?: unknown) {
     /https:\/\//.test(insecureKeys) && !/TypeError/.test(insecureKeys),
     insecureKeys,
   );
+
+  // Keys: a failed read (busy server) must not replace someone's keys, and Check setup explains what blocks sharing.
+  const g = globalThis as { DATA_FAILURE?: unknown };
+  g.DATA_FAILURE = { status: 500, responseText: "The operation has timed out" };
+  const busy = await ensureIdentity("p9", { id: "u1", name: "Ayşe" }).then(
+    () => "made",
+    (error) => String((error as { responseText?: string }).responseText || error),
+  );
+  g.DATA_FAILURE = undefined;
+  check("keys: a failed read is reported, not treated as no keys", /timed out/.test(busy), busy);
+  check("keys: nothing is replaced after a failed read", ![...store.keys()].some((name) => name.includes("strideai-identity|identity")));
+  const before = await sharedStatus("p9", "u1");
+  check("status: no keys yet", before.keys === "none" && before.people === 0 && before.chats === 0, before);
+  const myKeys = await ensureIdentity("p9", { id: "u1", name: "Ayşe" });
+  const again = await sharedStatus("p9", "u1");
+  check("keys: made, saved and published once the server answers", again.keys === "ready", again);
+  const theirs = await newIdentity();
+  const publish = (who: typeof theirs) =>
+    store.set(`shared|strideai-shared-p9|key-u2`, { id: "key-u2", userId: "u2", name: "Emily", enc: who.enc, sign: who.sign });
+  publish(theirs);
+  const contacts = await listContacts("p9", "u1");
+  check("status: the other person is listed and pinned", contacts.length === 1 && !contacts[0].changed, contacts);
+  await createSharedSession(
+    "p9",
+    theirs,
+    { id: "u2", name: "Emily" },
+    [{ ...contacts[0], id: "u1", name: "Ayşe", enc: myKeys.enc, sign: myKeys.sign }],
+    "Plan",
+  );
+  const shared = await sharedStatus("p9", "u1");
+  check("status: counts people and chats shared with me", shared.people === 1 && shared.chats === 1 && shared.keyChanged === 0, shared);
+  publish(await newIdentity());
+  const changed = await sharedStatus("p9", "u1");
+  check("status: a chat hidden by the sharer's changed key is counted", changed.keyChanged === 1, changed);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

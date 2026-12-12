@@ -2534,6 +2534,14 @@ export const tr: Messages = {
   shareNeedsHttps:
     "Paylaşılan sohbetler ve gizli oylar şifreleme gerektirir; tarayıcılar buna yalnızca Azure DevOps https:// ile açıldığında izin verir. Yöneticinizden Azure DevOps Server için HTTPS'i açmasını isteyin.",
   checkEncryption: "Paylaşılan sohbetler ve gizli oylar",
+  checkShared: "Paylaşılan sohbetler",
+  checkSharedReady:
+    "Anahtarlarınız hazır. Bu projede paylaşılan sohbet alabilecek diğer kişi sayısı: {people}; sizinle paylaşılan: {chats}.",
+  checkSharedNoKeys:
+    "Paylaşım anahtarlarınız henüz oluşturulmadı: bu projede StrideAI sohbet sayfasını bir kez açın. Burada paylaşılan sohbet alabilecek diğer kişi sayısı: {people}; sizinle paylaşılan: {chats}.",
+  checkSharedUnpublished:
+    "Anahtarlarınız bu projede henüz yayımlanmadı: StrideAI sohbet sayfasını burada bir kez açın. Burada paylaşılan sohbet alabilecek diğer kişi sayısı: {people}; sizinle paylaşılan: {chats}.",
+  checkSharedKeyChanged: "Sizinle paylaşılan {count} sohbet gizlendi, çünkü paylaşan kişinin anahtarı son gördüğünüzden beri değişti.",
   shareKeyChanged: "Anahtarı son gördüğünüzden beri değişti. StrideAI'ı açmasını isteyin, sonra yeniden deneyin.",
   shareButton: "{count} kişiyle paylaş",
   sharedFailed: "Sohbet paylaşılamadı: {error}",

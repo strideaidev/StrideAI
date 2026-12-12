@@ -20,6 +20,7 @@ import { IconAlert, IconCheck, IconClose, IconCopy } from "../chat/icons";
 import { errorText } from "../lib/errors";
 import { describeStart, readStartTimes } from "../platform/startTimes";
 import { encryptionAvailable } from "../features/sharedChats/sharedCrypto";
+import { sharedStatus } from "../features/sharedChats/sharedStore";
 import { checkExtensionData, hasProjectSettings, LoadedSettings, ModelOption } from "./settingsStore";
 
 type CheckState = "ok" | "warn" | "error" | "info";
@@ -126,6 +127,21 @@ export function CheckSetupCard({
       state: encryptionAvailable() ? "ok" : "warn",
       detail: encryptionAvailable() ? t("checkReady") : t("shareNeedsHttps"),
     });
+    // Why someone may not see Share or chats shared with them: their keys, who can receive, and chats hidden by a changed key.
+    if (encryptionAvailable())
+      await step(t("checkShared"), async () => {
+        const status = await sharedStatus(project.id, SDK.getUser().id);
+        const counts = { people: status.people, chats: status.chats };
+        const lines = [
+          status.keys === "ready"
+            ? t("checkSharedReady", counts)
+            : status.keys === "none"
+              ? t("checkSharedNoKeys", counts)
+              : t("checkSharedUnpublished", counts),
+          ...(status.keyChanged ? [t("checkSharedKeyChanged", { count: status.keyChanged })] : []),
+        ];
+        return { state: status.keys === "ready" && !status.keyChanged ? "ok" : "warn", detail: lines.join(" ") };
+      });
     await step(t("checkWorkItems"), async () => ({
       state: "ok",
       detail: t("checkFound", { count: (await listWorkItemTypes(project)).length }),

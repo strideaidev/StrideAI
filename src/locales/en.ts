@@ -2523,6 +2523,13 @@ export const en = {
   shareNeedsHttps:
     "Shared chats and sealed votes need encryption, which browsers allow only when Azure DevOps is opened with https://. Ask your administrator to turn on HTTPS for Azure DevOps Server.",
   checkEncryption: "Shared chats and sealed votes",
+  checkShared: "Shared chats",
+  checkSharedReady: "Your keys are ready. {people} other people in this project can receive shared chats; {chats} shared with you.",
+  checkSharedNoKeys:
+    "Your sharing keys aren't made yet: open the StrideAI chat page in this project once. {people} other people here can receive shared chats; {chats} shared with you.",
+  checkSharedUnpublished:
+    "Your keys aren't published in this project yet: open the StrideAI chat page here once. {people} other people here can receive shared chats; {chats} shared with you.",
+  checkSharedKeyChanged: "{count} chats shared with you are hidden because the sharer's key changed since you last saw it.",
   shareKeyChanged: "Their key changed since you last saw it. Ask them to open StrideAI, then try again.",
   shareButton: "Share with {count}",
   sharedFailed: "Couldn't share the chat: {error}",

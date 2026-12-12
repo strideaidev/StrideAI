@@ -2640,6 +2640,15 @@ export const pl: Messages = {
   shareNeedsHttps:
     "Udostępnione czaty i ukryte głosy wymagają szyfrowania, na które przeglądarki pozwalają tylko wtedy, gdy Azure DevOps jest otwarty przez https://. Poproś administratora o włączenie HTTPS w Azure DevOps Server.",
   checkEncryption: "Udostępnione czaty i ukryte głosy",
+  checkShared: "Udostępnione czaty",
+  checkSharedReady:
+    "Twoje klucze są gotowe. Inne osoby w tym projekcie, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
+  checkSharedNoKeys:
+    "Twoje klucze do udostępniania nie zostały jeszcze utworzone: otwórz raz stronę czatu StrideAI w tym projekcie. Inne osoby tutaj, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
+  checkSharedUnpublished:
+    "Twoje klucze nie są jeszcze opublikowane w tym projekcie: otwórz tutaj raz stronę czatu StrideAI. Inne osoby tutaj, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
+  checkSharedKeyChanged:
+    "Ukryte czaty udostępnione Tobie: {count}, ponieważ klucz osoby udostępniającej zmienił się od Twojej ostatniej wizyty.",
   shareKeyChanged: "Klucz tej osoby zmienił się od ostatniego razu. Poproś ją o otwarcie StrideAI, a następnie spróbuj ponownie.",
   shareButton: "Udostępnij ({count})",
   sharedFailed: "Nie można udostępnić czatu: {error}",

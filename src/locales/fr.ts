@@ -2574,6 +2574,15 @@ export const fr: Messages = {
   shareNeedsHttps:
     "Les discussions partagées et les votes cachés nécessitent le chiffrement, que les navigateurs n'autorisent que si Azure DevOps est ouvert en https://. Demandez à votre administrateur d'activer HTTPS pour Azure DevOps Server.",
   checkEncryption: "Discussions partagées et votes cachés",
+  checkShared: "Discussions partagées",
+  checkSharedReady:
+    "Vos clés sont prêtes. {people} autres personnes de ce projet peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
+  checkSharedNoKeys:
+    "Vos clés de partage ne sont pas encore créées : ouvrez une fois la page de discussion StrideAI dans ce projet. {people} autres personnes ici peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
+  checkSharedUnpublished:
+    "Vos clés ne sont pas encore publiées dans ce projet : ouvrez une fois la page de discussion StrideAI ici. {people} autres personnes ici peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
+  checkSharedKeyChanged:
+    "{count} discussions partagées avec vous sont masquées, car la clé de la personne qui les a partagées a changé depuis votre dernière visite.",
   shareKeyChanged: "Sa clé a changé depuis la dernière fois. Demandez-lui d'ouvrir StrideAI, puis réessayez.",
   shareButton: "Partager avec {count}",
   sharedFailed: "Impossible de partager la discussion : {error}",

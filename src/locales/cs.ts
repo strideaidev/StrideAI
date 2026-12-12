@@ -2614,6 +2614,14 @@ export const cs: Messages = {
   shareNeedsHttps:
     "Sdílené chaty a skryté hlasy potřebují šifrování, které prohlížeče povolí jen tehdy, když je Azure DevOps otevřen přes https://. Požádejte správce, aby pro Azure DevOps Server zapnul HTTPS.",
   checkEncryption: "Sdílené chaty a skryté hlasy",
+  checkShared: "Sdílené chaty",
+  checkSharedReady:
+    "Vaše klíče jsou připravené. Další lidé v tomto projektu, kteří mohou přijímat sdílené chaty: {people}; sdíleno s vámi: {chats}.",
+  checkSharedNoKeys:
+    "Vaše klíče pro sdílení ještě nejsou vytvořené: jednou otevřete stránku chatu StrideAI v tomto projektu. Další lidé zde, kteří mohou přijímat sdílené chaty: {people}; sdíleno s vámi: {chats}.",
+  checkSharedUnpublished:
+    "Vaše klíče ještě nejsou v tomto projektu zveřejněné: jednou zde otevřete stránku chatu StrideAI. Další lidé zde, kteří mohou přijímat sdílené chaty: {people}; sdíleno s vámi: {chats}.",
+  checkSharedKeyChanged: "Skryté chaty sdílené s vámi: {count}, protože se klíč osoby, která je sdílela, od vaší poslední návštěvy změnil.",
   shareKeyChanged: "Jejich klíč se od posledního zobrazení změnil. Požádejte je, aby otevřeli StrideAI, a zkuste to znovu.",
   shareButton: "Sdílet ({count})",
   sharedFailed: "Chat se nepodařilo sdílet: {error}",
