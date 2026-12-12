@@ -5,7 +5,7 @@ import { AdoProject } from "../../platform/ado";
 import { t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { mergeTurns, myTurns, SessionDoc, SharedInfo } from "./shared";
-import { Identity, newId as newSharedId } from "./sharedCrypto";
+import { encryptionAvailable, Identity, newId as newSharedId } from "./sharedCrypto";
 import {
   addPeople,
   Contact,
@@ -56,6 +56,9 @@ function rememberLeft(projectId: string, sessionId: string): void {
 
 export function useSharedChat({ project, userId, userName, active, runningRef, setConversations, setError }: SharedChatInput) {
   const [identity, setIdentity] = React.useState<Identity>();
+  /** Why this person's keys couldn't be made, for example a page opened over http://, so Share can say so instead of vanishing. */
+  const [identityError, setIdentityError] = React.useState("");
+  const shareProblem = encryptionAvailable() ? identityError : t("shareNeedsHttps");
   const [shareMode, setShareMode] = React.useState<"share" | "add">();
   const [sharing, setSharing] = React.useState(false);
   const [sharedNotices, setSharedNotices] = React.useState<{ id: string; title: string; from: string }[]>([]);
@@ -67,10 +70,13 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
 
   // Keys for shared chats: created once per person and published so others can share chats with them.
   React.useEffect(() => {
-    if (!project || !userId || !userName) return;
+    if (!project || !userId || !userName || !encryptionAvailable()) return;
     void ensureIdentity(project.id, { id: userId, name: userName })
-      .then(setIdentity)
-      .catch(() => undefined);
+      .then((made) => {
+        setIdentity(made);
+        setIdentityError("");
+      })
+      .catch((reason: unknown) => setIdentityError(t("sharedFailed", { error: errorText(reason) })));
   }, [project, userId, userName]);
 
   // Chats others shared with this person appear in the sidebar, with a notice.
@@ -234,6 +240,7 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
 
   return {
     identity,
+    shareProblem,
     shareMode,
     setShareMode,
     sharing,

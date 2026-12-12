@@ -2650,6 +2650,9 @@ export const it: Messages = {
     "Le persone scelte vedono l'intera chat, incluse le risposte e ciò che StrideAI ha trovato con il tuo accesso, e possono porre domande proprie con i propri modelli. I messaggi sono crittografati in modo che solo loro possano leggerli. Puoi terminare la condivisione in qualsiasi momento.",
   shareSearch: "Cerca persone",
   shareNoPeople: "Ancora nessuno con cui condividere. Le persone vengono visualizzate qui dopo aver aperto StrideAI in questo progetto.",
+  shareNeedsHttps:
+    "Le chat condivise e i voti nascosti richiedono la crittografia, che i browser consentono solo quando Azure DevOps viene aperto con https://. Chiedi all'amministratore di attivare HTTPS per Azure DevOps Server.",
+  checkEncryption: "Chat condivise e voti nascosti",
   shareKeyChanged: "La sua chiave è cambiata dall'ultima volta. Chiedigli di aprire StrideAI, quindi riprova.",
   shareButton: "Condividi con {count}",
   sharedFailed: "Impossibile condividere la chat: {error}",

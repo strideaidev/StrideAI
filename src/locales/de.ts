@@ -2573,6 +2573,9 @@ export const de: Messages = {
     "Die von Ihnen ausgewählten Personen sehen den gesamten Chat, einschließlich der Antworten und dessen, was StrideAI mit Ihrem Zugriff gefunden hat, und können mit ihren eigenen Modellen eigene Fragen stellen. Nachrichten werden verschlüsselt, sodass nur diese Personen sie lesen können. Sie können das Teilen jederzeit beenden.",
   shareSearch: "Personen suchen",
   shareNoPeople: "Noch niemand zum Teilen verfügbar. Personen erscheinen hier, nachdem sie StrideAI in diesem Projekt geöffnet haben.",
+  shareNeedsHttps:
+    "Geteilte Chats und verdeckte Stimmen brauchen Verschlüsselung, die Browser nur erlauben, wenn Azure DevOps über https:// geöffnet wird. Bitten Sie Ihren Administrator, HTTPS für Azure DevOps Server zu aktivieren.",
+  checkEncryption: "Geteilte Chats und verdeckte Stimmen",
   shareKeyChanged:
     "Der Schlüssel dieser Person hat sich seit Ihrer letzten Ansicht geändert. Bitten Sie sie, StrideAI zu öffnen, und versuchen Sie es dann erneut.",
   shareButton: "Mit {count} teilen",

@@ -2611,6 +2611,9 @@ export const cs: Messages = {
     "Lidé, které zvolíte, uvidí celý chat včetně odpovědí a toho, co StrideAI zjistilo s vaším přístupem, a mohou klást vlastní otázky se svými vlastními modely. Zprávy jsou šifrované, takže je mohou číst jen oni. Sdílení můžete kdykoli ukončit.",
   shareSearch: "Hledat osoby",
   shareNoPeople: "Zatím není s kým sdílet. Lidé se zde zobrazí, jakmile v tomto projektu otevřou StrideAI.",
+  shareNeedsHttps:
+    "Sdílené chaty a skryté hlasy potřebují šifrování, které prohlížeče povolí jen tehdy, když je Azure DevOps otevřen přes https://. Požádejte správce, aby pro Azure DevOps Server zapnul HTTPS.",
+  checkEncryption: "Sdílené chaty a skryté hlasy",
   shareKeyChanged: "Jejich klíč se od posledního zobrazení změnil. Požádejte je, aby otevřeli StrideAI, a zkuste to znovu.",
   shareButton: "Sdílet ({count})",
   sharedFailed: "Chat se nepodařilo sdílet: {error}",

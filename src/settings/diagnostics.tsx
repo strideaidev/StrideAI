@@ -19,6 +19,7 @@ import { t } from "../i18n";
 import { IconAlert, IconCheck, IconClose, IconCopy } from "../chat/icons";
 import { errorText } from "../lib/errors";
 import { describeStart, readStartTimes } from "../platform/startTimes";
+import { encryptionAvailable } from "../features/sharedChats/sharedCrypto";
 import { checkExtensionData, hasProjectSettings, LoadedSettings, ModelOption } from "./settingsStore";
 
 type CheckState = "ok" | "warn" | "error" | "info";
@@ -118,6 +119,12 @@ export function CheckSetupCard({
         return { state: "error", detail: t("checkPersonalDataFailed", { detail: errorText(error) }) };
       }
       return { state: "ok", detail: t("checkReady") };
+    });
+    // Shared chats and sealed votes need WebCrypto, which browsers turn off on http:// pages (common on Azure DevOps Server).
+    push({
+      label: t("checkEncryption"),
+      state: encryptionAvailable() ? "ok" : "warn",
+      detail: encryptionAvailable() ? t("checkReady") : t("shareNeedsHttps"),
     });
     await step(t("checkWorkItems"), async () => ({
       state: "ok",

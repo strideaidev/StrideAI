@@ -17,7 +17,15 @@ import {
   Person,
   SharedTurn,
 } from "../../src/features/sharedChats/shared";
-import { canonical, fingerprint, newIdentity, publicJwk, seal, signValue } from "../../src/features/sharedChats/sharedCrypto";
+import {
+  canonical,
+  encryptionAvailable,
+  fingerprint,
+  newIdentity,
+  publicJwk,
+  seal,
+  signValue,
+} from "../../src/features/sharedChats/sharedCrypto";
 
 let failures = 0;
 function check(name: string, condition: unknown, detail?: unknown) {
@@ -246,6 +254,23 @@ function check(name: string, condition: unknown, detail?: unknown) {
   check("size: very large turns are shortened to share", JSON.stringify(huge.messages).length < 410_000);
   void seal;
   void signValue;
+
+  // Azure DevOps Server over plain http: the browser has no WebCrypto, so sharing must say why instead of hiding.
+  check("http: encryption is available on a secure page", encryptionAvailable());
+  const webCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  Object.defineProperty(globalThis, "crypto", { value: { getRandomValues: (array: Uint8Array) => array }, configurable: true });
+  const insecureAvailable = encryptionAvailable();
+  const insecureKeys = await newIdentity().then(
+    () => "made",
+    (error) => String(error),
+  );
+  if (webCrypto) Object.defineProperty(globalThis, "crypto", webCrypto);
+  check("http: encryption is reported missing", !insecureAvailable);
+  check(
+    "http: making keys explains that HTTPS is needed",
+    /https:\/\//.test(insecureKeys) && !/TypeError/.test(insecureKeys),
+    insecureKeys,
+  );
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

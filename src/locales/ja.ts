@@ -2618,6 +2618,9 @@ export const ja: Messages = {
     "選択したユーザーは、回答やあなたのアクセス権で StrideAI が見つけた内容を含め、チャット全体を閲覧でき、自分のモデルで独自に質問できます。メッセージは暗号化され、共有相手だけが読むことができます。共有はいつでも終了できます。",
   shareSearch: "ユーザーを検索",
   shareNoPeople: "共有できるユーザーはまだいません。このプロジェクトで StrideAI を開いたユーザーがここに表示されます。",
+  shareNeedsHttps:
+    "共有チャットと非公開投票には暗号化が必要です。ブラウザーは Azure DevOps が https:// で開かれている場合にのみ暗号化を許可します。Azure DevOps Server で HTTPS を有効にするよう管理者に依頼してください。",
+  checkEncryption: "共有チャットと非公開投票",
   shareKeyChanged: "前回確認した後に相手のキーが変更されました。相手に StrideAI を開いてもらってから、もう一度お試しください。",
   shareButton: "{count} 人と共有",
   sharedFailed: "チャットを共有できませんでした: {error}",
