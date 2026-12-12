@@ -2641,6 +2641,18 @@ export const pt: Messages = {
     "As pessoas que você escolher veem o chat inteiro, incluindo as respostas e o que o StrideAI encontrou com o seu acesso, e podem fazer as próprias perguntas com os próprios modelos. As mensagens são criptografadas para que somente elas possam lê-las. Você pode encerrar o compartilhamento a qualquer momento.",
   shareSearch: "Pesquisar pessoas",
   shareNoPeople: "Ainda não há ninguém com quem compartilhar. As pessoas aparecem aqui depois de abrirem o StrideAI neste projeto.",
+  shareNeedsHttps:
+    "Chats compartilhados e votos ocultos precisam de criptografia, que os navegadores só permitem quando o Azure DevOps é aberto com https://. Peça ao administrador para ativar o HTTPS no Azure DevOps Server.",
+  checkEncryption: "Chats compartilhados e votos ocultos",
+  checkShared: "Chats compartilhados",
+  checkSharedReady:
+    "Suas chaves estão prontas. Outras {people} pessoas neste projeto podem receber chats compartilhados; {chats} compartilhados com você.",
+  checkSharedNoKeys:
+    "Suas chaves de compartilhamento ainda não foram criadas: abra uma vez a página de chat do StrideAI neste projeto. Outras {people} pessoas aqui podem receber chats compartilhados; {chats} compartilhados com você.",
+  checkSharedUnpublished:
+    "Suas chaves ainda não foram publicadas neste projeto: abra aqui uma vez a página de chat do StrideAI. Outras {people} pessoas aqui podem receber chats compartilhados; {chats} compartilhados com você.",
+  checkSharedKeyChanged:
+    "{count} chats compartilhados com você estão ocultos porque a chave de quem compartilhou mudou desde a última vez que você a viu.",
   shareKeyChanged: "A chave dessa pessoa mudou desde a última vez que você a viu. Peça para ela abrir o StrideAI e tente novamente.",
   shareButton: "Compartilhar com {count}",
   sharedFailed: "Não foi possível compartilhar o chat: {error}",

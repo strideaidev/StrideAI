@@ -2538,6 +2538,16 @@ export const zh: Messages = {
     "您選擇的人員可以看到整個聊天，包括回答以及 StrideAI 以您的存取權所發現的內容，且可以使用自己的模型提出自己的問題。訊息經過加密，因此只有他們能閱讀。您可以隨時結束共用。",
   shareSearch: "搜尋人員",
   shareNoPeople: "目前還沒有可共用的對象。人員在此專案中開啟 StrideAI 後就會顯示在這裡。",
+  shareNeedsHttps:
+    "共用聊天與不公開投票需要加密，而瀏覽器只有在以 https:// 開啟 Azure DevOps 時才允許加密。請要求系統管理員為 Azure DevOps Server 啟用 HTTPS。",
+  checkEncryption: "共用聊天與不公開投票",
+  checkShared: "共用聊天",
+  checkSharedReady: "您的金鑰已就緒。此專案中可接收共用聊天的其他人員：{people} 人；與您共用：{chats} 個。",
+  checkSharedNoKeys:
+    "您的共用金鑰尚未建立：請在此專案中開啟 StrideAI 聊天頁面一次。此處可接收共用聊天的其他人員：{people} 人；與您共用：{chats} 個。",
+  checkSharedUnpublished:
+    "您的金鑰尚未在此專案中發佈：請在此處開啟 StrideAI 聊天頁面一次。此處可接收共用聊天的其他人員：{people} 人；與您共用：{chats} 個。",
+  checkSharedKeyChanged: "有 {count} 個與您共用的聊天已隱藏，因為共用者的金鑰自您上次看到後已變更。",
   shareKeyChanged: "對方的金鑰自您上次看到後已變更。請要求對方開啟 StrideAI，然後再試一次。",
   shareButton: "與 {count} 人共用",
   sharedFailed: "無法共用聊天：{error}",

@@ -513,6 +513,7 @@ export function ChatApp(): React.JSX.Element {
 
   const {
     identity,
+    shareProblem,
     shareMode,
     setShareMode,
     sharing,
@@ -1743,14 +1744,14 @@ export function ChatApp(): React.JSX.Element {
                         <span className="spacer" />
                         {quotaPill}
                         {modelPicker}
-                        {view === "chat" && identity && active?.messages.length && !active.shared ? (
+                        {view === "chat" && (identity || shareProblem) && active?.messages.length && !active.shared ? (
                           <button
                             type="button"
                             className="icon-button"
                             aria-label={t("shareChat")}
                             title={t("shareChat")}
                             disabled={!!runningId}
-                            onClick={() => setShareMode("share")}
+                            onClick={() => (identity ? setShareMode("share") : setError(shareProblem))}
                           >
                             <IconUsers size={17} />
                           </button>

@@ -2571,6 +2571,18 @@ export const fr: Messages = {
     "Les personnes que vous choisissez voient toute la discussion, y compris les réponses et ce que StrideAI a trouvé avec vos accès, et peuvent poser leurs propres questions avec leurs propres modèles. Les messages sont chiffrés pour qu'elles seules puissent les lire. Vous pouvez arrêter le partage à tout moment.",
   shareSearch: "Rechercher des personnes",
   shareNoPeople: "Personne avec qui partager pour l'instant. Les personnes apparaissent ici après avoir ouvert StrideAI dans ce projet.",
+  shareNeedsHttps:
+    "Les discussions partagées et les votes cachés nécessitent le chiffrement, que les navigateurs n'autorisent que si Azure DevOps est ouvert en https://. Demandez à votre administrateur d'activer HTTPS pour Azure DevOps Server.",
+  checkEncryption: "Discussions partagées et votes cachés",
+  checkShared: "Discussions partagées",
+  checkSharedReady:
+    "Vos clés sont prêtes. {people} autres personnes de ce projet peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
+  checkSharedNoKeys:
+    "Vos clés de partage ne sont pas encore créées : ouvrez une fois la page de discussion StrideAI dans ce projet. {people} autres personnes ici peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
+  checkSharedUnpublished:
+    "Vos clés ne sont pas encore publiées dans ce projet : ouvrez une fois la page de discussion StrideAI ici. {people} autres personnes ici peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
+  checkSharedKeyChanged:
+    "{count} discussions partagées avec vous sont masquées, car la clé de la personne qui les a partagées a changé depuis votre dernière visite.",
   shareKeyChanged: "Sa clé a changé depuis la dernière fois. Demandez-lui d'ouvrir StrideAI, puis réessayez.",
   shareButton: "Partager avec {count}",
   sharedFailed: "Impossible de partager la discussion : {error}",

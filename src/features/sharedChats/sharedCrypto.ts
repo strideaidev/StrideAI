@@ -16,8 +16,11 @@ export interface Identity extends PublicIdentity {
 const RSA = { name: "RSA-OAEP", hash: "SHA-256" };
 const ECDSA = { name: "ECDSA", namedCurve: "P-256" };
 const SIGN = { name: "ECDSA", hash: "SHA-256" };
+/** Browsers offer WebCrypto only on secure (https://) pages, and Azure DevOps Server is often opened over http://. */
+export const encryptionAvailable = (): boolean => !!globalThis.crypto?.subtle;
+
 const subtle = () => {
-  if (!globalThis.crypto?.subtle)
+  if (!encryptionAvailable())
     throw new Error("Shared chats need encryption, which browsers allow only when Azure DevOps is opened with https://.");
   return globalThis.crypto.subtle;
 };

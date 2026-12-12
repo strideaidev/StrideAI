@@ -1,5 +1,5 @@
 // Private keys and the keys each person has seen (pins) stay in that person's own extension data.
-import { extensionData } from "../../platform/extensionData";
+import { extensionData, isMissingDocument } from "../../platform/extensionData";
 import {
   cleanSessionDoc,
   cleanTurnDoc,
@@ -31,6 +31,16 @@ async function readDoc<T>(collection: string, id: string, scope: { scopeType: st
   }
 }
 
+/** Like readDoc, but only "not saved yet" counts as missing; any other failure (timeout, server error) is thrown. */
+async function readDocOrThrow<T>(collection: string, id: string, scope: { scopeType: string }): Promise<T | undefined> {
+  try {
+    return ((await (await extensionData()).getDocument(collection, id, scope)) as T) ?? undefined;
+  } catch (error) {
+    if (isMissingDocument(error)) return undefined;
+    throw error;
+  }
+}
+
 async function writeDoc<T extends { id: string }>(collection: string, doc: T, scope: { scopeType: string }): Promise<void> {
   await (await extensionData()).setDocument(collection, { ...doc, __etag: -1 }, scope);
 }
@@ -43,16 +53,26 @@ function cleanIdentity(raw: unknown): Identity | undefined {
   return { enc, sign, encPrivate: value.encPrivate, signPrivate: value.signPrivate };
 }
 
+const KEYS_UNREADABLE = "Your saved sharing keys can't be read, so they weren't replaced. Check setup in Settings shows more.";
+const KEYS_NOT_KEPT = "Azure DevOps didn't keep your sharing keys in your private extension data, so sharing can't start.";
+
 let identityPromise: Promise<Identity> | undefined;
 
 /** This person's keys: created once, kept in their private data, and published (and repaired when replaced) in the project's directory. */
 export function ensureIdentity(projectId: string, user: { id: string; name: string }): Promise<Identity> {
   if (!identityPromise) {
     identityPromise = (async () => {
-      let identity = cleanIdentity(await readDoc(PRIVATE_COLLECTION, "identity", PRIVATE));
+      // A failed read must not look like "no keys yet": new keys would replace the old ones, chats already shared with
+      // this person could no longer be opened, and everyone who pinned the old key would stop seeing their chats.
+      const stored = await readDocOrThrow(PRIVATE_COLLECTION, "identity", PRIVATE);
+      let identity = cleanIdentity(stored);
       if (!identity) {
+        if (stored) throw new Error(KEYS_UNREADABLE);
         identity = await newIdentity();
         await writeDoc(PRIVATE_COLLECTION, { id: "identity", ...identity }, PRIVATE);
+        // Keys that Azure DevOps doesn't keep would be replaced on every visit, so check they were really saved.
+        const saved = cleanIdentity(await readDocOrThrow(PRIVATE_COLLECTION, "identity", PRIVATE));
+        if (!saved || (await fingerprint(saved)) !== (await fingerprint(identity))) throw new Error(KEYS_NOT_KEPT);
       }
       const published = cleanPerson(await readDoc(directory(projectId), `key-${user.id}`, SHARED));
       if (!published || published.name !== user.name || (await fingerprint(published)) !== (await fingerprint(identity))) {
@@ -239,4 +259,39 @@ export async function endSession(projectId: string, identity: Identity, session:
       .filter((item) => typeof item.id === "string")
       .map((item) => data.deleteDocument(chatCollection(doc.sessionId), item.id as string, SHARED).catch(() => undefined)),
   );
+}
+
+export interface SharedStatus {
+  /** This person's keys: saved and published, saved but not (or differently) published, or not made yet. */
+  keys: "ready" | "unpublished" | "none";
+  /** Other people in the project who opened StrideAI and can be picked when sharing. */
+  people: number;
+  /** Shared chats that list this person as a member. */
+  chats: number;
+  /** Of those, chats hidden because the sharer's key differs from the one this person saw before. */
+  keyChanged: number;
+}
+
+/** A read-only look at shared chats for Check setup: never creates keys or remembers new ones. */
+export async function sharedStatus(projectId: string, me: string): Promise<SharedStatus> {
+  const identity = cleanIdentity(await readDocOrThrow(PRIVATE_COLLECTION, "identity", PRIVATE));
+  const docs = (await (await extensionData()).getDocuments(directory(projectId), SHARED).catch((error: unknown) => {
+    if (isMissingDocument(error)) return [];
+    throw error;
+  })) as unknown[];
+  const people = docs.map(cleanPerson).filter((person): person is Person => !!person);
+  const mine = people.find((person) => person.id === me);
+  const keys = !identity ? "none" : mine && (await fingerprint(mine)) === (await fingerprint(identity)) ? "ready" : "unpublished";
+  const pins = await readPins(projectId).catch(() => ({}) as Record<string, string>);
+  const owners = new Map(people.map((person) => [person.id, person]));
+  let chats = 0;
+  let keyChanged = 0;
+  for (const raw of docs) {
+    const doc = cleanSessionDoc(raw);
+    if (!doc || doc.ended || doc.ownerId === me || !doc.members.some((member) => member.id === me)) continue;
+    chats++;
+    const owner = owners.get(doc.ownerId);
+    if (owner && pins[doc.ownerId] && pins[doc.ownerId] !== (await fingerprint(owner))) keyChanged++;
+  }
+  return { keys, people: people.filter((person) => person.id !== me).length, chats, keyChanged };
 }
