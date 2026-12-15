@@ -45,6 +45,7 @@ import { HealthTab } from "../features/health/healthTab";
 import { applyPreset, COMPATIBLE_PRESETS, matchingPreset } from "./presets";
 import { KnowledgeTab } from "../features/grounding/knowledgeTab";
 import { FeaturesTab } from "../features/switchboard/featuresTab";
+import { browserMemory, menuSwitchKey } from "../lib/menuSwitch";
 import { PromptsCard } from "./promptsCard";
 import { UsageCard } from "./usageCard";
 import { cleanKeys, cleanShared, sameSettings, sharingOf, withSection, SharedSection } from "./sharedDraft";
@@ -388,6 +389,8 @@ export function SettingsPage({
     setStatus(undefined);
     try {
       const next = await saveSharedSection(project, (latest) => withSection(section, latest, draftClean));
+      // The context menu remembers Quick sums in this browser; tell it now, so your next right-click already follows.
+      if (section === "features") browserMemory(menuSwitchKey(project.id, "quickSums")).set(next.features.quickSums);
       justSaved.current = section;
       setStatus({ kind: "saved", text: t("statusSaved") });
       setBusy(false);

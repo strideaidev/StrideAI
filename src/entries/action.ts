@@ -12,7 +12,7 @@ import { openOwnDialog, showHostMessage } from "../platform/host";
 import { sumsMenuLabel } from "../features/quickSums/menuLabel";
 import { SUMS_LIMIT } from "../features/quickSums/sums";
 import { pickedAtClick, pickedIds, pickedQuery } from "../lib/menuContext";
-import { browserMemory, menuSwitch } from "../lib/menuSwitch";
+import { browserMemory, menuSwitch, menuSwitchKey } from "../lib/menuSwitch";
 
 interface MenuItem {
   id: string;
@@ -51,7 +51,7 @@ function quickSumsOn(): Promise<boolean> {
   }
   sumsOn ??= menuSwitch(
     () => currentProject().then((ado) => savedSwitchOn(ado, "quickSums")),
-    browserMemory(projectId && `strideai:menu:quickSums:${projectId}`),
+    browserMemory(menuSwitchKey(projectId, "quickSums")),
     undefined,
     true,
   );

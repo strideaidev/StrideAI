@@ -12,7 +12,7 @@ import { savedSwitchOn } from "../../src/platform/ado/projectSettings";
 import { cleanShared } from "../../src/settings/sharedDraft";
 import { normalizeShared } from "../../src/settings/settingsStore";
 import { pickedAtClick, pickedIds, pickedQuery } from "../../src/lib/menuContext";
-import { browserMemory, menuSwitch } from "../../src/lib/menuSwitch";
+import { browserMemory, menuSwitch, menuSwitchKey } from "../../src/lib/menuSwitch";
 
 (globalThis as any).window = globalThis;
 (globalThis as any).document = { documentElement: { lang: "en" }, body: { dataset: {} } };
@@ -258,8 +258,21 @@ void (async () => {
   const first = menuSwitch(async () => true, memory, 20);
   check("the first answer is waited for when it is quick", (await first()) === true && kept.get("switch:p1") === "1");
   check(
-    "on the next page the remembered answer comes at once, while the read is still out",
-    (await menuSwitch(() => never, memory, 20)()) === true,
+    "on the next page the remembered answer comes after a moment, while the read is still out",
+    (await menuSwitch(() => never, memory, 20, false, 20)()) === true,
+  );
+  check(
+    "a switch changed since the last page shows on the first right-click when the read is quick",
+    (await menuSwitch(async () => false, memory, 20, false, 200)()) === false && memory.get() === false,
+  );
+  memory.set(true);
+  check(
+    "a slow read still falls back to the remembered answer",
+    (await menuSwitch(() => new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 200)), memory, 20, false, 20)()) === true,
+  );
+  check(
+    "Settings and the menu share one key per project and switch",
+    menuSwitchKey("p9", "quickSums") === "strideai:menu:quickSums:p9" && menuSwitchKey(undefined, "quickSums") === undefined,
   );
   const turnedOff = menuSwitch(async () => false, memory, 20);
   await turnedOff();
