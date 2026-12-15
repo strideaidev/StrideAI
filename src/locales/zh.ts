@@ -2548,7 +2548,10 @@ export const zh: Messages = {
   checkSharedUnpublished:
     "您的金鑰尚未在此專案中發佈：請在此處開啟 StrideAI 聊天頁面一次。此處可接收共用聊天的其他人員：{people} 人；與您共用：{chats} 個。",
   checkSharedKeyChanged: "有 {count} 個與您共用的聊天已隱藏，因為共用者的金鑰自您上次看到後已變更。",
-  shareKeyChanged: "對方的金鑰自您上次看到後已變更。請要求對方開啟 StrideAI，然後再試一次。",
+  shareKeyChanged: "對方的金鑰自您上次看到後已變更。只有在您確定對方重新設定了 StrideAI 時，才信任新的金鑰。",
+  sharedTrustKey: "信任新金鑰",
+  sharedKeyChangedNotice:
+    "{name} 與您共用了一個聊天，但對方的金鑰自您上次看到後已變更，因此已隱藏。只有在您確定對方重新設定了 StrideAI 時，才信任新的金鑰。",
   shareButton: "與 {count} 人共用",
   sharedFailed: "無法共用聊天：{error}",
   sharedAddPeople: "新增人員",

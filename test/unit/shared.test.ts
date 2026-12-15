@@ -27,7 +27,14 @@ import {
   signValue,
 } from "../../src/features/sharedChats/sharedCrypto";
 
-import { createSharedSession, ensureIdentity, listContacts, sharedStatus } from "../../src/features/sharedChats/sharedStore";
+import {
+  createSharedSession,
+  ensureIdentity,
+  listContacts,
+  listMySessionsAndChangedKeys,
+  sharedStatus,
+  trustKey,
+} from "../../src/features/sharedChats/sharedStore";
 import { store } from "../stubs/sdkPoker.js";
 
 let failures = 0;
@@ -308,6 +315,24 @@ function check(name: string, condition: unknown, detail?: unknown) {
   publish(await newIdentity());
   const changed = await sharedStatus("p9", "u1");
   check("status: a chat hidden by the sharer's changed key is counted", changed.keyChanged === 1, changed);
+  const hidden = await listMySessionsAndChangedKeys("p9", "u1", myKeys);
+  check("trust: the sharer with a changed key is named", hidden.changed.length === 1 && hidden.changed[0].name === "Emily", hidden.changed);
+  const blockedContacts = await listContacts("p9", "u1");
+  check("trust: the share list marks the changed key", blockedContacts[0]?.changed === true, blockedContacts);
+  await trustKey("p9", "u2");
+  const trusted = await listContacts("p9", "u1");
+  const afterTrust = await sharedStatus("p9", "u1");
+  const cleared = await listMySessionsAndChangedKeys("p9", "u1", myKeys);
+  check(
+    "trust: after trusting the new key, sharing works again and nothing is reported hidden",
+    trusted[0]?.changed === false && afterTrust.keyChanged === 0 && cleared.changed.length === 0,
+    { trusted, afterTrust, cleared: cleared.changed },
+  );
+  const missing = await trustKey("p9", "nobody").then(
+    () => "trusted",
+    (error) => String(error),
+  );
+  check("trust: someone without a published key can't be trusted", /couldn't be found/.test(missing), missing);
 
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

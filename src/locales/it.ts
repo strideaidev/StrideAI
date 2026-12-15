@@ -2662,7 +2662,11 @@ export const it: Messages = {
     "Le tue chiavi non sono ancora pubblicate in questo progetto: apri qui una volta la pagina della chat di StrideAI. Altre {people} persone qui possono ricevere chat condivise; {chats} condivise con te.",
   checkSharedKeyChanged:
     "{count} chat condivise con te sono nascoste perché la chiave di chi le ha condivise è cambiata dall'ultima volta che l'hai vista.",
-  shareKeyChanged: "La sua chiave è cambiata dall'ultima volta. Chiedigli di aprire StrideAI, quindi riprova.",
+  shareKeyChanged:
+    "La sua chiave è cambiata dall'ultima volta. Considera attendibile la nuova chiave solo se sai che ha configurato di nuovo StrideAI.",
+  sharedTrustKey: "Considera attendibile la nuova chiave",
+  sharedKeyChangedNotice:
+    "{name} ha condiviso una chat con te, ma la sua chiave è cambiata dall'ultima volta, quindi è nascosta. Considera attendibile la nuova chiave solo se sai che ha configurato di nuovo StrideAI.",
   shareButton: "Condividi con {count}",
   sharedFailed: "Impossibile condividere la chat: {error}",
   sharedAddPeople: "Aggiungi persone",

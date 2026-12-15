@@ -2583,7 +2583,11 @@ export const fr: Messages = {
     "Vos clés ne sont pas encore publiées dans ce projet : ouvrez une fois la page de discussion StrideAI ici. {people} autres personnes ici peuvent recevoir des discussions partagées ; {chats} partagées avec vous.",
   checkSharedKeyChanged:
     "{count} discussions partagées avec vous sont masquées, car la clé de la personne qui les a partagées a changé depuis votre dernière visite.",
-  shareKeyChanged: "Sa clé a changé depuis la dernière fois. Demandez-lui d'ouvrir StrideAI, puis réessayez.",
+  shareKeyChanged:
+    "Sa clé a changé depuis la dernière fois. Ne faites confiance à la nouvelle clé que si vous savez que cette personne a reconfiguré StrideAI.",
+  sharedTrustKey: "Faire confiance à la nouvelle clé",
+  sharedKeyChangedNotice:
+    "{name} a partagé une discussion avec vous, mais sa clé a changé depuis la dernière fois, elle est donc masquée. Ne faites confiance à la nouvelle clé que si vous savez que cette personne a reconfiguré StrideAI.",
   shareButton: "Partager avec {count}",
   sharedFailed: "Impossible de partager la discussion : {error}",
   sharedAddPeople: "Ajouter des personnes",

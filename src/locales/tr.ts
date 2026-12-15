@@ -2542,7 +2542,10 @@ export const tr: Messages = {
   checkSharedUnpublished:
     "Anahtarlarınız bu projede henüz yayımlanmadı: StrideAI sohbet sayfasını burada bir kez açın. Burada paylaşılan sohbet alabilecek diğer kişi sayısı: {people}; sizinle paylaşılan: {chats}.",
   checkSharedKeyChanged: "Sizinle paylaşılan {count} sohbet gizlendi, çünkü paylaşan kişinin anahtarı son gördüğünüzden beri değişti.",
-  shareKeyChanged: "Anahtarı son gördüğünüzden beri değişti. StrideAI'ı açmasını isteyin, sonra yeniden deneyin.",
+  shareKeyChanged: "Anahtarı son gördüğünüzden beri değişti. Yeni anahtara yalnızca StrideAI'ı yeniden kurduğunu biliyorsanız güvenin.",
+  sharedTrustKey: "Yeni anahtara güven",
+  sharedKeyChangedNotice:
+    "{name} sizinle bir sohbet paylaştı, ancak anahtarı son gördüğünüzden beri değiştiği için sohbet gizlendi. Yeni anahtara yalnızca StrideAI'ı yeniden kurduğunu biliyorsanız güvenin.",
   shareButton: "{count} kişiyle paylaş",
   sharedFailed: "Sohbet paylaşılamadı: {error}",
   sharedAddPeople: "Kişi ekle",

@@ -2649,7 +2649,11 @@ export const pl: Messages = {
     "Twoje klucze nie są jeszcze opublikowane w tym projekcie: otwórz tutaj raz stronę czatu StrideAI. Inne osoby tutaj, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
   checkSharedKeyChanged:
     "Ukryte czaty udostępnione Tobie: {count}, ponieważ klucz osoby udostępniającej zmienił się od Twojej ostatniej wizyty.",
-  shareKeyChanged: "Klucz tej osoby zmienił się od ostatniego razu. Poproś ją o otwarcie StrideAI, a następnie spróbuj ponownie.",
+  shareKeyChanged:
+    "Klucz tej osoby zmienił się od ostatniego razu. Zaufaj nowemu kluczowi tylko wtedy, gdy wiesz, że ponownie skonfigurowała StrideAI.",
+  sharedTrustKey: "Zaufaj nowemu kluczowi",
+  sharedKeyChangedNotice:
+    "{name} udostępnia Ci czat, ale klucz tej osoby zmienił się od ostatniego razu, więc czat jest ukryty. Zaufaj nowemu kluczowi tylko wtedy, gdy wiesz, że ponownie skonfigurowała StrideAI.",
   shareButton: "Udostępnij ({count})",
   sharedFailed: "Nie można udostępnić czatu: {error}",
   sharedAddPeople: "Dodaj osoby",

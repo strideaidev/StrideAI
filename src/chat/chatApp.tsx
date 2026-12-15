@@ -519,6 +519,9 @@ export function ChatApp(): React.JSX.Element {
     sharing,
     sharedNotices,
     setSharedNotices,
+    changedKeys,
+    trustChangedKey,
+    dismissChangedKey,
     schedulePublish,
     shareChat,
     endSharedChat,
@@ -1866,6 +1869,24 @@ export function ChatApp(): React.JSX.Element {
                               </button>
                             </div>
                           )}
+                          {changedKeys.map((person) => (
+                            <div className="shared-notice" role="status" key={`key-${person.id}`}>
+                              <IconUsers size={15} />
+                              <span className="grow">{t("sharedKeyChangedNotice", { name: person.name })}</span>
+                              <button type="button" className="btn btn-small" onClick={() => void trustChangedKey(person.id)}>
+                                {t("sharedTrustKey")}
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-button small"
+                                aria-label={t("close")}
+                                title={t("close")}
+                                onClick={() => dismissChangedKey(person.id)}
+                              >
+                                <IconClose size={14} />
+                              </button>
+                            </div>
+                          ))}
                           {sharedNotices.map((notice) => (
                             <div className="shared-notice" role="status" key={notice.id}>
                               <IconUsers size={15} />

@@ -151,7 +151,7 @@ export async function createSharedSession(
   title: string,
 ): Promise<OpenSession> {
   if (people.some((person) => person.changed))
-    throw new Error("Someone's key changed since you last saw it. Ask them to open StrideAI, then try again.");
+    throw new Error("Someone's key changed since you last saw it. Trust their new key first, only if you know they set StrideAI up again.");
   const { doc, key } = await newSession(identity, owner, people, title);
   await writeDoc(directory(projectId), doc, SHARED);
   const session = { doc, key, title };
@@ -161,7 +161,7 @@ export async function createSharedSession(
 
 export async function addPeople(projectId: string, identity: Identity, session: OpenSession, people: Contact[]): Promise<OpenSession> {
   if (people.some((person) => person.changed))
-    throw new Error("Someone's key changed since you last saw it. Ask them to open StrideAI, then try again.");
+    throw new Error("Someone's key changed since you last saw it. Trust their new key first, only if you know they set StrideAI up again.");
   const doc = await withMembers(identity, session.doc, session.key, people);
   await writeDoc(directory(projectId), doc, SHARED);
   const next = { ...session, doc };
@@ -169,8 +169,28 @@ export async function addPeople(projectId: string, identity: Identity, session: 
   return next;
 }
 
+/**
+ * Accepts someone's current published key after this person decides to trust it (for example, they set StrideAI up again):
+ * the pin is replaced, so sharing with them works again and their chats are no longer hidden.
+ */
+export async function trustKey(projectId: string, personId: string): Promise<void> {
+  const person = cleanPerson(await readDocOrThrow(directory(projectId), `key-${personId}`, SHARED));
+  if (!person) throw new Error("Their key couldn't be found. Ask them to open StrideAI in this project.");
+  const pins = await readPins(projectId);
+  await writeDoc(PRIVATE_COLLECTION, { id: `pins-${projectId}`, pins: { ...pins, [personId]: await fingerprint(person) } }, PRIVATE);
+}
+
 /** Shared chats `me` belongs to, each checked against its owner's known key. */
 export async function listMySessions(projectId: string, me: string, identity: Identity): Promise<OpenSession[]> {
+  return (await listMySessionsAndChangedKeys(projectId, me, identity)).sessions;
+}
+
+/** Like listMySessions, plus the people whose chats are hidden because their key changed since this person saw it. */
+export async function listMySessionsAndChangedKeys(
+  projectId: string,
+  me: string,
+  identity: Identity,
+): Promise<{ sessions: OpenSession[]; changed: { id: string; name: string }[] }> {
   const docs = (await (await extensionData()).getDocuments(directory(projectId), SHARED).catch(() => [])) as unknown[];
   const owners = new Map(
     docs
@@ -180,18 +200,23 @@ export async function listMySessions(projectId: string, me: string, identity: Id
   );
   const pins = await readPins(projectId);
   const sessions: OpenSession[] = [];
+  const changed = new Map<string, { id: string; name: string }>();
   for (const raw of docs) {
     const doc = cleanSessionDoc(raw);
     if (!doc || !doc.members.some((member) => member.id === me)) continue;
     const ownerKey = doc.ownerId === me ? { enc: identity.enc, sign: identity.sign } : owners.get(doc.ownerId);
-    if (!ownerKey || (pins[doc.ownerId] && doc.ownerId !== me && pins[doc.ownerId] !== (await fingerprint(ownerKey)))) continue;
+    if (!ownerKey) continue;
+    if (pins[doc.ownerId] && doc.ownerId !== me && pins[doc.ownerId] !== (await fingerprint(ownerKey))) {
+      if (!doc.ended) changed.set(doc.ownerId, { id: doc.ownerId, name: owners.get(doc.ownerId)?.name || doc.ownerName });
+      continue;
+    }
     const opened = await openSession(doc, ownerKey.sign, me, identity);
     if (!opened) continue;
     const session = { doc, key: opened.key, title: opened.title };
     openSessions.set(doc.sessionId, session);
     sessions.push(session);
   }
-  return sessions;
+  return { sessions, changed: [...changed.values()] };
 }
 
 export function knownSession(sessionId: string): OpenSession | undefined {
