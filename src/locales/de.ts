@@ -2586,7 +2586,10 @@ export const de: Messages = {
   checkSharedKeyChanged:
     "{count} mit Ihnen geteilte Chats sind ausgeblendet, weil sich der Schlüssel der teilenden Person seit Ihrem letzten Besuch geändert hat.",
   shareKeyChanged:
-    "Der Schlüssel dieser Person hat sich seit Ihrer letzten Ansicht geändert. Bitten Sie sie, StrideAI zu öffnen, und versuchen Sie es dann erneut.",
+    "Der Schlüssel hat sich seit Ihrem letzten Besuch geändert. Vertrauen Sie dem neuen Schlüssel nur, wenn Sie wissen, dass die Person StrideAI neu eingerichtet hat.",
+  sharedTrustKey: "Neuem Schlüssel vertrauen",
+  sharedKeyChangedNotice:
+    "{name} hat einen Chat mit Ihnen geteilt, aber der Schlüssel hat sich seit Ihrem letzten Besuch geändert, daher ist er ausgeblendet. Vertrauen Sie dem neuen Schlüssel nur, wenn Sie wissen, dass die Person StrideAI neu eingerichtet hat.",
   shareButton: "Mit {count} teilen",
   sharedFailed: "Der Chat konnte nicht geteilt werden: {error}",
   sharedAddPeople: "Personen hinzufügen",

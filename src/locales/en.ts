@@ -2530,7 +2530,10 @@ export const en = {
   checkSharedUnpublished:
     "Your keys aren't published in this project yet: open the StrideAI chat page here once. {people} other people here can receive shared chats; {chats} shared with you.",
   checkSharedKeyChanged: "{count} chats shared with you are hidden because the sharer's key changed since you last saw it.",
-  shareKeyChanged: "Their key changed since you last saw it. Ask them to open StrideAI, then try again.",
+  shareKeyChanged: "Their key changed since you last saw it. Trust the new key only if you know they set StrideAI up again.",
+  sharedTrustKey: "Trust new key",
+  sharedKeyChangedNotice:
+    "{name} shared a chat with you, but their key changed since you last saw it, so it is hidden. Trust the new key only if you know they set StrideAI up again.",
   shareButton: "Share with {count}",
   sharedFailed: "Couldn't share the chat: {error}",
   sharedAddPeople: "Add people",

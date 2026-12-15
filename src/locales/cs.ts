@@ -2622,7 +2622,10 @@ export const cs: Messages = {
   checkSharedUnpublished:
     "Vaše klíče ještě nejsou v tomto projektu zveřejněné: jednou zde otevřete stránku chatu StrideAI. Další lidé zde, kteří mohou přijímat sdílené chaty: {people}; sdíleno s vámi: {chats}.",
   checkSharedKeyChanged: "Skryté chaty sdílené s vámi: {count}, protože se klíč osoby, která je sdílela, od vaší poslední návštěvy změnil.",
-  shareKeyChanged: "Jejich klíč se od posledního zobrazení změnil. Požádejte je, aby otevřeli StrideAI, a zkuste to znovu.",
+  shareKeyChanged: "Jejich klíč se od posledního zobrazení změnil. Novému klíči důvěřujte, jen pokud víte, že StrideAI nastavili znovu.",
+  sharedTrustKey: "Důvěřovat novému klíči",
+  sharedKeyChangedNotice:
+    "{name} s vámi sdílí chat, ale jejich klíč se od posledního zobrazení změnil, proto je skrytý. Novému klíči důvěřujte, jen pokud víte, že StrideAI nastavili znovu.",
   shareButton: "Sdílet ({count})",
   sharedFailed: "Chat se nepodařilo sdílet: {error}",
   sharedAddPeople: "Přidat osoby",

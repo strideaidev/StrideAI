@@ -2629,7 +2629,11 @@ export const ja: Messages = {
   checkSharedUnpublished:
     "キーはこのプロジェクトでまだ公開されていません。ここで StrideAI のチャット ページを一度開いてください。ここで共有チャットを受け取れるほかのユーザー: {people} 人。あなたと共有: {chats} 件。",
   checkSharedKeyChanged: "共有したユーザーのキーが前回から変わったため、あなたと共有されたチャット {count} 件が非表示になっています。",
-  shareKeyChanged: "前回確認した後に相手のキーが変更されました。相手に StrideAI を開いてもらってから、もう一度お試しください。",
+  shareKeyChanged:
+    "前回確認した後に相手のキーが変更されました。相手が StrideAI を設定し直したことがわかっている場合にのみ、新しいキーを信頼してください。",
+  sharedTrustKey: "新しいキーを信頼",
+  sharedKeyChangedNotice:
+    "{name} さんがチャットを共有しましたが、前回確認した後にキーが変更されたため非表示になっています。相手が StrideAI を設定し直したことがわかっている場合にのみ、新しいキーを信頼してください。",
   shareButton: "{count} 人と共有",
   sharedFailed: "チャットを共有できませんでした: {error}",
   sharedAddPeople: "ユーザーを追加",

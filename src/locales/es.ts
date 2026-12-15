@@ -2574,7 +2574,11 @@ export const es: Messages = {
     "Tus claves aún no están publicadas en este proyecto: abre aquí una vez la página de chat de StrideAI. Otras {people} personas aquí pueden recibir chats compartidos; {chats} compartidos contigo.",
   checkSharedKeyChanged:
     "{count} chats compartidos contigo están ocultos porque la clave de quien los compartió cambió desde la última vez que la viste.",
-  shareKeyChanged: "Su clave cambió desde la última vez que la viste. Pídeles que abran StrideAI y vuelve a intentarlo.",
+  shareKeyChanged:
+    "Su clave cambió desde la última vez que la viste. Confía en la nueva clave solo si sabes que volvió a configurar StrideAI.",
+  sharedTrustKey: "Confiar en la nueva clave",
+  sharedKeyChangedNotice:
+    "{name} compartió un chat contigo, pero su clave cambió desde la última vez que la viste, así que está oculto. Confía en la nueva clave solo si sabes que volvió a configurar StrideAI.",
   shareButton: "Compartir con {count}",
   sharedFailed: "No se pudo compartir el chat: {error}",
   sharedAddPeople: "Añadir personas",

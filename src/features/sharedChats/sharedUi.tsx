@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 import { errorText } from "../../lib/errors";
 import { IconClose, IconUsers } from "../../chat/icons";
 import { SharedInfo } from "./shared";
-import { Contact, listContacts } from "./sharedStore";
+import { Contact, listContacts, trustKey } from "./sharedStore";
 
 interface ShareDialogProps {
   projectId: string;
@@ -93,6 +93,21 @@ export function ShareDialog({ projectId, me, members = [], busy, onShare, onClos
               {contact.name}
               {contact.changed && <small>{t("shareKeyChanged")}</small>}
             </span>
+            {contact.changed && (
+              <button
+                type="button"
+                className="link-button"
+                disabled={busy}
+                onClick={(event) => {
+                  event.preventDefault();
+                  void trustKey(projectId, contact.id)
+                    .then(() => setContacts((list) => list?.map((item) => (item.id === contact.id ? { ...item, changed: false } : item))))
+                    .catch((error: unknown) => setProblem(errorText(error)));
+                }}
+              >
+                {t("sharedTrustKey")}
+              </button>
+            )}
           </label>
         ))}
       </div>

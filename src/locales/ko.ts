@@ -2595,7 +2595,11 @@ export const ko: Messages = {
   checkSharedUnpublished:
     "키가 이 프로젝트에 아직 게시되지 않았습니다. 여기서 StrideAI 채팅 페이지를 한 번 여세요. 여기서 공유 채팅을 받을 수 있는 다른 사용자: {people}명, 나와 공유됨: {chats}개.",
   checkSharedKeyChanged: "공유한 사람의 키가 마지막으로 본 이후 바뀌어 나와 공유된 채팅 {count}개가 숨겨져 있습니다.",
-  shareKeyChanged: "마지막으로 확인한 이후 상대방의 키가 변경되었습니다. 상대방에게 StrideAI를 열어 달라고 요청한 다음 다시 시도하세요.",
+  shareKeyChanged:
+    "마지막으로 확인한 이후 상대방의 키가 변경되었습니다. 상대방이 StrideAI를 다시 설정했다는 것을 아는 경우에만 새 키를 신뢰하세요.",
+  sharedTrustKey: "새 키 신뢰",
+  sharedKeyChangedNotice:
+    "{name}님이 채팅을 공유했지만 마지막으로 확인한 이후 키가 변경되어 숨겨져 있습니다. 상대방이 StrideAI를 다시 설정했다는 것을 아는 경우에만 새 키를 신뢰하세요.",
   shareButton: "{count}명과 공유",
   sharedFailed: "채팅을 공유할 수 없습니다: {error}",
   sharedAddPeople: "사용자 추가",

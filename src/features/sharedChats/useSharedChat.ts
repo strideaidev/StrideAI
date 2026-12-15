@@ -13,10 +13,11 @@ import {
   endSession,
   ensureIdentity,
   knownSession,
-  listMySessions,
+  listMySessionsAndChangedKeys,
   loadTurns,
   OpenSession,
   publishTurn,
+  trustKey,
 } from "./sharedStore";
 
 type Commit = (conversation: Conversation) => Conversation;
@@ -62,6 +63,10 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
   const [shareMode, setShareMode] = React.useState<"share" | "add">();
   const [sharing, setSharing] = React.useState(false);
   const [sharedNotices, setSharedNotices] = React.useState<{ id: string; title: string; from: string }[]>([]);
+  /** People whose chats with this person are hidden because their key changed; dismissed ones stay quiet on this page. */
+  const [changedKeys, setChangedKeys] = React.useState<{ id: string; name: string }[]>([]);
+  const dismissedKeysRef = React.useRef(new Set<string>());
+  const [recheck, setRecheck] = React.useState(0);
   /** What was last published for each of this person's turns in shared chats, so unchanged turns aren't sent again. */
   const publishedRef = React.useRef(new Map<string, string>());
   /** Shared chats with changes not yet published; their remote copy isn't merged in until it is. */
@@ -84,8 +89,13 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
     if (!project || !identity || EMBEDDED) return undefined;
     let stopped = false;
     const check = async () => {
-      const sessions = await listMySessions(project.id, userId, identity).catch(() => [] as OpenSession[]);
+      const { sessions, changed } = await listMySessionsAndChangedKeys(project.id, userId, identity).catch(() => ({
+        sessions: [] as OpenSession[],
+        changed: [] as { id: string; name: string }[],
+      }));
       if (stopped) return;
+      const shown = changed.filter((person) => !dismissedKeysRef.current.has(person.id));
+      setChangedKeys((current) => (JSON.stringify(current) === JSON.stringify(shown) ? current : shown));
       const left = leftSessions(project.id);
       const fresh: { id: string; title: string; from: string }[] = [];
       for (const session of sessions) {
@@ -113,7 +123,7 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [project, identity, userId, setConversations]);
+  }, [project, identity, userId, setConversations, recheck]);
 
   // The open shared chat follows what everyone asks, every few seconds while the page is visible.
   const activeSessionId = active?.shared?.sessionId;
@@ -227,6 +237,22 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
     }
   };
 
+  /** This person trusts someone's new key: their hidden chats come back on the next check. */
+  const trustChangedKey = async (personId: string) => {
+    if (!project) return;
+    try {
+      await trustKey(project.id, personId);
+      setChangedKeys((current) => current.filter((person) => person.id !== personId));
+      setRecheck((count) => count + 1);
+    } catch (reason) {
+      setError(errorText(reason));
+    }
+  };
+  const dismissChangedKey = (personId: string) => {
+    dismissedKeysRef.current.add(personId);
+    setChangedKeys((current) => current.filter((person) => person.id !== personId));
+  };
+
   const endSharedChat = async (commit: Commit) => {
     if (!project || !identity || !active?.shared) return;
     try {
@@ -246,6 +272,9 @@ export function useSharedChat({ project, userId, userName, active, runningRef, s
     sharing,
     sharedNotices,
     setSharedNotices,
+    changedKeys,
+    trustChangedKey,
+    dismissChangedKey,
     schedulePublish,
     shareChat,
     endSharedChat,
