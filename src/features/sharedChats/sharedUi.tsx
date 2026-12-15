@@ -1,5 +1,6 @@
 import * as React from "react";
 import { t } from "../../i18n";
+import { errorText } from "../../lib/errors";
 import { IconClose, IconUsers } from "../../chat/icons";
 import { SharedInfo } from "./shared";
 import { Contact, listContacts } from "./sharedStore";
@@ -28,7 +29,7 @@ export function ShareDialog({ projectId, me, members = [], busy, onShare, onClos
         if (active) setContacts(list.filter((contact) => !isMember(contact.id)));
       })
       .catch((error: unknown) => {
-        if (active) setProblem(error instanceof Error ? error.message : String(error));
+        if (active) setProblem(errorText(error));
       });
     return () => {
       active = false;

@@ -2637,6 +2637,18 @@ export const pl: Messages = {
     "Wybrane osoby zobaczą cały czat, w tym odpowiedzi i to, co StrideAI znalazł z Twoim dostępem, i mogą zadawać własne pytania za pomocą własnych modeli. Wiadomości są szyfrowane, więc tylko te osoby mogą je odczytać. Udostępnianie możesz zakończyć w dowolnym momencie.",
   shareSearch: "Szukaj osób",
   shareNoPeople: "Nie ma jeszcze nikogo, komu można udostępnić czat. Osoby pojawiają się tutaj po otwarciu StrideAI w tym projekcie.",
+  shareNeedsHttps:
+    "Udostępnione czaty i ukryte głosy wymagają szyfrowania, na które przeglądarki pozwalają tylko wtedy, gdy Azure DevOps jest otwarty przez https://. Poproś administratora o włączenie HTTPS w Azure DevOps Server.",
+  checkEncryption: "Udostępnione czaty i ukryte głosy",
+  checkShared: "Udostępnione czaty",
+  checkSharedReady:
+    "Twoje klucze są gotowe. Inne osoby w tym projekcie, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
+  checkSharedNoKeys:
+    "Twoje klucze do udostępniania nie zostały jeszcze utworzone: otwórz raz stronę czatu StrideAI w tym projekcie. Inne osoby tutaj, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
+  checkSharedUnpublished:
+    "Twoje klucze nie są jeszcze opublikowane w tym projekcie: otwórz tutaj raz stronę czatu StrideAI. Inne osoby tutaj, które mogą otrzymywać udostępnione czaty: {people}; udostępnione Tobie: {chats}.",
+  checkSharedKeyChanged:
+    "Ukryte czaty udostępnione Tobie: {count}, ponieważ klucz osoby udostępniającej zmienił się od Twojej ostatniej wizyty.",
   shareKeyChanged: "Klucz tej osoby zmienił się od ostatniego razu. Poproś ją o otwarcie StrideAI, a następnie spróbuj ponownie.",
   shareButton: "Udostępnij ({count})",
   sharedFailed: "Nie można udostępnić czatu: {error}",

@@ -2573,6 +2573,18 @@ export const de: Messages = {
     "Die von Ihnen ausgewählten Personen sehen den gesamten Chat, einschließlich der Antworten und dessen, was StrideAI mit Ihrem Zugriff gefunden hat, und können mit ihren eigenen Modellen eigene Fragen stellen. Nachrichten werden verschlüsselt, sodass nur diese Personen sie lesen können. Sie können das Teilen jederzeit beenden.",
   shareSearch: "Personen suchen",
   shareNoPeople: "Noch niemand zum Teilen verfügbar. Personen erscheinen hier, nachdem sie StrideAI in diesem Projekt geöffnet haben.",
+  shareNeedsHttps:
+    "Geteilte Chats und verdeckte Stimmen brauchen Verschlüsselung, die Browser nur erlauben, wenn Azure DevOps über https:// geöffnet wird. Bitten Sie Ihren Administrator, HTTPS für Azure DevOps Server zu aktivieren.",
+  checkEncryption: "Geteilte Chats und verdeckte Stimmen",
+  checkShared: "Geteilte Chats",
+  checkSharedReady:
+    "Ihre Schlüssel sind bereit. {people} weitere Personen in diesem Projekt können geteilte Chats empfangen; {chats} mit Ihnen geteilt.",
+  checkSharedNoKeys:
+    "Ihre Schlüssel zum Teilen sind noch nicht erstellt: Öffnen Sie die StrideAI-Chatseite in diesem Projekt einmal. {people} weitere Personen hier können geteilte Chats empfangen; {chats} mit Ihnen geteilt.",
+  checkSharedUnpublished:
+    "Ihre Schlüssel sind in diesem Projekt noch nicht veröffentlicht: Öffnen Sie die StrideAI-Chatseite hier einmal. {people} weitere Personen hier können geteilte Chats empfangen; {chats} mit Ihnen geteilt.",
+  checkSharedKeyChanged:
+    "{count} mit Ihnen geteilte Chats sind ausgeblendet, weil sich der Schlüssel der teilenden Person seit Ihrem letzten Besuch geändert hat.",
   shareKeyChanged:
     "Der Schlüssel dieser Person hat sich seit Ihrer letzten Ansicht geändert. Bitten Sie sie, StrideAI zu öffnen, und versuchen Sie es dann erneut.",
   shareButton: "Mit {count} teilen",

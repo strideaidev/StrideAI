@@ -35,6 +35,8 @@ export function getService(id) {
   return Promise.resolve({
     getExtensionDataManager: async () => ({
       getDocument: async (collection, id, options) => {
+        // A test can make reads fail the way a busy server does (timeout, server error).
+        if (globalThis.DATA_FAILURE) throw globalThis.DATA_FAILURE;
         const found = store.get(key(collection, options, id));
         if (!found) throw new Error("Document not found");
         return copy(found);

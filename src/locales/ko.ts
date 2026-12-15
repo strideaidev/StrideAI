@@ -2585,6 +2585,16 @@ export const ko: Messages = {
     "선택한 사람은 답변과 StrideAI가 사용자의 액세스 권한으로 찾은 내용을 포함한 전체 채팅을 볼 수 있으며, 자신의 모델로 직접 질문할 수 있습니다. 메시지는 암호화되어 해당 사용자만 읽을 수 있습니다. 언제든지 공유를 종료할 수 있습니다.",
   shareSearch: "사용자 검색",
   shareNoPeople: "아직 공유할 사람이 없습니다. 이 프로젝트에서 StrideAI를 연 사용자가 여기에 표시됩니다.",
+  shareNeedsHttps:
+    "공유 채팅과 비공개 투표에는 암호화가 필요하며, 브라우저는 Azure DevOps를 https://로 열 때만 암호화를 허용합니다. 관리자에게 Azure DevOps Server의 HTTPS를 켜 달라고 요청하세요.",
+  checkEncryption: "공유 채팅 및 비공개 투표",
+  checkShared: "공유 채팅",
+  checkSharedReady: "키가 준비되었습니다. 이 프로젝트에서 공유 채팅을 받을 수 있는 다른 사용자: {people}명, 나와 공유됨: {chats}개.",
+  checkSharedNoKeys:
+    "공유용 키가 아직 만들어지지 않았습니다. 이 프로젝트에서 StrideAI 채팅 페이지를 한 번 여세요. 여기서 공유 채팅을 받을 수 있는 다른 사용자: {people}명, 나와 공유됨: {chats}개.",
+  checkSharedUnpublished:
+    "키가 이 프로젝트에 아직 게시되지 않았습니다. 여기서 StrideAI 채팅 페이지를 한 번 여세요. 여기서 공유 채팅을 받을 수 있는 다른 사용자: {people}명, 나와 공유됨: {chats}개.",
+  checkSharedKeyChanged: "공유한 사람의 키가 마지막으로 본 이후 바뀌어 나와 공유된 채팅 {count}개가 숨겨져 있습니다.",
   shareKeyChanged: "마지막으로 확인한 이후 상대방의 키가 변경되었습니다. 상대방에게 StrideAI를 열어 달라고 요청한 다음 다시 시도하세요.",
   shareButton: "{count}명과 공유",
   sharedFailed: "채팅을 공유할 수 없습니다: {error}",
