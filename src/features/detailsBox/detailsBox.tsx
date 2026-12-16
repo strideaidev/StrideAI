@@ -181,7 +181,8 @@ export function DetailsBox(): React.JSX.Element {
           (rollup.data.summary ? (
             <RollupBar summary={rollup.data.summary} capped={rollup.data.capped} />
           ) : (
-            <p className="box-note">{t("boxNoChildren")}</p>
+            // A task is the lowest level and never has items below it, so saying so would only be noise.
+            level !== "task" && <p className="box-note">{t("boxNoChildren")}</p>
           ))}
         {features?.related && project && (
           <React.Suspense fallback={null}>

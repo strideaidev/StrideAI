@@ -2,6 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.98.2
+
+- **Shared chats explain what is wrong.** On Azure DevOps Server, **Share** no longer hides when the browser can't encrypt: it says why, for example that the page must be opened over https. A short failure while reading your keys no longer creates new ones, which used to hide your shared chats from others. **Settings > Check setup** has two new rows that show whether encryption works, whether your keys are ready, and how many chats are shared with you or hidden.
+- **Trust a changed key.** When someone set StrideAI up again, their key changes and sharing with them stopped for good. The share list and the chat page now offer **Trust new key**, after which you can share with them again. Chats they signed with their old key still can't be opened.
+- **Fix:** after turning Quick sums on or off in **Settings > Features**, your first right-click on a backlog or board now shows the new menu.
+- **Fix:** the StrideAI box no longer says "Nothing below this item yet." on a Task, which never has items below it.
+
 ## 0.98.1
 
 - **A simpler first screen.** An empty chat now shows three ways in, each in its own colour: **Ask a question**, **Backlog from a document** and **One action, many items** (the Workbench). Under them, **What is your role?** offers every role in one row, with none picked for you, and the suggestions follow the role you pick. The message box is marked **Type your question here**. Search, favourites, team prompts and every other action are behind **See all actions** and the grid button in the message box.
