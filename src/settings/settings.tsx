@@ -389,8 +389,11 @@ export function SettingsPage({
     setStatus(undefined);
     try {
       const next = await saveSharedSection(project, (latest) => withSection(section, latest, draftClean));
-      // The context menu remembers Quick sums in this browser; tell it now, so your next right-click already follows.
-      if (section === "features") browserMemory(menuSwitchKey(project.id, "quickSums")).set(next.features.quickSums);
+      // The context menu remembers Quick sums and Print cards in this browser; tell it now, so your next right-click already follows.
+      if (section === "features") {
+        browserMemory(menuSwitchKey(project.id, "quickSums")).set(next.features.quickSums);
+        browserMemory(menuSwitchKey(project.id, "printCards")).set(next.features.printCards);
+      }
       justSaved.current = section;
       setStatus({ kind: "saved", text: t("statusSaved") });
       setBusy(false);

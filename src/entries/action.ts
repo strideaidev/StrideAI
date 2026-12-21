@@ -1,15 +1,18 @@
 // The StrideAI entries in the context menus of backlogs, boards, query results, and the query tree. Nothing runs here:
 // each entry opens the StrideAI hub with the picked items (or the query) and the action, where the normal agent loop,
-// cards, and approvals take over. No model call, no data read, until the person is on the StrideAI page. Quick sums is
-// the one entry that stays on the page: it opens a small dialog that adds up the picked items. The current backlogs,
+// cards, and approvals take over. No model call, no data read, until the person is on the StrideAI page. Quick sums and
+// Print cards stay on the page: one opens a small dialog that adds up the picked items, the other a side panel with
+// cards to print. The current backlogs,
 // boards and query results ask for the menu before they say what is picked, so each entry reads that when it is clicked.
 import * as SDK from "azure-devops-extension-sdk";
 import { CommonServiceIds } from "../platform/hostServices";
 import { hubUrl, WORKBENCH_ACTION_IDS } from "../platform/deepLink";
 import { AdoProject, initializeAdo } from "../platform/ado/core";
 import { savedSwitchOn } from "../platform/ado/projectSettings";
-import { openOwnDialog, showHostMessage } from "../platform/host";
+import { openOwnDialog, openOwnPanel, showHostMessage } from "../platform/host";
 import { sumsMenuLabel } from "../features/quickSums/menuLabel";
+import { printMenuLabel } from "../features/printCards/menuLabel";
+import { PRINT_LIMIT } from "../features/printCards/cards";
 import { SUMS_LIMIT } from "../features/quickSums/sums";
 import { pickedAtClick, pickedIds, pickedQuery } from "../lib/menuContext";
 import { browserMemory, menuSwitch, menuSwitchKey } from "../lib/menuSwitch";
@@ -40,22 +43,27 @@ function currentProject(): Promise<AdoProject> {
   return project;
 }
 
-let sumsOn: (() => Promise<boolean>) | undefined;
-/** Whether Quick sums is turned on for the project: the last known answer at once, read again on every page. */
-function quickSumsOn(): Promise<boolean> {
+type MenuSwitchName = "quickSums" | "printCards";
+const switches = new Map<MenuSwitchName, () => Promise<boolean>>();
+/** Whether a menu feature is turned on for the project: the last known answer at once, read again on every page. */
+function switchOn(name: MenuSwitchName): Promise<boolean> {
   let projectId: string | undefined;
   try {
     projectId = SDK.getWebContext().project?.id;
   } catch {
     // Older servers leave the project out of the handshake; the switch is then asked for on each page.
   }
-  sumsOn ??= menuSwitch(
-    () => currentProject().then((ado) => savedSwitchOn(ado, "quickSums")),
-    browserMemory(menuSwitchKey(projectId, "quickSums")),
-    undefined,
-    true,
-  );
-  return sumsOn();
+  let answer = switches.get(name);
+  if (!answer) {
+    answer = menuSwitch(
+      () => currentProject().then((ado) => savedSwitchOn(ado, name)),
+      browserMemory(menuSwitchKey(projectId, name)),
+      undefined,
+      true,
+    );
+    switches.set(name, answer);
+  }
+  return answer();
 }
 
 function culture(): string {
@@ -82,12 +90,15 @@ void SDK.ready().then(() => {
     SDK.register(id, () => ({ getMenuItems: (context: unknown) => items(context) }));
 
   // Asked as soon as the menu's page is there, so the answer is fresh by the time an entry is clicked.
-  void quickSumsOn();
+  void switchOn("quickSums");
+  void switchOn("printCards");
 
   register("strideai-item-menu", async (shown) => {
     const known = pickedIds(shown).length;
     const count = known === 1 ? "this item" : known ? `these ${known} items` : "the selected items";
     const sums = sumsMenuLabel(culture());
+    const print = printMenuLabel(culture());
+    const [sumsOn, printOn] = await Promise.all([switchOn("quickSums"), switchOn("printCards")]);
     const run = (action?: string) => (clicked: unknown) => {
       const picked = pickedAtClick(clicked, shown);
       if (picked.length) void open({ ids: picked, ...(action ? { action } : {}) });
@@ -110,7 +121,7 @@ void SDK.ready().then(() => {
               if (first) void open({ upload: first });
             },
           },
-          ...((await quickSumsOn())
+          ...(sumsOn
             ? [
                 {
                   id: "strideai-sums",
@@ -118,6 +129,17 @@ void SDK.ready().then(() => {
                   // One more than the dialog counts, so it can say when the selection was cut.
                   action: (clicked: unknown) =>
                     void openOwnDialog("sums-dialog", sums, { ids: pickedAtClick(clicked, shown, SUMS_LIMIT + 1) }),
+                },
+              ]
+            : []),
+          ...(printOn
+            ? [
+                {
+                  id: "strideai-print",
+                  text: print,
+                  // One more than the panel shows, so it can say when the selection was cut.
+                  action: (clicked: unknown) =>
+                    void openOwnPanel("print-panel", print, { ids: pickedAtClick(clicked, shown, PRINT_LIMIT + 1) }),
                 },
               ]
             : []),

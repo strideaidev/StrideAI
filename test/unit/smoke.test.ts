@@ -201,6 +201,8 @@ check(
       related: true,
       dashboards: true,
       alerts: true,
+      tagCleanup: true,
+      printCards: true,
       workStart: 9,
       workEnd: 17,
     }),
