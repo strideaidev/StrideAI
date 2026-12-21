@@ -7,11 +7,11 @@ const en = {
   pageHint:
     "Every tag in this project with how many items carry it. Tags that look like one tag written differently are grouped below. Nothing changes until you confirm a merge.",
   off: "Tag clean-up is turned off for this project. A project administrator can turn it on in StrideAI Settings > Features.",
-  reading: "Reading tagged items: {read} of {total}",
+  reading: "Reading work items: {read} of {total}",
   failed: "The tags could not be read: {error}",
   none: "No work item in this project has a tag yet.",
   summary: "{tags} tags on {items} items",
-  capped: "Counted on the {count} most recently changed tagged items.",
+  capped: "Counted on the {count} most recently changed items. A merge still finds every item with the tag.",
   reload: "Read again",
   cloudTitle: "Most used",
   groupsTitle: "Probably the same tag",

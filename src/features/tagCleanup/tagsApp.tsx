@@ -9,8 +9,8 @@ import { detectLanguage, getLanguage, loadLanguage, setLanguage } from "../../i1
 import { errorText } from "../../lib/errors";
 import { loadSettings } from "../../settings/settingsStore";
 import { finishStart } from "../../platform/startTimes";
-import { applyMerge, LoadedTags, loadTags, MergeResult } from "./loadTags";
-import { cloudSize, MergePlan, planMerge, tagGroups, tagNameProblem, TagUsage } from "./tags";
+import { applyMerge, LoadedTags, loadMergePlan, loadTags, MergeResult } from "./loadTags";
+import { cloudSize, MergePlan, tagGroups, tagNameProblem, TagUsage } from "./tags";
 import { tg } from "./text";
 
 /** Rows shown in the full list before the person narrows it. */
@@ -150,10 +150,18 @@ export function TagsApp(): React.JSX.Element {
     return (data?.usages || []).filter((usage) => !text || usage.name.toLowerCase().includes(text));
   }, [data, filter]);
 
-  const propose = (sources: string[], target: string) => {
-    if (!data || tagNameProblem(target)) return;
+  const propose = async (sources: string[], target: string) => {
+    if (!project || tagNameProblem(target)) return;
     setResult(undefined);
-    setPlan(planMerge(data.items, sources, target));
+    setError("");
+    setBusy({ done: 0 });
+    try {
+      setPlan(await loadMergePlan(project, sources, target));
+    } catch (reason) {
+      setError(tg("failed", { error: errorText(reason) }));
+    } finally {
+      setBusy(undefined);
+    }
   };
   const apply = async () => {
     if (!project || !plan) return;
@@ -214,7 +222,7 @@ export function TagsApp(): React.JSX.Element {
             <>
               <p className="hint">
                 {tg("summary", { tags: data.usages.length, items: data.items.length })}
-                {data.capped ? ` ${tg("capped", { count: data.items.length })}` : ""}
+                {data.capped ? ` ${tg("capped", { count: data.scanned })}` : ""}
               </p>
               <section className="card">
                 <h2>{tg("cloudTitle")}</h2>
@@ -255,7 +263,7 @@ export function TagsApp(): React.JSX.Element {
                           className="btn btn-small btn-ghost"
                           disabled={!!busy}
                           onClick={() =>
-                            propose(
+                            void propose(
                               group.tags.map((tag) => tag.name),
                               group.tags[0].name,
                             )
@@ -293,7 +301,7 @@ export function TagsApp(): React.JSX.Element {
                         type="button"
                         className="btn btn-small"
                         disabled={!!busy || !!tagNameProblem(name)}
-                        onClick={() => propose(picked, name)}
+                        onClick={() => void propose(picked, name)}
                       >
                         {tg("mergeSelected")}
                       </button>

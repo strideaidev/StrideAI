@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { LANGUAGES } from "../../src/i18n";
-import { applyMerge, inBatches, loadTags, TAGGED_QUERY } from "../../src/features/tagCleanup/loadTags";
+import { applyMerge, inBatches, loadMergePlan, loadTags, SCAN_QUERY, taggedWithQuery } from "../../src/features/tagCleanup/loadTags";
 import {
   cloudSize,
   countTags,
@@ -129,7 +129,13 @@ check(
 );
 
 // The query is valid WIQL.
-check("tagged items query has a valid shape", !wiqlProblem(TAGGED_QUERY), wiqlProblem(TAGGED_QUERY));
+// Azure DevOps refuses <> '', IS NOT EMPTY and CONTAINS '' on System.Tags (live check, 21 Dec 2026).
+check("the counting query has a valid shape and no tag condition", !wiqlProblem(SCAN_QUERY) && !SCAN_QUERY.includes("System.Tags"));
+check(
+  "the per-tag query escapes quotes",
+  taggedWithQuery(" it's ").endsWith("[System.Tags] CONTAINS 'it''s'") && !wiqlProblem(taggedWithQuery("x")),
+  taggedWithQuery(" it's "),
+);
 
 // Batches keep their order and their limit.
 void (async () => {
@@ -146,11 +152,24 @@ void (async () => {
 
   // Reading and writing through a mocked Azure DevOps.
   const project = { id: "p1", name: "Shop", collectionUri: "https://dev.azure.com/contoso/" };
-  const items: Record<number, { rev: number; tags: string }> = { 1: { rev: 2, tags: "Front-end; api" }, 2: { rev: 5, tags: "frontend" } };
+  const items: Record<number, { rev: number; tags: string }> = {
+    1: { rev: 2, tags: "Front-end; api" },
+    2: { rev: 5, tags: "frontend" },
+    3: { rev: 1, tags: "" },
+  };
+  const wiql: string[] = [];
   const patches: { id: number; body: unknown[] }[] = [];
   (globalThis as any).fetch = async (url: string, init?: RequestInit) => {
     const json = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code });
-    if (url.includes("/wiql")) return json({ workItems: [{ id: 1 }, { id: 2 }] });
+    if (url.includes("/wiql")) {
+      const query = JSON.parse(String(init?.body)).query as string;
+      wiql.push(query);
+      const named = /CONTAINS '([^']*)'/.exec(query)?.[1];
+      const ids = Object.keys(items)
+        .map(Number)
+        .filter((id) => !named || items[id].tags.toLowerCase().split("; ").includes(named.toLowerCase()));
+      return json({ workItems: ids.map((id) => ({ id })) });
+    }
     if (init?.method === "PATCH") {
       const id = Number(/workitems\/(\d+)/.exec(url)?.[1]);
       const body = JSON.parse(String(init.body)) as { op: string; path: string; value: unknown }[];
@@ -167,8 +186,14 @@ void (async () => {
     return json({}, 404);
   };
   const loaded = await loadTags(project as any);
-  check("loads tags from the tagged items", loaded.usages.length === 3 && loaded.items.length === 2 && !loaded.capped, loaded);
-  const merge = planMerge(loaded.items, ["Front-end", "frontend"], "frontend");
+  check(
+    "counts keep only the tagged items",
+    loaded.usages.length === 3 && loaded.items.length === 2 && loaded.scanned === 3 && !loaded.capped,
+    loaded,
+  );
+  const merge = await loadMergePlan(project as any, ["Front-end", "frontend"], "frontend");
+  check("a merge asks for each tag by name", wiql.filter((query) => query.includes("CONTAINS")).length === 2, wiql);
+  check("the plan holds the items with a source tag", merge.changes.map((change) => change.id).join(",") === "1", merge);
   // Someone changes item 1 after it was read.
   items[1] = { rev: 3, tags: "Front-end; api; urgent" };
   const result = await applyMerge(project as any, merge);

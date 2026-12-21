@@ -135,7 +135,7 @@ export function cardsHtml(cards: PrintCard[], colours: Map<number, string>, size
 export function printablePage(cards: PrintCard[], colours: Map<number, string>, size: CardSize, title: string): string {
   return (
     `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>` +
-    `<style>body{margin:0;padding:10mm;background:#fff}${CARD_CSS}</style></head>` +
+    `<style>body{margin:0 auto;padding:10mm;max-width:190mm;background:#fff}${CARD_CSS}</style></head>` +
     `<body><main class="print-sheet">${cardsHtml(cards, colours, size)}</main></body></html>`
   );
 }

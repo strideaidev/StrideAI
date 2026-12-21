@@ -1,15 +1,19 @@
-// Reads the project's tagged work items and applies a tag merge. Reads go in batches of 200 a few at a time; each change
-// is one work item save that checks the item's revision first, so a tag someone changed meanwhile is read again, not
-// overwritten.
+// Reads the project's tagged work items and applies a tag merge. Reads go in batches of 200 a few at a time. A merge
+// first asks for every item that carries one of its tags, by name, so it reaches items past the counting limit too; each
+// change is one work item save that checks the item's revision first, so a tag someone changed meanwhile is read again,
+// not overwritten.
 import { AdoProject, getWorkItemsBatch, queryIds } from "../../platform/ado";
-import { apiUrl, request } from "../../platform/ado/core";
+import { apiUrl, escapeWiqlString, request } from "../../platform/ado/core";
 import { errorText } from "../../lib/errors";
-import { countTags, mergedTags, MergePlan, TAG_SCAN_LIMIT, TaggedItem, TagUsage } from "./tags";
+import { countTags, mergedTags, MergePlan, planMerge, splitTags, TAG_SCAN_LIMIT, TaggedItem, TagUsage } from "./tags";
 
 export interface LoadedTags {
+  /** The items that carry at least one tag. */
   items: TaggedItem[];
   usages: TagUsage[];
-  /** More tagged items exist than were read. */
+  /** Work items read to find them. */
+  scanned: number;
+  /** The project has more items than were read. */
   capped: boolean;
 }
 
@@ -27,23 +31,38 @@ export async function inBatches<T, R>(entries: T[], limit: number, work: (entry:
   return results;
 }
 
-export const TAGGED_QUERY =
-  "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.Tags] <> '' ORDER BY [System.ChangedDate] DESC";
+/** Every item of the project, newest change first. "Has a tag" can't be asked in WIQL, so the tags are read from each item. */
+export const SCAN_QUERY = "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project ORDER BY [System.ChangedDate] DESC";
 
-export async function loadTags(project: AdoProject, onProgress?: (read: number, total: number) => void): Promise<LoadedTags> {
-  const ids = await queryIds(project, TAGGED_QUERY, TAG_SCAN_LIMIT + 1);
-  const wanted = ids.slice(0, TAG_SCAN_LIMIT);
+/** The items that carry one tag. For System.Tags, Contains matches a whole tag, never part of one. */
+export function taggedWithQuery(tag: string): string {
+  return `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.Tags] CONTAINS '${escapeWiqlString(tag.trim())}'`;
+}
+
+async function readTags(project: AdoProject, ids: number[], onProgress?: (read: number) => void): Promise<TaggedItem[]> {
   const batches: number[][] = [];
-  for (let index = 0; index < wanted.length; index += 200) batches.push(wanted.slice(index, index + 200));
+  for (let index = 0; index < ids.length; index += 200) batches.push(ids.slice(index, index + 200));
   let read = 0;
   const results = await inBatches(batches, 4, async (batch) => {
     const items = await getWorkItemsBatch(project, batch, ["System.Tags"]);
     read += batch.length;
-    onProgress?.(read, wanted.length);
+    onProgress?.(read);
     return items;
   });
-  const items = results.flat().map((item) => ({ id: item.id, rev: item.rev, tags: String(item.fields["System.Tags"] || "") }));
-  return { items, usages: countTags(items), capped: ids.length > TAG_SCAN_LIMIT };
+  return results.flat().map((item) => ({ id: item.id, rev: item.rev, tags: String(item.fields["System.Tags"] || "") }));
+}
+
+export async function loadTags(project: AdoProject, onProgress?: (read: number, total: number) => void): Promise<LoadedTags> {
+  const ids = await queryIds(project, SCAN_QUERY, TAG_SCAN_LIMIT);
+  const items = (await readTags(project, ids, (read) => onProgress?.(read, ids.length))).filter((item) => splitTags(item.tags).length);
+  return { items, usages: countTags(items), scanned: ids.length, capped: ids.length >= TAG_SCAN_LIMIT };
+}
+
+/** What merging `sources` into `target` changes, read fresh: every item that carries one of the source tags. */
+export async function loadMergePlan(project: AdoProject, sources: string[], target: string): Promise<MergePlan> {
+  const lists = await inBatches(sources, 4, (source) => queryIds(project, taggedWithQuery(source), TAG_SCAN_LIMIT));
+  const ids = [...new Set(lists.flat())];
+  return planMerge(await readTags(project, ids), sources, target);
 }
 
 export interface MergeResult {

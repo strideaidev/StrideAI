@@ -11969,6 +11969,12 @@ body[data-mode="sums"] #root {
 .tags-table th:first-child {
   width: 28px;
 }
+.tags-table td:nth-child(2),
+.tags-table th:nth-child(2) {
+  width: 50%;
+  text-align: left;
+  white-space: normal;
+}
 .tags-count {
   display: flex;
   align-items: center;
@@ -12001,6 +12007,9 @@ body[data-mode="sums"] #root {
   flex-direction: column;
   gap: 6px;
   margin-bottom: 14px;
+}
+.print-controls .btn {
+  white-space: nowrap;
 }
 .print-choice {
   display: inline-flex;

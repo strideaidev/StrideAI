@@ -2,8 +2,12 @@
 // what merging some tags into one does to an item's tag list. No AI: the groups come from fixed rules that a person
 // can check by eye (separators, plurals, one typo), and nothing changes until they apply a merge.
 
-/** At most this many tagged items are read, the most recently changed first. */
-export const TAG_SCAN_LIMIT = 10000;
+/**
+ * At most this many work items are read for the counts, the most recently changed first. WIQL can't ask for "has a tag"
+ * (Azure DevOps refuses every operator for that on System.Tags), so the count reads items and keeps the tagged ones. A
+ * merge doesn't depend on this limit: it asks for the items of each tag by name.
+ */
+export const TAG_SCAN_LIMIT = 20000;
 /** Azure DevOps refuses longer tags. */
 export const TAG_MAX_LENGTH = 400;
 
