@@ -12008,8 +12008,12 @@ body[data-mode="sums"] #root {
   gap: 6px;
   margin-bottom: 14px;
 }
-.print-controls .btn {
-  white-space: nowrap;
+.print-buttons {
+  display: inline-flex;
+  gap: 8px;
+}
+.print-controls .input {
+  height: 32px;
 }
 .print-choice {
   display: inline-flex;

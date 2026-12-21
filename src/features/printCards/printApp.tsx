@@ -93,12 +93,14 @@ function Cards({ data }: { data: LoadedCards }): React.JSX.Element {
               <option value="small">{pc("small")}</option>
             </select>
           </label>
-          <button type="button" className="btn btn-small" title={pc("printHint")} onClick={() => window.print()}>
-            {pc("print")}
-          </button>
-          <button type="button" className="btn btn-small btn-ghost" title={pc("downloadHint")} onClick={download}>
-            {pc("download")}
-          </button>
+          <span className="print-buttons">
+            <button type="button" className="btn btn-small btn-primary" title={pc("printHint")} onClick={() => window.print()}>
+              {pc("print")}
+            </button>
+            <button type="button" className="btn btn-small" title={pc("downloadHint")} onClick={download}>
+              {pc("download")}
+            </button>
+          </span>
         </div>
         <small className="hint">{pc("printHint")}</small>
         {legend.length > 0 && (

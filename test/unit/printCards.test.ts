@@ -118,7 +118,7 @@ void (async () => {
     check(`${language.code}: the menu has its label`, !!PRINT_MENU_LABEL[language.code]);
   }
   check("menu label for a culture", printMenuLabel("de-DE") === "Karten drucken" && printMenuLabel("nl-NL") === "Print cards");
-  check("text fills in", pc("count", { count: 4 }, "en") === "4 cards");
+  check("text fills in", pc("count", { count: 4 }, "en") === "Cards: 4");
   check("Print cards is on by default", normalizeFeatures({}).printCards === true);
   check("a saved off stays off", normalizeFeatures({ defaults: 2, printCards: false }).printCards === false);
 

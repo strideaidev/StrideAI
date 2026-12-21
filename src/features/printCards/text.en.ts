@@ -6,7 +6,7 @@ const en = {
   off: "Print cards is turned off for this project. A project administrator can turn it on in StrideAI Settings > Features.",
   none: "No work items were selected.",
   failed: "The selected items could not be read: {error}",
-  count: "{count} cards",
+  count: "Cards: {count}",
   colourBy: "Colour by",
   byParent: "Parent",
   byType: "Type",
