@@ -2,6 +2,13 @@
 
 Release notes for StrideAI, newest first. The Marketplace page describes the features; this file records what changed in each version.
 
+## 0.99.0
+
+Both new features are on for every project. A project administrator can turn either off in **Settings > Features**.
+
+- **Tag clean-up.** A new **Tags** page in the StrideAI section lists every tag with how many items carry it and a cloud of the most used. It groups tags that are one tag written differently, such as front-end, Frontend and front end, or one typo apart. **Merge into** on a group, or pick tags and merge or rename them. A confirm step says how many items change, and an item someone changed in the meantime is read again first. No AI.
+- **Print cards.** **Print cards** in the StrideAI menu on backlogs, boards and query results opens wall board cards for up to 200 picked items, with ID, type, state, title, parent, tags, owner and estimate. Colour them by parent or type and pick one of three sizes. **Print** opens the print window (Save as PDF works there) and **Download page** saves the cards to print later.
+
 ## 0.98.2
 
 - **Shared chats explain what is wrong.** On Azure DevOps Server, **Share** no longer hides when the browser can't encrypt: it says why, for example that the page must be opened over https. A short failure while reading your keys no longer creates new ones, which used to hide your shared chats from others. **Settings > Check setup** has two new rows that show whether encryption works, whether your keys are ready, and how many chats are shared with you or hidden.
