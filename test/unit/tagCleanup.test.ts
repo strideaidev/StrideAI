@@ -176,7 +176,11 @@ void (async () => {
       patches.push({ id, body });
       const test = body.find((op) => op.op === "test");
       if (test && test.value !== items[id].rev) return json({ message: "TF26071: This work item has been changed by someone else" }, 409);
-      items[id] = { rev: items[id].rev + 1, tags: String(body.find((op) => op.path === "/fields/System.Tags")?.value) };
+      const write = body.find((op) => op.path === "/fields/System.Tags");
+      // Like Azure DevOps: "add" on System.Tags appends to the tags already there, "replace" sets them.
+      const value = String(write?.value);
+      const tags = write?.op === "add" ? [...new Set([...items[id].tags.split("; "), ...value.split("; ")])].join("; ") : value;
+      items[id] = { rev: items[id].rev + 1, tags };
       return json({ id, rev: items[id].rev, fields: {} });
     }
     if (url.includes("/workitems?")) {
@@ -207,6 +211,11 @@ void (async () => {
     patches.every((patch) => patch.body.some((op: any) => op.op === "test" && op.path === "/rev")),
   );
   check("item 2 needed no change", !patches.some((patch) => patch.id === 2));
+  check(
+    "every save replaces the tags instead of adding to them",
+    patches.every((patch) => patch.body.some((op: any) => op.op === "replace" && op.path === "/fields/System.Tags")),
+    patches,
+  );
 
   // Words, switch and manifest.
   const keys = Object.keys(en) as (keyof typeof en)[];

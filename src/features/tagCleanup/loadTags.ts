@@ -78,7 +78,8 @@ async function saveTags(project: AdoProject, id: number, rev: number | undefined
     headers: { "Content-Type": "application/json-patch+json" },
     body: JSON.stringify([
       ...(rev !== undefined ? [{ op: "test", path: "/rev", value: rev }] : []),
-      { op: "add", path: "/fields/System.Tags", value: tags },
+      // "replace", not "add": on System.Tags Azure DevOps treats "add" as append and keeps the old tags.
+      { op: "replace", path: "/fields/System.Tags", value: tags },
     ]),
   });
 }
