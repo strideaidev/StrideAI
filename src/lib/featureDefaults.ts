@@ -5,7 +5,17 @@
 export const FEATURE_DEFAULTS = 2;
 
 /** The newer switches, off by default before 0.98.0 and on since. */
-export const NEWER_SWITCHES = ["quickSums", "taskTemplates", "sprintGoals", "checklists", "related", "dashboards", "alerts"] as const;
+export const NEWER_SWITCHES = [
+  "quickSums",
+  "taskTemplates",
+  "sprintGoals",
+  "checklists",
+  "related",
+  "dashboards",
+  "alerts",
+  "tagCleanup",
+  "printCards",
+] as const;
 
 /**
  * Whether a newer switch is on in saved settings: on unless saved as false under the current defaults. A false saved

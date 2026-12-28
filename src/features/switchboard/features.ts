@@ -40,6 +40,10 @@ export interface FeatureSettings {
   dashboards: boolean;
   /** Notify me: email alerts each person sets up for themselves. On unless turned off. */
   alerts: boolean;
+  /** Tag clean-up: the Tags page, which merges and renames tags on items after the person confirms. On unless turned off. */
+  tagCleanup: boolean;
+  /** Print cards: wall board cards for the selected items, from the context menu. On unless turned off. */
+  printCards: boolean;
   /**
    * Which defaults the saved switches were chosen under. 2 since 0.98.0, when the newer features became on by default:
    * before that a saved false only meant nobody had turned the feature on yet, so it does not count as turned off.
@@ -69,6 +73,8 @@ export const DEFAULT_FEATURES: FeatureSettings = {
   related: true,
   dashboards: true,
   alerts: true,
+  tagCleanup: true,
+  printCards: true,
   workStart: 9,
   workEnd: 17,
 };
@@ -106,6 +112,8 @@ export function normalizeFeatures(value: unknown): FeatureSettings {
     related: newerOn(source, "related"),
     dashboards: newerOn(source, "dashboards"),
     alerts: newerOn(source, "alerts"),
+    tagCleanup: newerOn(source, "tagCleanup"),
+    printCards: newerOn(source, "printCards"),
     ...workHours(source),
   };
 }

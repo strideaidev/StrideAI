@@ -160,6 +160,12 @@ export async function openOwnDialog(name: string, title: string, configuration: 
   layout.openCustomDialog(ownContribution(name), { title, configuration, lightDismiss: true });
 }
 
+/** Opens one of StrideAI's small pages in a large side panel over the host page, handing it `configuration`. */
+export async function openOwnPanel(name: string, title: string, configuration: unknown): Promise<void> {
+  const layout = await SDK.getService<PageLayoutService>(CommonServiceIds.HostPageLayoutService);
+  layout.openPanel(ownContribution(name), { title, size: 2, configuration, lightDismiss: true });
+}
+
 /** Says one thing in the host's own message box, for pages that have nowhere of their own to say it. */
 export async function showHostMessage(title: string, message: string): Promise<void> {
   const layout = await SDK.getService<PageLayoutService>(CommonServiceIds.HostPageLayoutService);

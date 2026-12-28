@@ -9,6 +9,8 @@ import { ct } from "../checklists/text";
 import { rt } from "../related/text";
 import { dt } from "../dashboards/text";
 import { at } from "../alerts/text";
+import { tg } from "../tagCleanup/text";
+import { pc } from "../printCards/text";
 
 /** 0:00 to 24:00, the choices for the start and end of the working day. */
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
@@ -259,6 +261,28 @@ export function FeaturesTab({
           <span>
             <strong>{at("featureTitle")}</strong>
             <small>{at("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.tagCleanup}
+            onChange={(event) => onChange({ ...features, tagCleanup: event.target.checked })}
+          />
+          <span>
+            <strong>{tg("featureTitle")}</strong>
+            <small>{tg("featureHint")}</small>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={features.printCards}
+            onChange={(event) => onChange({ ...features, printCards: event.target.checked })}
+          />
+          <span>
+            <strong>{pc("featureTitle")}</strong>
+            <small>{pc("featureHint")}</small>
           </span>
         </label>
         <label className="check">

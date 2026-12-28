@@ -32,6 +32,9 @@ import { GOAL_TEXT_TRANSLATIONS } from "../../src/features/sprintGoals/text.tran
 import { CHECKLIST_MESSAGES } from "../../src/features/checklists/messages";
 import { CHECKLIST_TEXT_TRANSLATIONS } from "../../src/features/checklists/text.translations";
 import { RELATED_TEXT_TRANSLATIONS } from "../../src/features/related/text.translations";
+import { TAGS_TEXT_TRANSLATIONS } from "../../src/features/tagCleanup/text.translations";
+import { PRINT_TEXT_TRANSLATIONS } from "../../src/features/printCards/text.translations";
+import { PRINT_MENU_LABEL } from "../../src/features/printCards/menuLabel";
 import { TASK_TEMPLATE_MESSAGES } from "../../src/features/taskTemplates/messages";
 import { TEMPLATE_TEXT_TRANSLATIONS } from "../../src/features/taskTemplates/text.translations";
 import { TEAM_MEMORY_MESSAGES } from "../../src/features/teamMemory/messages";
@@ -122,6 +125,8 @@ const ZH_TABLES: Record<string, unknown> = {
   taskTemplates: [TASK_TEMPLATE_MESSAGES.zh, TEMPLATE_TEXT_TRANSLATIONS.zh],
   checklists: [CHECKLIST_MESSAGES.zh, CHECKLIST_TEXT_TRANSLATIONS.zh],
   related: RELATED_TEXT_TRANSLATIONS.zh,
+  tagCleanup: TAGS_TEXT_TRANSLATIONS.zh,
+  printCards: [PRINT_TEXT_TRANSLATIONS.zh, PRINT_MENU_LABEL.zh],
   teamMemory: TEAM_MEMORY_MESSAGES.zh,
   testReport: TEST_REPORT_MESSAGES.zh,
   testReportCard: REPORT_TEXT_TRANSLATIONS.zh,

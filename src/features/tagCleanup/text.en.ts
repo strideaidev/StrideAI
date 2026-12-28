@@ -1,0 +1,47 @@
+// The Tags page's own words. They load with the page and with Settings, not with the chat.
+const en = {
+  featureTitle: "Tag clean-up",
+  featureHint:
+    "A Tags page in the StrideAI section: every tag with how many items carry it, tags that look like the same tag written differently, and merging or renaming tags on every item at once after you confirm. Uses no AI.",
+  title: "Tags",
+  pageHint:
+    "Every tag in this project with how many items carry it. Tags that look like one tag written differently are grouped below. Nothing changes until you confirm a merge.",
+  off: "Tag clean-up is turned off for this project. A project administrator can turn it on in StrideAI Settings > Features.",
+  reading: "Reading work items: {read} of {total}",
+  failed: "The tags could not be read: {error}",
+  none: "No work item in this project has a tag yet.",
+  summary: "{tags} tags on {items} items",
+  capped: "Counted on the {count} most recently changed items. A merge still finds every item with the tag.",
+  reload: "Read again",
+  cloudTitle: "Most used",
+  groupsTitle: "Probably the same tag",
+  groupsNone: "No tags look alike.",
+  reasonSpelling: "Same word, written differently",
+  reasonTypo: "One letter apart",
+  mergeGroup: "Merge into {tag}",
+  allTitle: "All tags",
+  filter: "Find a tag",
+  colTag: "Tag",
+  colItems: "Items",
+  shownOf: "Showing {shown} of {total}. Find a tag to narrow the list.",
+  selected: "{count} selected",
+  newName: "New name",
+  mergeSelected: "Merge or rename",
+  clear: "Clear",
+  confirmTitle: "Confirm the change",
+  confirmText: "Items that will get {target} in place of {sources}: {count}.",
+  confirmNote: "Each item is saved once, by you, and shows the change in its history. Items you can't edit are listed afterwards.",
+  apply: "Change the items ({count})",
+  cancel: "Cancel",
+  nothingToChange: "No item needs a change: these tags are already written that way.",
+  applying: "Changing items: {done} of {total}",
+  doneText: "Items changed: {count}.",
+  skippedText: "Items that already had the change: {count}.",
+  failedText: "Items that could not be changed: {count}.",
+  nameEmpty: "Type the tag to keep.",
+  nameSeparator: "A tag can't contain ; or ,",
+  nameLong: "A tag can be at most 400 characters long.",
+};
+
+export type TagsTextKey = keyof typeof en;
+export default en;

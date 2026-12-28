@@ -326,6 +326,15 @@
       }
     },
     {
+      "id": "strideai-print-panel",
+      "type": "ms.vss-web.external-content",
+      "description": "Print cards: wall board cards for the work items picked in the context menu, in a side panel.",
+      "targets": [],
+      "properties": {
+        "uri": "dist/print.html"
+      }
+    },
+    {
       "id": "strideai-pull-request-tab",
       "type": "ms.vss-web.tab",
       "targets": [
@@ -387,6 +396,20 @@
         "order": 5,
         "iconName": "Ribbon",
         "uri": "dist/maturity.html"
+      }
+    },
+    {
+      "id": "strideai-tags-hub",
+      "type": "ms.vss-web.hub",
+      "description": "Tag clean-up: every tag with its use, look-alike tags, and merging or renaming tags after you confirm.",
+      "targets": [
+        ".strideai-hub-group"
+      ],
+      "properties": {
+        "name": "Tags",
+        "order": 6,
+        "iconName": "Tag",
+        "uri": "dist/tags.html"
       }
     },
     {

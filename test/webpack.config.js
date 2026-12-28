@@ -69,6 +69,8 @@ const SUITES = {
   stability: "sdkModels",
   firstUse: "sdkModels",
   quickSums: "sdkModels",
+  tagCleanup: "sdkModels",
+  printCards: "sdkModels",
   taskTemplates: "sdkModels",
   checklists: "sdkModels",
   sprintGoals: "sdkModels",
