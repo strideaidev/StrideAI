@@ -50,6 +50,7 @@ StrideAI läuft vollständig in Ihrem Browser mit **Ihren eigenen Modellen**: Az
 - **Lieferung sichtbar**: auf jedem Work Item die Pull Requests, Builds und Umgebungen, die eine Änderung erreicht hat, ein Lieferweg von Shaped bis Done, was sich seit Ihrem letzten Besuch geändert hat, und *Implement*, das nach Ihrer Freigabe einen Draft-Pull-Request öffnet.
 - **Testen am Work Item**: Testfortschritt und -verlauf, Tests ausführen und Ergebnisse erfassen sowie ein Testabschlussbericht als Word-Dokument für Audits.
 - **Teamzustand ohne KI-Schätzungen**: Reifegrad für ein Team, einen Bereich oder ein Produkt und wohin die echten Stunden gingen, als Hub-Seiten und Dashboard-Widgets.
+- **Sprint- und Board-Helfer ohne KI**: Sprintziele, Schnellsummen einer Auswahl, Aufgabenvorlagen, Checklisten mit Definition of Ready und Done, ähnliche Elemente, eine Seite Tags zum Zusammenführen ähnlicher Tags und Karten für die Wand zum Drucken.
 - **Azure DevOps Services und Azure DevOps Server 2020 und neuer**, in den 13 Sprachen von Azure DevOps.
 
 ## Loslegen

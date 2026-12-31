@@ -50,6 +50,7 @@ Il fonctionne entièrement dans votre navigateur avec **vos propres modèles** :
 - **La livraison visible** : sur chaque élément de travail, les pull requests, builds et environnements atteints par un changement, un parcours de livraison de Shaped à Done, ce qui a changé depuis votre dernière visite, et *Implement* qui ouvre une pull request brouillon après votre approbation.
 - **Les tests sur l'élément de travail** : avancement et historique des tests, exécution des tests avec saisie des résultats, et un rapport de synthèse des tests en document Word pour les audits.
 - **La santé de l'équipe sans devinettes de l'IA** : score de maturité d'une équipe, d'une zone ou d'un produit, et où sont vraiment passées les heures, en pages et en widgets de tableau de bord.
+- **Aides pour le sprint et le tableau, sans IA** : objectifs de sprint, sommes rapides d’une sélection, modèles de tâches, listes de contrôle avec Definition of Ready et Done, éléments similaires, une page Étiquettes pour fusionner les étiquettes semblables et des cartes murales à imprimer.
 - **Azure DevOps Services et Azure DevOps Server 2020 et versions ultérieures**, dans les 13 langues d'Azure DevOps.
 
 ## Démarrer

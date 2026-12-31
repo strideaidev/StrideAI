@@ -50,6 +50,7 @@ StrideAI działa w całości w Twojej przeglądarce z **Twoimi własnymi modelam
 - **Widoczne dostarczanie**: na każdym elemencie roboczym pull requesty, buildy i środowiska, do których dotarła zmiana, ścieżka dostarczenia od Shaped do Done, co się zmieniło od Twojej ostatniej wizyty, oraz *Implement*, który po Twojej akceptacji otwiera roboczy pull request.
 - **Testy na elemencie roboczym**: postęp i historia testów, uruchamianie testów i zapis wyników oraz raport podsumowujący testy jako dokument Word do audytów.
 - **Kondycja zespołu bez zgadywania przez AI**: ocena dojrzałości zespołu, obszaru lub produktu oraz to, na co naprawdę poszły godziny, na stronach i w widżetach pulpitu.
+- **Pomoc przy sprintach i tablicach bez AI**: cele sprintu, szybkie sumy zaznaczenia, szablony zadań, listy kontrolne z Definition of Ready i Done, podobne elementy, strona Tagi do scalania podobnych tagów i karty na tablicę ścienną do wydruku.
 - **Azure DevOps Services i Azure DevOps Server 2020 lub nowszy**, w 13 językach dostępnych w Azure DevOps.
 
 ## Pierwsze kroki

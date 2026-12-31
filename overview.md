@@ -127,6 +127,18 @@ Every change these cards propose waits for your approval, and the chat can run t
 
 You don't have to open StrideAI first. Select items on a backlog, a board, or in query results, right-click, and the **StrideAI** menu runs a health check, improves them, adds acceptance criteria, translates, writes a digest, or finds duplicates. A saved query has **Open in StrideAI Workbench** in its menu. The hub opens with the items picked and the result on its way; changes still wait for your approval.
 
+### Sprint and board helpers, no AI needed
+
+Small jobs that used to need a separate extension each. All are on by default, and each has its own switch in **Settings → Features**:
+
+- **Sprint goals**: one goal per team per sprint, on a Goal tab of the sprint page, in the StrideAI box and as a dashboard widget, with an AI draft if you want one.
+- **Quick sums**: select items on a backlog, a board or in query results, and the right-click menu shows their totals.
+- **Task templates**: add a saved set of child tasks to a story or bug in one click, edited in an outline before one approval.
+- **Checklists**: Definition of Ready, Definition of Done and checklists per work item type and team in the StrideAI box, with a warning when work starts or ends with lines open.
+- **Parent and similar items**: the parent's progress and up to three items that read most like this one, with **Mark as duplicate**.
+- **Tag clean-up**: a **Tags** page with every tag and how often it is used, look-alike tags grouped, and merge or rename on every item at once after you confirm.
+- **Print cards**: wall board cards for up to 200 picked items from the right-click menu, coloured by parent or type, to print or save as a PDF.
+
 ### Workbench: one action on a whole sprint
 
 In the StrideAI hub, **Workbench** takes a sprint, a saved query, or a list of IDs and runs one action on all of them: a health check through a lens, improving the weak parts, adding missing acceptance criteria, translating, a stakeholder digest, or a duplicate sweep. Changes arrive as one bulk run you approve once.

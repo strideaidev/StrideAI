@@ -51,6 +51,7 @@ It runs entirely in your browser with **your own models**: Azure OpenAI, Microso
 - **Testing on the work item**: test progress and history, run tests and record results, and a test summary report as a Word document for audits.
 - **Team health without AI guesswork**: maturity scores for a team, area, or product, and where the real hours went, on hub pages and dashboard widgets.
 - **Quality & roles**: visual reports for QA, Product Owners, Scrum Masters, managers, and Release Train Engineers, built from your project data.
+- **Sprint and board helpers without AI**: sprint goals, quick sums of a selection, task templates, checklists with Definition of Ready and Done, similar items, a Tags page to merge look-alike tags, and wall board cards to print.
 - **Works where you work**: Azure DevOps Services and Azure DevOps Server 2020 and later, in the 13 languages Azure DevOps offers.
 
 | Stand-up and sprint health | Plan the work inside a work item |

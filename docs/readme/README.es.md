@@ -50,6 +50,7 @@ Funciona por completo en tu navegador con **tus propios modelos**: Azure OpenAI,
 - **La entrega a la vista**: en cada elemento de trabajo, las pull requests, compilaciones y entornos a los que llegó un cambio, un recorrido de entrega de Shaped a Done, qué cambió desde su última visita, e *Implement*, que abre una pull request en borrador tras su aprobación.
 - **Pruebas en el elemento de trabajo**: progreso e historial de pruebas, ejecutar pruebas y registrar resultados, y un informe resumen de pruebas como documento Word para auditorías.
 - **La salud del equipo sin conjeturas de IA**: puntuación de madurez de un equipo, un área o un producto, y adónde fueron realmente las horas, en páginas y widgets de panel.
+- **Ayudas para sprints y paneles sin IA**: objetivos de sprint, sumas rápidas de una selección, plantillas de tareas, listas de comprobación con Definition of Ready y Done, elementos similares, una página Etiquetas para combinar etiquetas parecidas y tarjetas para la pared para imprimir.
 - **Azure DevOps Services y Azure DevOps Server 2020 y posteriores**, en los 13 idiomas de Azure DevOps.
 
 ## Empezar
