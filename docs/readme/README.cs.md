@@ -50,6 +50,7 @@ StrideAI běží celé ve vašem prohlížeči s **vašimi vlastními modely**: 
 - **Dodání na očích**: u každé pracovní položky pull requesty, buildy a prostředí, kam se změna dostala, cesta dodání od Shaped po Done, co se změnilo od vaší poslední návštěvy, a *Implement*, který po vašem schválení otevře koncept pull requestu.
 - **Testování u pracovní položky**: průběh a historie testů, spouštění testů se záznamem výsledků a souhrnná zpráva o testech jako dokument Word pro audity.
 - **Zdraví týmu bez hádání AI**: skóre zralosti týmu, oblasti nebo produktu a kam doopravdy šly hodiny, na stránkách i ve widgetech řídicího panelu.
+- **Pomocníci pro sprint a tabuli bez AI**: cíle sprintu, rychlé součty výběru, šablony úkolů, kontrolní seznamy s Definition of Ready a Done, podobné položky, stránka Štítky ke sloučení podobných štítků a karty na nástěnku k tisku.
 - **Azure DevOps Services a Azure DevOps Server 2020 a novější**, ve 13 jazycích, které nabízí Azure DevOps.
 
 ## Začínáme

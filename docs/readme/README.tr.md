@@ -50,6 +50,7 @@ Tamamen tarayıcınızda, **kendi modellerinizle** çalışır: Azure OpenAI, Mi
 - **Teslimatı görün**: her iş öğesinde bir değişikliğin ulaştığı pull request'ler, derlemeler ve ortamlar, Shaped'den Done'a teslimat yolu, son ziyaretinizden beri neyin değiştiği ve onayınızdan sonra taslak pull request açan *Implement*.
 - **İş öğesinde test**: test ilerlemesi ve geçmişi, testleri çalıştırıp sonuçları kaydetme ve denetimler için Word belgesi olarak test özet raporu.
 - **Yapay zekâ tahmini olmadan takım sağlığı**: bir takım, alan ya da ürün için olgunluk puanı ve gerçek saatlerin nereye gittiği; hub sayfalarında ve pano widget'larında.
+- **Yapay zekâsız sprint ve pano yardımcıları**: sprint hedefleri, seçim için hızlı toplamlar, görev şablonları, Definition of Ready ve Done ile kontrol listeleri, benzer öğeler, benzer etiketleri birleştiren Etiketler sayfası ve yazdırılacak duvar kartları.
 - **Azure DevOps Services ve Azure DevOps Server 2020 ve sonrası**; Azure DevOps'un sunduğu 13 dilde.
 
 ## Başlarken
